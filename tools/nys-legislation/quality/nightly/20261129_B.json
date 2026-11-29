@@ -1,0 +1,1577 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261129",
+  "laws": 11,
+  "stored_records": 148,
+  "correct": 119,
+  "wrong_fields": 16,
+  "not_real": 13,
+  "missed": 2,
+  "precision_strict": "119/148 = 80.4% (Wilson 95% 73.3-86.0)",
+  "precision_real": "135/148 = 91.2% (Wilson 95% 85.6-94.8)",
+  "recall": "135/137 = 98.5% (Wilson 95% 94.8-99.6)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2009-S1888": {
+    "records": {
+     "2009-S1888-01": "correct"
+    },
+    "missed": 0
+   },
+   "2015-S6426": {
+    "records": {
+     "2015-S6426-01": "correct",
+     "2015-S6426-02": "wrong"
+    },
+    "missed": 1
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "prohibition list items under 'may not:' stored as powers",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2023-A836-02",
+    "2023-A836-03",
+    "2023-A836-06",
+    "2023-A836-07",
+    "2023-A836-10",
+    "2023-A836-11",
+    "2023-A836-14",
+    "2023-A836-15"
+   ],
+   "rule": "kind=='power' and quote has no permissive word (may|authorized|empowered|power|authority|discretion|jurisdiction|entitled|permitted|option|elect) [broad candidate rule: also catches sunset-extension powers; precision not measured]",
+   "db_matches": 2292,
+   "db_examples": [
+    "2009-A10000-05",
+    "2009-A10038-01",
+    "2009-A10049-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "jurisdiction-cap list items stored as duties",
+   "criteria": [
+    "4",
+    "7"
+   ],
+   "instances": [
+    "2021-S9377-08",
+    "2021-S9377-14"
+   ],
+   "rule": "kind=='duty' and quote matches 'jurisdiction' or 'does not exceed $' and no must/is directed/is required [broad: includes bond caps that are duties by rule; precision not measured]",
+   "db_matches": 285,
+   "db_examples": [
+    "2009-A10222-01",
+    "2009-A1122-03",
+    "2009-A11310-50"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "content items of a policy or plan stored as separate records (document as actor)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2021-S6052-11",
+    "2021-S6052-12",
+    "2021-S6052-13",
+    "2021-S6052-14",
+    "2021-S6052-15",
+    "2021-S6052-69"
+   ],
+   "rule": "actor_raw matches ^(the |such )?...(policy|plan|report|guidance|curriculum|program)$",
+   "db_matches": 182,
+   "db_examples": [
+    "2009-A4617-04",
+    "2009-A5462-08",
+    "2009-A5877-24"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted deadline counted from this law's enactment",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-S6052-67",
+    "2021-S6052-68"
+   ],
+   "rule": "deadline_kind in days_after_enactment/effective and deadline_text found in the packet law text only outside {{ }} spans (packet has braces)",
+   "db_matches": 158,
+   "db_examples": [
+    "2009-A11515-16",
+    "2009-A11515-17",
+    "2009-A40011-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "compound local-government actor left Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-A836-05",
+    "2023-A836-06",
+    "2023-A836-07"
+   ],
+   "rule": "agency=='Unspecified' and actor_raw matches county|city|town|village|political subdivision",
+   "db_matches": 140,
+   "db_examples": [
+    "2009-A10681-23",
+    "2009-A10770-03",
+    "2009-A4234-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "employer carve-out stored as a government power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-A836-04",
+    "2023-A836-08",
+    "2023-A836-12",
+    "2023-A836-16"
+   ],
+   "rule": "kind=='power' and quote starts with (An|A|Any|The) employer",
+   "db_matches": 4,
+   "db_examples": [
+    "2023-A836-04",
+    "2023-A836-08",
+    "2023-A836-12"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "appointee qualification stored as an appointment duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-A4504-01"
+   ],
+   "rule": "kind=='duty' and quote matches 'appointed by ... shall be (a|an|at least|resident)'",
+   "db_matches": 6,
+   "db_examples": [
+    "2013-S3810-03",
+    "2017-A10774-05",
+    "2021-S866-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'In no event shall' cap on a power stored as a duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S6052-27"
+   ],
+   "rule": "kind=='duty' and quote starts 'In no event shall'",
+   "db_matches": 8,
+   "db_examples": [
+    "2017-S899-03",
+    "2021-A10330-19",
+    "2021-A2633-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted duty bundled with a new proviso stored twice (duty and power on one quote)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2021-S874-01"
+   ],
+   "rule": "same matter_id and identical quote stored with both kinds",
+   "db_matches": 55,
+   "db_examples": [
+    "2009-A2089-05",
+    "2009-S8357-13",
+    "2011-A10606-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "prohibition on a named actor dropped as exemption",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2021-S6081-33 (dropped)"
+   ],
+   "rule": "dropped rule exemption_or_applicability and quote has 'shall not' and agency not Unspecified",
+   "db_matches": 47,
+   "db_examples": [
+    "2009-A11568-07",
+    "2009-A11568-08",
+    "2011-A6443-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "deleted sunset of an earlier chapter not recorded",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2015-S6426 section 2"
+   ],
+   "rule": "no mechanical rule: deletion inside an amended act clause with no braced replacement",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "affected_laws": [
+    "2015-S6426"
+   ]
+  }
+ ],
+ "2021-S6052": {
+  "records": {
+   "2021-S6052-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "up to 2 monitors shall be appointed by and serve at the pleasure of the commissioner to carry out the provisions of this act including but not limited to providing oversight, guidance and technical assistance related to the educational and fiscal policies",
+    "note": ""
+   },
+   "2021-S6052-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The reasonable and necessary expenses incurred by the monitor or monitors while performing his or her official duties shall be paid by the school district.",
+    "note": ""
+   },
+   "2021-S6052-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The East Ramapo central school district shall fully cooperate with any monitor or monitors appointed by the commissioner, including but not limited to providing such monitor or monitors with access, within 48 hours of such request from the monitor or monitors, to any necessary documents and records of the district",
+    "note": ""
+   },
+   "2021-S6052-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall provide a copy of such request for any document or record to the board.",
+    "note": ""
+   },
+   "2021-S6052-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board clerk shall provide the monitor or monitors with copies of the board agenda and all resolutions and motions on such agenda for each board meeting no later than 72 hours prior to such board meeting.",
+    "note": ""
+   },
+   "2021-S6052-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board clerk shall provide the monitor or monitors with copies of the proposed resolution and proposed contract language at least seven days prior to such meeting.",
+    "note": ""
+   },
+   "2021-S6052-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the monitor or monitors may, at their discretion, remove an item including board resolutions or motions, except for resolutions or motions related to collective bargaining agreements negotiated in accordance with article 14 of the civil service law, from consideration by the board at such meeting.",
+    "note": ""
+   },
+   "2021-S6052-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the monitor or monitors shall provide notice of such failure to the board.",
+    "note": ""
+   },
+   "2021-S6052-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An item removed from consideration by the monitor or monitors may not be reconsidered by the board for a period of 10 days or the next board meeting; whichever is later unless the monitor or monitors expressly authorizes consideration at an earlier date.",
+    "note": ""
+   },
+   "2021-S6052-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board, in consultation with the monitor or monitors, shall adopt a conflict of interest policy that complies with all existing applicable laws, rules and regulations that ensures its board members and administration act in the school district's best interest and comply with applicable legal requirements.",
+    "note": ""
+   },
+   "2021-S6052-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(i) a definition of the circumstances that constitute a conflict of interest;",
+    "note": "list item '(i) a definition of the circumstances that constitute a conflict of interest' is content of the policy in -10 ('The conflict of interest policy shall include'), not a separate duty; actor is the document"
+   },
+   "2021-S6052-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) procedures for disclosing a conflict of interest to the board;",
+    "note": "policy content item of -10"
+   },
+   "2021-S6052-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(iii) a requirement that the person with the conflict of interest not be present at or participate in board deliberations or votes on the matter giving rise to such conflict",
+    "note": "policy content item of -10"
+   },
+   "2021-S6052-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(iv) a prohibition against any attempt by the person with the conflict to influence improperly the deliberation or voting on the matter giving rise to such conflict; and",
+    "note": "policy content item of -10"
+   },
+   "2021-S6052-15": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(v) a requirement that the existence and resolution of the conflict be documented in the board's records, including in the minutes of any meeting at which the conflict was discussed or voted upon.",
+    "note": "policy content item of -10"
+   },
+   "2021-S6052-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "Override adopted or proposed resolutions or motions by the board through the issuance of a directive which shall contain the specific findings as to the necessity of such override and any potential corrective action by the board that would address the deficiency in such adopted or proposed resolution or motion.",
+    "note": "item (i) 'Override adopted or proposed resolutions' sits under 'the monitor or monitors may:'; 'which shall contain' describes the directive, the item's operative verb takes the lead-in modal"
+   },
+   "2021-S6052-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall provide written notice to the board, superintendent and commissioner of their intention to override the adopted or proposed resolution or motion at any time but in no event later than 48 hours after such resolution or motion was adopted by the board",
+    "note": ""
+   },
+   "2021-S6052-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors must submit the directive to the board, superintendent and the commissioner no later than 10 days following notice of such override.",
+    "note": ""
+   },
+   "2021-S6052-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors may extend the period to submit such directive, at intervals of 10 additional days for each extension, if the board, superintendent or school district employees fail to provide all relevant information requested by the monitor or monitors",
+    "note": ""
+   },
+   "2021-S6052-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Submit a resolution for adoption by the board. The resolution shall be submitted to the clerk no later than 48 hours prior to the next scheduled board meeting",
+    "note": ""
+   },
+   "2021-S6052-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "who shall cause the resolution to be placed on the next board meeting agenda and a copy to be issued to the board, superintendent and commissioner accompanied by specific findings as to the necessity of such resolution.",
+    "note": ""
+   },
+   "2021-S6052-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors may direct the board to meet at a date prior to their next scheduled board meeting to take up such resolution.",
+    "note": ""
+   },
+   "2021-S6052-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors may withdraw the resolution prior to, or during, the next board meeting, if the board takes sufficient action to resolve the issues contained in the resolution.",
+    "note": ""
+   },
+   "2021-S6052-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall not override an adopted or proposed resolution or motion or submit a resolution related to collective bargaining agreements negotiated in accordance with article 14 of the civil service law.",
+    "note": ""
+   },
+   "2021-S6052-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall not override an adopted or proposed resolution or motion or submit a resolution that would diminish mandated services to non-public schools in violation of state or federal laws, rules or regulations.",
+    "note": ""
+   },
+   "2021-S6052-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors may direct the board, superintendent, and/or other school district officers to undergo any training as deemed necessary and pursuant to timelines established by the state monitor or monitors.",
+    "note": ""
+   },
+   "2021-S6052-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "In no event shall the total number of training hours mandated by the monitor or monitors exceed fifteen hours in a single calendar year.",
+    "note": "'In no event shall the total number of training hours mandated by the monitor or monitors exceed fifteen hours' is a cap on the training power in -26, a condition of that record"
+   },
+   "2021-S6052-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall have the power to approve or disapprove the appointment of a superintendent by the board of education on or after the effective date of this act.",
+    "note": ""
+   },
+   "2021-S6052-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall submit the recommendation for superintendent to the monitor or monitors for approval.",
+    "note": ""
+   },
+   "2021-S6052-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the monitor or monitors disapproves of the appointment, then the board shall recommend a new candidate for the monitor or monitors to approve or disapprove until an appointment is approved by the monitor or monitors.",
+    "note": ""
+   },
+   "2021-S6052-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the monitor or monitors may appoint a current school employee as interim superintendent until a recommendation for superintendent is approved.",
+    "note": ""
+   },
+   "2021-S6052-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education shall annually submit the school district's proposed budget for the next succeeding school year to the monitor or monitors no later than March first prior to the school district's annual budget vote.",
+    "note": ""
+   },
+   "2021-S6052-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall review the budget to ensure that it, to the greatest extent possible, is consistent with the long term strategic academic and fiscal improvement plan developed and adopted pursuant to this act and expands educational programming for students",
+    "note": ""
+   },
+   "2021-S6052-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall also review the proposed budget to ensure that it is balanced within the context of revenue and expenditure estimates and mandated programs.",
+    "note": ""
+   },
+   "2021-S6052-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall present his or her findings to the board of education and to the commissioner no later than 45 days prior to the date scheduled for the school district's annual budget vote.",
+    "note": ""
+   },
+   "2021-S6052-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall require the board of education to make adjustments to the proposed budget consistent with any recommendations made by the monitor or monitors if the commissioner determines such amendments are necessary to comply with the long term strategic academic and fiscal improvement plan under this act",
+    "note": ""
+   },
+   "2021-S6052-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The school district shall make available on the district's website: the initial proposed budget, the monitor or monitors' findings, and the final proposed budget at least seven days prior to the date of the school district's budget hearing.",
+    "note": ""
+   },
+   "2021-S6052-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event of a revote, the board of education, in conjunction with the monitor or monitors, shall develop and submit the school district's proposed budget for the next succeeding school year to the commissioner no later than seven days prior to the budget hearing.",
+    "note": ""
+   },
+   "2021-S6052-39": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education shall provide the commissioner with any information he or she requests in order to make a determination pursuant to this subdivision within three business days of such request",
+    "note": ""
+   },
+   "2021-S6052-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The district shall provide quarterly reports to the monitor or monitors and annual reports to the commissioner and board of regents on the academic, fiscal, and operational status of the school district.",
+    "note": ""
+   },
+   "2021-S6052-42": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In addition, the monitor or monitors shall provide semi-annual reports to the commissioner, board of regents, the governor, the temporary president of the senate, and the speaker of the assembly on the academic, fiscal, and operational status of the school district.",
+    "note": ""
+   },
+   "2021-S6052-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All reports shall be subject to review by the comptroller at the request of the commissioner.",
+    "note": ""
+   },
+   "2021-S6052-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall have the authority to disapprove travel outside the state paid for by the district.",
+    "note": ""
+   },
+   "2021-S6052-45": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall work with the district's shared decision-making committee as defined in 8 NYCRR 100.11 in developing and revising the long term strategic academic and fiscal improvement plan, district goals, implementation of district priorities and budgetary recommendations.",
+    "note": ""
+   },
+   "2021-S6052-46": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall assist in resolving any disputes and conflicts, including but not limited to, those between the superintendent and the board of education and among the members of the board of education.",
+    "note": ""
+   },
+   "2021-S6052-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors may recommend, and the board shall consider by vote of a resolution at the next scheduled meeting of the board, cost saving measures including, but not limited to, shared service agreements.",
+    "note": ""
+   },
+   "2021-S6052-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board shall consider by vote of a resolution at the next scheduled meeting of the board, cost saving measures including, but not limited to, shared service agreements.",
+    "note": ""
+   },
+   "2021-S6052-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors shall not have the authority to recommend the board diminish mandated services to non-public schools in violation of state or federal laws, rules or regulations.",
+    "note": ""
+   },
+   "2021-S6052-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the district shall submit a plan to the monitor or monitors for approval.",
+    "note": ""
+   },
+   "2021-S6052-51": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may overrule any decision of the monitor or monitors, except for decisions related to collective bargaining agreements negotiated in accordance with article 14 of the civil service law or decisions that would diminish mandated services to non-public schools in violation of state or federal laws, rules or regulations",
+    "note": ""
+   },
+   "2021-S6052-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner may direct the board to take corrective action on such matter if it is necessary to comply with state law, regulation or the long term strategic academic and fiscal improvement plan.",
+    "note": ""
+   },
+   "2021-S6052-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner may resolve such disagreements and direct the monitors to take action as a result of such resolution.",
+    "note": ""
+   },
+   "2021-S6052-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitor or monitors may notify the commissioner and the board in writing when he or she deems the district is violating an element of the long term strategic academic and fiscal improvement plan in this act",
+    "note": ""
+   },
+   "2021-S6052-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within twenty days, the commissioner shall determine whether the district is in violation of any of the elements of the plan highlighted by the monitor or monitors and shall order the district to comply immediately with the plan and remedy any such violation.",
+    "note": ""
+   },
+   "2021-S6052-56": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The school district shall suspend all actions related to the potential violation of the long term strategic academic and fiscal improvement plan until the commissioner issues a determination.",
+    "note": ""
+   },
+   "2021-S6052-57": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within seven days, the commissioner shall determine if the district failed to comply with the document and record provision set forth in paragraph (i) of subdivision one of section four of this act and shall order the district to immediately provide the monitor or monitors with the requested documents or records.",
+    "note": ""
+   },
+   "2021-S6052-58": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In carrying out their powers and duties, the monitor or monitors shall, to the greatest extent possible, account for the unique needs of any racial, ethnic, linguistic, or religious minority groups within the district.",
+    "note": ""
+   },
+   "2021-S6052-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within ninety days of the effective date of this act, the board and superintendent shall appoint a community advisory board comprised of ten persons who either reside in or are employed by the East Ramapo Central School District.",
+    "note": ""
+   },
+   "2021-S6052-61": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The community advisory board shall meet with the monitor or monitors at least four times each year and shall provide a range of community perspectives on the important issues affecting the public and non-public schools in the district.",
+    "note": ""
+   },
+   "2021-S6052-62": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent and board shall jointly appoint or reappoint members when a term expires.",
+    "note": ""
+   },
+   "2021-S6052-64": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent and board shall have the power to fill a vacancy.",
+    "note": ""
+   },
+   "2021-S6052-66": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect July 1, 2016 and shall expire and be deemed repealed June 30, 2025.",
+    "note": ""
+   },
+   "2021-S6052-67": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2021-10-01",
+     "recurrence": "annual"
+    },
+    "quote": "The board of education and the monitor or monitors shall develop a long term strategic academic and fiscal improvement plan within 6 months from the enactment of this act and shall annually revise such plan by October first of each year thereafter.",
+    "note": "'within 6 months from the enactment of this act' is unbraced text of chapter 89 of 2016 ('this act' = that chapter); new matter is only 'The board of education and'; stored 2021-12-29 counts 6 months from this law. Remaining clock: 'annually revise such plan by October first'"
+   },
+   "2021-S6052-68": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2021-10-01",
+     "recurrence": "annual"
+    },
+    "quote": "The board of education and the monitor or monitors shall develop a long term strategic academic and fiscal improvement plan within 6 months from the enactment of this act and shall annually revise such plan by October first of each year thereafter.",
+    "note": "same reprinted 2016 six-month clock applied to this law"
+   },
+   "2021-S6052-69": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The strategic academic and fiscal improvement plan shall, to the maximum extent possible, consider the demographic makeup of the district and the unique needs of minority racial, ethnic, religious and undocumented communities of interest.",
+    "note": "'The strategic academic and fiscal improvement plan shall ... consider the demographic makeup' is a content requirement of the plan in -67, actor is the document"
+   },
+   "2021-S6052-70": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education and monitor or monitors must annually conduct a public hearing on long term strategic academic and fiscal improvement plan and shall consider the input of the community before adopting or revising such plan.",
+    "note": ""
+   },
+   "2021-S6052-71": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education and monitor or monitors must annually conduct a public hearing on long term strategic academic and fiscal improvement plan and shall consider the input of the community before adopting or revising such plan.",
+    "note": ""
+   },
+   "2021-S6052-72": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such long term strategic academic and fiscal improvement plan shall also be made publicly available and shall be annually submitted along with comments made by the community to the commissioner for approval once the plan is finalized.",
+    "note": ""
+   },
+   "2021-S6052-73": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon review of the long term strategic academic and fiscal improvement plan, required to be submitted pursuant to this subdivision or section seven of this act, the commissioner shall approve or deny such plan in writing and, if denied, shall include the reasons therefor.",
+    "note": ""
+   },
+   "2021-S6052-74": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education and monitor or monitors may resubmit such plan or plans with any needed modifications thereto.",
+    "note": ""
+   },
+   "2021-S6052-75": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education and monitor or monitors may resubmit such plan or plans with any needed modifications thereto.",
+    "note": ""
+   }
+  },
+  "missed": [
+   {
+    "blind": "b21b",
+    "quote": "However, the monitor or monitors may recommend additional training as deemed necessary.",
+    "kind": "power",
+    "agency": "SED (unit Monitor Or Monitors)",
+    "dropped_by": null,
+    "note": "new braced 4(d) sentence, no stored or dropped record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2021-06-29",
+   "computed": "2021-06-29",
+   "verdict": "correct",
+   "note": "immediately on signing date"
+  }
+ },
+ "2023-A68": {
+  "records": {
+   "2023-A68-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, in consultation with institutions of higher education, shall issue guidance for school districts and boards of cooperative educational services to use to develop grow your own initiatives aimed at attracting underrepresented candidates into the teaching profession.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-03-04",
+   "computed": "2024-03-04",
+   "verdict": "correct",
+   "note": "2023-09-06 + 180 days = 2024-03-04 (leap Feb)"
+  }
+ },
+ "2023-A9770": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-08-28",
+   "computed": "2024-08-28",
+   "verdict": "correct",
+   "note": "immediately on signing date"
+  },
+  "missed_note": "no stored record; the only provision (sunset of Labor Law 538(3)(a),(c) to 2026) was dropped as sunset_private_holder; 538(3) text is not in the packet, so whether it binds the department or the appeal board could not be verified: not counted as a miss"
+ },
+ "2023-A5075": {
+  "records": {
+   "2023-A5075-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized to make participation in such plan available to William Schumaker, a firefighter employed by the city of Rensselaer with a start date of October 10, 1996, who, for reasons not ascribable to his own negligence, failed to make a timely application to participate in such optional twenty year retirement plan.",
+    "note": ""
+   },
+   "2023-A5075-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized to make participation in such plan available to Mark Hennessy, a firefighter employed by the city of Rensselaer with a start date of September 1, 2005, who for reasons not ascribable to his own negligence, failed to make a timely application to participate in such optional twenty year retirement plan.",
+    "note": ""
+   },
+   "2023-A5075-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past costs associated with implementing the provisions of this act shall be borne by the city of Rensselaer and may be amortized over a period of five years.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-11-17",
+   "computed": "2023-11-17",
+   "verdict": "correct",
+   "note": "immediately on signing date"
+  }
+ },
+ "2023-A836": {
+  "records": {
+   "2023-A836-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall be unlawful for any employer to request, require or coerce any employee or applicant for employment to:",
+    "note": ""
+   },
+   "2023-A836-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Discharge, discipline, or otherwise penalize or threaten to discharge, discipline, or otherwise penalize an employee for an employee's refusal to disclose any information specified in paragraph (a) of subdivision two of this section",
+    "note": "list item under 'An employer may not:' is a prohibition on the government employer, a duty"
+   },
+   "2023-A836-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Fail or refuse to hire any applicant as a result of the applicant's refusal to disclose any information specified in paragraph (a) of subdivision two of this section.",
+    "note": "list item under 'An employer may not:'; prohibition = duty"
+   },
+   "2023-A836-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An employer may require an employee to disclose any user name, password or other means for accessing nonpersonal accounts that provide access to the employer's internal computer or information systems.",
+    "note": "'An employer may require an employee to disclose ... nonpersonal accounts' is the carve-out from the 2(a) prohibition ('Except as provided in paragraph (b)'), an exemption that grants no new governmental authority"
+   },
+   "2023-A836-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties; Cities; Towns; Villages (one record each)"
+    },
+    "quote": "it shall be unlawful for any employer to request, require or coerce any employee or applicant for employment to:",
+    "note": "actor_raw 'a county, city, town, village or any other political subdivision' names four local groups; agency left Unspecified"
+   },
+   "2023-A836-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "4"
+    ],
+    "fields": {
+     "kind": "duty",
+     "agency": "Counties; Cities; Towns; Villages"
+    },
+    "quote": "Discharge, discipline, or otherwise penalize or threaten to discharge, discipline, or otherwise penalize an employee for an employee's refusal to disclose any information specified in paragraph (a) of subdivision two of this section",
+    "note": "'An employer may not:' item = duty; compound local actor left Unspecified"
+   },
+   "2023-A836-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "4"
+    ],
+    "fields": {
+     "kind": "duty",
+     "agency": "Counties; Cities; Towns; Villages"
+    },
+    "quote": "Fail or refuse to hire any applicant as a result of the applicant's refusal to disclose any information specified in paragraph (a) of subdivision two of this section.",
+    "note": "'An employer may not:' item = duty; compound local actor left Unspecified"
+   },
+   "2023-A836-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An employer may require an employee to disclose any user name, password or other means for accessing nonpersonal accounts that provide access to the employer's internal computer or information systems.",
+    "note": "same carve-out from the 2(a) prohibition, an exemption"
+   },
+   "2023-A836-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall be unlawful for any employer to request, require or coerce any employee or applicant for employment to:",
+    "note": ""
+   },
+   "2023-A836-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Discharge, discipline, or otherwise penalize or threaten to discharge, discipline, or otherwise penalize an employee for an employee's refusal to disclose any information specified in paragraph (a) of subdivision two of this section",
+    "note": "list item under 'An employer may not:'; prohibition = duty"
+   },
+   "2023-A836-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Fail or refuse to hire any applicant as a result of the applicant's refusal to disclose any information specified in paragraph (a) of subdivision two of this section.",
+    "note": "list item under 'An employer may not:'; prohibition = duty"
+   },
+   "2023-A836-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An employer may require an employee to disclose any user name, password or other means for accessing nonpersonal accounts that provide access to the employer's internal computer or information systems.",
+    "note": "same carve-out from the 2(a) prohibition, an exemption"
+   },
+   "2023-A836-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall be unlawful for any employer to request, require or coerce any employee or applicant for employment to:",
+    "note": ""
+   },
+   "2023-A836-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Discharge, discipline, or otherwise penalize or threaten to discharge, discipline, or otherwise penalize an employee for an employee's refusal to disclose any information specified in paragraph (a) of subdivision two of this section",
+    "note": "list item under 'An employer may not:'; prohibition = duty"
+   },
+   "2023-A836-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Fail or refuse to hire any applicant as a result of the applicant's refusal to disclose any information specified in paragraph (a) of subdivision two of this section.",
+    "note": "list item under 'An employer may not:'; prohibition = duty"
+   },
+   "2023-A836-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An employer may require an employee to disclose any user name, password or other means for accessing nonpersonal accounts that provide access to the employer's internal computer or information systems.",
+    "note": "same carve-out from the 2(a) prohibition, an exemption"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-03-12",
+   "computed": "2024-03-12",
+   "verdict": "correct",
+   "note": "2023-09-14 + 180 days = 2024-03-12"
+  }
+ },
+ "2021-S6081": {
+  "records": {
+   "2021-S6081-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for non- personal service liabilities incurred by the judiciary from April 1 through April 8, 2021",
+    "note": ""
+   },
+   "2021-S6081-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for aid to localities liabilities incurred by the judiciary from April 1 through April 8, 2021",
+    "note": ""
+   },
+   "2021-S6081-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for employ- ee fringe benefit liabilities incurred by the judiciary from April 1 through April 8, 2021",
+    "note": ""
+   },
+   "2021-S6081-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Notwithstanding any other provision of law, monies received by the office of indigent legal services pursuant to this suballocation may be distributed to New York city only to the extent necessary to enable compliance with section 127.7 of the rules of the chief administrator of the court (22 NYCRR § 127.7)",
+    "note": "'monies ... may be distributed to New York city only to the extent necessary' restricts ILS (a limitation), not a grant of discretion"
+   },
+   "2021-S6081-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "funds appropriated here- in shall reimburse 29 percent of safety net assistance expenditures, including the cost of providing shelter supplements for safety net assistance households at local option, including eligible households containing a household member who has been",
+    "note": ""
+   },
+   "2021-S6081-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Funds appro- priated herein shall also reimburse 29 percent of safety net assistance expendi- tures, in social services districts with a population over five million, for emergen- cy shelter, transportation, or nutrition payments which the district determines are",
+    "note": ""
+   },
+   "2021-S6081-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Funds appropriated herein shall reimburse 29 percent of safety net assistance expendi- tures, in social services districts with a population of five million or fewer, for emergency shelter payments promulgated by the office of temporary and disability assistance which the",
+    "note": ""
+   },
+   "2021-S6081-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Funds appropriated herein shall reimburse 29 percent of safety net assistance expendi- tures, in social services districts with a population of five million or fewer, for emergency shelter payments in excess of those promulgated by the office of tempo- rary and disability assistance but not exceeding an amount reasonably approximate to 100 percent of fair market rent, at local option",
+    "note": ""
+   },
+   "2021-S6081-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district shall make such emergency shelter payments in excess of those promulgated by the office of tempo- rary and disability assistance but not exceeding an amount reasonably approximate to 100 percent of fair market rent,",
+    "note": ""
+   },
+   "2021-S6081-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "funds appropriated herein shall be used to reim- burse 29 percent of the additional rental costs determined based on limiting such person's earned and/or unearned income contribution to 30 percent.",
+    "note": ""
+   },
+   "2021-S6081-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "funds appropriated herein may be used to reim- burse up to 100 percent of the additional rental costs determined based on limiting such person's earned and/or unearned income contribution to 30 percent.",
+    "note": ""
+   },
+   "2021-S6081-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district shall make such payments of additional rental costs, for cases reimbursed under the safety net assistance and family assistance program, and the savings shall be used to reimburse 100 percent of the cost of the additional",
+    "note": ""
+   },
+   "2021-S6081-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Amounts appropriated herein may be used to enter into contracts with persons or enti- ties authorized pursuant to subdivision (i) of section 17 of the social services law consistent with federal law and requirements",
+    "note": ""
+   },
+   "2021-S6081-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "with the approval of the director of the budget, who shall file such approval with the department of audit and control and copies thereof with the chair- man of the senate finance committee and the chairman of the assembly ways and means committee",
+    "note": ""
+   },
+   "2021-S6081-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Social services districts shall be required to report to the office of temporary and disability assistance on an annual basis, information, as determined and requested by the office, related to services and expenditures for which reimbursement is sought for providing temporary housing assistance to homeless individuals and families.",
+    "note": ""
+   },
+   "2021-S6081-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office of temporary and disability assistance may withhold or deny reimbursement, in whole or in part, to any social services district that fails to develop or submit a homeless services plan subject to the approval of the office of temporary and disability assistance",
+    "note": ""
+   },
+   "2021-S6081-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Funds appropriated herein shall also reim- burse for family assistance expenditures for emergency shelter, transportation, or nutrition payments which the district determines are necessary to establish or maintain independent living arrangements among persons living with medically diag- nosed",
+    "note": ""
+   },
+   "2021-S6081-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office may reduce reimbursement otherwise payable to social services districts to recover the federal share of costs incurred by the office for expenditures related to subdivision (i) of section 17 of the social services law.",
+    "note": ""
+   },
+   "2021-S6081-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "advances and reimbursement made pursuant to subdivision (d) of section 41.15 and section 41.18 of the mental hygiene law shall be allocated pursuant to a plan and in a manner prescribed by the agency head and approved by the director of the budg- et",
+    "note": ""
+   },
+   "2021-S6081-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner, pursuant to such contract and in the manner provided therein, may pay all or a portion of the expenses incurred by such voluntary agen- cies arising out of loans which are funded from the proceeds of bonds and notes issued by the dormitory authority of the state of New York.",
+    "note": ""
+   },
+   "2021-S6081-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the money hereby appropriated may be transferred to state operations and/or any appropriation of the office for people with developmental disabilities with the approval of the director of the budget.",
+    "note": ""
+   },
+   "2021-S6081-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for state aid of up to 100 percent of the net deficit costs of day training programs and family support services.",
+    "note": ""
+   },
+   "2021-S6081-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropri- ation may be used for payments to purchase general services including but not limited to respite providers, up to a maximum of 7 days, at rates to be established by the commissioner and approved by the director of the budget in",
+    "note": ""
+   },
+   "2021-S6081-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for expenses of family care homes including payments to operators of certi- fied family care homes for damages caused by clients to personal and real property",
+    "note": ""
+   },
+   "2021-S6081-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for appropriate day program services and residential services includ- ing, but not limited to, direct housing subsidies to individuals, start-up expenses for family care providers, envi- ronmental modifications, adaptive technol- ogies, appraisals, property",
+    "note": ""
+   },
+   "2021-S6081-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director of the budget is authorized to make suballocations from this appropriation to the department of health medical assistance program.",
+    "note": ""
+   },
+   "2021-S6081-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "pursuant to criteria estab- lished by the commissioner of the office for people with developmental disabilities and approved by the director of the budg- et, expenditures may be made from this appropriation for residential facilities which are pending recertification as intermediate care facilities for people with developmental disabilities.",
+    "note": ""
+   },
+   "2021-S6081-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for payment up to $250 per year per client, at such times and in such manner as determined by the commissioner on the basis of financial need for the personal needs of each client residing in voluntar- y-operated",
+    "note": ""
+   },
+   "2021-S6081-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall, subject to the approval of the director of the budget, alter existing advance payment schedules for voluntary-operated community resi- dences established pursuant to section 41.36 of the mental hygiene law",
+    "note": ""
+   },
+   "2021-S6081-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for the operation of clinics licensed pursuant to article 16 of the mental hygiene law including, but not limited to, supportive and habilitative",
+    "note": ""
+   },
+   "2021-S6081-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of the office for people with developmental disabilities may make the funds appropri- ated herein available as state aid, a loan or a grant, pursuant to terms and condi- tions established by the commissioner of the office for people with developmental disabilities",
+    "note": ""
+   },
+   "2021-S6081-41": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "the office for people with devel- opmental disabilities shall have a lien on the real property developed with such state aid, loans or grants, which shall be in the amount of the loan or grant, for a maximum term of 30 years",
+    "note": "'the office for people with developmental disabilities shall have a lien on the real property' grants OPWDD a security right, a power"
+   },
+   "2021-S6081-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "be transferred by the comptroller as expenditures and disbursements to such appropriations for all state departments and agencies, the legislature and the judiciary, as applicable, in amounts equal to the amounts charged against the appropriations in this act for each such department and agency, the legislature and the judiciary.",
+    "note": ""
+   }
+  },
+  "missed": [
+   {
+    "blind": "b9",
+    "quote": "for the period commencing on April 1, 2020 and ending March 31, 2021 the commissioner shall not apply any cost of living adjustment for the purpose of establishing rates of payments, contracts or any other form of reimbursement.",
+    "kind": "duty",
+    "agency": "OPWDD",
+    "dropped_by": "exemption_or_applicability",
+    "note": "a prohibition on the commissioner is a duty (packet rules: 'A prohibition on the government actor ... is a duty'); dropped as -33"
+   }
+  ],
+  "effective_date": {
+   "stored": "2021-04-06",
+   "computed": "2021-04-06",
+   "verdict": "correct",
+   "note": "immediately on 2021-04-06, retroactive to 2021-04-01"
+  }
+ },
+ "2021-S9377": {
+  "records": {
+   "2021-S9377-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall have jurisdiction of actions and proceedings for the recovery of money, actions and proceedings for the recovery of chattels and actions and proceedings for the foreclosure of liens on personal property where the amount sought to be recovered or the value of the property does not exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action for the partition of real property where the assessed valuation of the property at the time the action is commenced does not exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action for the foreclosure, redemption or satisfaction of a mortgage on real property where the amount of the mortgage lien at the time the action is commenced does not exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action for the foreclosure of a lien arising out of a contract for the sale of real property where the amount of the lien sought to be foreclosed does not, at the time the action is commenced, exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action for the specific performance of a contract for the sale of real property where the contract price of the property does not exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action for the establishment, enforcement or foreclosure of a mechanic's lien on real property where the lien asserted does not, at the time the action is commenced, exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action to reform or rescind a deed to real property where the assessed valuation of the property does not exceed $50,000 at the time the action is commenced.",
+    "note": ""
+   },
+   "2021-S9377-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "An action to reform or rescind a contract for the sale of real property where the agreed price of the property as stated in the contract does not exceed $50,000; or, if the controversy shall be with regard to the price of the property, where the agreed price as claimed by plaintiff does not exceed $50,000.",
+    "note": "203(g) item under 'The court shall have jurisdiction of the following actions'; raising the $50,000 cap widens the court's power (Kind ruling Nov 12); 'shall' sits in 'if the controversy shall be'"
+   },
+   "2021-S9377-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action to reform or rescind a mortgage on real property where the unpaid balance of the debt secured by the mortgage does not exceed $50,000 at the time the action is commenced.",
+    "note": ""
+   },
+   "2021-S9377-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action to compel the determination of a claim to real property under article fifteen of the real property actions and proceedings law where the assessed valuation of the property does not exceed $50,000 at the time the action is commenced.",
+    "note": ""
+   },
+   "2021-S9377-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An action of ejectment where the assessed valuation of the real property does not exceed $50,000 at the time the action is commenced.",
+    "note": ""
+   },
+   "2021-S9377-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall have jurisdiction of an action of interpleader and defensive interpleader as defined and governed by the CPLR, provided that the amount in controversy or the value of the property involved does not exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the rescission or reformation of the transaction upon which the plaintiff's cause of action is founded, if the amount in controversy on such counterclaim does not exceed $50,000; or",
+    "note": ""
+   },
+   "2021-S9377-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "an accounting between partners after the dissolution of the part-nership, where the book value of the partnership assets does not exceed $50,000 and the plaintiff's cause of action arises out of the partnership.",
+    "note": "208(c)2 item under 'The court shall have jurisdiction of counterclaims'; cap raise = power, extends_existing true"
+   },
+   "2021-S9377-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In such case judgment may be rendered by the court in excess of $50,000 if such excess result solely because of such joinder.",
+    "note": ""
+   },
+   "2021-S9377-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any controversy involving the obligation of an insurer to indemnify or defend a defendant in an action in which the amount sought to be recovered does not exceed $50,000; and",
+    "note": ""
+   },
+   "2021-S9377-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "actions commenced by a party aggrieved by an arbitration award rendered pursuant to part 137 of the rules of the chief administrator in which the amount in dispute does not exceed $50,000.",
+    "note": ""
+   },
+   "2021-S9377-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall have jurisdiction of actions for rescission or reformation of a transaction if the amount in controversy does not exceed $50,000.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-08-17",
+   "computed": "2022-08-17",
+   "verdict": "correct",
+   "note": "immediately on signing 2022-08-17, retroactive to 2022-01-01 (stored retroactive_to matches)"
+  }
+ },
+ "2023-A7194": {
+  "records": {
+   "2023-A7194-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such certificate shall be issued by the court when the court is satisfied that",
+    "note": ""
+   },
+   "2023-A7194-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall issue a certificate of relief from disabilities pursuant to subdivisions one or two of this section, when the department is satisfied that",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-03-21",
+   "computed": "2025-03-21",
+   "verdict": "correct",
+   "note": "2024-12-21 + 90 days = 2025-03-21"
+  }
+ },
+ "2023-A4504": {
+  "records": {
+   "2023-A4504-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Provided further, one of the five voting members, other than the chairperson, appointed by the governor without recommendation by any other person shall be a transit dependent individual.",
+    "note": "the braced sentence sets a qualification of an appointee ('shall be a transit dependent individual'); the governor's appointment power is reprinted, and under the Nov 24 ruling 'the qualifications of appointees do not' count"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-11-20",
+   "computed": "2023-11-20",
+   "verdict": "correct",
+   "note": "immediately on signing date"
+  }
+ },
+ "2021-S874": {
+  "records": {
+   "2021-S874-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such educational opportunity centers shall be managed and supervised by the state university and shall provide programs and services that include, but are not limited to the following, provided that the state university shall have the discretion to determine the programs and services offered at each educational opportunity center",
+    "note": "duplicate of -02 on the same quote; the duty half ('shall be managed and supervised by the state university and shall provide programs and services') is reprinted outside braces, the only new matter is the braced proviso 'the state university shall have the discretion to determine the programs and services', a power"
+   },
+   "2021-S874-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such educational opportunity centers shall be managed and supervised by the state university and shall provide programs and services that include, but are not limited to the following, provided that the state university shall have the discretion to determine the programs and services offered at each educational opportunity center",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-05-31",
+   "computed": "2021-05-31",
+   "verdict": "correct",
+   "note": "same as ch.319 of 2020 (A9804, signed 2020-12-02, 180th day = 2021-05-31); this law signed 2021-01-28 before that date"
+  }
+ },
+ "2023-A5673": {
+  "records": {
+   "2023-A5673-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as designated pursuant to section one of this act.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-11-10",
+   "computed": "2023-11-10",
+   "verdict": "correct",
+   "note": "immediately on signing date"
+  }
+ },
+ "2009-S1888": {
+  "records": {
+   "2009-S1888-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of New Rochelle is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such city for the period beginning September first, nineteen hundred ninety-three and ending December thirty-first, two thousand eleven;",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-07-28",
+   "computed": "2009-07-28",
+   "verdict": "correct",
+   "note": "immediately on signing date"
+  }
+ },
+ "2015-S6426": {
+  "records": {
+   "2015-S6426-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation is authorized to provide financial assistance in the form of grants to not-for-profit corporations that provide direct services or benefits to the residents of Roosevelt Island, the totality of such grants not to exceed 3% per annum of the operating budget of the corporation",
+    "note": ""
+   },
+   "2015-S6426-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "annually, within ninety days after the end of the fiscal year of the corporation, the corporation shall post a report on its website that shall list and identify each grant recipient in such fiscal year, the amount provided to each recipient, and a general description of the public benefit of each grant.",
+    "note": "replaces the one-time '[On or before May 1, 2016]' report with '{{annually, within ninety days after the end of the fiscal year}}', widening an existing duty"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "This act shall take effect immediately",
+    "kind": "power",
+    "agency": "RIOC",
+    "dropped_by": null,
+    "note": "section 2 strikes '[and shall expire and be deemed repealed December 31, 2016 ...]' from the 2015 chapter's own act clause: an earlier chapter's sunset amended inside this law (Oct 16 decision), a deletion that widens the grant power, extends_existing true; no braced new matter to quote, so needs judgment on the quote"
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-04-08",
+   "computed": "2016-04-08",
+   "verdict": "correct",
+   "note": "act immediate 2016-04-08; sections 1 and 3 same as the 2015 S.5813-B chapter, stored 2015-12-03 (not in chapter_index.json, so that date is unverified)"
+  }
+ }
+}
