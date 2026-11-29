@@ -4802,6 +4802,20 @@ def b98_housed_body(o):
     return True
 
 
+APPLY_B127 = True          # Nov 27 2026 (B127): a county clerk named as its own body is the county (criterion 3: a locality's office is the locality; audit B 2021 x3, 12 db)
+B127_CLERK = re.compile(r"^(?:the\s+)?county\s+clerk(?:'s\s+office)?(?:\s+or\s+the\s+county\s+treasurer)?$", re.I)
+
+
+def b127_county_clerk(o):
+    """B127: a named_body 'County Clerk' resolves to the Counties group; the clerk is kept as the unit unless a county is already named."""
+    if not APPLY_B127 or o.get("agency_source") != "named_body" or not B127_CLERK.match((o.get("agency") or "").strip()):
+        return False
+    unit = o.get("agency_unit") if str(o.get("agency_unit") or "").lower().startswith("county of") else "County clerk"
+    o.update(agency="Counties", agency_full="Counties", agency_matched=True, jurisdiction="local", agency_org_type="local government group",
+             agency_group="Counties", agency_unit=unit, agency_source="county_clerk_b127")
+    return True
+
+
 def apply_holder_verdicts(law, text, lists):
     """Match each sunset-extension record to its verdict by law and quote; drop private and not_extension, set the agency of a named government holder."""
     if not APPLY_HOLDER_VERDICTS or law["key"] not in load_holder_verdicts():
@@ -5299,7 +5313,7 @@ def build_records(laws):
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
         if APPLY_B91:
             for o in law_d + law_p:
-                b91_court_clerk(o) or b98_housed_body(o)
+                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o)
         for lst in (law_d, law_p):       # never merge across jurisdictions or named localities
             keep = []
             for jur in {(o.get("jurisdiction"), o.get("agency_unit")) for o in lst}:

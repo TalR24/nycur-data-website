@@ -131,6 +131,9 @@ check("validator quote check passes", "quote_not_in_law_text" not in vout)
 
 # 4. deferred_skipped loses a law only after its windows are ingested
 ds = data / "deferred_skipped.json"
+_dj = json.load(open(ds))          # Nov 27 2026: the test law has been read by windows and left the real list; seed it in the temporary copy
+if KEY_SKIP not in {x["key"] for x in _dj["laws"]}:
+    _dj["laws"].append({"key": KEY_SKIP, "reason": "test fixture"}); ds.write_text(json.dumps(_dj))
 before = {x["key"] for x in json.load(open(ds))["laws"]}
 check("test law starts in deferred_skipped", KEY_SKIP in before)
 gone = ed.drop_from_deferred_skipped([KEY_SKIP], ds, ds)

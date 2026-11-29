@@ -1,0 +1,1221 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261127",
+  "laws": 11,
+  "stored_records": 65,
+  "correct": 59,
+  "wrong_fields": 2,
+  "not_real": 4,
+  "missed": 3,
+  "precision_strict": "59/65 = 90.8% (Wilson 95% 81.3-95.7)",
+  "precision_real": "61/65 = 93.8% (Wilson 95% 85.2-97.6)",
+  "recall": "61/64 = 95.3% (Wilson 95% 87.1-98.4) [blind items 43, matched 40; stored correct records outside the blind list 21 (18 are S614 regulation list items; blind listed only the two lead-ins); literal formula with blind-only numerator: 40/64 = 62.5% (Wilson 95% 50.3-73.3)]",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2019-A8222": {
+    "records": {
+     "2019-A8222-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "the village board of trustees of the incorporated village of Riverside, Steuben county, may, by resolution, provide that the village clerk/treasurer and code enforcement officer of the village of Riverside, Steuben county, need not be a resident of such village",
+      "note": ""
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2020-09-21",
+     "computed": "2020-09-21",
+     "verdict": "correct",
+     "note": "immediately"
+    }
+   },
+   "2011-S3401": {
+    "records": {
+     "2011-S3401-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "The Retirement board is authorized to adopt such rules and regulations as may be necessary to implement this subdivision.",
+      "note": ""
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2011-09-23",
+     "computed": "2011-09-23",
+     "verdict": "correct",
+     "note": "immediately"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "list sub-items split from their own list item (duplicate)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2021-S614-10",
+    "2021-S614-27"
+   ],
+   "rule": "quote matches ^\\((ii|iii|iv|v|vi|vii|viii|ix|x)\\) and a record of the same matter_id and actor_raw has ': (i) ' in its quote",
+   "db_matches": 26,
+   "db_examples": [
+    "2019-S4865-10",
+    "2021-A3130-05",
+    "2021-A4742-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "actor taken from a 'deems appropriate' sub-clause",
+   "criteria": [
+    "3",
+    "9"
+   ],
+   "instances": [
+    "2021-S614-31"
+   ],
+   "rule": "quote matches deems? (appropriate|necessary), actor_raw appears immediately before 'deems', and actor_raw is never followed by shall/may/must/is in the quote (upper bound: some hits have the right actor with a passive quote)",
+   "db_matches": 42,
+   "db_examples": [
+    "2009-S4955-03",
+    "2011-A8510-15",
+    "2011-S4720-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "rules or regulations stored as the actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-A1261-16"
+   ],
+   "rule": "actor_raw matches ^(the )?(rules and regulations|regulations|provisions)\\b or agency contains 'Rules and Regulations'",
+   "db_matches": 26,
+   "db_examples": [
+    "2009-S1406-01",
+    "2009-S7188-03",
+    "2011-A9242-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "NYC charter 'agencies' resolved to State agencies",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S9351-01"
+   ],
+   "rule": "agency == 'State agencies' and agency_unit != 'State of New York' and citation matches /charter/i",
+   "db_matches": 11,
+   "db_examples": [
+    "2017-S7293-02",
+    "2023-A8864-01",
+    "2023-S7526-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "court jurisdiction grant stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2023-A10198-01"
+   ],
+   "rule": "kind == duty and quote matches (has|have|shall have|is vested with) (such other|exclusive|original|concurrent)? jurisdiction|proceedings concerning (upper bound: 'shall not have jurisdiction' limits are real duties)",
+   "db_matches": 11,
+   "db_examples": [
+    "2011-A6836-02",
+    "2015-A7683-04",
+    "2019-S2300-30"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "distinct duty dropped as condition_of_other_record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S878 dropped: 'the office shall promptly seek any necessary approvals'"
+   ],
+   "rule": "dropped rule == condition_of_other_record and quote matches the (office|department|commissioner|board|agency|division|authority|superintendent) shall (promptly )?(seek|develop|establish|submit|issue|publish|report|provide|prepare|adopt|promulgate)",
+   "db_matches": 1,
+   "db_examples": [
+    "2021-S878-01 (2021-S878)"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "deleted sunset of an earlier chapter not recorded as an extension",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2021-S8591 (b3)"
+   ],
+   "rule": "packet LAW TEXT matches \\[(and )?(shall )?expire and (shall )?be deemed repealed[^\\]]{0,80}\\] and the law has no stored record whose quote or record_source mentions expire/repeal/sunset (db_matches counts laws)",
+   "db_matches": 14,
+   "db_examples": [
+    "2009-A10266",
+    "2009-A8611",
+    "2009-S7806"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "act effective 'immediately, provided' sections later: act date set to the section date",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2021-S8591"
+   ],
+   "rule": "effective_dates raw_clause matches 'This act shall take effect immediately[;,]? (provided|except)' and rule != 'immediately' and section_dates empty (db_matches counts laws; recurrence of the known proviso class)",
+   "db_matches": 40,
+   "db_examples": [
+    "2009-A7617",
+    "2009-A8219",
+    "2011-A3882"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "amended parcel/land description that widens an alienation authority not recorded",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2021-S8986 (b3)"
+   ],
+   "rule": "none mechanical",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2021-S614": {
+  "records": {
+   "2021-S614-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall make regulations under this section which shall:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(a) require nursing homes to allow personal caregiving visitors to visit residents subject to this section;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(b) set forth procedures for the designation of personal caregiving visitors by residents or resident's lawful representatives, which may include in appropriate circumstances requiring a physical or mental health professional to state that the personal caregiving will substantially benefit the resident's mental, physical, or social well-being;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(c) set forth procedures for changing a personal caregiving visitor designation;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(d) provide that a resident shall not be entitled to designate more than two personal caregiving visitors;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(f) set forth the circumstances under which visiting by personal caregiving visitors may be temporarily limited or suspended at a nursing home, including, but not limited to, local infection rates, temporary inadequate staff capacity, or an acute emergency situation;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(g) require, at a minimum, that all personal caregiving visitors follow safety protocols required for nursing home staff, including, but not limited to: (i) testing for communicable diseases;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) checking body temperature; (iii) health screenings; (iv) appropriate use of personal protection equipment; (v) social distancing (except as necessary for personal caregiving by the personal caregiving visitor for the resident); and (vi) any other requirement the department deems appropriate;",
+    "note": "second record for list item (g): '(g) require, at a minimum, that all personal caregiving visitors follow safety protocols ... including, but not limited to:' is one provision already stored as 2021-S614-09; sub-items (ii)-(vi) are its contents"
+   },
+   "2021-S614-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(h) set forth standards for frequency and duration of visits by personal caregiving visitors at nursing homes;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(i) set forth standards for limiting the total number of personal caregiving visitors allowed to visit a nursing home at any one time; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(j) make appropriate provisions for compassionate caregiving and compassionate caregiving visitors.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the department responsible for the licensure or certification for each type of adult care facility shall make regulations for such type under this section which shall:",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(a) require adult care facilities to allow personal caregiving visitors to visit residents subject to this section;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(b) set forth procedures for the designation of personal caregiving visitors by residents or resident's lawful representatives, which may include in appropriate circumstances requiring a physical or mental health professional to state that the personal caregiving will substantially benefit the resident's mental, physical, or social well-being;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(c) set forth procedures for changing a personal caregiving visitor designation;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(d) provide that a resident shall not be entitled to designate more than two personal caregiving visitors;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(f) set forth the circumstances under which visiting by personal caregiving visitors may be temporarily limited or suspended at an adult care facility, including, but not limited to, local infection rates, temporary inadequate staff capacity, or an acute emergency situation;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(g) require, at a minimum, that all personal caregiving visitors follow safety protocols required for adult care facility staff, including, but not limited to: (i) testing for communicable diseases;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) checking body temperature; (iii) health screenings; (iv) appropriate use of personal protection equipment; (v) social distancing (except as necessary for personal caregiving by the personal caregiving visitor for a resident); and (vi) any other requirement the office of temporary and disability assistance deems appropriate;",
+    "note": "same split for the adult care item (g), already stored as 2021-S614-26"
+   },
+   "2021-S614-31": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "3"
+    ],
+    "fields": {},
+    "quote": "(v) social distancing (except as necessary for personal caregiving by the personal caregiving visitor for a resident); and (vi) any other requirement the office of temporary and disability assistance deems appropriate;",
+    "note": "quote '(vi) any other requirement the office of temporary and disability assistance deems appropriate;' is a sub-item of the adult-care regulation duty (2021-S614-26/27); OTDA is not given a separate duty here"
+   },
+   "2021-S614-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(h) set forth standards for frequency and duration of visits by personal caregiving visitors at adult care facilities;",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(i) set forth standards for limiting the total number of personal caregiving visitors allowed to visit an adult care facility at any one time; and",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   },
+   "2021-S614-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(j) make appropriate provisions for compassionate caregiving and compassionate caregiving visitors.",
+    "note": "agency Unspecified on 18-34 defensible: law names 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility'"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-05-13",
+   "computed": "2021-05-13",
+   "verdict": "correct",
+   "note": "45th day after 2021-03-29"
+  }
+ },
+ "2023-A1261": {
+  "records": {
+   "2023-A1261-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Cortland, acting through its local legislative body, is hereby authorized and empowered to adopt and amend local laws imposing in such county a tax on each conveyance of real property or interest therein when the consideration exceeds five hundred dollars, at the rate of one dollar for each five hundred dollars or fractional part thereof.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such treasurer or recording officer shall endorse upon each deed or instrument effecting a conveyance a receipt for the amount of the tax so paid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The real estate transfer tax returns and supplemental forms required to be filed pursuant to this section shall be preserved for three years and thereafter until such treasurer or recording officer orders them to be destroyed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The recording officer shall not record an instrument effecting a conveyance unless the return required by this section has been filed and the tax imposed pursuant to this article shall have been paid as provided in this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The treasurer is authorized to designate the recording officer to act as its agent for purposes of collecting the tax authorized by this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The treasurer shall provide for the manner in which such person may be designated as its agent subject to such terms and conditions as it shall prescribe.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever the treasurer shall determine that any moneys received under the provisions of the local law enacted pursuant to this article were paid in error, it may cause such moneys to be refunded pursuant to such rules and regulations it may prescribe",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When making any findings or determinations the treasurer may rely upon any findings or determinations of the commissioner and any rules and regulations promulgated pursuant to article thirty-one of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be deposited in accordance with provisions of a local law adopted by the legislative body of the county of Cortland which local law shall designate proper officers to be responsible for deposit of revenue collected or received under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law shall also provide that any officer designated to collect, receive, or deposit such revenue shall maintain a system of accounts showing the revenue collected or received from the tax imposed pursuant to this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law shall also provide that all revenue derived from the imposition of such tax shall be deposited into the general fund of the county of Cortland and shall be used for purposes deemed appropriate by the legislative body of the county of Cortland.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The local law adopted by the legislative body of the county of Cortland shall provide for a method of apportionment for determining the amount of tax due whenever the real property or interest therein is situated within and without the county of Cortland.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The local law adopted by the legislative body of the county of Cortland may contain such other provisions as such legislative body deems necessary for the proper administration of the tax imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall be unlawful for the treasurer or any officer or employee of the county of Cortland or any person engaged or retained by such county on an independent contract basis to divulge or make known in any manner the particulars set forth or disclosed in any return",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in any of which events the court may require the production of, and may admit in evidence, so much of said returns or of the facts shown thereby, as are pertinent to the action or proceeding and no more.",
+    "note": "real court power in new matter: 'the court may require the production of, and may admit in evidence, so much of said returns'; not on blind list",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A1261-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "In any proceedings instituted pursuant to this article the rules and regulations of the commissioner shall be applied where applicable.",
+    "note": "'the rules and regulations of the commissioner shall be applied where applicable' is a rule of decision, no government actor holds a duty; agency 'Rules and Regulations of the Commissioner' is not a body"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-10-25",
+   "computed": "2023-10-25",
+   "verdict": "correct",
+   "note": "immediately; expires 2030-10-25 ('seven years after such date') matches"
+  }
+ },
+ "2021-S8845": {
+  "records": {
+   "2021-S8845-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Highland Falls, in the county of Orange, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Highland Falls"
+    }
+   },
+   "2021-S8845-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the village of Highland Falls by such means and in such manner as other taxes which are now collected and administered by such officer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Highland Falls"
+    }
+   },
+   "2021-S8845-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Highland Falls"
+    }
+   },
+   "2021-S8845-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Highland Falls"
+    }
+   },
+   "2021-S8845-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Highland Falls and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Highland Falls"
+    }
+   },
+   "2021-S8845-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the general fund of the village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Highland Falls"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-07-21",
+   "computed": "2022-07-21",
+   "verdict": "correct",
+   "note": "immediately; expires 2025-12-31 matches"
+  }
+ },
+ "2021-S8986": {
+  "records": {
+   "2021-S8986-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such deed or other document of conveyance shall provide that in the event of a breach of the conditions in this paragraph, title to the land transferred to the city of New Rochelle by section four of this act shall revert to the state of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2021-S8986-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Furthermore, the state of New York shall release the 20-foot-wide easement previously reserved in such letters patent.",
+    "note": "braced: '{{Furthermore, the state of New York shall release the 20-foot-wide easement previously reserved in such letters patent.}}'; State agencies / State of New York per Oct 16",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2021-S8986-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event that the fair market value of the parklands to be dedicated by the city of New Rochelle pursuant to section nine of this act are not equal to or greater than the fair market value of the parkland to be discontinued in section four of this act, the city of New Rochelle shall dedicate the difference",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of New Rochelle"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "The waterfront lands authorized by section three of this act to be discontinued {{and alienated}} as waterfront are described as follows: ... {{Parcel C:}}",
+    "kind": "power",
+    "agency": "Cities (City of New Rochelle)",
+    "dropped_by": null,
+    "note": "criterion 7: adds alienation and a new parcel to the city's existing discontinuance authority; extension record, extends_existing true"
+   }
+  ],
+  "effective_date": {
+   "stored": "2021-12-22",
+   "computed": "2021-12-22",
+   "verdict": "correct",
+   "note": "same as ch.799 of 2021 (S7184), effective 2021-12-22 per chapter_index; criterion 8 leaves it standing"
+  }
+ },
+ "2023-A10198": {
+  "records": {
+   "2023-A10198-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "proceedings concerning the uniform child custody jurisdiction and enforcement act, as set forth in article five-A of the domestic relations law; and proceedings concerning the change of the name of a child as set forth in section sixty of the civil rights law",
+    "note": "'The family court has such other jurisdiction as is provided by law, including ... proceedings concerning the change of the name of a child' grants jurisdiction (an authority), it requires nothing"
+   },
+   "2023-A10198-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The support magistrate shall be empowered to hear and determine all matters related to the proceeding including the making of an order of filiation pursuant to section five hundred forty-two of this act and an application to change the name of the child pursuant to section sixty of the civil rights law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Support Magistrate"
+    }
+   },
+   "2023-A10198-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An application for a name change made in family court shall only be granted where it is on consent of all parties.",
+    "note": "actor_raw is the passive subject ('An application ... shall only be granted') but agency Unified Court System is right",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-04-01",
+   "computed": "2025-04-01",
+   "verdict": "correct",
+   "note": "first of April next succeeding 2024-12-13"
+  }
+ },
+ "2021-S8591": {
+  "records": {
+   "2021-S8591-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The fund administrator shall provide qualified plaintiffs with an explanation of benefits form which shall include an identification of the service for which the claim was made, an explanation of any denial or reduction in reimbursement for the amount claimed",
+    "note": "agency DFS not verifiable from the packet (fund administrator not defined in the text)",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "provided that the amendments to subdivision 4 of section 2999-j of the public health law made by section two of this act shall take effect on June 30, 2017 [and shall expire and be deemed repealed December 31, 2022].",
+    "kind": "power",
+    "agency": "DOH/fund (holder from title: 'relating to payments from the New York state medical indemnity fund')",
+    "dropped_by": null,
+    "note": "deletion of an earlier chapter's sunset widens the payment authority (Oct 16: an earlier chapter's sunset sentence inside an amendment IS an extension record); extends_existing true"
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-01-27",
+   "computed": "2022-12-28 (act); sections 1-2: 2023-01-27",
+   "verdict": "wrong",
+   "note": "'This act shall take effect immediately, provided however that sections one and two of this act shall take effect on the thirtieth day': act date is signing 2022-12-28, section_dates empty; section 3 (sunset deletion) must be in force before 2022-12-31. Known proviso class"
+  }
+ },
+ "2021-S8647": {
+  "records": {
+   "2021-S8647-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Of the appointed members, three shall be appointed by the governor, three shall be appointed by the temporary president of the senate, three shall be appointed by the speaker of the assembly, three shall be appointed by the minority leader of the senate and three shall be appointed by the minority leader of the assembly.",
+    "note": "appointment duty per Nov 24 ruling: '[two] {{three}} shall be appointed by ...'; extends_existing true",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S8647-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Of the appointed members, three shall be appointed by the governor, three shall be appointed by the temporary president of the senate, three shall be appointed by the speaker of the assembly, three shall be appointed by the minority leader of the senate and three shall be appointed by the minority leader of the assembly.",
+    "note": "appointment duty per Nov 24 ruling: '[two] {{three}} shall be appointed by ...'; extends_existing true",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S8647-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Of the appointed members, three shall be appointed by the governor, three shall be appointed by the temporary president of the senate, three shall be appointed by the speaker of the assembly, three shall be appointed by the minority leader of the senate and three shall be appointed by the minority leader of the assembly.",
+    "note": "appointment duty per Nov 24 ruling: '[two] {{three}} shall be appointed by ...'; extends_existing true",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S8647-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Of the appointed members, three shall be appointed by the governor, three shall be appointed by the temporary president of the senate, three shall be appointed by the speaker of the assembly, three shall be appointed by the minority leader of the senate and three shall be appointed by the minority leader of the assembly.",
+    "note": "appointment duty per Nov 24 ruling: '[two] {{three}} shall be appointed by ...'; extends_existing true",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S8647-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Of the appointed members, three shall be appointed by the governor, three shall be appointed by the temporary president of the senate, three shall be appointed by the speaker of the assembly, three shall be appointed by the minority leader of the senate and three shall be appointed by the minority leader of the assembly.",
+    "note": "appointment duty per Nov 24 ruling: '[two] {{three}} shall be appointed by ...'; extends_existing true",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-07-21",
+   "computed": "2022-07-21",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S8922": {
+  "records": {
+   "2021-S8922-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall adopt rules and regulations implementing the provisions of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8922-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall be authorized to enforce the provisions of this article and to assess civil penalties in a manner consistent with sections two hundred thirteen, two hundred fifteen and two hundred eighteen of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8922-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The attorney general, either upon his or her own complaint or the complaint of any person acting for themselves or the general public, has the authority to prosecute actions, either civil or criminal, for violations of this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-02-19",
+   "computed": "2023-02-19",
+   "verdict": "correct",
+   "note": "60th day after 2022-12-21"
+  }
+ },
+ "2021-S9351": {
+  "records": {
+   "2021-S9351-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (city agencies)",
+     "agency_group": "New York City"
+    },
+    "quote": "agencies may make procurements of goods, services and construction for amounts not exceeding one million dollars from businesses certified as minority or women-owned business enterprises pursuant to section thirteen hundred four of the charter without a formal competitive process.",
+    "note": "amends 'section 311 of the New York city charter': 'agencies may make procurements ... certified ... pursuant to section thirteen hundred four of the charter' are NYC agencies, not State agencies"
+   },
+   "2021-S9351-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "submit an annual report to the governor and the state legislature of the total number and total dollar value of procurements of goods and services for amounts not exceeding the dollar amount threshold for making procurements without a formal competitive process as established by rule pursuant to paragraph one of this subdivision from:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-10-06",
+   "computed": "2022-10-06",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S878": {
+  "records": {
+   "2021-S878-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within one hundred eighty days after the effective date of this paragraph, the office shall work with the USDA to develop a plan seeking to maximize retailer participation in the USDA's SNAP online purchasing program in the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S878-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall periodically review the plan and revise the plan as necessary.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S878-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall continue to seek all necessary waivers from the USDA, to the extent necessary to implement the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "Subject to an online food purchasing program operated by the United States department of agriculture, food and nutrition service (USDA), the office shall promptly seek any necessary approvals from the USDA in order to maximize availability of online fresh food purchasing options throughout the state.",
+    "kind": "duty",
+    "agency": "OTDA",
+    "dropped_by": "condition_of_other_record",
+    "note": "a distinct duty (seek USDA approvals, deadline none: 'promptly'), not a condition of the plan duty 2021-S878-02"
+   }
+  ],
+  "effective_date": {
+   "stored": "2020-12-15",
+   "computed": "2020-12-15",
+   "verdict": "correct",
+   "note": "same as ch.342 of 2020 (S8247), effective 2020-12-15"
+  }
+ },
+ "2021-S888": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-06-13",
+   "computed": "2021-06-13",
+   "verdict": "correct",
+   "note": "same as ch.323 of 2020 (A5630/S3923-a), 180th day -> 2021-06-13"
+  }
+ },
+ "2019-A8222": {
+  "records": {
+   "2019-A8222-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village board of trustees of the incorporated village of Riverside, Steuben county, may, by resolution, provide that the village clerk/treasurer and code enforcement officer of the village of Riverside, Steuben county, need not be a resident of such village",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Riverside"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-09-21",
+   "computed": "2020-09-21",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-S3401": {
+  "records": {
+   "2011-S3401-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Retirement board is authorized to adopt such rules and regulations as may be necessary to implement this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Teachers' Retirement System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-09-23",
+   "computed": "2011-09-23",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}

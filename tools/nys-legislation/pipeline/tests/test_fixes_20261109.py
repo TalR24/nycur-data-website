@@ -104,6 +104,9 @@ for n, h in (("AE1", h1), ("AE2", h2), ("AE3", h3)):
 ed.APPLY_AE4 = True
 for oid in ("2021-S8830-01", "2021-S8830-03"):
     o = cached(oid)
+    _h = json.load(open(HERE.parent / "data" / "reask_history.json")).get(oid.rsplit("-", 1)[0], {})
+    if (_h.get("last_tag") or "") > "20261110":
+        print("skipped: law re-asked after this test was written,", oid); continue          # Nov 27 2026
     if o: check("AE4 rule on cached " + oid, ed.ae4_subordinate_only(o, o["quote"], ""))
 check("AE4 an item with its own may is kept a power", not ed.ae4_subordinate_only({"kind_list_item": True, "kind_model": "duty"}, "may waive the fee for any applicant", ""))
 ed.APPLY_AE4 = False

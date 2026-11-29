@@ -1,0 +1,2430 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261127",
+  "laws": 11,
+  "stored_records": 126,
+  "correct": 95,
+  "wrong_fields": 18,
+  "not_real": 13,
+  "missed": 28,
+  "precision_strict": "95/126 = 75.4% (Wilson 95% 67.2-82.1)",
+  "precision_real": "113/126 = 89.7% (Wilson 95% 83.1-93.9)",
+  "recall": "113/141 = 80.1% (Wilson 95% 72.8-85.9)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2011-A2411": {
+    "records": {
+     "2011-A2411-01": "correct",
+     "2011-A2411-02": "correct",
+     "2011-A2411-03": "correct",
+     "2011-A2411-04": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2009-A11101": {
+    "records": {
+     "2009-A11101-01": "correct",
+     "2009-A11101-02": "correct",
+     "2009-A11101-03": "correct",
+     "2009-A11101-04": "correct",
+     "2009-A11101-05": "correct",
+     "2009-A11101-06": "correct",
+     "2009-A11101-07": "correct"
+    },
+    "missed": 2,
+    "effective_date": "correct"
+   }
+  },
+  "method": "blind list saved to /Users/troded/.claude/jobs/c1df60cb/tmp/auditB/blind_20261127_B.txt before stored records were opened; class counts by python over data/duties/*.json, data/powers/*.json (all files) and data/dropped/*.json"
+ },
+ "_classes": [
+  {
+   "name": "Prohibition on a government actor dropped as exemption_or_applicability",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2021-S6081-42",
+    "2021-S6081-43",
+    "2021-S8715-07"
+   ],
+   "rule": "dropped rule=='exemption_or_applicability' and quote ~ r'\\b(commissioner|department|office|board|director|secretary|comptroller)\\b[^.]{0,40}\\bshall not\\b'",
+   "db_matches": 8,
+   "db_examples": [
+    "2023-A6063-11",
+    "2023-A6063-22",
+    "2023-A9771-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Parallel appropriation-item provisions collapsed by duplicate_provision (known class: parallel provisions collapsed)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2021-S6081-15",
+    "2021-S6081-19",
+    "2021-S6081-29"
+   ],
+   "rule": "dropped rule=='duplicate_provision' and quote ~ r'appropriat|moneys from this|the office may|director of the budget'",
+   "db_matches": 56,
+   "db_examples": [
+    "2019-S3204-16",
+    "2019-S4060-02",
+    "2019-S6616-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "County clerk / city register not resolved to the locality group",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S7780-04",
+    "2021-S7780-05",
+    "2021-S7780-06"
+   ],
+   "rule": "agency in ('County Clerk','County Clerks') or (agency=='Unspecified' and actor_raw ~ r'(?i)registr|county clerk')",
+   "db_matches": 30,
+   "db_examples": [
+    "2019-S3419-02",
+    "2019-S3419-04",
+    "2019-S3419-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Adult-care licensing commissioner left Unspecified (resolves to DOH)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S614-18",
+    "2021-S614-24",
+    "2021-S614-34"
+   ],
+   "rule": "agency=='Unspecified' and actor_raw ~ r'(?i)department responsible for the licensure'",
+   "db_matches": 13,
+   "db_examples": [
+    "2021-A6966-05",
+    "2021-A6966-07",
+    "2021-S614-18"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Regulation list item split into fragment records",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2021-S614-10",
+    "2021-S614-27"
+   ],
+   "rule": "quote ~ r'^\\((ii|iii|iv|v|vi)\\)' and another record of the same matter_id has quote ~ r'\\(i\\) ' ",
+   "db_matches": 45,
+   "db_examples": [
+    "2019-S1250-02",
+    "2019-S1250-03",
+    "2019-S1250-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "One-time setup duty stored with deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-S8633-01",
+    "2023-A119-02",
+    "2021-S7780-12"
+   ],
+   "rule": "deadline.kind=='none' and recurrence=='one-time' and (deliverable_type=='rulemaking' or quote ~ r'shall (establish|create|develop)')",
+   "db_matches": 199,
+   "db_examples": [
+    "2015-A10551-06",
+    "2015-A10689-06",
+    "2015-A10707-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Appropriation reimbursement rate stored as a record ('funds appropriated herein shall reimburse N percent')",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S6081-06",
+    "2021-S6081-11",
+    "2021-S6081-27"
+   ],
+   "rule": "actor_raw ~ r'(?i)^(funds|moneys|amounts) (appropriated|from this)' and quote ~ r'reimburse'",
+   "db_matches": 4,
+   "db_examples": [
+    "2021-S6081-06",
+    "2021-S6081-07",
+    "2021-S6081-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Quote under 10 words",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2021-S8715-03"
+   ],
+   "rule": "len(quote.split())<10",
+   "db_matches": 79,
+   "db_examples": [
+    "2023-A2609-04",
+    "2023-A8550-01",
+    "2023-S1348-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Non-actor stored as actor (rules, the act, the violator)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-A1261-16",
+    "2023-A4023-03"
+   ],
+   "rule": "actor_raw ~ r'(?i)^(the )?rules and regulations|^any person|enforcing body not named'",
+   "db_matches": 6,
+   "db_examples": [
+    "2023-A1029-33",
+    "2023-A1261-16",
+    "2023-A4023-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Reprinted text stored where only a word swap is braced",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2021-S7780-08",
+    "2021-S7780-13"
+   ],
+   "rule": "needs judgment: compare quote against braced spans in the packet",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Appropriation spending/transfer/interchange powers not extracted",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S8715",
+    "2021-S6081"
+   ],
+   "rule": "needs judgment: 'may be used for'/'may be transferred'/'interchange' sentences in appropriation acts with no stored record",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2021-S614": {
+  "records": {
+   "2021-S614-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall make regulations under this section which shall:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(a) require nursing homes to allow personal caregiving visitors to visit residents subject to this section;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(b) set forth procedures for the designation of personal caregiving visitors by residents or resident's lawful representatives, which may include in appropriate circumstances requiring a physical or mental health professional to state that the personal caregiving will substantially benefit the resident's mental, physical, or social well-being;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(c) set forth procedures for changing a personal caregiving visitor designation;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(d) provide that a resident shall not be entitled to designate more than two personal caregiving visitors;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(f) set forth the circumstances under which visiting by personal caregiving visitors may be temporarily limited or suspended at a nursing home, including, but not limited to, local infection rates, temporary inadequate staff capacity, or an acute emergency situation;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(g) require, at a minimum, that all personal caregiving visitors follow safety protocols required for nursing home staff, including, but not limited to: (i) testing for communicable diseases;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) checking body temperature; (iii) health screenings; (iv) appropriate use of personal protection equipment; (v) social distancing (except as necessary for personal caregiving by the personal caregiving visitor for the resident); and (vi) any other requirement the department deems appropriate;",
+    "note": "Fragment of list item (g) already stored in 2021-S614-09 ('(g) require, at a minimum, ... (i) testing'); items (ii)-(vi) are the same provision"
+   },
+   "2021-S614-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(h) set forth standards for frequency and duration of visits by personal caregiving visitors at nursing homes;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(i) set forth standards for limiting the total number of personal caregiving visitors allowed to visit a nursing home at any one time; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(j) make appropriate provisions for compassionate caregiving and compassionate caregiving visitors.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S614-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "The commissioner of the department responsible for the licensure or certification for each type of adult care facility shall make regulations for such type under this section which shall:",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-19": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(a) require adult care facilities to allow personal caregiving visitors to visit residents subject to this section;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-20": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(b) set forth procedures for the designation of personal caregiving visitors by residents or resident's lawful representatives, which may include in appropriate circumstances requiring a physical or mental health professional to state that the personal caregiving will substantially benefit the resident's mental, physical, or social well-being;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(c) set forth procedures for changing a personal caregiving visitor designation;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-22": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(d) provide that a resident shall not be entitled to designate more than two personal caregiving visitors;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-24": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(f) set forth the circumstances under which visiting by personal caregiving visitors may be temporarily limited or suspended at an adult care facility, including, but not limited to, local infection rates, temporary inadequate staff capacity, or an acute emergency situation;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-26": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(g) require, at a minimum, that all personal caregiving visitors follow safety protocols required for adult care facility staff, including, but not limited to: (i) testing for communicable diseases;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) checking body temperature; (iii) health screenings; (iv) appropriate use of personal protection equipment; (v) social distancing (except as necessary for personal caregiving by the personal caregiving visitor for a resident); and (vi) any other requirement the office of temporary and disability assistance deems appropriate;",
+    "note": "Fragment of adult-care item (g) already stored in 2021-S614-26"
+   },
+   "2021-S614-31": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "(v) social distancing (except as necessary for personal caregiving by the personal caregiving visitor for a resident); and (vi) any other requirement the office of temporary and disability assistance deems appropriate;",
+    "note": "'(vi) any other requirement the office of temporary and disability assistance deems appropriate' is content of the licensing commissioner's regulations (S614-26), not a separate OTDA duty"
+   },
+   "2021-S614-32": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(h) set forth standards for frequency and duration of visits by personal caregiving visitors at adult care facilities;",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-33": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(i) set forth standards for limiting the total number of personal caregiving visitors allowed to visit an adult care facility at any one time; and",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   },
+   "2021-S614-34": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOH"
+    },
+    "quote": "(j) make appropriate provisions for compassionate caregiving and compassionate caregiving visitors.",
+    "note": "Adult care facilities (SSL 2(21)) are licensed by the Department of Health; 'the commissioner of the department responsible for the licensure or certification for each type of adult care facility' resolves to DOH, not Unspecified"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-05-13",
+   "computed": "2021-05-13",
+   "verdict": "correct",
+   "note": "nth_day_after_law"
+  }
+ },
+ "2023-A1261": {
+  "records": {
+   "2023-A1261-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Cortland, acting through its local legislative body, is hereby authorized and empowered to adopt and amend local laws imposing in such county a tax on each conveyance of real property or interest therein when the consideration exceeds five hundred dollars, at the rate of one dollar for each five hundred dollars or fractional part thereof.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such treasurer or recording officer shall endorse upon each deed or instrument effecting a conveyance a receipt for the amount of the tax so paid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The real estate transfer tax returns and supplemental forms required to be filed pursuant to this section shall be preserved for three years and thereafter until such treasurer or recording officer orders them to be destroyed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The recording officer shall not record an instrument effecting a conveyance unless the return required by this section has been filed and the tax imposed pursuant to this article shall have been paid as provided in this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The treasurer is authorized to designate the recording officer to act as its agent for purposes of collecting the tax authorized by this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The treasurer shall provide for the manner in which such person may be designated as its agent subject to such terms and conditions as it shall prescribe.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever the treasurer shall determine that any moneys received under the provisions of the local law enacted pursuant to this article were paid in error, it may cause such moneys to be refunded pursuant to such rules and regulations it may prescribe",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When making any findings or determinations the treasurer may rely upon any findings or determinations of the commissioner and any rules and regulations promulgated pursuant to article thirty-one of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be deposited in accordance with provisions of a local law adopted by the legislative body of the county of Cortland which local law shall designate proper officers to be responsible for deposit of revenue collected or received under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law shall also provide that any officer designated to collect, receive, or deposit such revenue shall maintain a system of accounts showing the revenue collected or received from the tax imposed pursuant to this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law shall also provide that all revenue derived from the imposition of such tax shall be deposited into the general fund of the county of Cortland and shall be used for purposes deemed appropriate by the legislative body of the county of Cortland.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The local law adopted by the legislative body of the county of Cortland shall provide for a method of apportionment for determining the amount of tax due whenever the real property or interest therein is situated within and without the county of Cortland.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The local law adopted by the legislative body of the county of Cortland may contain such other provisions as such legislative body deems necessary for the proper administration of the tax imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall be unlawful for the treasurer or any officer or employee of the county of Cortland or any person engaged or retained by such county on an independent contract basis to divulge or make known in any manner the particulars set forth or disclosed in any return",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Cortland"
+    }
+   },
+   "2023-A1261-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in any of which events the court may require the production of, and may admit in evidence, so much of said returns or of the facts shown thereby, as are pertinent to the action or proceeding and no more.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A1261-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "In any proceedings instituted pursuant to this article the rules and regulations of the commissioner shall be applied where applicable.",
+    "note": "'the rules and regulations of the commissioner shall be applied where applicable' is a rule of decision; no government actor holds a duty (actor 'Rules and Regulations of the Commissioner')"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-10-25",
+   "computed": "2023-10-25",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S7780": {
+  "records": {
+   "2021-S7780-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The secretary of state may promulgate regulations establishing minimum standards that relate to reasonable security measures to prevent unauthorized access to communication technology and to the methods used to verify the identity of the principal",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7780-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Pursuant to section one hundred thirty of this article, the secretary of state may suspend or remove from office any notary public that violates this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7780-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notary public must maintain a journal of each remote notarization performed pursuant to this section, which upon demand, shall be subject to inspection by the secretary of state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7780-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties"
+    },
+    "quote": "A county clerk may certify pursuant to section one hundred thirty-three of this article the autograph signature of a notary public on any record that has been remotely notarized in compliance with this section.",
+    "note": "'A county clerk' is a county officer: agency group Counties, not 'County Clerk'"
+   },
+   "2021-S7780-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties"
+    },
+    "quote": "A county clerk, city registrar, or other recording officer where applicable shall accept for recording a tangible copy of an electronic record and that is otherwise eligible to be recorded under the laws of this state if the record has been certified by a notary public or other individual authorized to perform a notarial act.",
+    "note": "'A county clerk' is a county officer: agency group Counties, not 'County Clerk'"
+   },
+   "2021-S7780-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Department of Finance (Office of the City Register)"
+    },
+    "quote": "A county clerk, city registrar, or other recording officer where applicable shall accept for recording a tangible copy of an electronic record and that is otherwise eligible to be recorded under the laws of this state if the record has been certified by a notary public or other individual authorized to perform a notarial act.",
+    "note": "'city registrar' is the New York City register; resolves through the Council crosswalk, not Unspecified"
+   },
+   "2021-S7780-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "an electronic notarial act conducted utilizing communication technology shall meet the standards which have been approved through regulation by the secretary of state as acceptable. Such regulations shall include, but not be limited to:",
+    "note": "Only braced matter is the word swap '[notarization] {{notarial act}}'; 'shall meet the standards which have been approved through regulation by the secretary of state' is reprinted law"
+   },
+   "2021-S7780-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "that the communication technology shall permit the notary public to communicate with the principal live, in real time;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S7780-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "that the communication technology shall permit the notary to communicate with and identify the remotely located individual at the time of the notarial act; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S7780-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a standard that requires two or more different processes for authenticating the identity of a remotely located individual utilizing technology to detect and deter fraud, but which may allow a notary public's personal knowledge of a document signer to satisfy such requirement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7780-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "a notary public shall register the capability to notarize electronically with the secretary of state on a form prescribed by the secretary of state and upon payment of a fee which shall be set by regulation",
+    "note": "'upon payment of a fee which shall be set by regulation' is a one-time setup duty (set the fee) with no stated deadline"
+   },
+   "2021-S7780-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "Such regulations shall include, but not be limited to, the requirements that such electronic signature be: (i) unique to the notary public; (ii) capable of independent verification; (iii) retained under the notary public's sole control; (iv) attached to the electronic record; and (v) linked to the data",
+    "note": "Executive Law 137-a(4)(b) 'Such regulations shall include ... (i) unique to the notary public' carries no braces in this law: reprinted unchanged text"
+   },
+   "2021-S7780-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "For electronic notarial services, established in section one hundred thirty-five-c of this chapter, a fee set through regulation by the secretary of state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-02-24",
+   "computed": "2022-02-24",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S8633": {
+  "records": {
+   "2021-S8633-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "The commissioner shall establish a program whereby a nightlife establishment may apply to receive an opioid antagonist, free of charge, to be administered to patrons, staff or individuals on premises of such establishment.",
+    "note": "'The commissioner shall establish a program' is a one-time setup duty with no stated deadline"
+   },
+   "2021-S8633-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall publish on its website a list of each participating establishment.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner shall approve an application submitted pursuant to subdivision three of this section if the application satisfies all of the requirements of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If an application does not satisfy the requirements of this section, the commissioner shall notify the applicant in writing the deficiencies in the application without prejudice to reapply.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall not charge a fee to a participating establishment for receipt of an opioid antagonist or participation in the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall promulgate rules and regulations that shall govern the use of opioid antagonists by participating establishments.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner may suspend such establishment's participation in the program, upon due notice and opportunity to be heard.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may immediately suspend a participating establishment's participation in the program without a prior hearing where the commissioner determines that such establishment's continued participation poses a serious danger to public health, safety or welfare",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that after such suspension an opportunity for hearing shall be provided on an expedited basis.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where a participating establishment has had its participation in the program suspended two times or more, and the participating establishment subsequently violates any applicable law, rule or regulation or the requirements of this section, the commissioner may suspend its participation in the program indefinitely.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall offer to staff of participating establishments resources and training on overdose prevention and administration of an opioid antagonist.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8633-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than March first, two thousand twenty-three, and annually thereafter, the department shall submit a report to the governor, the temporary president of the senate, the minority leader of the senate, the speaker of the assembly, and the minority leader of the assembly on the administration of opioid antagonists pursuant to the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-04-22",
+   "computed": "2023-04-22",
+   "verdict": "correct",
+   "note": "nth_day_after_law"
+  }
+ },
+ "2021-S9464": {
+  "records": {
+   "2021-S9464-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expand access to child care subsidies for working families who live or are employed in Manhattan, the Bronx, Brooklyn, Staten Island and Queens with income up to 300 percent of the federal poverty level",
+    "note": "Appropriation pilots: class widened [275] {{300}} percent FPL, one record per pilot (6 pilots = 6 records); kind duty vs power is judgment",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9464-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expand access to child care subsidies for working families who live or are employed in Onondaga County with income up to 300 percent of the federal poverty level",
+    "note": "Appropriation pilots: class widened [275] {{300}} percent FPL, one record per pilot (6 pilots = 6 records); kind duty vs power is judgment",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9464-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expand access to child care subsidies for working families who live or are employed in Erie County with income up to 300 percent of the federal poverty level",
+    "note": "Appropriation pilots: class widened [275] {{300}} percent FPL, one record per pilot (6 pilots = 6 records); kind duty vs power is judgment",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9464-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expand access to child care subsidies for working families who live or are employed in Nassau County with income up to 300 percent of the federal poverty level",
+    "note": "Appropriation pilots: class widened [275] {{300}} percent FPL, one record per pilot (6 pilots = 6 records); kind duty vs power is judgment",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9464-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expand access to child care subsidies for working families who live or are employed in Suffolk County with income up to 300 percent of the federal poverty level",
+    "note": "Appropriation pilots: class widened [275] {{300}} percent FPL, one record per pilot (6 pilots = 6 records); kind duty vs power is judgment",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9464-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expand access to child care subsidies for working families living or employed in the Liberty Zone, the boroughs of Brooklyn, Queens, and Bronx, and in the county of Monroe, with income up to 300 percent of the federal poverty level",
+    "note": "Appropriation pilots: class widened [275] {{300}} percent FPL, one record per pilot (6 pilots = 6 records); kind duty vs power is judgment",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-06-30",
+   "computed": "2022-06-30",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S6081": {
+  "records": {
+   "2021-S6081-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "be transferred by the comptroller as expenditures and disbursements to such appropriations for all state departments and agencies, the legislature and the judiciary, as applicable, in amounts equal to the amounts charged against the appropriations in this act for each such department and agency, the legislature and the judiciary.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for non- personal service liabilities incurred by the judiciary from April 1 through April 8, 2021",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for aid to localities liabilities incurred by the judiciary from April 1 through April 8, 2021",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for employ- ee fringe benefit liabilities incurred by the judiciary from April 1 through April 8, 2021",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding any other provision of law, monies received by the office of indigent legal services pursuant to this suballocation may be distributed to New York city only to the extent necessary to enable compliance with section 127.7 of the rules of the chief administrator of the court (22 NYCRR \u00a7 127.7)",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ILS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "funds appropriated here- in shall reimburse 29 percent of safety net assistance expenditures, including the cost of providing shelter supplements for safety net assistance households at local option, including eligible households containing a household member who has been",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Funds appro- priated herein shall also reimburse 29 percent of safety net assistance expendi- tures, in social services districts with a population over five million, for emergen- cy shelter, transportation, or nutrition payments which the district determines are",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Funds appropriated herein shall reimburse 29 percent of safety net assistance expendi- tures, in social services districts with a population of five million or fewer, for emergency shelter payments promulgated by the office of temporary and disability assistance which the",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district shall make such emergency shelter payments in excess of those promulgated by the office of tempo- rary and disability assistance but not exceeding an amount reasonably approximate to 100 percent of fair market rent,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "funds appropriated herein shall be used to reim- burse 29 percent of the additional rental costs determined based on limiting such person's earned and/or unearned income contribution to 30 percent. For persons living with medically diagnosed HIV infection as defined",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "funds appropriated herein may be used to reim- burse up to 100 percent of the additional rental costs determined based on limiting such person's earned and/or unearned income contribution to 30 percent. Such payments of additional rental costs shall only",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district shall make such payments of additional rental costs, for cases reimbursed under the safety net assistance and family assistance program, and the savings shall be used to reimburse 100 percent of the cost of the additional",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Amounts appropriated herein may be used to enter into contracts with persons or enti- ties authorized pursuant to subdivision (i) of section 17 of the social services law consistent with federal law and requirements",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office may reduce reimbursement otherwise payable to social services districts to recover the federal share of costs incurred by the office for expenditures related to subdivision (i) of section 17 of the social services law. Such funds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "with the approval of the director of the budget, who shall file such approval with the department of audit and control and copies thereof with the chair- man of the senate finance committee and the chairman of the assembly ways and means committee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Social services districts shall be required to report to the office of temporary and disability assistance on an annual basis, information, as determined and requested by the office, related to services and expenditures for which reimbursement is sought for providing temporary housing assistance to homeless",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office of temporary and disability assistance may withhold or deny reimbursement, in whole or in part, to any social services district that fails to develop or submit a homeless services plan subject to the approval of the",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-26": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Funds appropriated herein shall also reim- burse for family assistance expenditures for emergency shelter, transportation, or nutrition payments which the district determines are necessary to establish or maintain independent living arrangements among persons living with medically diag- nosed",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "funds appropriated herein shall not be used to reimburse the additional rental costs determined based on limiting such person's earned and/or unearned income contribution to 30 percent.",
+    "note": "'funds appropriated herein shall [also] reimburse 29 percent'/'may be used to reimburse up to 100 percent'/'shall not be used to reimburse': subject is the appropriation, a reimbursement rate (appropriation amount / aid entitlement to districts), no government actor named as acting"
+   },
+   "2021-S6081-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "advances and reimbursement made pursuant to subdivision (d) of section 41.15 and section 41.18 of the mental hygiene law shall be allocated pursuant to a plan and in a manner prescribed by the agency head and approved by the director of the budg- et",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner, pursuant to such contract and in the manner provided therein, may pay all or a portion of the expenses incurred by such voluntary agen- cies arising out of loans which are funded from the proceeds of bonds and notes issued by the dormitory authority of the state of",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for state aid of up to 100 percent of the net deficit costs of day training programs and family support services. Notwithstanding the",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropri- ation may be used for payments to purchase general services including but not limited to respite providers, up to a maximum of 7 days, at rates to be established by the commissioner and approved by the director of the budget in",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for expenses of family care homes including payments to operators of certi- fied family care homes for damages caused by clients to personal and real property",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for appropriate day program services and residential services includ- ing, but not limited to, direct housing subsidies to individuals, start-up expenses for family care providers, envi- ronmental modifications, adaptive technol- ogies, appraisals, property",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for payment up to $250 per year per client, at such times and in such manner as determined by the commissioner on the basis of financial need for the personal needs of each client residing in voluntar- y-operated",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-41": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for the operation of clinics licensed pursuant to article 16 of the mental hygiene law including, but not limited to, supportive and habilitative",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall, subject to the approval of the director of the budget, alter existing advance payment schedules for voluntary-operated community resi- dences established pursuant to section 41.36 of the mental hygiene law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-45": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director of the budget is authorized to make suballocations from this appropriation to the department of health medical assistance program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-46": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "expenditures may be made from this appropriation for residential facilities which are pending recertification as intermediate care facilities for people with developmental disabilities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of the office for people with developmental disabilities may make the funds appropri- ated herein available as state aid, a loan or a grant, pursuant to terms and condi- tions established by the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office for people with devel- opmental disabilities shall have a lien on the real property developed with such state aid, loans or grants, which shall be in the amount of the loan or grant, for a maximum term of",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "up to $800,000 of this appropriation may be transferred to the New York State Education Departments' Adult Career and Continuing Education Services - Vocational Rehabilitation (ACCES-VR) program to support the Long- Term Sheltered Employment program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S6081-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Up to $15,000 of this appropriation may be transferred to state operations for admin- istrative costs associated with this program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Division of Veterans' Services",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "m1",
+    "quote": "the commissioner shall not apply any cost of living adjustment for the purpose of establishing rates of payments, contracts or any other form of reimbursement",
+    "kind": "duty",
+    "agency": "OPWDD",
+    "dropped_by": "exemption_or_applicability",
+    "note": "Prohibition on the commissioner is a duty (instructions: a prohibition on the government actor is a duty); dropped 2021-S6081-42"
+   },
+   {
+    "blind": "m2",
+    "quote": "the commissioner shall not apply any cost of living adjustment for the purpose of establishing rates of payments, contracts or any other form of reimbursement",
+    "kind": "duty",
+    "agency": "OPWDD",
+    "dropped_by": "exemption_or_applicability",
+    "note": "Second OPWDD program section; dropped 2021-S6081-43"
+   },
+   {
+    "blind": "m3",
+    "quote": "Amounts appropriated herein may be used to enter into contracts with persons or entities authorized pursuant to subdivision (i) of section 17 of the social services law",
+    "kind": "power",
+    "agency": "OTDA",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-15 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m4",
+    "quote": "the office may reduce reimbursement otherwise payable to social services districts to recover 29 percent of costs incurred by the office",
+    "kind": "power",
+    "agency": "OTDA",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-16 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m5",
+    "quote": "with the approval of the director of the budget, who shall file such approval with the department of audit and control",
+    "kind": "duty",
+    "agency": "DOB",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-19 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m6",
+    "quote": "with the approval of the director of the budget, who shall file such approval with the department of audit and control",
+    "kind": "duty",
+    "agency": "DOB",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-20 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m7",
+    "quote": "with the approval of the director of the budget who shall file such approval with the department of audit and control",
+    "kind": "duty",
+    "agency": "DOB",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-21 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m8",
+    "quote": "Social services districts shall be required to report to the office of temporary and disability assistance on an annual basis",
+    "kind": "duty",
+    "agency": "Social services districts",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-23 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m9",
+    "quote": "the office of temporary and disability assistance may withhold or deny reimbursement, in whole or in part, to any social services district",
+    "kind": "power",
+    "agency": "OTDA",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-25 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m10",
+    "quote": "advances and reimbursement made pursuant to subdivision (d) of section 41.15 and section 41.18 of the mental hygiene law shall be allocated pursuant to a plan",
+    "kind": "duty",
+    "agency": "OPWDD",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-29 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m11",
+    "quote": "the commissioner, pursuant to such contract and in the manner provided therein, may pay all or a portion of the expenses incurred by such voluntary agencies",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-31 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m12",
+    "quote": "moneys from this appropriation may be used for state aid of up to 100 percent of the net deficit costs of day training programs",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-33 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m13",
+    "quote": "moneys from this appropriation may be used for payments to purchase general services including but not limited to respite providers",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-35 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m14",
+    "quote": "moneys from this appropriation may be used for expenses of family care homes including payments to operators of certified family care homes",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-37 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m15",
+    "quote": "moneys from this appropriation may be used for appropriate day program services and residential services",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in a separate appropriation item collapsed; dropped 2021-S6081-39 (rule: parallel provisions for different funds are separate records)"
+   },
+   {
+    "blind": "m16",
+    "quote": "the amount herein appropriated may be increased or decreased by interchange with any other appropriation within the office of temporary and disability assistance general fund - local assistance account with the approval of the director of the budget",
+    "kind": "power",
+    "agency": "OTDA",
+    "dropped_by": null,
+    "note": "Interchange power, no stored record (first OTDA general fund item)"
+   },
+   {
+    "blind": "m17",
+    "quote": "the amount herein appropriated may be increased or decreased by interchange with any other appropriation within the office of temporary and disability assistance general fund - local assistance account with the approval of the director of the budget",
+    "kind": "power",
+    "agency": "OTDA",
+    "dropped_by": null,
+    "note": "Interchange power, second general fund item"
+   },
+   {
+    "blind": "m18",
+    "quote": "the amount herein appropriated may be increased or decreased by interchange with any other appropriation within the office of temporary and disability assistance federal fund - local assistance account",
+    "kind": "power",
+    "agency": "OTDA",
+    "dropped_by": null,
+    "note": "Interchange power, federal fund item"
+   },
+   {
+    "blind": "m19",
+    "quote": "the money hereby appropriated may be increased or decreased by interchange, with any appropriation of",
+    "kind": "power",
+    "agency": "Justice Center",
+    "dropped_by": null,
+    "note": "Justice Center interchange power (s11)"
+   },
+   {
+    "blind": "m20",
+    "quote": "the money hereby appropriated may be transferred to state operations and/or any appropriation of the office for people with developmental disabilities with the approval of the director of the budget",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "OPWDD transfer power, first program; not stored in S6081"
+   },
+   {
+    "blind": "m21",
+    "quote": "the money hereby appropriated may be transferred to state operations and/or any appropriation of the office for people with developmental disabilities with the approval of the director of the budget",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "second program"
+   },
+   {
+    "blind": "m22",
+    "quote": "direct support staff in programs certified or approved by the office for people with developmental disabilities ... are authorized to provide such tasks as the office for people with developmental disabilities may specify",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "OPWDD power to specify tasks (judgment)"
+   },
+   {
+    "blind": "m23",
+    "quote": "direct support staff in programs certified or approved by the office for people with developmental disabilities ... are authorized to provide such tasks as the office for people with developmental disabilities may specify",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "second program (judgment)"
+   }
+  ],
+  "effective_date": {
+   "stored": "2021-04-06",
+   "computed": "2021-04-06",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-A4023": {
+  "records": {
+   "2023-A4023-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The secretary of state shall make available on the department of state's website, a model sign that such establishments may use to comply with the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A4023-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an appropriate contact number as determined by the secretary of state to report incidences of suspected skimming",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A4023-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "unspecified (enforcing body not named)"
+    },
+    "quote": "shall be issued a warning and provided with information on compliance with this section. For each additional violation for failure to comply, such person or entity shall be assessed a civil penalty not to exceed two hundred fifty dollars per point of sale",
+    "note": "actor_raw names the violator ('Any person, firm ... who fails to comply'); 'shall be issued a warning ... assessed a civil penalty' is passive, the enforcing body is unnamed"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-03-20",
+   "computed": "2024-03-20",
+   "verdict": "correct",
+   "note": "nth_day_after_law"
+  }
+ },
+ "2021-S8715": {
+  "records": {
+   "2021-S8715-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All expenditures and disbursements made against the appropriations in this act shall, upon final action by the legislature on appropriation bills submitted by the governor pursuant to article VII of the state constitution for the support of government for the state fiscal year beginning April 1, 2022, be transferred by the comptroller",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner, pursuant to such contract and in the manner provided therein, may pay all or a portion of the expenses incurred by such voluntary",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "the commissioner of the office for people with developmental disabilities may make the funds appropriated herein available as state aid, a loan or a grant"
+    },
+    "quote": "the commissioner of the office for people with developmental disabilities may make the funds",
+    "note": "Stored quote is 9 words, under the 10-word minimum"
+   },
+   "2021-S8715-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall have a lien on the real property developed with such state aid, loans or grants, which shall be in the amount of the loan or grant, for a maximum term of 30 years",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the money hereby appropriated may be transferred to state operations and/or any appropriation of the office for people with developmental disabilities with the approval of the director of the budget",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for state aid of up to 100 percent of the net deficit costs of day training programs and family support services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "advances and reimbursement made pursuant to subdivision (d) of section 41.15 and section 41.18 of the mental hygiene law shall be allocated pursuant to a plan and in a manner prescribed by the agency head",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "up to $800,000 of this appropriation may be transferred to the New York State Education Departments' Adult Career and Continuing Education Services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "m1",
+    "quote": "the commissioner shall not apply any other cost of living adjustment for the purpose of establishing rates of payments, contracts or any other form of reimbursement",
+    "kind": "duty",
+    "agency": "OPWDD",
+    "dropped_by": "exemption_or_applicability",
+    "note": "Prohibition on the commissioner is a duty; dropped 2021-S8715-07"
+   },
+   {
+    "blind": "m2",
+    "quote": "moneys from this appropriation may be used for payments to purchase general services including but not limited to respite providers, up to a maximum of 5 days, at rates to be established by the commissioner",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": "designation_no_actor",
+    "note": "Spending authority of OPWDD; dropped 2021-S8715-08"
+   },
+   {
+    "blind": "m3",
+    "quote": "moneys from this appropriation may be used for expenses of family care homes including payments to operators of certified family care homes for damages caused by clients",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "Not stored"
+   },
+   {
+    "blind": "m4",
+    "quote": "moneys from this appropriation may be used for appropriate day program services and residential services including, but not limited to, direct housing subsidies to individuals",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "Not stored"
+   },
+   {
+    "blind": "m5",
+    "quote": "are authorized to provide such tasks as the office for people with developmental disabilities may specify when performed under the supervision, training and periodic inspection of a registered professional nurse",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "OPWDD power to specify tasks (judgment)"
+   }
+  ],
+  "effective_date": {
+   "stored": "2022-04-04",
+   "computed": "2022-04-04",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S6313": {
+  "records": {
+   "2021-S6313-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Niagara acting through its legislative body is hereby authorized to discontinue and convey the use of a portion of county parkland more particularly described in section two of this act, and to convey its interest in the real property to the town of Lockport",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Niagara"
+    }
+   },
+   "2021-S6313-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such town of Lockport shall continue to provide access to such parkland and/or recreational facilities to all residents of the county of Niagara and the town shall not enact any fees or charges which are higher for county residents who are not town residents",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lockport"
+    }
+   },
+   "2021-S6313-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any revenues received from the county from the transfer shall be used for capital improvements of existing park or recreational and/or the acquisition of additional park or recreational facilities.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Niagara"
+    }
+   },
+   "2021-S6313-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The land to be transferred pursuant to this act and all structures and facilities situated on such land shall be maintained, owned and operated for park purposes by the town of Lockport.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lockport"
+    }
+   },
+   "2021-S6313-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The use of such parkland and facilities shall be available to the general public, including all residents of Niagara county and the town of Lockport.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lockport"
+    }
+   },
+   "2021-S6313-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where the availability of such facilities is limited, use of such facilities shall be determined by an equitable method.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lockport"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-07-21",
+   "computed": "2022-07-21",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-A119": {
+  "records": {
+   "2023-A119-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The governor is hereby authorized to present in the name of the legislature of the state of New York, a medal, to be known as the \"New York State Iraq War Commemorative Medal\", bearing a suitable inscription, to any person:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A119-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "The adjutant general, in consultation with the commissioner of the department of veterans' services, shall make such rules and regulations as may be deemed necessary for the proper presentation and distribution of such medals.",
+    "note": "'The adjutant general ... shall make such rules and regulations' is a one-time setup rulemaking duty with no stated deadline"
+   },
+   "2023-A119-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event of the death of any eligible person prior to the receipt of such commemorative medal, such commemorative medal shall be presented to the designated representative of the deceased.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-04-01",
+   "computed": "2024-04-01",
+   "verdict": "correct",
+   "note": "first_of_month_next_succeeding"
+  }
+ },
+ "2023-A4009": {
+  "records": {
+   "2023-A4009-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon discharge or release from the custody of a local correctional facility, the chief administrative officer of such facility shall, in consultation with the county board of elections, distribute to every person eighteen years of age or older a written notice on the voting rights of such person in the state of New York",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A4009-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if an individual declines to accept a voter registration form, the chief administrative officer shall maintain a written record of such declination",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-03-18",
+   "computed": "2024-03-18",
+   "verdict": "correct",
+   "note": "nth_day_after_law"
+  }
+ },
+ "2011-A2411": {
+  "records": {
+   "2011-A2411-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each county, city, town or village may adopt a local law to provide a bulletin board to be conspicuously displayed in such county, city, town or village building holding its local legislative body or municipal offices.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A2411-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each county, city, town or village may adopt a local law to provide a bulletin board to be conspicuously displayed in such county, city, town or village building holding its local legislative body or municipal offices.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A2411-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each county, city, town or village may adopt a local law to provide a bulletin board to be conspicuously displayed in such county, city, town or village building holding its local legislative body or municipal offices.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A2411-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each county, city, town or village may adopt a local law to provide a bulletin board to be conspicuously displayed in such county, city, town or village building holding its local legislative body or municipal offices.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-07-26",
+   "computed": "2011-07-26",
+   "verdict": "correct",
+   "note": "nth_day_after_law"
+  }
+ },
+ "2009-A11101": {
+  "records": {
+   "2009-A11101-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for energy cost savings benefits granted on or after June thirtieth, two thousand nine through June second, two thousand ten, the board shall expedite the awarding of such benefits and shall defer the review of compliance with such criteria until after the applicant has been awarded an energy cost savings benefit",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "Economic Development Power Allocation Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A11101-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided, however, that for the power for jobs electricity savings reimbursements and contract extensions granted on or after June thirtieth, two thousand nine through June second, two thousand ten, the board shall expedite the awarding of such reimbursements and/or extensions and shall defer the review of compliance with such commitments",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "Economic Development Power Allocation Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A11101-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "2. of such contract extensions or reimbursements as applied for by the recipient for a period of time beginning December first, two thousand four and ending June second, two thousand ten.",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "Economic Development Power Allocation Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A11101-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to any eligible applicant, including any recipient of power allocated during the second and third phases of the program; provided, however, that the term of contracts for allocations under the fifth phase of the program shall in no case extend beyond June second, two thousand ten.",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "Economic Development Power Allocation Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A11101-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be extended by the power authority of the state of New York from a date beginning no earlier than the first day of December, two thousand four and extending through June second, two thousand ten.",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "NYPA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A11101-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed June 2, 2010.",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "NYPA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A11101-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided further, however, that section seven of this act shall expire and be deemed repealed June 2, 2010.",
+    "note": "-06/-07 actor_raw names the chapter, not NYPA (cosmetic; agency NYPA from title is right)",
+    "fields_at_audit": {
+     "agency": "NYPA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "m1",
+    "quote": "eligible businesses shall only include customers served under the power authority of the state of New York's high load factor, economic development power ... whose power prices may be subject to increase before June second, two thousand ten",
+    "kind": "power",
+    "agency": "NYPA",
+    "dropped_by": null,
+    "note": "s1 para 2 extends the energy cost savings benefit eligibility window [May fifteenth] {{June second,}}; extends_existing true (judgment)"
+   },
+   {
+    "blind": "m2",
+    "quote": "any power for jobs recipient may choose to receive an electricity savings reimbursement as a substitute for a contract extension for the period from the date the recipient's contract expires through June second, two thousand ten",
+    "kind": "power",
+    "agency": "NYPA",
+    "dropped_by": null,
+    "note": "s2 extends the NYPA reimbursement period; extends_existing true (judgment)"
+   }
+  ],
+  "effective_date": {
+   "stored": "2010-05-25",
+   "computed": "2010-05-25",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}
