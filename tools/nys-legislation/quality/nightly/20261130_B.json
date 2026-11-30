@@ -1,0 +1,2555 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261130",
+  "laws": 11,
+  "stored_records": 166,
+  "correct": 56,
+  "wrong_fields": 76,
+  "not_real": 34,
+  "missed": 14,
+  "precision_strict": "56/166 = 33.7% (Wilson 95% 27.0-41.2)",
+  "precision_real": "132/166 = 79.5% (Wilson 95% 72.7-85.0)",
+  "recall": "132/146 = 90.4% (Wilson 95% 84.5-94.2)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2019-S4159": {
+    "records": {
+     "2019-S4159-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "To facilitate the marketing of any issue of serial bonds or notes of the county of Erie issued on or before June thirtieth, two thousand twenty such county may, notwithstanding any limitations on private sales of bonds provided by law",
+      "note": ""
+     }
+    }
+   },
+   "2013-S4644": {
+    "records": {
+     "2013-S4644-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Where a petition to vacate an acknowledgment of paternity has been filed in accordance with paragraph (i) or (ii) of this subdivision, the court shall order genetic marker tests or dna tests for the determination of the child's paternity.",
+      "note": ""
+     }
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Unspecified agency although actor_raw names a government holder",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S2475-02",
+    "2023-S2475-03",
+    "2023-S2475-04",
+    "2023-S2475-05",
+    "2023-S2475-06",
+    "2023-S2475-08",
+    "2013-A2296-103",
+    "2013-A2296-104",
+    "2013-A2296-105",
+    "2013-A2296-106",
+    "2013-A2296-107",
+    "2013-A2296-108",
+    "2013-A2296-109",
+    "2013-A2296-111",
+    "2013-A2296-112",
+    "2013-A2296-113",
+    "2013-A2296-114",
+    "2013-A2296-115"
+   ],
+   "rule": "agency=='Unspecified' and re.search(r'\\b(court|clerk|police|law enforcement|actuary|commissioner|superintendent|governor|comptroller|department|board|division|office)\\b', actor_raw, I)",
+   "db_matches": 237,
+   "db_examples": [
+    "2009-A10681-23",
+    "2009-A10681-43",
+    "2009-A11100-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "NYC Admin Code \"the Actuary\" resolved to an invented per-system \"Actuary of ...\" agency (PPF/FPF copies jurisdiction state) instead of the NYC Office of the Actuary",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-A2296-04",
+    "2013-A2296-07",
+    "2013-A2296-21",
+    "2013-A2296-38",
+    "2013-A2296-69",
+    "2013-A2296-118"
+   ],
+   "rule": "agency.startswith('Actuary of')",
+   "db_matches": 63,
+   "db_examples": [
+    "2013-A2296-04",
+    "2013-A2296-06",
+    "2013-A2296-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Retirement-system rate table rows (valuation rate, special/additional interest) stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-A2296-83",
+    "2013-A2296-88",
+    "2013-A2296-98"
+   ],
+   "rule": "re.search(r'\\b(nycers|nyctrs|ppf|fpf|bers)\\s+\\d[\\d /]*%\\s+July', quote, I)",
+   "db_matches": 37,
+   "db_examples": [
+    "2009-A10770-03",
+    "2009-A8933-01",
+    "2009-A8933-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "\"X shall be the Y, as determined by the Actuary\" rule sentence stored beside the \"The Actuary shall determine Y\" duty",
+   "criteria": [
+    "9",
+    "1"
+   ],
+   "instances": [
+    "2013-A2296-06",
+    "2013-A2296-23",
+    "2013-A2296-40",
+    "2013-A2296-55",
+    "2013-A2296-71"
+   ],
+   "rule": "re.search(r'shall be the [^.]{0,120}as determined by the actuary', quote, I)",
+   "db_matches": 5,
+   "db_examples": [
+    "2013-A2296-06",
+    "2013-A2296-23",
+    "2013-A2296-40"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "duplicate_provision gate collapses parallel copies of a sentence in different sections (other retirement systems, a later-effective section)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2013-A2296 dropped x10",
+    "2023-S6626 dropped (section 3 retain power)"
+   ],
+   "rule": "dropped rule=='duplicate_provision' and the normalised quote occurs in the packet law text more times than stored records of that law carry it",
+   "db_matches": 263,
+   "db_examples": [
+    "2009-A11310:each request For proposals to be issued by the boa",
+    "2009-A11310:each request For proposals to be issued by the boa",
+    "2009-A11310:each request For proposals to be issued by the boa"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted_existing_text gate drops a sentence that is braced new matter in another section",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S3340 dropped (CPLR 6343 demographic report)"
+   ],
+   "rule": "dropped rule=='reprinted_existing_text' and the normalised quote lies inside a {{ }} span of the packet",
+   "db_matches": 36,
+   "db_examples": [
+    "2009-A5222:Pending expenditure from such fund, moneys therein",
+    "2009-A5667:The loft board May, Upon good cause shown, and Upo",
+    "2009-A8518:Upon the request of the authority, any municipalit"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "benefit_entitlement gate drops a government allocation or amortization duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S6626 dropped (lake fund)",
+    "2013-A2296 dropped (UAL clause B)"
+   ],
+   "rule": "dropped rule=='benefit_entitlement' and re.search(r'allocated by|as determined by the actuary|by the (county|city|town|village)', quote, I)",
+   "db_matches": 4,
+   "db_examples": [
+    "2013-A2296:That portion of a post-2010 ual adjustment which i",
+    "2013-A7431:any amount of revenues derived from such tax over ",
+    "2023-S6626:Any amount of revenues derived from such tax over "
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Approval condition (\"approved by / satisfactory to the commissioner\") stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S1451-02",
+    "2023-S1451-03"
+   ],
+   "rule": "kind=='power' and re.search(r'(approved by|satisfactory to) the \\w+\\.?\\s*$', quote, I)",
+   "db_matches": 14,
+   "db_examples": [
+    "2009-S8380-08",
+    "2011-A7859-12",
+    "2011-S177-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "\"may consider:\" factor lead-in and its factor list items stored as records",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2023-A7495-03",
+    "2023-A7495-04",
+    "2023-A7495-05",
+    "2023-A7495-06"
+   ],
+   "rule": "quote ends with 'may consider:' (lead-ins only; the factor items need judgment)",
+   "db_matches": 3,
+   "db_examples": [
+    "2015-A7588-03",
+    "2015-A7588-04",
+    "2023-A7495-03"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "Section effective/expiry date stored as a fixed_date deadline",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-S6626-08",
+    "2023-S6626-09"
+   ],
+   "rule": "deadline_kind=='fixed_date' and deadline_date in the law's section_dates effective/expires dates or expires_date",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A1247-02",
+    "2009-A8570-53",
+    "2009-S7422-71"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Private party in actor_raw on a record held by a government agency",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-A8559-03",
+    "2023-A8559-04"
+   ],
+   "rule": "re.search(r'specialist|applicant|owner|lessee|corporation|insurer|employer|landlord|\\bperson\\b', actor_raw, I) and agency!='Unspecified' (broad: also hits \"any person\" phrasing; precision of the rule unmeasured)",
+   "db_matches": 720,
+   "db_examples": [
+    "2009-A10468-18",
+    "2009-A10848-01",
+    "2009-A11100-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "NYC Board of Education resolved to School districts (known NYC school-actor class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-A2296-67"
+   ],
+   "rule": "agency=='School districts' and actor_raw ~ 'board of education' and quote/title/citation mention the City of New York",
+   "db_matches": 3,
+   "db_examples": [
+    "2013-A2296-67",
+    "2011-A8924-01",
+    "2013-S5011-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Passive-subject actor_raw (known class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S3340-08",
+    "2023-S2475-13"
+   ],
+   "rule": "re.search(r'\\b(registry|application|report|order|license|revoked|shall be)\\b', actor_raw, I)",
+   "db_matches": 191,
+   "db_examples": [
+    "2009-A1003-01",
+    "2009-A10681-21",
+    "2009-A10681-37"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Reprinted duty whose only braced text is a cross-reference, comma or renumbered citation stored as a record",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2023-A7495-01",
+    "2023-A8559-07"
+   ],
+   "rule": "no mechanical rule (needs the share of braced text that is a citation or qualifier)",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Applicant-content item of a permit application stored as a duty of the applicant locality",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-A8559-06"
+   ],
+   "rule": "no mechanical rule",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2023-A8559": {
+  "records": {
+   "2023-A8559-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A nuisance wildlife specialist must be in compliance with criteria established by the department that at a minimum shall require:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A8559-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a minimum level of marksmanship qualifications appropriate to the firearm or hunting implement to be used;",
+    "note": ""
+   },
+   "2023-A8559-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the department"
+    },
+    "quote": "liability insurance coverage or other financial arrangements identified by the department;",
+    "note": "Item b is what the department's criteria must require (\"financial arrangements identified by the department\"); the actor is the department, not the specialist."
+   },
+   "2023-A8559-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5",
+     "7"
+    ],
+    "fields": {
+     "actor_raw": "the department",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true
+    },
+    "quote": "a copy of the cull permit and a copy of the log of nuisance wildlife specialists using the permit, be on the nuisance wildlife specialist's person when exercising any privilege of such permit;",
+    "note": "New item c adds a class to the criteria the department \"shall require\"; same holder and setup deadline as sibling items a and b."
+   },
+   "2023-A8559-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "a list which identifies participating nuisance wildlife specialists and eligibility based on the criteria established by the department, provided by the town of Southold",
+    "note": "\"a list ... provided by the town of Southold\" is a required content of the cull permit application, a condition of the DEC permit power, not a duty on the town."
+   },
+   "2023-A8559-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The department of environmental conservation, following consultation with the town of Southold, shall prepare a report examining the effectiveness of the Long Island deer management pilot program established pursuant to section 11-0522-a of the environmental conservation law in addressing deer overpopulation",
+    "note": "Report duty is reprinted from the 2023 chapter; only \"{{,}}\" and \"{{11-0522-a}}\" are braced (the other changes are deletions that narrow it)."
+   },
+   "2023-A8559-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "issue a deer cull permit for use within the boundaries of the town of Southold, authorizing the use of a nuisance wildlife specialist to take deer pursuant to the terms of the deer cull permit",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-01-01",
+   "computed": "2024-01-01",
+   "verdict": "correct",
+   "note": "same as chapter 704 of 2023 (S4804), effective 2024-01-01; this amendment was signed 2024-02-13, after that date, so the date stands (criterion 8)"
+  }
+ },
+ "2023-S6285": {
+  "records": {
+   "2023-S6285-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "unless the proposed appropriation exceeds the safe harbor amount or the written investment policy is not provided or is not prepared in accordance with the standards of article five-A of this chapter, and the cemetery board within such sixty-day period notifies the cemetery corporation that the board objects to the proposed appropriation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Cemetery Board"
+    }
+   },
+   "2023-S6285-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "unless the proposed appropriation exceeds the safe harbor amount or the written investment policy is not provided or is not prepared in accordance with the standards of article five-A of this chapter, and the cemetery board within such sixty-day period notifies the cemetery corporation that the board objects to the proposed appropriation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Cemetery Board"
+    }
+   },
+   "2023-S6285-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "upon application to the supreme court in a district where a portion of the cemetery grounds is located, the court may make an order permitting the principal or a part thereof to be used for the purpose of current maintenance and preservation of the cemetery or otherwise.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-21",
+   "computed": "2024-12-21",
+   "verdict": "correct",
+   "note": "immediately; signed 2024-12-21"
+  }
+ },
+ "2023-S6698": {
+  "records": {
+   "2023-S6698-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor of the county of Nassau is hereby authorized to accept from Bais Tefila of Inwood, an application for exemption from real property taxes pursuant to section 420-a of the real property tax law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2023-S6698-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor, upon approval by the Nassau county legislature, may grant exemption from all taxation and make appropriate corrections to the subject rolls.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2023-S6698-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the governing body or tax department may, in its sole discretion, provide for the refund of those taxes paid and cancel any taxes, fines, penalties, interest or tax liens remaining unpaid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-09-15",
+   "computed": "2023-09-15",
+   "verdict": "correct",
+   "note": "immediately; signed 2023-09-15"
+  }
+ },
+ "2023-A9851": {
+  "records": {
+   "2023-A9851-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for non- personal service liabilities incurred by the judiciary from April 1 through April 18, 2024",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A9851-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for aid to localities liabilities incurred by the judiciary from April 1 through April 18, 2024",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A9851-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for employee fringe benefit liabilities incurred by the judiciary from April 1 through April 18, 2024",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A9851-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All expenditures and disbursements made against the appropriations in this act shall, upon final action by the legislature on appropriation bills submitted by the governor pursuant to article VII of the state constitution for the support of government for the state fiscal year beginning April 1, 2024, be transferred by the comptroller as expenditures and disbursements to such appropriations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-04-15",
+   "computed": "2024-04-15",
+   "verdict": "correct",
+   "note": "immediately (signed 2024-04-15), deemed in force from 2024-04-01; retroactive_to stored 2024-04-01"
+  }
+ },
+ "2023-S2475": {
+  "records": {
+   "2023-S2475-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A law of another state that authorizes a child to be removed from their parent or guardian based on the parent or guardian allowing their child to receive gender-affirming care shall not be enforced or applied in a case pending in a court in this state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unified Court System"
+    },
+    "quote": "No court in this state shall admit or consider a finding of abuse based on the parent or guardian allowing their child to receive or seek gender-affirming care as evidence in any proceeding with respect to that parent or guardian",
+    "note": "\"No court in this state shall admit or consider a finding of abuse\": the holder is the courts, left Unspecified."
+   },
+   "2023-S2475-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies (state law enforcement agencies)"
+    },
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care performed in this state.",
+    "note": "\"No state or local law enforcement agency shall cooperate\": joint actors, this copy is the State one; agency left Unspecified."
+   },
+   "2023-S2475-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (local law enforcement agencies)"
+    },
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care performed in this state.",
+    "note": "Second copy of the joint \"state or local law enforcement agency\" duty; agency left Unspecified."
+   },
+   "2023-S2475-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unified Court System"
+    },
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care which was legally performed, sought, received, or supported in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "\"no court or county clerk shall issue a subpoena\": court copy left Unspecified."
+   },
+   "2023-S2475-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties",
+     "agency_unit": "county clerk"
+    },
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care which was legally performed, sought, received, or supported in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "\"no court or county clerk shall issue a subpoena\": county clerk copy left Unspecified."
+   },
+   "2023-S2475-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no order may be issued under this section in connection with an out-of-state proceeding relating to any abortion services or procedures or gender-affirming care which were legally performed in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities / Division of State Police (police officers)"
+    },
+    "quote": "A police officer may not arrest any person for performing or aiding in the performance of gender-affirming care within this state, or in procuring or aiding in the procurement of gender-affirming care in this state",
+    "note": "\"A police officer may not arrest\": holder is the police (local and State), left Unspecified."
+   },
+   "2023-S2475-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No demand for the extradition of a person subject to criminal liability that is in whole or part based on the alleged provision or receipt of, support for, or any theory of vicarious, joint, several or conspiracy liability for gender-affirming care lawfully performed in New York shall be recognized by the governor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "where such report is determined to be based solely upon the performance, recommendation, or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care for a particular patient by such licensee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Board for Professional Medical Conduct"
+    }
+   },
+   "2023-S2475-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "where such report is determined to be based solely upon the performance, recommendation, or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care for a particular patient by such licensee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Board for Professional Medical Conduct"
+    }
+   },
+   "2023-S2475-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or gender-affirming care shall not be denied such licensure, certification, or authorization, unless the department determines that such action would have constituted professional misconduct in this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the department (board of regents)",
+     "agency": "SED"
+    },
+    "quote": "nor shall any license, certification or authorization of a health care practitioner be revoked, suspended, or annulled or otherwise subject to any other penalty or discipline provided in the public health law or this title solely on the basis that such health care practitioner performed, recommended, or provided any such reproductive health services or gender-affirming care",
+    "note": "Passive \"nor shall any license ... be revoked\": the licensing discipline body under the education law title is SED/Regents; actor_raw is the passive subject."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-06-25",
+   "computed": "2023-06-25",
+   "verdict": "correct",
+   "note": "immediately; signed 2023-06-25"
+  }
+ },
+ "2013-A2296": {
+  "records": {
+   "2013-A2296-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the City and all other responsible obligors (as defined in paragraph ten of subdivision a of Section 13-638.2 of this title) shall make all Payments to the Retirement System required by applicable Law in accordance With the time of payment requirements set forth in subdivision c of Section 13-133 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the City and all other responsible obligors (as defined in paragraph ten of subdivision a of Section 13-638.2 of this title) shall make all Payments to the Retirement System required by applicable Law in accordance With the time of payment requirements set forth in subdivision c of Section 13-133 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any responsible obligor which does not make all or any portion of Such required Payments to the Retirement System in a timely manner in Fiscal Year two thousand twelve--two thousand thirteen, or in any Fiscal Year thereafter, shall be required to Pay Interest to the Retirement System on Such overdue Amounts, as determined by the Actuary.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine, at Such time as he or she deems appropriate, Interest Payments on Such overdue Amounts using a Rate of Interest equivalent to the Valuation Rate of Interest (as defined in paragraph eleven of subdivision a of Section 13-638.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Responsible obligors shall make Such Interest Payments on overdue Amounts to the Retirement System in the manner and at Such time as the Actuary deems appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "the Normal Contribution payable to the contingent reserve Fund in Fiscal Year two thousand eleven--two thousand twelve, and in each Fiscal Year thereafter, shall be the Entry Age Normal Contribution, as determined by the Actuary Pursuant to this subparagraph in a manner consistent With the Entry Age",
+    "note": "\"the Normal Contribution ... shall be the Entry Age Normal Contribution, as determined by the Actuary\" states the rule the next sentence imposes (\"The Actuary shall determine the Entry Age Normal Contribution...\"), already stored."
+   },
+   "2013-A2296-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine the Entry Age Normal Contribution For each Such Fiscal Year as of June thirtieth of the second Fiscal Year preceding the Fiscal Year in which Such Normal Contribution is payable, based on the latest mortality and other tables applicable at the time he or she performs Such calculations, and the Valuation Rate of Interest",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "For each Such Fiscal Year, the Actuary, in his or her discretion, shall determine, in accordance With the provisions of item (ii) of this subparagraph, the Methodology For calculating the Entry Age Normal Contribution payable For that particular Fiscal Year.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-100": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "ppf 0% July 1, 2011 to June 30, 2016 fpf 0% July 1, 2011 to June",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-101": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 0% July 1, 2011 to June 30, 2016 bers 0% July 1, 2011 to June",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-102": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 0% July 1, 2011 to June 30, 2016 bers 0% July 1, 2011 to June",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-103": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "no Unfunded Accrued Liability adjustment shall be established under this subdivision For any Retirement System With respect to any change in the Valuation Rate of Interest, change in Actuarial tables or significant change in an actuarial Valuation Method where Such changed Valuation Rate of Interest, Actuarial tables or Actuarial Valuation Method applies to Such retirement System With respect",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-104": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary For each of the Retirement Systems (as defined in paragraph One of subdivision a of this Section), upon the basis of the latest mortality and other tables applicable at the time he or she performs the calculations, and the Valuation Rate of Interest (as defined in paragraph eleven of subdivision a of this Section), shall calculate",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-105": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall calculate, as of the applicable June thirtieth, an amount equal to the sum of (a) the Total Actuarial Present Value of all Benefits payable by the Retirement System Pursuant to applicable Law, as determined by the Actuary, and (b) the Liability of the retirement System, as determined by the Actuary, For Amounts which the retirement",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-107": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the 2010 ual For each Retirement System shall be amortized in twenty-one annual installments, as determined by the Actuary, payable over a period of twenty-two Fiscal Years following its establishment as of June thirtieth, two thousand ten, With Payments commencing With the two thousand eleven--two thousand twelve Fiscal Year.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-108": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary For each of the Retirement Systems shall determine the schedule of contribution installments so that each installment After the First shall equal One hundred three per centum of the next preceding installment.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-109": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "That portion of a post-2010 ual adjustment which is attributable to Actuarial gains or losses, as determined by the Actuary, shall be amortized in fourteen annual installments, as determined by the Actuary, payable or creditable over a period of fifteen Fiscal Years following the June thirtieth as of which the Unfunded Accrued Liability was established, With Payments or",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-111": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "That portion of a post-2010 ual adjustment which is attributable to recently enacted Changes in Benefits which were not incorporated in the Unfunded Accrued Liability established as of the preceding June thirtieth, as determined by the Actuary, shall, unless an amortization period of a different length is specified by the Law enacting Such benefit Changes, be payable or",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-113": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary For that Retirement System shall determine and shall allocate to each Such responsible obligor its share of that installment, as determined to be appropriate by the Actuary.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-114": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine whether the sum of the charges and credits applicable to each responsible obligor For Such Fiscal Year With respect to the applicable Retirement System shall constitute a Total charge or a Total credit.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-115": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "Such amount at the Valuation Rate of Interest, as a credit For Such obligor For the following Fiscal Year, as determined by the Actuary.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-116": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the responsible obligor shall Pay an amount equal to Such Total charge to the Retirement System in a timely manner, as required by paragraph six of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-117": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all responsible obligors shall make all Unfunded Accrued Liability Payments to a Retirement System required Pursuant to the provisions of this subdivision in accordance With the time of payment requirements set forth in subdivision c of Section 13-133 of this title For nycers, subdivision c of Section 13-231 of this title For the ppf, subdivision c of Section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-118": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "for the purposes of calculating an actuarial reserve pursuant to the provisions of section 13-557 of the administrative code of the city of New York, the valuation rate of interest and mortality tables in effect on June 30, 1988 shall be utilized by the actuary.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate For each Such Member in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary For each Such Member, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetime of that particular Member from his or her",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of Benefits to which Such",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such responsible obligor shall make Such Payments either (i) in Total on or Before January First of Such Fiscal Year, or (ii) in twelve equal monthly installments, as determined by the Actuary, With each monthly installment to be paid on or Before the last day of each month.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an amount sufficient to Pay Such Benefits shall be appropriated from the contingent reserve Fund of the Retirement System and transferred to the Correction Officers' Variable Supplements Fund.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCERS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the City shall make all Payments to the Pension Fund required by applicable Law in accordance With the time of payment requirements set forth in subdivision c of Section 13-231 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Commencing With Payments due in Fiscal Year two thousand twelve--two thousand thirteen, in any Fiscal Year in which the City does not make all or any portion of Such required Payments to the Pension Fund in a timely manner, the City shall be required to Pay Interest to the Pension Fund on Such overdue Amounts, as determined by",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine, at Such time as he or she deems appropriate, Interest Payments on Such overdue Amounts using a Rate of Interest equivalent to the Valuation Rate of Interest (as defined in paragraph eleven of subdivision a of Section 13-638.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The City shall make Such Interest Payments on overdue Amounts to the Pension Fund in the manner and at Such time as the Actuary deems appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "the Normal Contribution payable to the contingent reserve Fund in Fiscal Year two thousand eleven--two thousand twelve, and in each Fiscal Year thereafter, shall be the Entry Age Normal Contribution, as determined by the Actuary Pursuant to this subparagraph in a manner consistent With the Entry Age Actuarial Cost Method.",
+    "note": "\"the Normal Contribution ... shall be the Entry Age Normal Contribution, as determined by the Actuary\" states the rule the next sentence imposes (\"The Actuary shall determine the Entry Age Normal Contribution...\"), already stored."
+   },
+   "2013-A2296-24": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine the Entry Age Normal Contribution For each Such Fiscal Year as of June thirtieth of the second Fiscal Year preceding the Fiscal Year in which Such Normal Contribution is payable, based on the latest mortality and other tables applicable at the time he or she performs Such calculations, and the Valuation Rate of Interest",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-26": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "For each Such Fiscal Year, the Actuary, in his or her discretion, shall determine, in accordance With the provisions of item (ii) of this subparagraph, the Methodology For calculating the Entry Age Normal Contribution payable For that particular Fiscal Year.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-32": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate For each Such Member in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary For each Such Member, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetime of that particular Member from his or her",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-33": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of Benefits to which Such",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an amount sufficient to Pay Such Benefits shall be appropriated from the contingent reserve Fund of Pension Fund, subchapter two and transferred to the Police Officers' Variable Supplements Fund.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Police Pension Fund, Subchapter Two",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an amount sufficient to Pay Such Benefits shall be appropriated from the contingent reserve Fund of Pension Fund, subchapter two and transferred to the Police Superior Officers' Variable Supplements Fund.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Police Pension Fund, Subchapter Two",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the City shall make all Payments to the Pension Fund required by applicable Law in accordance With the time of payment requirements set forth in subdivision c of Section 13-334 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-38": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine, at Such time as he or she deems appropriate, Interest Payments on Such overdue Amounts using a Rate of Interest equivalent to the Valuation Rate of Interest (as defined in paragraph eleven of subdivision a of Section 13-638.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-40": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "the Normal Contribution payable to the contingent reserve Fund in Fiscal Year two thousand eleven--two thousand twelve, and in each Fiscal Year thereafter, shall be the Entry Age Normal Contribution, as determined by the Actuary Pursuant to this subparagraph in a manner consistent With the Entry Age Actuarial Cost Method.",
+    "note": "\"the Normal Contribution ... shall be the Entry Age Normal Contribution, as determined by the Actuary\" states the rule the next sentence imposes (\"The Actuary shall determine the Entry Age Normal Contribution...\"), already stored."
+   },
+   "2013-A2296-41": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine the Entry Age Normal Contribution For each Such Fiscal Year as of June thirtieth of the second Fiscal Year preceding the Fiscal Year in which Such Normal Contribution is payable, based on the latest mortality and other tables applicable at the time he or she performs Such calculations, and the Valuation Rate of Interest",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-43": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "For each Such Fiscal Year, the Actuary, in his or her discretion, shall determine, in accordance With the provisions of item (ii) of this subparagraph, the Methodology For calculating the Entry Age Normal Contribution payable For that particular Fiscal Year.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-48": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate For each Such Member in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary For each Such Member, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetime of that particular Member from his or her",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-49": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of Benefits to which Such",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the City and all other responsible obligors (as defined in paragraph ten of subdivision a of Section 13-638.2 of this title) shall make all Payments to the Retirement System required by applicable Law in accordance With the time of payment requirements set forth in subdivision (c) of Section 13-533 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-51": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the City and all other responsible obligors (as defined in paragraph ten of subdivision a of Section 13-638.2 of this title) shall make all Payments to the Retirement System required by applicable Law in accordance With the time of payment requirements set forth in subdivision (c) of Section 13-533 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-53": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine, at Such time as he or she deems appropriate, Interest Payments on Such",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-55": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "the Normal Contribution payable to the contingent reserve Fund in Fiscal Year two thousand eleven--two thousand twelve, and in each Fiscal Year thereafter, shall be the Entry Age Normal Contribution, as determined by the Actuary Pursuant to this paragraph in a manner consistent With the Entry Age Actuarial Cost Method.",
+    "note": "\"the Normal Contribution ... shall be the Entry Age Normal Contribution, as determined by the Actuary\" states the rule the next sentence imposes (\"The Actuary shall determine the Entry Age Normal Contribution...\"), already stored."
+   },
+   "2013-A2296-56": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine the Entry Age Normal Contribution For each Such Fiscal Year as of June thirtieth of the second Fiscal Year preceding the Fiscal Year in which Such Normal",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-58": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "For each Such Fiscal Year, the Actuary, in his or her discretion, shall determine, in accordance With the provisions of subparagraph (b) of this paragraph, the Methodology For calculating the Entry Age Normal Contribution payable For that particular Fiscal Year.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-64": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate For each Such Member in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary For each Such Member, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetime of that particular Member from his or her",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-65": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of Benefits to which Such",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-66": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such responsible obligor shall make Such Payments either (a) in Total on or Before January First of Such Fiscal Year, or (b) in twelve equal monthly installments, as determined by the Actuary, With each monthly installment to be paid on or Before the last day of each month.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-67": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Department of Education (NYCPS)"
+    },
+    "quote": "the Board of Education and all other responsible obligors (as defined in paragraph ten of subdivision a of Section 13-638.2 of the Administrative Code of the City of new york) shall make all Payments to the Retirement System required by applicable Law in accordance With the time of payment requirements set forth in paragraph (j) of this subdivision.",
+    "note": "\"the Board of Education ... shall make all Payments\" in the NYC BERS section is the New York City board, resolved to the School districts group."
+   },
+   "2013-A2296-68": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the Board of Education and all other responsible obligors (as defined in paragraph ten of subdivision a of Section 13-638.2 of the Administrative Code of the City of new york) shall make all Payments to the Retirement System required by applicable Law in accordance With the time of payment requirements set forth in paragraph (j) of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A2296-69": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine, at Such time as he or she deems appropriate, inter-est Payments on Such overdue Amounts using a Rate of Interest equivalent to the Valuation Rate of Interest (as defined in paragraph eleven of subdivision a of Section 13-638.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-71": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "payable to the contingent reserve Fund in Fiscal Year two thousand eleven--two thousand twelve, and in each Fiscal Year thereafter, shall be the Entry Age Normal Contribution, as determined by the Actuary Pursuant to this item in a manner consistent With the Entry Age actuarial Cost Method.",
+    "note": "\"the Normal Contribution ... shall be the Entry Age Normal Contribution, as determined by the Actuary\" states the rule the next sentence imposes (\"The Actuary shall determine the Entry Age Normal Contribution...\"), already stored."
+   },
+   "2013-A2296-72": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary shall determine the Entry Age Normal Contribution For each Such Fiscal Year as of June thirtieth of the second Fiscal Year preceding the Fiscal Year in which Such Normal Contribution is payable, based on the latest mortality and other tables applicable at the time he or she performs Such calculations, and the Valuation Rate of Interest",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-74": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "For each Such Fiscal Year, the Actuary, in his or her discretion, shall determine, in accordance With the provisions of sub-item (b) of this item, the Methodology For calculating the Entry Age Normal contribution payable For that particular Fiscal Year.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-80": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate For each Such Member in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary For each Such Member, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetime of that particular Member from his or her",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-81": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary shall determine Such Rate in accordance With the Entry Age Actuarial Cost Method, and Such Rate, as determined by the Actuary, shall be consistent With a Method designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of Benefits to which Such",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-83": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nycers 7% July 1, 2011 to June 30, 2016 nyctrs 7% July 1, 2011 to June",
+    "note": "Valuation rate table row (\"nycers 7% July 1, 2011 to June 30, 2016\"): an actuarial parameter with braced years, no actor duty; quotes are sliced across neighbouring systems' rows."
+   },
+   "2013-A2296-84": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nyctrs 7% July 1, 2011 to June 30, 2016 ppf 7% July 1, 2011 to June",
+    "note": "Valuation rate table row (\"nycers 7% July 1, 2011 to June 30, 2016\"): an actuarial parameter with braced years, no actor duty; quotes are sliced across neighbouring systems' rows."
+   },
+   "2013-A2296-85": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "ppf 7% July 1, 2011 to June 30, 2016 fpf 7% July 1, 2011 to June",
+    "note": "Valuation rate table row (\"nycers 7% July 1, 2011 to June 30, 2016\"): an actuarial parameter with braced years, no actor duty; quotes are sliced across neighbouring systems' rows."
+   },
+   "2013-A2296-86": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 7% July 1, 2011 to June 30, 2016 bers 7% July 1, 2011 to",
+    "note": "Valuation rate table row (\"nycers 7% July 1, 2011 to June 30, 2016\"): an actuarial parameter with braced years, no actor duty; quotes are sliced across neighbouring systems' rows."
+   },
+   "2013-A2296-87": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 7% July 1, 2011 to June 30, 2016 bers 7% July 1, 2011 to",
+    "note": "Valuation rate table row (\"nycers 7% July 1, 2011 to June 30, 2016\"): an actuarial parameter with braced years, no actor duty; quotes are sliced across neighbouring systems' rows."
+   },
+   "2013-A2296-88": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nycers 1 1/4% July 1, 2011 to June 30, 2016 nyctrs 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-89": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nyctrs 1 1/4% July 1, 2011 to June 30, 2016 ppf 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-90": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "ppf 1 1/4% July 1, 2011 to June 30, 2016 fpf 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-91": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 1 1/4% July 1, 2011 to June 30, 2016 bers 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-92": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 1 1/4% July 1, 2011 to June 30, 2016 bers 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-93": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nycers 1 1/4% July 1, 2011 to June 30, 2016 nyctrs 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-94": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nyctrs 1 1/4% July 1, 2011 to June 30, 2016 ppf 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-95": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "ppf 1 1/4% July 1, 2011 to June 30, 2016 fpf 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-96": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 1 1/4% July 1, 2011 to June 30, 2016 bers 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-97": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "fpf 1 1/4% July 1, 2011 to June 30, 2016 bers 1 1/4% July 1, 2011",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-98": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nycers 0% July 1, 2011 to June 30, 2016 nyctrs 0% July 1, 2011 to June",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-99": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "nyctrs 0% July 1, 2011 to June 30, 2016 ppf 0% July 1, 2011 to June",
+    "note": "Special/additional interest rate table row (\"1 1/4%\"/\"0% July 1, 2011 to June 30, 2016\"): interest credited to members, an entitlement, not a government duty."
+   },
+   "2013-A2296-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary, in his or her discretion, may make certain adjustments in the calculation Methodology, provided that Such adjustments are generally accepted as consistent With the Entry Age Actuarial Cost Method, and are designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an individual Member basis by (a) multiplying the Entry Age Normal Contribution Rate For each individual Member, as determined by the Actuary, by the salary expected to be paid to that",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-106": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary, in determining the Unfunded Accrued Liability pursuant to this paragraph, may make any adjustments which he or she deems appropriate due to the calculation of the Unfunded Accrued Liability as of the second June thirtieth preceding the Fiscal Year in which the First installment of Such Unfunded Accrued Liability becomes payable or creditable.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an individual basis which he or she deems appropriate, and which are consistent With the provisions of item (ii) of this subparagraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-112": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "may select an amortization period that is reasonably consistent With past practice For amortizing Unfunded Accrued Liability attributable to the particular type of benefit Changes.",
+    "note": "actor_raw \"the Actuary\" names the holder (\"the Actuary ... shall\"), but agency left Unspecified."
+   },
+   "2013-A2296-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an aggregate basis by multiplying the Entry Age Normal Contribution Rate For all members in the aggregate, as determined by the Actuary, by the aggregate amount of the salaries expected to",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the calculation of the Entry Age Normal Contribution on any other basis which the Actuary deems appropriate, and which is consistent With the",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-25": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary, in his or her discretion, may make certain adjustments in the calculation Methodology, provided that Such adjustments are generally accepted as consistent With the Entry Age Actuarial Cost Method, and are designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-27": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an individual Member basis by (a) multiplying the Entry Age Normal Contribution Rate For each individual Member, as determined by the Actuary, by the salary expected to be paid to that",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-28": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an individual basis which he or she deems appropriate, and which are consistent With the provisions of item (ii) of this subparagraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-29": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an aggregate basis by multiplying the Entry Age Normal Contribution Rate For all members in the aggregate, as determined by the Actuary, by the aggregate amount of the salaries expected to",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-30": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an aggregate basis",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-31": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the calculation of the Entry Age Normal Contribution on any other basis which the Actuary deems appropriate, and which is consistent With the Entry Age Actuarial Cost Method and the provisions of item (ii) of this subparagraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-42": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary, in his or her discretion, may make certain adjustments in the calculation Methodology, provided that Such adjustments are generally accepted as consistent With the Entry Age Actuarial Cost Method, and are designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-44": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an individual Member basis by (a) multiplying the Entry Age Normal Contribution Rate For each individual Member, as determined by the Actuary, by the salary expected to be paid to that",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-45": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an individual basis which he or she deems appropriate, and which are consistent With the provisions of item (ii) of this subparagraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-47": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With item (iii) of this subparagraph may Provide For the calculation of the Entry Age Normal Contribution on any other basis which the Actuary deems appropriate, and which is consistent With the Entry Age Actuarial Cost Method and the provisions of item (ii) of this subparagraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-57": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary, in his or her discretion, may make certain adjustments in the calculation Methodology, provided that Such adjustments are generally accepted as consistent With the Entry Age Actuarial Cost Method, and are designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-59": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Methodology determined by the Actuary in accordance With subparagraph (c) of this paragraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an individual Member basis by (i) multiplying the Entry Age Normal Contribution Rate For each individual Member, as determined by the Actuary, by the salary expected to be paid to that",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-60": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an individual basis which he or she deems appropriate, and which are consistent With the provisions of subparagraph (b) of this paragraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-61": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With subparagraph (c) of this paragraph may Provide For the Actuary to calculate the Entry Age Normal Contribution on an aggregate basis by multiplying the Entry Age Normal Contribution Rate For all members in the aggregate, as determined by the Actuary, by the aggregate amount of the salaries expected to",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-63": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With subparagraph (c) of this paragraph may Provide For the calculation of the Entry Age Normal Contribution on any other basis which the Actuary deems appropriate, and which is consistent With the Entry Age Actuarial Cost Method and the provisions of subparagraph (b) of this paragraph.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-73": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Actuary, in his or her discretion, may make certain adjustments in the calculation Methodology, provided that Such adjustments are generally accepted as consistent With the Entry Age Actuarial Cost Method, and are designed, in General, to Fund, on a Level basis over the working lifetimes of members from their ages at Entry, the Actuarial Present Value of",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-75": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Methodology determined by the Actuary in accordance With sub-item (c) of this item may Provide For the Actuary to calculate the Entry Age Normal Contribution on an individual Member basis by (1) multiplying the Entry Age Normal Contribution Rate For each individual Member, as determined by the Actuary, by the salary expected to be paid to that",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-76": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an individual basis which he or she deems appropriate, and which are consistent With the provisions of sub-item (b) of this item.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-77": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With sub-item (c) of this item may Provide For the Actuary to calculate the Entry Age Normal Contribution on an aggregate basis by multiplying the Entry Age Normal Contribution Rate For all members in the aggregate, as determined by the Actuary, by the aggregate amount of the salaries expected to",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   },
+   "2013-A2296-79": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (jurisdiction nyc)"
+    },
+    "quote": "the Methodology determined by the Actuary in accordance With sub-item (c) of this item may Provide For the calculation of the Entry Age Normal Contribution on any other basis which the Actuary deems appropriate, and which is consistent With the Entry Age Actuarial Cost Method and the provisions of sub-item (b) of this item.",
+    "note": "\"the Actuary\" in Admin Code title 13 is the City actuary (one office for all five systems); stored as an invented per-system \"Actuary of ...\" agency (PPF and FPF copies also carry jurisdiction state)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "d1",
+    "quote": "That portion of a post-2010 ual adjustment which is attributable to Changes in the Valuation Rate of Interest, Changes in Actuarial tables or Changes in Actuarial Methods, as determined by the Actuary, shall be amortized in nineteen annual ",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "benefit_entitlement",
+    "note": "Clause (B) of the post-2010 UAL amortization; sibling clauses (A) and (C) are stored (109, 111); an amortization schedule the Actuary determines, not an entitlement."
+   },
+   {
+    "blind": "d2",
+    "quote": "Any responsible obligor which does not make all or any portion of Such required Payments to the Retirement System in a timely manner in Fiscal Year two thousand twelve--two thousand thirteen, or in any Fiscal Year thereafter, shall be requi",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d3",
+    "quote": "Responsible obligors shall make Such Interest Payments on overdue Amounts to the Retirement System in the manner and at Such time as the Actuary deems appropriate.",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d4",
+    "quote": "Responsible obligors shall make Such Interest Payments on overdue Amounts to the Retirement System in the manner and at Such time as the Actuary deems appropriate.",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d5",
+    "quote": "Such responsible obligor shall make Such Payments either (i) in Total on or Before January First of Such Fiscal Year, or (ii) in twelve equal monthly installments, as determined by the Actuary, With each monthly installment to be paid on or",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d6",
+    "quote": "Commencing With Payments due in Fiscal Year two thousand twelve--two thousand thirteen, in any Fiscal Year in which the City does not make all or any portion of Such required Payments to the Pension Fund in a timely manner, the City shall b",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d7",
+    "quote": "The City shall make Such Interest Payments on overdue Amounts to the Pension Fund in the manner and at Such time as the Actuary deems appropriate.",
+    "kind": "duty",
+    "agency": "New York City / responsible obligors",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d8",
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an aggregate basis which he or she deems appropriate, and which are consistent With the provisions of i",
+    "kind": "power",
+    "agency": "NYC Office of the Actuary",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d9",
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an aggregate basis which he or she deems appropriate, and which are consistent With the provisions of i",
+    "kind": "power",
+    "agency": "NYC Office of the Actuary",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d10",
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an aggregate basis which he or she deems appropriate, and which are consistent With the provisions of s",
+    "kind": "power",
+    "agency": "NYC Office of the Actuary",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   },
+   {
+    "blind": "d11",
+    "quote": "The Actuary, in his or her discretion, may make any adjustments to Such Methodology For determining the Entry Age Normal Contribution on an aggregate basis which he or she deems appropriate, and which are consistent With the provisions of s",
+    "kind": "power",
+    "agency": "NYC Office of the Actuary",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel provision in another retirement system's section (NYCERS, PPF, FPF, NYCTRS, BERS each carry their own copy); collapsed as a duplicate."
+   }
+  ],
+  "effective_date": {
+   "stored": "2013-01-30",
+   "computed": "2013-01-30",
+   "verdict": "correct",
+   "note": "immediately (signed 2013-01-30), deemed in force from 2011-07-01; retroactive_to stored 2011-07-01"
+  }
+ },
+ "2023-S1160": {
+  "records": {
+   "2023-S1160-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the same shall be held in the schoolhouse, or any building owned or leased by the district, at seven-thirty p.m. in the case of a school district that is not divided into election districts and conducts its election or vote by recording the ayes or noes of the qualified voters attending",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S1160-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If a district possesses more than one schoolhouse or building, or leases more than one building, it shall be held in the one usually employed for that purpose, unless the trustees or board of education designate another",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S1160-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the district possesses no schoolhouse or building, or does not lease a building, or if the schoolhouse or building shall not be accessible or adequate, then the annual meeting and election shall be held at such place as the trustees or board of education, or the clerk, shall designate in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S1160-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The use of any building owned or leased by a school district, as described in subdivision one of this section, shall comply with the accessibility provisions set out in subdivisions one-a and one-b of section 4-104 of the election law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-03-13",
+   "computed": "2025-03-13",
+   "verdict": "correct",
+   "note": "90th day after 2024-12-13"
+  }
+ },
+ "2023-A7495": {
+  "records": {
+   "2023-A7495-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "7"
+    ],
+    "fields": {},
+    "quote": "the court shall direct that the names of not less than twelve members of the panel be drawn and called as prescribed by the judiciary law, except as otherwise required by this section.",
+    "note": "Only \"{{, except as otherwise required by this section}}\" and \"{{of this article}}\" are braced: a cross-reference qualifier on a reprinted duty, it widens nothing."
+   },
+   "2023-A7495-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "(a) whether the defendant or persons acting on behalf of the defendant have bribed, tampered with, or caused or attempted to cause physical injury to or harassed a juror or prospective juror in another criminal action or proceeding or in the instant criminal action or proceeding;",
+    "note": "Factor list item under \"the court may consider:\" (a condition of the protective-order power); stored as a duty against a \"may\" lead-in."
+   },
+   "2023-A7495-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "(b) the seriousness of the charges against the defendant, including whether the defendant is charged with participating in a large-scale criminal enterprise; and",
+    "note": "Factor list item under \"the court may consider:\" (a condition of the protective-order power); stored as a duty against a \"may\" lead-in."
+   },
+   "2023-A7495-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "(c) the extent of pretrial publicity concerning the criminal action or proceeding.",
+    "note": "Factor list item under \"the court may consider:\" (a condition of the protective-order power); stored as a duty against a \"may\" lead-in."
+   },
+   "2023-A7495-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall instruct the jury that the fact that the jury was selected on an anonymous basis is not a factor from which any inference unfavorable to the defendant may be drawn.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A7495-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court may for good cause shown, upon motion of either party or any affected person or upon its own initiative, issue a protective order for a stated period regulating disclosure of the names and the business or residential address of any prospective or sworn juror to any person or persons, other than to counsel for either party.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A7495-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "In determining whether good cause exists, the court may consider:",
+    "note": "\"In determining whether good cause exists, the court may consider:\" is the standard for the protective-order power (record 02), a condition of another record."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-21",
+   "computed": "2024-12-21",
+   "verdict": "correct",
+   "note": "immediately; signed 2024-12-21"
+  }
+ },
+ "2023-S6626": {
+  "records": {
+   "2023-S6626-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the county of Chautauqua to benefit tourism, recreation, and related economic development.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Chautauqua"
+    }
+   },
+   "2023-S6626-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Three-fifths of such revenues shall be credited to and deposited in a special tourism and convention fund, thereafter to be allocated by the county government of Chautauqua county through the county budget process solely for the purposes of enhancing and promoting tourism, conventions, trade shows, special events and other directly related and supporting activities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Chautauqua"
+    }
+   },
+   "2023-S6626-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided, however, that at least one-half of such amount shall be allocated for the official tourism promotion agency of the county for marketing, advertising, and promoting the county.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Chautauqua"
+    }
+   },
+   "2023-S6626-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided, however, that at least one-half of such amount shall be allocated for activities that control, treat, and/or remove invasive or nuisance submerged aquatic vegetation, reduce harmful algae blooms, or provide shoreline cleanup.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Chautauqua"
+    }
+   },
+   "2023-S6626-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the county of Chautauqua and shall be credited to and deposited in a special tourism and convention fund, thereafter to be allocated by the county legislature of Chautauqua county through the county budget process",
+    "note": "2025-11-30 is when section 3 takes effect (\"when upon such date the provisions of section three of this act shall take effect\"), not a deadline for allocating revenue."
+   },
+   "2023-S6626-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The revenue derived from such tax, after deducting the amount provided for administering such tax as so authorized by local law, shall be allocated only for the purposes of enhancing and promoting Chautauqua county, its cities, towns and villages through the promotion of tourism, conventions, trade shows, special events and other directly related and supporting activities",
+    "note": "2025-11-30 is when section 3 takes effect (\"when upon such date the provisions of section three of this act shall take effect\"), not a deadline for allocating revenue."
+   },
+   "2023-S6626-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws shall provide that the county shall be authorized to retain up to a maximum of ten percent of such revenue to defer the necessary expenses of the county in administering such tax and such programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Chautauqua"
+    }
+   },
+   "2023-S6626-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county may, in its discretion, as a condition of receiving funding, require recipients of such funding to meet specified performance requirements; meet maintenance-of-effort requirements; provide matching contributions",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Chautauqua"
+    }
+   },
+   "2023-S6626-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect December 1, 2007 and shall expire and be deemed repealed November 30, 2025.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Chautauqua"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "Any amount of revenues derived from such tax over three-fifths of such revenues shall be credited to and deposited into a special lake management and enhancement fund, thereafter to be allocated by the county government of Chautauqua county through the county budget process solely for the purposes of maintaining and enhancing",
+    "kind": "duty",
+    "agency": "Counties / County of Chautauqua",
+    "dropped_by": "benefit_entitlement",
+    "note": "Parallel to stored record 02 (tourism fund); a county allocation duty, not a beneficiary entitlement."
+   },
+   {
+    "blind": "b7",
+    "quote": "Such local laws shall provide that the county shall be authorized to retain up to a maximum of ten percent of such revenue to defer the necessary expenses of the county in administering such tax.",
+    "kind": "power",
+    "agency": "Counties / County of Chautauqua",
+    "dropped_by": "duplicate_provision",
+    "note": "Section 3 copy (in force from Nov 30 2025), a separate provision from record 06 in section 2; sections 3 allocation sentences were kept (08, 09)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-08-23",
+   "computed": "2023-08-23",
+   "verdict": "correct",
+   "note": "immediately (signed 2023-08-23); sections 1-2 on 2023-12-01 stored as section_dates; the section 3 date (2025-11-30) is stored as rule unparsed, a known proviso parser gap"
+  }
+ },
+ "2023-S1451": {
+  "records": {
+   "2023-S1451-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall consult with physicians, home care agencies, hospitals, consumers, statewide associations representative of such participants, and other experts in health care disparities, in developing an application process for grant funding or rate adjustment, and for request of state regulatory waivers, to facilitate implementation of disparities programs under this paragraph.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S1451-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "(N) attracting members of minority populations to the field and practice of medicine; and (O) such other areas approved by the commissioner.",
+    "note": "\"(O) such other areas approved by the commissioner\" is an approval condition inside a list of permissible targets, not an operative grant (\"the commissioner may approve\")."
+   },
+   "2023-S1451-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "(I) data collection, research and evaluation of efficacy; and/or (J) other components or innovations satisfactory to the commissioner.",
+    "note": "\"(J) other components or innovations satisfactory to the commissioner\" is an approval condition, not a grant of power."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-12-08",
+   "computed": "2023-12-08",
+   "verdict": "correct",
+   "note": "immediately; signed 2023-12-08"
+  }
+ },
+ "2023-S3340": {
+  "records": {
+   "2023-S3340-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall notify the division of state police, any other law enforcement agency with jurisdiction, all applicable licensing officers, the statewide computerized registry of orders of protection and warrants of arrest referred to in section two hundred twenty-one-a of the executive law, and the division of criminal justice services of the issuance of a temporary extreme risk protection order",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S3340-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court also shall promptly notify such persons and agencies and registry and provide a copy of any order amending or revoking such protection order or restoring the respondent's ability to own or possess firearms, rifles or shotguns no later than the next business day after issuing the order to restore such right to the respondent.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S3340-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall notify the division of state police, any other law enforcement agency with jurisdiction, all applicable licensing officers, the statewide computerized registry of orders of protection and warrants of arrest referred to in section two hundred twenty-one-a of the executive law, and the division of criminal justice services of the issuance of a final extreme risk protection order",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S3340-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court also shall promptly notify such persons and agencies and registry and provide a copy of any order amending or revoking such protection order or restoring the respondent's ability to own or possess firearms, rifles or shotguns no later than the next business day after issuing the order to restore such right to the respondent.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S3340-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "extreme risk protection orders issued pursuant to article sixty-three-A of the civil practice law and rules, and orders of protection issued by courts of competent jurisdiction in another state, territorial or tribal jurisdiction",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S3340-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the superintendent"
+    },
+    "quote": "All extreme risk protection orders issued prior to the effective date of this act shall be included in the computerized registry of orders of protection and warrants of arrest referred to in clause (ii) of subparagraph (3) of paragraph (a-1) of subdivision one of section 240 of the domestic relations law",
+    "note": "Passive \"shall be included in the computerized registry\": the superintendent of state police \"shall establish and maintain such registry\"; actor_raw is the registry."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "The court also shall report such demographic data as required by the state division of criminal justice services at the time such order is transmitted thereto.",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "reprinted_existing_text",
+    "note": "In section 2 (CPLR 6343(4)(a)) the whole sentence is braced new matter; only the section 1 copy is reprinted. Both copies were dropped."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-02-06",
+   "computed": "2025-02-06",
+   "verdict": "correct",
+   "note": "120th day after 2024-10-09"
+  }
+ },
+ "2019-S4159": {
+  "records": {
+   "2019-S4159-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To facilitate the marketing of any issue of serial bonds or notes of the county of Erie issued on or before June thirtieth, two thousand twenty such county may, notwithstanding any limitations on private sales of bonds provided by law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Erie"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-07-03",
+   "computed": "2019-07-03",
+   "verdict": "correct",
+   "note": "immediately; signed 2019-07-03"
+  }
+ },
+ "2013-S4644": {
+  "records": {
+   "2013-S4644-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where a petition to vacate an acknowledgment of paternity has been filed in accordance with paragraph (i) or (ii) of this subdivision, the court shall order genetic marker tests or dna tests for the determination of the child's paternity.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "If the petitioner proves to the court that the acknowledgment of paternity was signed under fraud, duress, or due to a material mistake of fact, the court shall then order genetic marker tests or dna tests for the determination of the child's paternity.",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": null,
+    "note": "Paragraph (iv): \"{{then}}\" and \"{{dna}}\" widen the post-deadline test duty (extends_existing true); no stored or dropped record."
+   }
+  ],
+  "effective_date": {
+   "stored": "2014-01-19",
+   "computed": "2014-01-19",
+   "verdict": "correct",
+   "note": "90th day after 2013-10-21"
+  }
+ }
+}

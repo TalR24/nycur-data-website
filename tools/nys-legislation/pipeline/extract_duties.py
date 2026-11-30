@@ -4816,6 +4816,23 @@ def b127_county_clerk(o):
     return True
 
 
+APPLY_B144 = True          # Nov 30 2026 (B144): 'Actuary of <NYC pension system>' named bodies are the NYC Office of the Actuary (audit B 2013-A2296 x51; 63 db, 24 tagged state)
+B144_ACTUARY = re.compile(r"^(?:the\s+)?actuary\s+of\s+(?:the\s+)?(.+)$", re.I)
+B144_NYC_SYSTEM = re.compile(r"new\s+york\s+city|city\s+of\s+new\s+york|police\s+pension\s+fund|fire\s+department\s+pension\s+fund", re.I)
+
+
+def b144_nyc_actuary(o):
+    """B144: a named_body 'Actuary of <a New York City pension system>' resolves to the NYC Office of the Actuary (jurisdiction nyc), the system kept as the unit."""
+    if not APPLY_B144 or o.get("agency_source") != "named_body":
+        return False
+    m = B144_ACTUARY.match((o.get("agency") or "").strip())
+    if not m or not B144_NYC_SYSTEM.search(m.group(1)):
+        return False
+    o.update(agency="NYCOA", agency_full="New York City Office of the Actuary", agency_matched=True, jurisdiction="nyc",
+             agency_org_type="Advisory or Regulatory Organization", agency_group=None, agency_unit=m.group(1).strip(), agency_source="nyc_actuary_b144")
+    return True
+
+
 def apply_holder_verdicts(law, text, lists):
     """Match each sunset-extension record to its verdict by law and quote; drop private and not_extension, set the agency of a named government holder."""
     if not APPLY_HOLDER_VERDICTS or law["key"] not in load_holder_verdicts():
@@ -5313,7 +5330,7 @@ def build_records(laws):
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
         if APPLY_B91:
             for o in law_d + law_p:
-                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o)
+                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b144_nyc_actuary(o)
         for lst in (law_d, law_p):       # never merge across jurisdictions or named localities
             keep = []
             for jur in {(o.get("jurisdiction"), o.get("agency_unit")) for o in lst}:
