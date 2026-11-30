@@ -103,6 +103,13 @@ CHART_OVERRIDE = {
 }
 
 
+# Hubs whose chart is too wide for layout A's right panel (the crop hid the largest values) or is a table:
+# these use the title-forward layout (Tal, Nov 30 2026).
+LAYOUT_OVERRIDE = {h: 'b' for h in ('legislation-trackers-update', 'urban-tech-summit-2026', 'political-starlight',
+                                    'cso-reports-2026', 'medicaid-provider-spending', 'g-train-weekend-shutdowns',
+                                    'queensway-vs-queenslink', 'fair-housing-growth-strategy')}
+
+
 def read_hub(hub):
     s = (ROOT / 'posts' / hub / 'index.html').read_text()
     h1 = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)
@@ -269,7 +276,7 @@ def main():
                     print(f'  {name}.jpg {len(jpg)//1024} KB title {fit["px"]}px {fit["lines"]} lines ok={fit["ok"]} chart={src}')
                 continue
             OUT.mkdir(parents=True, exist_ok=True)
-            lay = a.layout
+            lay = LAYOUT_OVERRIDE.get(hub, a.layout)
             jpg, fit = render(b, hub, info, png, lay)
             used = lay
             if not fit['ok']:
