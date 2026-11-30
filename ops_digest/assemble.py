@@ -237,6 +237,8 @@ def compose(secs, missing, runs, today):
     top = max((s for s in secs if s["needs"]), key=lambda s: s["needs"], default=None)
     if n_failed:
         lead = f"{n_failed} Action run{'s' if n_failed != 1 else ''} failed since the last digest."
+    elif any(note for _, note, _ in runs):
+        lead = "The check for failed Action runs did not complete, so failures since the last digest are unknown."
     elif top:
         lead = f"{top['title']} ({top['needs']} item{'s' if top['needs'] != 1 else ''})."
     elif missing:

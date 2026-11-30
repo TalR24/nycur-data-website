@@ -15,7 +15,8 @@ import re, subprocess, sys, pathlib, collections
 ROOT = next(p for p in pathlib.Path(__file__).resolve().parents if (p / 'CNAME').is_file())
 EXCL_PREFIX = ('assets/brand/', 'seo/', 'state_capacity_ecosystem/',
                'tools/community-boards/block_party_july2026/', 'tools/community-boards/school-of-data-2026/')
-EXCL_FILES = {'index.html', 'posts/cso-reports-2026/index.html', 'assets/brand.css',
+# assets/chart.js holds the embed snippet people paste into other sites, where brand tokens do not exist.
+EXCL_FILES = {'assets/chart.js', 'assets/brand.css',
               'tools/community-boards/cb_member_guide/handout.html',
               'tools/community-boards/member-guide/handout.html'}
 PROP = re.compile(r'(border(?:-(?:top|bottom)-(?:left|right))?-radius\s*:\s*)([^;}"\'\n<]*)', re.I)

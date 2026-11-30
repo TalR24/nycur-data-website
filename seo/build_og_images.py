@@ -91,13 +91,14 @@ def new_page(browser, w, h, dsf=1, extra=None):
 
 
 def clean(fragment):
-    return html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', fragment))).strip()
+    return html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', re.sub(r'<br\s*/?>', ' ', fragment)))).strip()
 
 
 # Hubs whose first card is a table or renders badly as a picture: use this chart page instead.
 CHART_OVERRIDE = {
     'cso-reports-2026': 'ibo-comparison/',
     'public-restrooms': 'capital-by-project/',
+    'fair-housing-growth-strategy': 'housing-need/',
     'streets-plan-2026': './program-breakdown/',
 }
 
