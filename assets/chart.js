@@ -195,7 +195,7 @@
     if (!box || !field) return;
     var url = window.location.origin + window.location.pathname;
     field.value = '<iframe src="' + url + '" width="900" height="' + embedHeight() +
-      '" frameborder="0" style="border:1px solid #E7DDCE; border-radius:8px;" loading="lazy"></iframe>';
+      '" frameborder="0" style="border:1px solid #E7DDCE; border-radius:var(--b-radius-sm);" loading="lazy"></iframe>';
     box.style.display = 'flex';
   }
   function closeEmbed() {
