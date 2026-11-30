@@ -1,0 +1,87 @@
+name: Opportunities weekly email
+
+# Tal's Sunday opportunities email (asked for Nov 30 2026). Two lists from the
+# private watch list: items due or happening in the next two weeks that he has
+# neither applied to nor ruled out, and items added in the last week. It reads
+# the watch list only: no page checks, no state changes. The Saturday
+# "Opportunity Monitor" run and the Sunday week-ahead email are unchanged.
+# GitHub starts scheduled runs 3 to 9 hours late, so 06:00 UTC lands between
+# about 4 and 10 am New York time on Sunday.
+# Billing: no Anthropic API. Secrets: GMAIL_USER, GMAIL_APP_PASSWORD,
+# OPPS_DIGEST_TO, OPPS_TRACKER_URL, PREMIUM_PUSH_TOKEN.
+
+on:
+  schedule:
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      send_email:
+        description: "Send the email (off prints it to the log only)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Install dependencies
+        run: pip install -r opportunity_monitor/requirements.txt
+
+      - name: Run offline tests
+        run: python3 -m unittest discover -s opportunity_monitor -p "test_monitor.py"
+
+      - name: Check out the private watch list
+        env:
+          PREMIUM_PUSH_TOKEN: ${{ secrets.PREMIUM_PUSH_TOKEN }}
+        run: git clone --depth 1 "https://TalR24:${PREMIUM_PUSH_TOKEN}@github.com/TalR24/nycur-data-premium.git" "$RUNNER_TEMP/premium"
+
+      - name: Validate the watch list
+        run: python3 "$RUNNER_TEMP/premium/opportunities/validate.py" "$RUNNER_TEMP/premium/opportunities/watchlist.yaml"
+
+      # The email body holds private watch-list notes, so it is not printed to this public repo's log.
+      - name: Send the weekly email
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MENTION_DIGEST_TO: ${{ secrets.MENTION_DIGEST_TO }}
+          OPPS_DIGEST_TO: ${{ secrets.OPPS_DIGEST_TO }}
+          OPPS_TRACKER_URL: ${{ secrets.OPPS_TRACKER_URL }}
+        run: |
+          python3 opportunity_monitor/monitor.py \
+            --watchlist "$RUNNER_TEMP/premium/opportunities/watchlist.yaml" \
+            --state-dir "$RUNNER_TEMP/weekly_state" \
+            --weekly-email \
+            ${{ (github.event_name == 'schedule' || inputs.send_email) && '--email' || '' }} > /dev/null
+
+      - name: Email on failure
+        if: failure()
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          OPPS_DIGEST_TO: ${{ secrets.OPPS_DIGEST_TO }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import os, smtplib
+          from email.mime.text import MIMEText
+          user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+          if user and pw:
+              msg = MIMEText("The Sunday opportunities email failed and was not sent.\n\n" + os.environ["RUN_URL"] + "\n")
+              msg["Subject"] = "Opportunities weekly email failed"
+              msg["From"] = user
+              msg["To"] = os.environ.get("OPPS_DIGEST_TO") or user
+              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
+                  s.login(user, pw); s.send_message(msg)
+          PY

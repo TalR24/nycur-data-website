@@ -239,6 +239,45 @@ class PageChangeTests(unittest.TestCase):
         self.assertEqual(by_id_changed["x1"]["new_lines"], ["New line"])
 
 
+class WeeklyEmailTests(unittest.TestCase):
+    def _items(self):
+        return [
+            make_item(id="due-open", status="pursue", deadline=date(2026, 10, 10), added=date(2026, 8, 1)),
+            make_item(id="due-new-item", status="new", deadline=date(2026, 10, 17), added=date(2026, 10, 1)),
+            make_item(id="due-submitted", status="submitted", deadline=date(2026, 10, 9)),
+            make_item(id="due-too-far", status="watch", deadline=date(2026, 10, 18)),
+            make_item(id="due-past", status="watch", deadline=date(2026, 10, 2)),
+            make_item(id="new-no-date", status="new", added=date(2026, 9, 27)),
+            make_item(id="new-old", status="new", added=date(2026, 9, 25)),
+        ]
+
+    def test_due_section_is_two_weeks_and_open_statuses_only(self):
+        w = monitor.build_weekly(self._items(), TODAY)
+        self.assertEqual([i["id"] for i in w["soon"]], ["due-open", "due-new-item"])
+
+    def test_new_section_is_last_seven_days_and_not_repeated(self):
+        w = monitor.build_weekly(self._items(), TODAY)
+        self.assertEqual([i["id"] for i in w["new"]], ["new-no-date"])
+        self.assertEqual(w["undecided"], 3)
+
+    def test_subject_and_quiet_week(self):
+        w = monitor.build_weekly(self._items(), TODAY)
+        self.assertEqual(monitor.weekly_subject(w), "Opportunities this week: 2 due in the next two weeks, 1 new")
+        q = monitor.build_weekly([], TODAY)
+        self.assertEqual(monitor.weekly_subject(q), "Opportunities this week: nothing due, nothing new")
+        self.assertIn("Nothing this week.", monitor.build_weekly_text(q, TODAY, None))
+
+    def test_bodies_carry_status_and_no_dashes(self):
+        w = monitor.build_weekly(self._items(), TODAY)
+        text = monitor.build_weekly_text(w, TODAY, "https://example.org/t")
+        html = monitor.build_weekly_html(w, TODAY, "https://example.org/t")
+        self.assertIn("Status: pursue.", text)
+        self.assertIn("status: pursue", html)
+        for body in (text, html):
+            self.assertNotIn("\u2014", body)
+            self.assertNotIn("--", body.replace("<!--", "").replace("-->", ""))
+
+
 class SubjectTests(unittest.TestCase):
     def test_quiet_week(self):
         sections = {k: [] for k, _ in monitor.SECTION_TITLES}

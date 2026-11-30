@@ -648,6 +648,82 @@ def build_subject(sections):
     return f"Opportunities radar: {prefix}{n_closing} closing soon, {m_new} new"
 
 
+# ------------------------------------------------------------ weekly email
+
+# Tal's Sunday opportunities email (Nov 30 2026): what joined the watch list in
+# the last week, and what is due or happening in the next two weeks that he has
+# neither applied to nor ruled out. Sent by opportunity_weekly_email.yml with
+# --weekly-email; it reads the watch list only and never touches state.
+WEEKLY_OPEN_STATUSES = {"new", "watch", "pursue", "drafting"}   # "later" is a decision not to apply this round
+WEEKLY_NEW_DAYS = 7
+WEEKLY_AHEAD_DAYS = 14
+
+
+def build_weekly(items, today):
+    by_name = lambda i: (i.get("name") or i["id"])
+    soon = sorted(
+        (i for i in items
+         if i.get("status") in WEEKLY_OPEN_STATUSES and i.get("deadline")
+         and today <= i["deadline"] <= today + timedelta(days=WEEKLY_AHEAD_DAYS)),
+        key=lambda i: (i["deadline"], by_name(i)))
+    soon_ids = {i["id"] for i in soon}
+    new = sorted(
+        (i for i in items
+         if i.get("added") and 0 <= (today - i["added"]).days <= WEEKLY_NEW_DAYS
+         and i["id"] not in soon_ids and i.get("status") != "submitted"),
+        key=lambda i: (i.get("deadline") or date.max, by_name(i)))
+    undecided = sum(1 for i in items if i.get("status") == "new")
+    return {"soon": soon, "new": new, "undecided": undecided}
+
+
+def weekly_subject(weekly):
+    n, m = len(weekly["soon"]), len(weekly["new"])
+    if not n and not m:
+        return "Opportunities this week: nothing due, nothing new"
+    return f"Opportunities this week: {n} due in the next two weeks, {m} new"
+
+
+WEEKLY_TITLES = (("soon", "Due or happening in the next two weeks"),
+                 ("new", "New on the radar this week"))
+
+
+def build_weekly_text(weekly, today, tracker_url):
+    out = [weekly_subject(weekly), f"Week of {today.isoformat()}.", ""]
+    for key, title in WEEKLY_TITLES:
+        out += [f"## {title} ({len(weekly[key])})", ""]
+        if not weekly[key]:
+            out.append("Nothing this week.")
+        for i in weekly[key]:
+            out.append(format_item_text(i, today) + f" Status: {i.get('status')}.")
+        out.append("")
+    out.append(f"{weekly['undecided']} item{'s' if weekly['undecided'] != 1 else ''} "
+               "on the tracker still marked new, waiting for your decision.")
+    if tracker_url:
+        out.append(f"Tracker: {tracker_url}")
+    return "\n".join(out).rstrip() + "\n"
+
+
+def build_weekly_html(weekly, today, tracker_url):
+    parts = ['<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:640px;">',
+             f'<p style="color:#555;font-size:13px;">Week of {today.isoformat()}.</p>']
+    for key, title in WEEKLY_TITLES:
+        parts.append(f'<h3 style="font-size:16px;margin:18px 0 8px 0;">{_esc(title)} '
+                     f'({len(weekly[key])})</h3>')
+        if not weekly[key]:
+            parts.append('<p style="color:#555;font-size:13px;">Nothing this week.</p>')
+        for i in weekly[key]:
+            parts.append(format_item_html(i, today))
+            parts.append(f'<div style="color:#555;font-size:12px;margin:-10px 0 14px 0;">'
+                         f'status: {_esc(i.get("status"))}</div>')
+    parts.append(f'<p style="font-size:13px;color:#444;">{weekly["undecided"]} '
+                 f'item{"s" if weekly["undecided"] != 1 else ""} on the tracker still marked new, '
+                 'waiting for your decision.</p>')
+    if tracker_url:
+        parts.append(f'<p style="font-size:13px;"><a href="{_esc(tracker_url)}">Open the tracker</a></p>')
+    parts.append("</div>")
+    return "\n".join(parts)
+
+
 # ------------------------------------------------------------------- email
 
 def send_email(subject, text_body, html_body):
@@ -696,6 +772,8 @@ def parse_args(argv):
     p.add_argument("--no-fetch", action="store_true")
     p.add_argument("--email", action="store_true")
     p.add_argument("--out")
+    p.add_argument("--weekly-email", action="store_true",
+                   help="send the short Sunday email (new this week, due in two weeks) and exit")
     return p.parse_args(argv)
 
 
@@ -710,6 +788,16 @@ def main(argv=None):
     raw_items = load_watchlist(args.watchlist)
     date_warnings = normalize_item_dates(raw_items)
     items = filter_items(raw_items)
+
+    if args.weekly_email:
+        weekly = build_weekly(items, today)
+        tracker_url = os.environ.get("OPPS_TRACKER_URL")
+        subject = weekly_subject(weekly)
+        text_body = build_weekly_text(weekly, today, tracker_url)
+        print(text_body)
+        if args.email:
+            return 0 if send_email(subject, text_body, build_weekly_html(weekly, today, tracker_url)) else 1
+        return 0
 
     pages_path = state_dir / "pages.json"
     state = json.loads(pages_path.read_text()) if pages_path.exists() else {}

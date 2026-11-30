@@ -51,3 +51,8 @@ python3 -m unittest discover -s opportunity_monitor -p "test_monitor.py" -v
 ```
 
 Watch-list fields read by the digest besides the deadline fields: `status_updated`, `submitted_on`, `decision_expected` (schema in the watchlist.yaml header).
+
+## Sunday weekly email (since Nov 30 2026)
+
+`monitor.py --weekly-email --email` sends Tal a short email with two lists: items due or happening in the next 14 days whose status is new, watch, pursue or drafting, and items added in the last 7 days. It reads the watch list only, with no page checks and no state changes. `.github/workflows/opportunity_weekly_email.yml` runs it on Sundays at 06:00 UTC (GitHub starts it 3 to 9 hours late); a manual run with `send_email` off prints nothing and sends nothing. The Saturday digest above still feeds the Sunday week-ahead email.
+
