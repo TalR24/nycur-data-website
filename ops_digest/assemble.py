@@ -232,8 +232,19 @@ def compose(secs, missing, runs, today):
     n = sum(s["needs"] for s in secs)
     subject = (f"NYCuriosity monthly ops, {today.strftime('%B %Y')}: "
                f"{n} item{'s' if n != 1 else ''} need{'s' if n == 1 else ''} you")
+    # Remember tier (working-method skill, section 7): one line with the single most important thing.
+    n_failed = sum(len(rows) for _, _, rows in runs)
+    top = max((s for s in secs if s["needs"]), key=lambda s: s["needs"], default=None)
+    if n_failed:
+        lead = f"{n_failed} Action run{'s' if n_failed != 1 else ''} failed since the last digest."
+    elif top:
+        lead = f"{top['title']} ({top['needs']} item{'s' if top['needs'] != 1 else ''})."
+    elif missing:
+        lead = f"{len(missing)} expected source{'s' if len(missing) != 1 else ''} did not report."
+    else:
+        lead = "Nothing needs you this month."
     # plain text
-    t = ["NEEDS YOU", ""]
+    t = [f"MOST IMPORTANT: {lead}", "", "NEEDS YOU", ""]
     t += [f"- {s['title']}: {s['needs']}" for s in secs if s["needs"]] or ["Nothing."]
     t += ["", "DID NOT REPORT", ""]
     t += [f"- {LABELS[k]} ({k}): " + (SETUP_PENDING.get(k) or "no file in ops_digest/pending/") for k in missing] or ["All expected sources reported."]
@@ -247,13 +258,17 @@ def compose(secs, missing, runs, today):
             t.append(f"- {repo}: {wf}, {d}, {u}")
     if not any_run and not any(note for _, note, _ in runs):
         t.append("None.")
+    if secs:
+        t += ["", "REFERENCE: THE FULL REPORTS, FOR WHEN YOU WANT THEM"]
     for s in secs:
         t += ["", "=" * 70, s["title"].upper(), "=" * 70, "", s["text"].rstrip()]
     text = "\n".join(t) + "\n"
     # html
     e = html_lib.escape
     h = ['<div style="font-family:Georgia,serif;max-width:720px;color:#2b2118">',
-         f'<h1 style="font-size:20px">{e(subject)}</h1>', '<h2 style="font-size:16px">Needs you</h2>', "<ul>"]
+         f'<h1 style="font-size:20px">{e(subject)}</h1>',
+         f'<p style="font-size:16px"><strong>Most important:</strong> {e(lead)}</p>',
+         '<h2 style="font-size:16px">Needs you</h2>', "<ul>"]
     h += [f'<li><a href="#sec-{s["key"]}">{e(s["title"])}</a>: {s["needs"]}</li>' for s in secs if s["needs"]] or ["<li>Nothing.</li>"]
     h += ["</ul>", '<h2 style="font-size:16px">Did not report</h2>', "<ul>"]
     h += [f"<li>{e(LABELS[k])} (<code>{k}</code>): {e(SETUP_PENDING.get(k) or 'no file in ops_digest/pending/')}</li>" for k in missing] or ["<li>All expected sources reported.</li>"]
@@ -266,6 +281,8 @@ def compose(secs, missing, runs, today):
             li.append(f'<li>{e(repo)}: {e(wf)}, {e(d)}, <a href="{e(u)}">run</a></li>')
     h += li or ["<li>None.</li>"]
     h.append("</ul>")
+    if secs:
+        h.append('<hr><p style="font-size:13px;color:#6B5B4A">Reference: the full reports, for when you want them.</p>')
     for s in secs:
         h += [f'<hr><h2 id="sec-{s["key"]}" style="font-size:17px">{e(s["title"])}</h2>', s["html"]]
     h.append("</div>")
