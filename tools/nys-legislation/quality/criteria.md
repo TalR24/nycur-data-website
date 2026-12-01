@@ -33,6 +33,19 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   senate", "one member upon the recommendation of the speaker") is a duty of each appointing actor, one record per appointing
   actor. A membership sentence that names who appoints counts; the qualifications of appointees do not.
 
+## Rulings (Tal, Dec 1 2026; apply under criteria 1, 4 and 7)
+1. Ex officio members: "the commissioner of health, or a designee, shall serve as a member" is a duty of that official.
+2. A duty moved to another body in amended text ("[the council] {{the commissioner}} shall issue ...") is a record for the new holder.
+3. A fund created "in the joint custody of" officials is not a record by itself; its payout rules ("paid on the audit and warrant
+   of the comptroller") stay records.
+4. extends_existing: a new action added to an existing list of duties is a new duty (false); a new class, place or amount added to
+   an existing action is true, as with sunset extensions.
+5. Study and report contents ("the study shall examine: (a) ... (b) ...") are one record for the study, not one per topic.
+6. "Shall receive" / "shall be entitled to" pay sentences whose subject is the person paid are entitlements, not records, even
+   when the quote starts at the modal.
+7. Ethics rules on individual employees ("no authority employee shall have any interest ...") are not records of the body.
+8. "May appoint" is a power; only "shall appoint", "appointed by" and "shall have appointments" clauses are appointment duties.
+
 ## Pilot rules (orchestrator decisions, Oct 7 2026; reversible, each a field or filter)
 - Local governments: `agency` = the group (Counties, Cities, Towns, Villages, School districts, Fire districts, Special
   districts...), `agency_unit` = the named locality, normalised. A locality's assessor, tax office or governing body is the

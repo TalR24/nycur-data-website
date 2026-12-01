@@ -101,7 +101,7 @@ check("M13 a government subject keeps the record", not ed.benefit_entitlement({"
 check("M13 receiving notice is kept", not ed.benefit_entitlement({"actor_raw": "the school"}, "the parents of the student in question shall receive proper written notice of their right"))
 check("M13 an authorization before the modal keeps the record", not ed.benefit_entitlement({"actor_raw": "the city"}, "is hereby authorized and empowered to adopt local laws to provide that any increase in assessed valuation of real property shall be exempt from taxation"))
 check("M13 receiving training is kept", not ed.benefit_entitlement({"actor_raw": "the department"}, "all security and medical staff with direct inmate contact shall receive a minimum of eight hours of such training each year"))
-check("M13 a quote that starts at the modal is kept", not ed.benefit_entitlement({"actor_raw": "the state"}, "shall receive a monthly stipend in the amount of two hundred dollars"))
+check("M13 a pay quote that starts at the modal is an entitlement (Tal ruling 6, Dec 1 2026)", ed.benefit_entitlement({"actor_raw": "the state"}, "shall receive a monthly stipend in the amount of two hundred dollars"))
 t = law_text("2013-S2320")
 if t:
     g = ed.gate_record({"quote": q + " of twenty-five percent, twenty-six and one-half percent and twenty-eight and one-tenth percent respectively.", "quote_verified": True, "actor_raw": "the commissioner of finance"}, t, True)
