@@ -1624,6 +1624,101 @@ def b110_recommender_actor(o, text):
     return True
 
 
+APPLY_B159 = False         # Dec 1 2026 (Tal ruling 1, criteria.md "Rulings"): an ex officio member clause naming a resolvable government official is that official's duty; OFF until Tal's blind sample
+B159_EX = re.compile(r"\bex[\s-]+officio\b|\bshall\s+(?:each\s+)?serve\s+as\s+(?:a\s+|an\s+)?(?:\w+\s+)?members?\b", re.I)
+B159_OFFICIAL = re.compile(r"\bthe\s+((?:" + B110_ACTOR + r")|(?:secretary|director|chair(?:person|man)?|superintendent|president|chancellor|executive\s+director)\s+of\s+(?:the\s+)?[a-z]+(?:\s+(?!and\b|or\b|shall\b|to\b|who\b)[a-z]+){0,3})", re.I)
+
+
+def b159_official(q):
+    """B159: the first government official an ex officio member clause names ('the commissioner of health, or his or her designee, shall serve as a member'), else None."""
+    if not APPLY_B159 or not q or not B159_EX.search(q) or QUALIFICATION.search(q):
+        return None
+    for m in B159_OFFICIAL.finditer(q):
+        phrase = re.sub(r"\s+", " ", m.group(1)).strip()
+        if re.fullmatch(B110_ACTOR, phrase, re.I) and not phrase.lower().startswith("commissioner"):
+            return phrase
+        canon, _ = eo.match_agency(phrase, LOOKUP, BY_CANON)
+        if canon:
+            return phrase
+    return None
+
+
+def b159_keep(q):
+    """B159: the gates keep this quote (designation, qualification, membership-list item): an ex officio clause that names a resolvable official."""
+    return bool(b159_official(q))
+
+
+def b159_official_actor(o, text):
+    """B159: a record kept only because of B159 takes the named official as actor_raw (resolved later by the usual agency chain)."""
+    if not APPLY_B159:
+        return False
+    off = b159_official(o.get("quote") or "")
+    if not off:
+        return False
+    import copy
+    gates = lambda flag: (globals().__setitem__("APPLY_B159", flag), gate_record(copy.deepcopy(o), text, "{{" in text))[1]
+    try:
+        was = gates(False)
+        now = gates(True)
+    finally:
+        globals()["APPLY_B159"] = True
+    if not was or now:
+        return False
+    o.update(actor_raw="the " + off, agency="Unspecified", agency_full="Unspecified", agency_matched=False, agency_unit=None, agency_group=None,
+             jurisdiction=None, agency_org_type=None, b159_official=True)
+    return True
+
+
+APPLY_B163 = False         # Dec 1 2026 (Tal ruling 5): items listed under a study / report / plan content lead ('the study shall examine:') are one record, the lead's; an item with its own modal aimed at another actor stays; OFF until Tal's blind sample
+B163_LEAD = re.compile(r"\b(?:stud(?:y|ies)|reports?|plans?|analys[ie]s|evaluations?|assessments?|review)\b[^.:;]{0,120}?\bshall\s+(?:\w+,\s+)*(?:also\s+)?(?:examine|include|consider|address|evaluate|analy[sz]e|assess|contain|cover|identify|describe|discuss|review)\b[^.:]{0,160}:\s*(?:\}\})?\s*$", re.I)
+B163_OWN_SUBJECT = re.compile(r"\b(?:stud(?:y|ies)|reports?|plans?|analys[ie]s|evaluations?|assessments?|such)\b", re.I)
+
+
+def b163_item(q, lead):
+    """B163: a list item under a study / report content lead that has no modal of its own aimed at another actor."""
+    if not APPLY_B163 or not lead or not B163_LEAD.search(re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", lead)).strip()[-500:]):
+        return False
+    m = re.search(r"\b(?:shall|must|may|will)\b", q)
+    return not m or not q[:m.start()].strip(" {}\n") or bool(B163_OWN_SUBJECT.search(q[:m.start()]))
+
+
+APPLY_B160 = False         # Dec 1 2026 (Tal ruling 2): '[the council] {{the commissioner}} shall ...' moves the duty to another body; a name swap between DIFFERENT government actors is no reprint; OFF until Tal's blind sample
+B160_PRON = re.compile(r"^(?:he|she|him|her|his|hers|it|its|they|them|their|himself|herself|(?:he|she|him|her|his)\s+or\s+(?:she|he|her|him|his))$", re.I)
+B160_STOP = {"the", "such", "said", "a", "an", "of", "and", "or", "for", "in"}
+
+
+def _b160_words(s):
+    return {re.sub(r"^chair\w*$", "chair", w) for w in re.findall(r"[a-z]+", s.lower())} - B160_STOP
+
+
+def b160_rename(old, new):
+    """B160: the same body under a shorter or longer name (one name's words contain the other's), or the same crosswalk body; no digit or modal."""
+    o, n = re.sub(r"^\W+|\W+$", "", old), re.sub(r"^\W+|\W+$", "", new)
+    if not APPLY_B160 or B160_PRON.match(o) or B160_PRON.match(n) or re.search(r"\d|\b(?:shall|must|may|can|will)\b", o + " " + n, re.I):
+        return False
+    a, b = eo.match_agency(o, LOOKUP, BY_CANON)[0], eo.match_agency(n, LOOKUP, BY_CANON)[0]
+    if a and b:
+        return a == b
+    wo, wn = _b160_words(o), _b160_words(n)
+    return bool(wo and wn) and (wo <= wn or wn <= wo)
+
+
+def b160_transfer(old, new):
+    """B160: True when the bracketed old term and the braced new term are different government actors (the duty moved); a rename of the same body or a pronoun swap is False."""
+    o, n = re.sub(r"^\W+|\W+$", "", old), re.sub(r"^\W+|\W+$", "", new)
+    if not APPLY_B160 or B160_PRON.match(o) or B160_PRON.match(n):
+        return False
+    a, b = eo.match_agency(o, LOOKUP, BY_CANON)[0], eo.match_agency(n, LOOKUP, BY_CANON)[0]
+    if a and b:
+        return a != b
+    wo, wn = _b160_words(o), _b160_words(n)
+    if not wo or not wn:
+        return False
+    if not (wo & wn):
+        return True
+    return bool(wo - wn) and bool(wn - wo)          # overlap with a distinguishing word on both sides ('department of health' vs 'department of education')
+
+
 def v_quote_rule(q):
     """V2 / V3 on the quote alone: (rule, reason) or None."""
     if APPLY_V2:
@@ -1637,7 +1732,7 @@ def v_quote_rule(q):
         if ELECTION_MECH.search(q):
             return "designation_composition", "election mechanics for filling offices, no government actor's duty"
         m = DESIGNATION.search(q)
-        if m and not OTHER_MODAL.search(q[:m.start()] + " " + q[m.end():]) and not DUTY_NOUNS.search(q) and not re.search(r"\bselected\s+by\b", q) and not b110_keep(q):
+        if m and not OTHER_MODAL.search(q[:m.start()] + " " + q[m.end():]) and not DUTY_NOUNS.search(q) and not re.search(r"\bselected\s+by\b", q) and not b110_keep(q) and not b159_keep(q):
             return "designation_composition", "a designation or composition ('shall constitute the interim', 'shall consist of'), not a duty to act"
     return None
 
@@ -1718,6 +1813,10 @@ def reprinted_name_swap(sent):
         if APPLY_P3 and CONSULT_CTX.search(sent[:m.start()][-60:]):          # P3: a swapped consultee or approver in an otherwise unchanged duty
             if len(old.split()) > 8 or CONSULT_BAD.search(new) or CONSULT_BAD.search(old) or not CONSULT_NEW.match(nw):
                 return False
+            continue
+        if APPLY_B160 and b160_transfer(old, new):          # B160: the duty moved to another body
+            return False
+        if APPLY_B160 and b160_rename(old, new):          # B160: '[department of health] {{department}}' renames the same body; the old-word filter below would reject 'health'
             continue
         if len(old.split()) > 4 or NAME_SWAP_BAD.search(new) or NAME_SWAP_BAD.search(old) or not NAME_SWAP_NEW.match(nw):
             return False
@@ -2043,7 +2142,7 @@ def q1_item(q, lead):
         return False          # AG6: an item that names its own appointing official is that official's duty
     if APPLY_AG6 and APPLY_AI1 and AI1_APPOINT_LEAD.search(re.sub(r"\s+", " ", lead.strip())[-160:]) and AI1_APPOINTED_BY.search(q):
         return False          # AI1: the same for any appointment-list lead ('comprised of fifteen members to be appointed as follows:') and a government appointer
-    if b63a_keep(q, lead=lead) or b110_keep(q):
+    if b63a_keep(q, lead=lead) or b110_keep(q) or b159_keep(q):
         return False          # B63a: any membership lead; B110: an item naming its own appointing actor
     m = re.search(r"\b(?:shall|must|may|will)\b", q)
     return not m or bool(SUBORDINATE_MARK.search(q[:m.start()]))
@@ -2587,12 +2686,60 @@ APPLY_B152 = True          # Dec 1 2026 (B152): 'the following shall have appoin
 B152_APPOINTMENTS = re.compile(r"(?i)\bshall\s+have\s+(?:\w+\s+){0,2}appointments?\b")
 
 
+APPLY_B161 = False         # Dec 1 2026 (Tal ruling 3): a sentence that only creates a fund 'in the joint custody of' officials is no record; payout and deposit sentences stay; OFF until Tal's blind sample
+B161_CUSTODY = re.compile(r"(?i)\b(?:established|created|continued)\b[^.]{0,60}\bin\s+the\s+(?:joint\s+)?custody\s+of\b")
+B161_MONEY_USE = re.compile(r"(?i)\b(?:paid|payable|deposit(?:ed)?|disburs\w*|expend\w*|audit\s+and\s+warrant|transferred?|credited|apportion\w*)\b")
+
+
+def b161_fund_establishment(q):
+    return bool(APPLY_B161 and q and B161_CUSTODY.search(q) and not B161_MONEY_USE.search(q))
+
+
+APPLY_B162 = False         # Dec 1 2026 (Tal ruling 4): in an amended list a braced item with its own verb is a new duty (extends false); a braced class, place or amount added to an existing action extends it (true); OFF until Tal's blind sample
+B162_ITEM = re.compile(r"^\W*(?:\(\w{1,4}\)|\d{1,2}\.)\s*(?:to\s+)?([a-z]+)\b(.*)$", re.S)
+B162_VERB = re.compile(r"(?i)^(?:publish|report|submit|provide|develop|establish|conduct|review|issue|adopt|prepare|make|ensure|maintain|post|notify|compile|collect|create|identify|evaluate|assess|monitor|recommend|coordinate|administer|consult|certify|inspect|investigate|audit|train|enforce|require|implement|study|determine|approve|file|send|transmit|hold|convene|appoint|designate|distribute|promulgate)$")
+B162_ADDED = re.compile(r"^\W*(?:(?:,|and|or)\s+)?(?:[\w.\-]+\s+){0,5}[\w.\-]+\W*$|^\W*\$\s?[\d,.]+\W*$")
+B162_MODAL = re.compile(r"(?i)\b(?:shall|must|may|will|can)\b")
+
+
+def b162_adjust(quote, text, cur):
+    """B162: the extends_existing value the list rule gives, or None to leave `cur`. Only quotes whose first character sits in braces
+    inside a sentence that keeps existing text (a list that already exists) are touched."""
+    if not APPLY_B162 or not quote:
+        return None
+    sp = locate_span(quote, text)
+    if not sp:
+        return None
+    if not in_braces(sp[0], sp[0] + 1, text):
+        # a replaced amount inside an existing action ('[$5,000] {{$10,000}}'): the only braced runs in the quote are amounts
+        runs = [m.group(0)[2:-2].strip() for m in re.finditer(r"\{\{.*?\}\}", text[sp[0]:sp[1]], re.S)]
+        if runs and all(re.fullmatch(r"\$\s?[\d,.]+(?:\s+(?:million|billion|thousand))?\W*", r, re.I) for r in runs) and not text[sp[0]:sp[1]].lstrip().startswith("{{"):
+            return True
+        return None
+    sent, (sl, sr) = context_sentence(sp, text)
+    iv = braced_intervals(text)
+    deleted = [(m.start(), m.end()) for m in re.finditer(r"\[[^\[\]]*\]", text[:sr + 1])]
+    outside = [c for k, c in enumerate(text[sl:sr], start=sl)
+               if c.isalpha() and not any(x <= k < y for x, y in iv) and not any(x <= k < y for x, y in deleted)]
+    plain = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", quote)).strip()
+    m = B162_ITEM.match(plain)
+    prev = text[max(0, sl - 400):sl].rstrip()
+    in_list = prev.endswith((":", ";", ",", "and", "or")) and not in_braces(max(0, sl - 3), sl, text)
+    if m and B162_VERB.match(m.group(1)) and in_list and len(outside) <= 3:
+        return False          # a braced item with its own verb in an existing list is a new action
+    if not m and len(outside) > 3 and not B162_MODAL.search(plain) and B162_ADDED.match(plain) and len(plain.split()) <= 8:
+        return True           # a class, place or amount added inside existing text
+    return None
+
+
 def gate_record(o, text, has_markers):
     """Returns (rule, reason) when the record must be dropped, else None. Rules 1-3 of phase 3b."""
     if not o.get("quote_verified"):
         return "unverified_quote", "quote not found in the law text"
     q = o.get("quote") or ""
     B110_CTX["text"] = text
+    if b161_fund_establishment(q):          # B161, Tal ruling 3 (Dec 1 2026)
+        return "fund_establishment", "a sentence that only creates a fund in the custody of named officials; how the money is paid, deposited or used is recorded separately (Tal, Dec 1 2026)"
     if APPLY_B158 and B158_SUBJECT.search(q) and B158_COI.search(q):          # B158, Tal ruling 7 (Dec 1 2026)
         return "ethics_rule_individual", "a conflict-of-interest rule binding individual employees or members, not a duty of the body (Tal, Dec 1 2026)"
     if APPLY_B151 and B151_RATE_ROW.search(q) and not B151_VERB.search(q):          # B151: a pension interest-rate table row binds no actor
@@ -2603,7 +2750,7 @@ def gate_record(o, text, has_markers):
         return "consultee_only", "the body appears in the sentence only as a consultee ('in consultation with X'); the body that acts carries the record"
     if b52_cap(q) and (o.get("actor_raw") or "").strip():          # B52: a cap on a named holder's power is a record (no modal, a list item or not)
         return None
-    if APPLY_D7 and QUALIFICATION.search(q) and not b110_keep(q):
+    if APPLY_D7 and QUALIFICATION.search(q) and not b110_keep(q) and not b159_keep(q):
         return "qualification", "a qualification of an officer ('shall be a resident of', 'shall be at least N years of age'), not a duty or power"
     if APPLY_D6 and d6_private(o, q):
         return "private_actor", "the sentence subject is a private party; the government body appears only inside an approval phrase, or the actor is an indefinite 'an applicant'"
@@ -2827,6 +2974,10 @@ def gate_record(o, text, has_markers):
                     return "designation_no_actor", "a designation or list entry with no lead-in duty or power"
         if APPLY_D3 and has_markers and sec and reprint_date_only(span, text, sec):
             return "reprint_date_only", "the section's only new matter is a year or date; this record sits in reprinted text outside the sentence that holds the date"
+        if APPLY_B163:
+            lead163 = item_lead_full(span, text)
+            if lead163 and b163_item(q, lead163) and not b110_keep(q):
+                return "sub_item_of_parent", "a list item under a study or report content lead ('the study shall examine:'); part of the lead's record, not a record (Tal ruling 5, Dec 1 2026)"
         if APPLY_D4:
             lead4 = item_lead_full(span, text)
             if lead4 and d4_item(q, lead4[-220:]) and not b110_keep(q):
@@ -5017,6 +5168,8 @@ def build_records(laws):
         for _o in res["obligations"]:
             if b110_recommender_actor(_o, text):
                 bump("b110_recommender_actor")
+            if b159_official_actor(_o, text):
+                bump("b159_official_actor")
         for o in res["obligations"]:
             o["deadline_date"] = eo.sanitize_deadline(o.get("deadline_date"), law["enactment_date"])
             cal = calendar_deadline(o, [res.get("effective_date"), eff.get("effective_date"), law["enactment_date"]])
@@ -5123,6 +5276,10 @@ def build_records(laws):
                 o["extends_existing"] = True; bump("m18_label_only_braces_extends")
             if not o["extends_existing"] and (PLACE_EXCEPTION.search(quote) or (sp0 and PLACE_EXCEPTION.search(re.sub(r"\{\{|\}\}", "", context_sentence(sp0, text)[0])))):          # M3: a 200-foot-rule place exception widens an existing authority
                 o["extends_existing"] = True; bump("m3_place_exception_extends")
+            if APPLY_B162:
+                b162 = b162_adjust(quote, text, o["extends_existing"])
+                if b162 is not None and b162 != o["extends_existing"]:
+                    o["extends_existing"] = b162; bump("b162_list_extends")
             if APPLY_X5 and not o.get("kind_from_lead_in") and INFINITIVE_ITEM.match(quote) and sp0:
                 ld5 = x5_infinitive_lead(sp0, text)          # X5 (Nov 3 2026): an infinitive item whose quote holds a 'may' skips the lead-in branch above and was kept a power
                 if ld5 and infinitive_lead_kind(ld5) == "duty" and MANDATORY_LEAD_X5.search(re.sub(r"\{\{|\}\}", "", ld5)):
