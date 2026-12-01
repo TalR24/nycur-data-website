@@ -2577,12 +2577,21 @@ def ppu_sunset_record(o, text):
     return bool(PPU_AMENDED.search(desc))
 
 
+APPLY_B151 = True          # Dec 1 2026 (B151): both auditors, 2023-S7372 x20; 54 rows in four NYC pension laws (2013-A2296, 2021-S7159, 2009-A8933)
+B151_RATE_ROW = re.compile(r"(?i)\b(?:nycers|nyctrs|trs|ppf|fpf|bers)\b\s+\d[\d /]*%\s+July\s+1,\s+\d{4}\s+to\s+June\s+30,\s+\d{4}")
+B151_VERB = re.compile(r"(?i)\b(?:shall|must|may|will|is|are|be|authorized|directed|required)\b")
+APPLY_B152 = True          # Dec 1 2026 (B152): 'the following shall have appointments to the board' is an appointment duty (Tal, Nov 24 2026); 2023-S7598-01/-02
+B152_APPOINTMENTS = re.compile(r"(?i)\bshall\s+have\s+(?:\w+\s+){0,2}appointments?\b")
+
+
 def gate_record(o, text, has_markers):
     """Returns (rule, reason) when the record must be dropped, else None. Rules 1-3 of phase 3b."""
     if not o.get("quote_verified"):
         return "unverified_quote", "quote not found in the law text"
     q = o.get("quote") or ""
     B110_CTX["text"] = text
+    if APPLY_B151 and B151_RATE_ROW.search(q) and not B151_VERB.search(q):          # B151: a pension interest-rate table row binds no actor
+        return "rate_table_row", "a row of a retirement-system rate table (system, rate, period) with no verb; the actuary's duty is recorded elsewhere"
     if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):
         return "savings_clause", "a savings clause ('nothing in this section shall be construed to ...'): it limits the reach of the law and binds no actor"
     if APPLY_AE2 and consultee_only(o, text):
@@ -5042,6 +5051,8 @@ def build_records(laws):
                 continue
             if kind == "power" and o.get("kind_model") == "duty" and WILL_DUTY.search(o.get("quote") or "") and not GRANT_WORD.search(o.get("quote") or ""):
                 kind = "duty"; o["kind_adjusted"] = "will_duty"; bump("m11_will_duty")        # M11: the quote has no 'shall', so the quote rule said power
+            if APPLY_B152 and kind == "power" and B152_APPOINTMENTS.search(o.get("quote") or ""):
+                kind = "duty"; o["kind_adjusted"] = "b152_appointments_duty"; bump("b152_appointments_duty")
             o["actor_resolved_model"] = res.get("actor_model", {}).get(o["obligation_id"])
             o["matter_id"] = law["key"]
             fix_parenthetical_actor(o) and bump("f3_parenthetical_actor")

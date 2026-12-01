@@ -1,0 +1,1919 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261201",
+  "laws": 11,
+  "stored_records": 124,
+  "correct": 71,
+  "wrong_fields": 20,
+  "not_real": 33,
+  "missed": 4,
+  "precision_strict": "71/124 = 57.3% (Wilson 95% 48.5-65.6%)",
+  "precision_real": "91/124 = 73.4% (Wilson 95% 65.0-80.4%)",
+  "recall": "91/95 = 95.8% (Wilson 95% 89.7-98.4%) (record-level: real stored records / (real stored + missed))",
+  "effective_dates": "9/11 correct, 2 unverified (2023-S857, 2023-S8014: same-as-chapter, referenced chapter absent from chapter_index and local caches)",
+  "calibration": {
+   "2015-S4741": {
+    "records": {
+     "2015-S4741-01": "correct"
+    },
+    "missed": 1,
+    "effective_date": "correct"
+   },
+   "2009-A10718": {
+    "records": {
+     "2009-A10718-01": "wrong"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Entitlement tables / interest allowed stored as duties (no modal in quote)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S7372-06",
+    "2023-S7372-07",
+    "2023-S7372-08",
+    "2023-S7372-09",
+    "2023-S7372-10",
+    "2023-S7372-11",
+    "2023-S7372-12",
+    "2023-S7372-13",
+    "2023-S7372-14",
+    "2023-S7372-15",
+    "2023-S7372-16",
+    "2023-S7372-17",
+    "2023-S7372-18",
+    "2023-S7372-19",
+    "2023-S7372-20"
+   ],
+   "rule": "quote has no match for \\b(shall|must|may|authori[sz]ed|empowered|directed|will|required)\\b",
+   "db_matches": 3774,
+   "db_examples": [
+    "2009-A1002-01",
+    "2009-A1002-02",
+    "2009-A1002-03"
+   ],
+   "needs_judgment": false,
+   "note": "rule is a superset (also hits list items under modal lead-ins); known class recurrence"
+  },
+  {
+   "name": "Appointment clauses stored as powers",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2023-S7598-01",
+    "2023-S7598-02"
+   ],
+   "rule": "kind=='power' and quote ~ /\\bappoint|shall have appointments|upon the recommendation of/i",
+   "db_matches": 217,
+   "db_examples": [
+    "2009-A10634-03",
+    "2009-A11144-27",
+    "2009-A2004-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Individual employee ethics/conduct rules stored as the authority's duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S7598-19",
+    "2023-S7598-20",
+    "2023-S7598-21",
+    "2023-S7598-22",
+    "2023-S7598-23",
+    "2023-S7598-24",
+    "2023-S7598-25",
+    "2023-S7598-26",
+    "2023-S7598-27",
+    "2023-S7598-28",
+    "2023-S7598-29"
+   ],
+   "rule": "actor_raw ~ /employee/i and quote ~ /\\b(no|an|any)\\b.{0,40}\\b(employee|officer|member)s?\\b.{0,40}\\bshall\\b/i",
+   "db_matches": 52,
+   "db_examples": [
+    "2009-A3661-07",
+    "2009-S3583-09",
+    "2011-A373-84"
+   ],
+   "needs_judgment": true,
+   "note": "needs Tal ruling: are personal-conduct standards for public-authority staff records?"
+  },
+  {
+   "name": "Determinable actor left agency Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S6670-01",
+    "2023-S6670-02",
+    "2023-S2475-03",
+    "2023-S2475-04",
+    "2023-S7443-01",
+    "2023-S7443-04",
+    "2023-S7598-30"
+   ],
+   "rule": "agency=='Unspecified'",
+   "db_matches": 1137,
+   "db_examples": [
+    "2009-A10448-01",
+    "2009-A10468-19",
+    "2009-A10681-22"
+   ],
+   "needs_judgment": false,
+   "note": "superset; includes genuinely unspecified actors. -01 of S7443 names 'the state university of New York trustees' yet is Unspecified: crosswalk miss"
+  },
+  {
+   "name": "Reprinted operative language kept because a renamed term is braced",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S9452-02",
+    "2023-S9452-03",
+    "2023-S9452-04",
+    "2023-S9452-05",
+    "2023-S9452-06"
+   ],
+   "rule": "quote located in brace-stripped packet text; first modal token lies outside {{ }} while some quote text is inside",
+   "db_matches": 2162,
+   "db_examples": [
+    "2009-A10410-02",
+    "2009-A10468-01",
+    "2009-A10468-18"
+   ],
+   "needs_judgment": true,
+   "note": "noisy: on this sample it missed the S9452 records (quote match failed) and flagged correct widening records 2023-S2475-11/-14 and 2023-S9241-02; treat as a candidate list"
+  },
+  {
+   "name": "Parallel fund-deposit allocations dropped as benefit_entitlement while a sibling is kept",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S9077 dropped (A)",
+    "2023-S9077 dropped (B)"
+   ],
+   "rule": "dropped rule=='benefit_entitlement' and quote ~ /shall be (credited|deposited|paid into)/i",
+   "db_matches": 11,
+   "db_examples": [
+    "2023-S6626-04",
+    "2023-S9077-03",
+    "2023-S9077-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "A body's own prohibition dropped as a condition (condition_of_other_record / condition_precedent)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S2475 dropped CPLR 3102(e)",
+    "2023-S7443 dropped 'shall not proceed'"
+   ],
+   "rule": "dropped rule in (condition_of_other_record, condition_precedent) and quote ~ /\\b(no order may|shall not proceed)/i",
+   "db_matches": 15,
+   "db_examples": [
+    "2015-A9932-39",
+    "2015-A9932-41",
+    "2023-S2475-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Raised spending cap stored as duty (Kind ruling Nov 12)",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2009-A10718-01 (calibration)"
+   ],
+   "rule": "kind=='duty' and extends_existing and quote ~ /not (to )?exceed/i and not ~ /bond|note|issue/i",
+   "db_matches": 117,
+   "db_examples": [
+    "2009-A10718-01",
+    "2009-A11308-25",
+    "2009-A11308-26"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Added class/list item flagged extends_existing false",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2023-S857-01",
+    "2023-S857-02",
+    "2023-S857-03",
+    "2023-S9241-01"
+   ],
+   "rule": "no mechanical rule",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2023-S857",
+    "2023-S9241"
+   ]
+  }
+ ],
+ "2023-S857": {
+  "records": {
+   "2023-S857-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "lawful recreational angling, however no commercial fishing or shellfishing, nor the taking of invertebrates for bait shall be permitted within the sanctuary;",
+    "note": "New list items e-g widen the existing 'shall be managed ... to provide:' list and the bracketed deletion '[2. Hunting, fishing, trapping and the use of motor boats are not compatible ...]' widens it: an added class, extends_existing true."
+   },
+   "2023-S857-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "lawful waterfowl hunting during the appropriate open season following receipt of a tidal wetlands access permit issued pursuant to department regulations; and",
+    "note": "New list items e-g widen the existing 'shall be managed ... to provide:' list and the bracketed deletion '[2. Hunting, fishing, trapping and the use of motor boats are not compatible ...]' widens it: an added class, extends_existing true."
+   },
+   "2023-S857-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "boating by sail, human propelled oar or paddle, or mechanically propelled vessels having a source of power less than ten horsepower.",
+    "note": "New list items e-g widen the existing 'shall be managed ... to provide:' list and the bracketed deletion '[2. Hunting, fishing, trapping and the use of motor boats are not compatible ...]' widens it: an added class, extends_existing true."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-06-21",
+   "computed": "unverified",
+   "verdict": "correct",
+   "note": "UNVERIFIED: same as chapter of 2022 (S. 9140/A. 10187); chapter_index.json has bill:2021-S9140 = null and no local signed/effective entry, so the referenced date could not be recomputed. Signed 2023-03-24 is before the stored date, so criterion 8 proviso does not apply."
+  }
+ },
+ "2023-S7372": {
+  "records": {
+   "2023-S7372-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (NYC)"
+    },
+    "quote": "NYCERS 7% July 1, 2011 to June 30, 2025 NYCTRS 7% July 1, 2011 to June 30, 2025",
+    "note": "Sec.1 para (2): 'such rate of interest shall be as hereinafter set forth' is the actuarial valuation rate ('statutory rate of interest used in valuing retirement system liabilities' per title); the retirement system is the subject of the table, not the actor. Judgment call; quote also lacks any modal."
+   },
+   "2023-S7372-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (NYC)"
+    },
+    "quote": "NYCTRS 7% July 1, 2011 to June 30, 2025 PPF 7% July 1, 2011 to June 30, 2025",
+    "note": "Sec.1 para (2): 'such rate of interest shall be as hereinafter set forth' is the actuarial valuation rate ('statutory rate of interest used in valuing retirement system liabilities' per title); the retirement system is the subject of the table, not the actor. Judgment call; quote also lacks any modal."
+   },
+   "2023-S7372-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (NYC)"
+    },
+    "quote": "PPF 7% July 1, 2011 to June 30, 2025 FPF 7% July 1, 2011 to June 30, 2025",
+    "note": "Sec.1 para (2): 'such rate of interest shall be as hereinafter set forth' is the actuarial valuation rate ('statutory rate of interest used in valuing retirement system liabilities' per title); the retirement system is the subject of the table, not the actor. Judgment call; quote also lacks any modal."
+   },
+   "2023-S7372-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (NYC)"
+    },
+    "quote": "FPF 7% July 1, 2011 to June 30, 2025 BERS 7% July 1, 2011 to June 30, 2025",
+    "note": "Sec.1 para (2): 'such rate of interest shall be as hereinafter set forth' is the actuarial valuation rate ('statutory rate of interest used in valuing retirement system liabilities' per title); the retirement system is the subject of the table, not the actor. Judgment call; quote also lacks any modal."
+   },
+   "2023-S7372-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYC Office of the Actuary (NYC)"
+    },
+    "quote": "FPF 7% July 1, 2011 to June 30, 2025 BERS 7% July 1, 2011 to June 30, 2025",
+    "note": "Sec.1 para (2): 'such rate of interest shall be as hereinafter set forth' is the actuarial valuation rate ('statutory rate of interest used in valuing retirement system liabilities' per title); the retirement system is the subject of the table, not the actor. Judgment call; quote also lacks any modal."
+   },
+   "2023-S7372-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "NYCERS 1 1/4% July 1, 2011 to June 30, 2025 NYCTRS 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 2 ('Such special interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "NYCTRS 1 1/4% July 1, 2011 to June 30, 2025 PPF 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 2 ('Such special interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "PPF 1 1/4% July 1, 2011 to June 30, 2025 FPF 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 2 ('Such special interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "FPF 1 1/4% July 1, 2011 to June 30, 2025 BERS 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 2 ('Such special interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "FPF 1 1/4% July 1, 2011 to June 30, 2025 BERS 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 2 ('Such special interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "NYCERS 1 1/4% July 1, 2011 to June 30, 2025 NYCTRS 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 3 ('Such additional interest shall be included'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "NYCTRS 1 1/4% July 1, 2011 to June 30, 2025 PPF 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 3 ('Such additional interest shall be included'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "PPF 1 1/4% July 1, 2011 to June 30, 2025 FPF 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 3 ('Such additional interest shall be included'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "FPF 1 1/4% July 1, 2011 to June 30, 2025 BERS 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 3 ('Such additional interest shall be included'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-15": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "FPF 1 1/4% July 1, 2011 to June 30, 2025 BERS 1 1/4% July 1, 2011 to June 30, 2025",
+    "note": "Section 3 ('Such additional interest shall be included'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "NYCERS 0% July 1, 2011 to June 30, 2025 NYCTRS 0% July 1, 2011 to June 30, 2025",
+    "note": "Section 4 ('Such supplementary interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-17": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "NYCTRS 0% July 1, 2011 to June 30, 2025 PPF 0% July 1, 2011 to June 30, 2025",
+    "note": "Section 4 ('Such supplementary interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-18": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "PPF 0% July 1, 2011 to June 30, 2025 FPF 0% July 1, 2011 to June 30, 2025",
+    "note": "Section 4 ('Such supplementary interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-19": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "FPF 0% July 1, 2011 to June 30, 2025 BERS 0% July 1, 2011 to June 30, 2025",
+    "note": "Section 4 ('Such supplementary interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   },
+   "2023-S7372-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "FPF 0% July 1, 2011 to June 30, 2025 BERS 0% July 1, 2011 to June 30, 2025",
+    "note": "Section 4 ('Such supplementary interest shall be allowed'): interest allowed/credited is an entitlement (known class), not a government duty; quote is a table row with no modal."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-07-01 (retroactive_to 2023-07-01)",
+   "computed": "2023-07-01",
+   "verdict": "correct",
+   "note": "'shall take effect July 1, 2023, except that if it shall have become a law subsequent to such date ... immediately and deemed in effect on and after July 1, 2023'; signed 2023-06-30."
+  }
+ },
+ "2023-S7598": {
+  "records": {
+   "2023-S7598-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Additionally, the following shall have appointments to the board: the county executive of Onondaga county, two; and the mayor of the city of Syracuse, two;",
+    "note": "Appointment clause 'the following shall have appointments to the board: the county executive of Onondaga county, two' is a duty (Ruling Nov 24 2026)."
+   },
+   "2023-S7598-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "Additionally, the following shall have appointments to the board: the county executive of Onondaga county, two; and the mayor of the city of Syracuse, two;",
+    "note": "Same clause: 'the mayor of the city of Syracuse, two' is an appointment duty (Ruling Nov 24 2026)."
+   },
+   "2023-S7598-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board shall work cooperatively and in consultation with the department of agriculture and markets to ensure the proper development of agriculture and regional market facilities, in the central New York regional market district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and the department of agriculture and markets, hereinafter in this title referred to as \"the department,\" shall jointly develop a plan for the future development and viability of agriculture and regional market facilities in the district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and the department of agriculture and markets, hereinafter in this title referred to as \"the department,\" shall jointly develop a plan for the future development and viability of agriculture and regional market facilities in the district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such plan shall annually allocate no less than seventy-five percent of the authority's available funds for the creation, development, and enhancement of agriculture and regional market facilities, in the district.",
+    "note": ""
+   },
+   "2023-S7598-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and department shall meet annually prior to the close of the authority's fiscal year to evaluate the effectiveness of the use of funds for that fiscal year, review the goals and objectives of the plan, and properly prepare for the allocation and use of such funds for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The plan shall be updated annually to make appropriate modifications to such plan for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to any such funds being expended, both the board and the department must approve such plan, its goals and objectives as well as the projected revenues and proposed allocations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such plan shall annually allocate no less than seventy-five percent of the authority's available funds for the creation, development, and enhancement of agriculture and regional market facilities, in the district.",
+    "note": ""
+   },
+   "2023-S7598-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and department shall meet annually prior to the close of the authority's fiscal year to evaluate the effectiveness of the use of funds for that fiscal year, review the goals and objectives of the plan, and properly prepare for the allocation and use of such funds for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The plan shall be updated annually to make appropriate modifications to such plan for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to any such funds being expended, both the board and the department must approve such plan, its goals and objectives as well as the projected revenues and proposed allocations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall furnish an annual real estate report detailing all real estate holdings and detailed property information, including but not limited to the tenants, important lease terms, rents, durations of leases, as well as copies of each lease.",
+    "note": ""
+   },
+   "2023-S7598-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority shall furnish all required reports, audits, and reviews, including the annual real estate report, to all parties enumerated in paragraph (a) of subdivision one of section twenty-eight hundred of this chapter, to the department of agriculture and markets",
+    "note": ""
+   },
+   "2023-S7598-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "publish such report on its website within ninety days after the end of its fiscal year.",
+    "note": ""
+   },
+   "2023-S7598-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state comptroller or such comptroller's legally authorized representatives are hereby authorized and empowered from time to time to examine the accounts and books of the authority, including its receipts, disbursements, contracts, sinking funds, reserve funds, investments and any other matters relating to its financial standing.",
+    "note": "'authorized and empowered ... to examine the accounts and books of the authority'",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7598-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall make available their code of ethics on their website, which is applicable to all authority employees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7598-19": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No authority employee shall have any interest, financial or otherwise, direct or indirect, or engage in any business or transaction or professional activity or incur any obligation of any nature, which is in substantial conflict with the proper discharge of such employee's duties in the public interest.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No authority employee shall accept other employment which will impair such employee's independence of judgment in the exercise of any official duties.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-21": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No authority employee shall accept employment or engage in any business or professional activity which will require the employee to disclose confidential information which such employee has gained by reason of official position or authority.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No authority employee shall disclose confidential information acquired by the employee in the course of official duties nor use such information to further personal interests.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No authority employee shall use or attempt to use an official position to secure unwarranted privileges or exemptions for such employee or others.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No authority employee shall engage in any transaction as representative or agent of the authority with any business entity in which such employee has a direct or indirect financial interest that might reasonably tend to conflict with the proper discharge of official duties.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-25": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall not by conduct give reasonable basis for the impression that any person can improperly influence such employee or unduly enjoy favor in the performance of official duties, or that such employee is affected by the kinship, rank, position or influence of any party or person.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-26": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall abstain from making personal investments in enterprises which such employee has reason to believe may be directly involved in decisions to be made by the employee or which will otherwise create substantial conflict between duty in the public inter-est and such employee's private interest.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall endeavor to pursue a course of conduct which will not raise suspicion among the public that such employee is likely to be engaged in acts that are in violation of trust.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-28": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall sell goods or services to any person, firm, authority or association which is licensed or whose rates are fixed by the authority in which such employee serves or is employed.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class). Quote also drops the negation 'No authority employee ...' before 'shall sell goods', inverting its meaning (criterion 2)."
+   },
+   "2023-S7598-29": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "such authority employee shall file with the secretary of state a written statement that such authority employee has such a financial interest in such activity which statement shall be open to public inspection.",
+    "note": "Sec.843 ethics standards bind individual 'authority employee[s]' in their personal conduct ('No authority employee shall accept other employment ...'); not a duty of the authority. Judgment call (individual-conduct class)."
+   },
+   "2023-S7598-30": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Central New York Regional Market Authority"
+    },
+    "quote": "any such authority employee who shall knowingly and intentionally violate any of the provisions of this section may be fined, suspended or removed from office or employment.",
+    "note": "'any such authority employee who shall knowingly and intentionally violate ... may be fined, suspended or removed from office or employment': passive; the employing authority acts (known class: passive actor left Unspecified)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-13",
+   "computed": "2024-12-13",
+   "verdict": "correct",
+   "note": "'This act shall take effect immediately'; signed 2024-12-13."
+  }
+ },
+ "2023-S8014": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-01-23",
+   "computed": "unverified",
+   "verdict": "correct",
+   "note": "UNVERIFIED: same as chapter of 2023 (S. 3497/A. 3110); chapter_index bill:2023-S3497 = null, no local entry. Signed 2024-02-07, after the stored date, so criterion 8 leaves the referenced date standing if it is right. Law is a renumbering '[7.] {{8.}}' of a petition-content (private party) rule: no records expected."
+  }
+ },
+ "2023-S6670": {
+  "records": {
+   "2023-S6670-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (local for-hire vehicle licensing bodies, chiefly NYC TLC)"
+    },
+    "quote": "any entity issuing for-hire vehicle licenses shall, for a minimum of one year upon the effective date of this act, allow for the renewal of livery vehicle licenses which expired during the COVID-19 pandemic, under the same vehicle type requirement that existed at the time of expiration",
+    "note": "'Notwithstanding any local law to the contrary, any entity issuing for-hire vehicle licenses shall ... allow for the renewal': the issuer is a local licensing body, determinable, not Unspecified."
+   },
+   "2023-S6670-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (local for-hire vehicle licensing bodies, chiefly NYC TLC)"
+    },
+    "quote": "Livery vehicle owners seeking a renewal of an expired license during this open window shall not be penalized, such as through additional charges or fees.",
+    "note": "'shall not be penalized, such as through additional charges or fees': passive; the licensing entity acts."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-26",
+   "computed": "2024-11-26",
+   "verdict": "correct",
+   "note": "'sixtieth day after it shall have become a law'; signed 2024-09-27 + 60 days."
+  }
+ },
+ "2023-S2475": {
+  "records": {
+   "2023-S2475-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A law of another state that authorizes a child to be removed from their parent or guardian based on the parent or guardian allowing their child to receive gender-affirming care shall not be enforced or applied in a case pending in a court in this state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court in this state shall admit or consider a finding of abuse based on the parent or guardian allowing their child to receive or seek gender-affirming care as evidence in any proceeding with respect to that parent or guardian",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care which was legally performed, sought, received, or supported in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care which was legally performed, sought, received, or supported in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A police officer may not arrest any person for performing or aiding in the performance of gender-affirming care within this state, or in procuring or aiding in the procurement of gender-affirming care in this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No demand for the extradition of a person subject to criminal liability that is in whole or part based on the alleged provision or receipt of, support for, or any theory of vicarious, joint, several or conspiracy liability for gender-affirming care lawfully performed in New York shall be recognized by the governor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "nor shall any license, certification or authorization of a health care practitioner be revoked, suspended, or annulled or otherwise subject to any other penalty or discipline provided in the public health law or this title solely on the basis that such health care practitioner performed, recommended, or provided any such reproductive health services or gender-affirming care",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "where such report is determined to be based solely upon the performance, recommendation, or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care for a particular patient by such licensee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Board for Professional Medical Conduct"
+    }
+   },
+   "2023-S2475-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "where such report is determined to be based solely upon the performance, recommendation, or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care for a particular patient by such licensee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Board for Professional Medical Conduct"
+    }
+   },
+   "2023-S2475-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or gender-affirming care shall not be denied such licensure, certification, or authorization, unless the department determines that such action would have constituted professional misconduct in this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies (State of New York)"
+    },
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care performed in this state.",
+    "note": "'No state or local law enforcement agency shall cooperate': joint actors; one record should be the State, the other local governments; both stored Unspecified."
+   },
+   "2023-S2475-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (local law enforcement)"
+    },
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care performed in this state.",
+    "note": "Same sentence, the local half; stored Unspecified, identical to -03 (reads as a duplicate)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "The supreme court or a county court shall make any appropriate order in aid of taking such a deposition; provided that no order may be issued under this section in connection with an out-of-state proceeding relating to any abortion services or procedures or gender-affirming care",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "condition_of_other_record",
+    "note": "CPLR 3102(e) is a separate provision (deposition orders) from -01 (Family Ct Act 659(1)); '{{or gender-affirming care}}' widens the prohibition: duty, extends_existing true. Dropped twice as a condition of 2023-S2475-01, which it is not."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-06-25",
+   "computed": "2023-06-25",
+   "verdict": "correct",
+   "note": "'This act shall take effect immediately'; signed 2023-06-25."
+  }
+ },
+ "2023-S7443": {
+  "records": {
+   "2023-S7443-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "SUNY"
+    },
+    "quote": "the state university of New York trustees are authorized and empowered, without any public bidding, to lease and otherwise contract to make available to Buckham Development Corporation, a not-for-profit corporation (the \"ground lessee\"), a portion of the lands of the university",
+    "note": "'the state university of New York trustees are authorized and empowered ... to lease': actor named, stored Unspecified."
+   },
+   "2023-S7443-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Such lease or contract between SUNY Buffalo State University and the Buckham Development Corporation shall be for a period not exceeding 37 years without any fee simple conveyance and otherwise upon terms and conditions determined by such trustees, subject to the approval of the director of the division of the budget, the attorney general and the state comptroller.",
+    "note": "'Such lease or contract ... shall be for a period not exceeding 37 years ... subject to the approval of the director of the division of the budget': a term/cap of the -01 lease power, and stored agency is the private ground lessee 'Buckham Development Corporation'."
+   },
+   "2023-S7443-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "SUNY"
+    },
+    "quote": "Such contract or lease shall be deemed to be a state contract for purposes of article 15-A of the executive law and shall include an indemnity provision whereby the lessee or sublessee promises to indemnify, hold harmless and defend the lessor against all claims, suits, actions, and liability to all persons on the leased premises",
+    "note": "'Such contract or lease ... shall include an indemnity provision': SUNY trustees set the lease terms; stored Unspecified. Note the parallel revert clause was dropped as instrument_term, so the two are treated inconsistently."
+   },
+   "2023-S7443-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the relocation to the SUNY Buffalo State University campus and operation of the Leonardo da Vinci High School may be authorized by the board of education of the city school district of the city of Buffalo pursuant to the laws, rules and regulations which are applicable to a public high school unless otherwise provided for in this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Buffalo City School District"
+    }
+   },
+   "2023-S7443-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The high school shall be subject to the oversight of the board of regents",
+    "note": "'The high school shall be subject to the oversight of the board of regents'",
+    "fields_at_audit": {
+     "agency": "Board of Regents",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7443-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of education of the city school district of the city of Buffalo shall have the responsibility for the operation, supervision and maintenance of the high school and shall be responsible for the administration of the high school, including curriculum, grading, discipline and staffing.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Buffalo City School District"
+    }
+   },
+   "2023-S7443-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education of the city school district of the city of Buffalo shall develop a comprehensive plan outlining the project.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Buffalo City School District"
+    }
+   },
+   "2023-S7443-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city school district of the city of Buffalo shall submit estimated project costs for the renovation and equipping of the Leonardo da Vinci High School after completion of schematic plans and specifications for review by the commissioner of education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Buffalo City School District"
+    }
+   },
+   "2023-S7443-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "for the purpose of computation of building aid for the renovation and equipping of the Leonardo da Vinci high school authorized for operation by the city school district of the city of Buffalo the building aid units assigned to this project shall reflect a building aid enrollment of four hundred twenty students.",
+    "note": "Building-aid computation 'shall reflect a building aid enrollment of four hundred twenty students' applies when aid is computed, not a setup duty: no on_effective_date."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b9",
+    "quote": "then the district shall not proceed with the preparation of final plans and specifications for such project until the project has been redesigned or value-engineered to reduce estimated project costs so as not to exceed the above cost limits",
+    "kind": "duty",
+    "agency": "School districts (Buffalo City School District)",
+    "dropped_by": "condition_precedent",
+    "note": "A prohibition on the district itself, not a certificate condition on another body's duty; dropped agency also wrong ('Cities')."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-10-25",
+   "computed": "2023-10-25",
+   "verdict": "correct",
+   "note": "immediately; signed 2023-10-25."
+  }
+ },
+ "2023-S9452": {
+  "records": {
+   "2023-S9452-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon motion of any party, the court in which an action is triable, or to which an appeal has been or will be taken, may waive the costs, fees, and expenses if such party has insufficient means to pay such costs, fees, and expenses.",
+    "note": "'may {{waive the costs, fees, and expenses if such party has insufficient means}}': changed standard, extends_existing true.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9452-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Where a motion to waive costs, fees, and expenses is made in the court in which an appeal has been or will be taken, such court shall hear such motion on the merits and shall not remand such motion to the trial court for consideration.",
+    "note": "'such court shall hear such motion on the merits and shall not remand' is unbraced, reprinted; only the term 'waive costs' and '{{made in}}' are new."
+   },
+   "2023-S9452-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Where a court grants a motion pursuant to subdivision (a) of section one thousand one hundred one of this article, the court, in its order determining the motion, may assign an attorney to the moving party.",
+    "note": "'may assign an attorney' is reprinted; new matter only restates the trigger ('Where a court grants a motion ...')."
+   },
+   "2023-S9452-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Where a court grants a motion pursuant to subdivision (a) of section one thousand one hundred one of this article, the court clerk, within two days after the filing of such court's order with the court clerk, shall so notify the court stenographer",
+    "note": "'the court clerk, within two days after the filing ... shall so notify the court stenographer' is reprinted; new matter is renaming."
+   },
+   "2023-S9452-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "unless a recovery by judgment or by settlement is had in such moving party's favor, in which event the court may direct such party to pay out of the recovery all or part of the costs and fees",
+    "note": "'the court may direct [him] {{such party}} to pay out of the recovery' is reprinted; only pronoun change."
+   },
+   "2023-S9452-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Where counsel has been assigned to represent a defendant in a criminal action on the ground that the defendant is financially unable to retain counsel, the court may in its discretion at the time of sentencing entertain an application to grant the defendant waiver of costs, fees, and expenses on appeal.",
+    "note": "CPL 380.55 'the court may in its discretion ... entertain an application' is reprinted; only '[poor person relief] {{waiver of costs, fees, and expenses}}' renamed."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-13",
+   "computed": "2024-12-13",
+   "verdict": "correct",
+   "note": "immediately; signed 2024-12-13."
+  }
+ },
+ "2023-S9077": {
+  "records": {
+   "2023-S9077-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The rates of such tax shall be six and one-half percent of the per diem rental rate charged to occupants for each room",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9077-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county shall be authorized to retain up to one percent of the total revenue to defray the necessary expenses of the county in administering this tax.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9077-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Revenues from the tax imposed by such local law equal to six-thirteenths of such distribution amount shall thereafter be credited to and deposited in the \"Albany convention center authority fund\" and shall be maintained separate and apart from any other funds and accounts of the county.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9077-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The revenue derived from this portion of the tax, as so authorized by local law, shall be allocated to pay for services performed subject to the terms and conditions contained in contracts which may be entered into between the county and the Advance Albany County Alliance.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9077-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect upon the adoption by the county of Albany of a local law imposing in such county the additional occupancy tax authorized by this act and shall expire and be deemed repealed December 31, 2027",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Albany"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "Revenues from the tax imposed by such local law up to an amount equal to two-thirteenths of such distribution amount shall be credited to and deposited in a special fund for convention and tourism development",
+    "kind": "duty",
+    "agency": "Counties (County of Albany)",
+    "dropped_by": "benefit_entitlement",
+    "note": "Parallel to stored -05 (C, six-thirteenths); '[one-sixth] {{two-thirteenths}}' changed amount, extends_existing true. The county deposits; not an entitlement."
+   },
+   {
+    "blind": "b4",
+    "quote": "Revenue from the tax imposed by such local law equal to four-thirteenths of such distribution amount shall be credited to and deposited in a special account to be known as the \"civic center debt service fund\"",
+    "kind": "duty",
+    "agency": "Counties (County of Albany)",
+    "dropped_by": "benefit_entitlement",
+    "note": "Same: '[one-third] {{four-thirteenths}}'; parallel amounts are separate records."
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-12-13 (expires_rule with_referenced_section)",
+   "computed": "2024-12-13",
+   "verdict": "correct",
+   "note": "'shall take effect immediately; ... deemed repealed therewith'; signed 2024-12-13."
+  }
+ },
+ "2023-S9241": {
+  "records": {
+   "2023-S9241-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "The inspector shall also annually, and at such other times the inspector deems expedient or as the commissioner may direct, inspect any vessel operated on privately or publicly owned underground non-navigable waterways with no navigable inlet or outlet that carry passengers for compensation",
+    "note": "'The inspector shall also annually ... inspect any vessel operated on ... underground non-navigable waterways' adds a class of vessels to the existing annual inspection duty in sec. 13."
+   },
+   "2023-S9241-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The inspector shall, as far as practicable, be governed by the general rules and regulations prescribed by the United States coast guard.",
+    "note": "Deletion '[In framing rules for the government of managers and employees on vessels, the]' widens: extends_existing true.",
+    "fields_at_audit": {
+     "agency": "OPRHP",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9241-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent applicable as determined by the inspector exercising their duties under this section, part two of article four of this chapter shall apply to vessels operated on privately or publicly owned underground non-navigable waterways with no navigable inlet or outlet that carry passengers for compensation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPRHP",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9241-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The inspector may suspend a certificate of inspection issued pursuant to the provisions of this article upon satisfactory proof that operation of the vessel poses a risk to public safety.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPRHP",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9241-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to suspending the certificate of inspection, the inspector shall give written notice of the defects to the owner and describe how those defects pose a risk to public safety.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPRHP",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9241-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The inspector may suspend the certificate of inspection until such time as the inspector is satisfied that operation of the vessel does not pose a risk to public safety.",
+    "note": "'The inspector may suspend the certificate of inspection until such time as the inspector is satisfied' is the duration of the -04 suspension power ('The inspector may suspend a certificate of inspection'): duplicate."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-09-12",
+   "computed": "2024-09-12",
+   "verdict": "correct",
+   "note": "'ninetieth day after it shall have become a law'; signed 2024-06-14 + 90."
+  }
+ },
+ "2023-S9339": {
+  "records": {
+   "2023-S9339-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission may grant a petition under subdivision one of this section in whole or in part by issuing a financing order, with such modifications thereto and upon such terms and conditions as the commission prescribes and that are consistent with this act, provided such financing is prudent and would provide a net benefit to the consumer.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commission shall consider whether: (i) the proposed issuance of recovery bonds and the imposition and collection of a recovery charge are expected to provide quantifiable benefits to consumers as compared to the costs that would have been incurred absent the issuance of recovery bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission may determine what degree of flexibility to afford to the utility corporation or assignees in establishing the terms and conditions of the recovery bonds, including but not limited to repayment schedules, interest rates, and other financing costs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for review and approval within 135 days of the filing of the petition and shall be disposed of in accordance with the requirements of this act and the rules of the commission.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Specify the amount of storm recovery costs, taking into consideration, to the extent the commission deems appropriate, any other methods used to recover these costs and any offsets or credits to those costs, and provide with respect to the amount of financing costs which may be recovered through recovery charges;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that the proposed financing through issuance of recovery bonds and the imposition and collection of recovery charges are expected to provide quantifiable benefits to consumers as compared to the costs that would have been incurred absent the issuance of the recovery bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that the structuring and pricing of the recovery bonds are expected to result in the lowest recovery charges consistent with market conditions at the time the recovery bonds are priced and the terms set forth in such financing order;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Specify and create the recovery property of a utility corporation or its successors or assignees that may be used to pay or secure recovery bonds and financing costs;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that such recovery property may be: (i) sold, assigned, or transferred by the utility corporation to (A) a subsidiary which is wholly owned, directly or indirectly, by the utility corporation and which will be the issuer of the recovery bonds or (B) another assignee which will be the issuer of the recovery bonds;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "establish a true-up mechanism requiring that the recovery charges be reviewed and adjusted at least annually to correct any overcollection or undercollection during the period since the issuance or preceding adjustment and to ensure the projected recovery of amounts sufficient to provide timely payment of all principal, interest and other financing costs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide and pledge that after the earlier of the transfer of recovery property to an assignee or the issuance of recovery bonds authorized thereby, a financing order is irrevocable until the indefeasible payment in full of the recovery bonds and the financing costs and,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Specify how amounts collected from consumers shall be allocated between recovery charges and other charges;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that a financing order remains in effect until the recovery bonds issued pursuant to the order have been indefeasibly paid in full and the financing costs of such bonds have been recovered in full;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that a financing order shall remain in effect and unabated notwithstanding the reorganization, bankruptcy, or other insolvency proceedings, or merger or sale, of the applicable utility corporation or its successors or assignees;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Authorize and require the utility corporation, to the extent that any interest in recovery property is sold or assigned, shall contract with the assignee or any financing party to continue to operate its system to provide service to its consumers, collect amounts in respect of the recovery charges for the benefit and account of such assignee or financing party,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that any cost to the consumer in connection with the financing order, that is not identified in and provided for in such financing order, shall not be recovered through any rates or recovery charges, and shall solely be the obligation of the utility corporation or its successors or assignees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commission shall: (a) Prescribe any limitations on potential assignees of recovery property;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Authorize an assignee which is a subsidiary of a utility corporation and which issues recovery bonds or another assignee which issues recovery bonds to provide and establish in its organizational documents, partnership agreement, or operating agreement, as applicable,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide that the creation of the recovery property pursuant to paragraph (d) of subdivision 5 of this section shall be conditioned upon, and shall be simultaneous with either: (i) the sale, assignment, or other transfer of the recovery property to an assignee;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the request of a utility corporation, the commission may commence a proceeding and issue a subsequent financing order that provides for the refinancing, retiring, or refunding of recovery bonds issued by an affiliate of the utility corporation pursuant to the original financing order",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Effective on retirement of the refunded recovery bonds and the issuance of new recovery bonds, the commission may adjust the related recovery charges accordingly or establish substitute recovery charges,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall not, in exercising its powers and carrying out its duties regarding any matter within its authority pursuant to this act, consider the recovery bonds issued pursuant to a financing order to be the debt of the utility corporation other than for federal income tax purposes",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission may not order or otherwise directly or indirectly require a utility corporation to use recovery bonds to finance any project, addition, plant, facility, extension, capital improvement, equipment, or any other expenditure.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall not refuse to allow a utility corporation to recover recovery costs that would be otherwise permissible for recovery or refuse or condition authorization or approval of the issuance and sale by a utility corporation of securities or the assumption by the utility corporation of liabilities or obligations, solely because of the potential availability of recovery bond financing.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A financing order shall require the recovery bond issuer or the assignee to file at least annually with the commission, the governor, the temporary president of the senate, the speaker of the assembly, the chair of the senate finance committee, and the chair of the assembly ways and means committee, a periodic report",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be preferred over all other civil causes in all courts of the state, except election matters, and shall be heard and determined in preference to all other civil business pending therein, except election matters, irrespective of position on the calendar",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the supreme court, Albany county, upon petition by an interested party, and without limiting any other remedies available to the applying party, shall order the sequestration and payment of the revenues arising from the recovery property to the financing parties or their representatives",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court may order that amounts arising from recovery property be transferred to a separate account of the secured party for the financing parties' benefit, to which their security interest shall apply.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On petition by or on behalf of a secured party, the court shall order the sequestration and payment to the financing parties of revenues arising from the recovery property.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9339-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state pledges to and agrees with the holders of recovery bonds, any assignee and all financing parties that the state will not in any way take or permit any action that limits, alters or impairs the value of recovery property",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2023-S9339-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "shall be submitted in such form as the commission shall prescribe",
+    "note": "'shall be submitted in such form as the commission shall prescribe': a one-time setup duty (petitions may be filed from the effective date, 'No later than two years after'), no stated deadline -> on_effective_date."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-08-14",
+   "computed": "2024-08-14",
+   "verdict": "correct",
+   "note": "immediately; signed 2024-08-14."
+  }
+ },
+ "2015-S4741": {
+  "records": {
+   "2015-S4741-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner may take disciplinary action against an online Education marketplace pursuant to section five thousand three of this article, to the extent such provisions are deemed applicable by the commissioner in regulations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "c2",
+    "quote": "If an enrollment agreement is not executed, the monies shall be promptly returned to the prospective student in a timeframe and manner prescribed by the commissioner in regulations.",
+    "kind": "duty",
+    "agency": "SED",
+    "dropped_by": null,
+    "note": "New matter assigns the commissioner rulemaking ('as defined by the commissioner in regulations', 'in accordance with regulations of the commissioner', 'prescribed by the commissioner in regulations'): one rulemaking duty, on_effective_date. Judgment call."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-11-28",
+   "computed": "2016-11-28",
+   "verdict": "correct",
+   "note": "immediately; signed 2016-11-28."
+  }
+ },
+ "2009-A10718": {
+  "records": {
+   "2009-A10718-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "the town board shall thereafter include in its annual budget for the Orient mosquito district, established pursuant to this chapter, a sum not exceeding one hundred twenty thousand dollars for the extermination of mosquitoes in such district",
+    "note": "'a sum not exceeding [eighty] {{one hundred twenty}} thousand dollars': raising a cap on what the town board may budget widens a power (Kind ruling Nov 12 2026); extends_existing true is right."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-09-17",
+   "computed": "2010-09-17",
+   "verdict": "correct",
+   "note": "immediately; signed 2010-09-17."
+  }
+ }
+}
