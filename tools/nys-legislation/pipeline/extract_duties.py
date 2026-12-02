@@ -2686,7 +2686,7 @@ APPLY_B152 = True          # Dec 1 2026 (B152): 'the following shall have appoin
 B152_APPOINTMENTS = re.compile(r"(?i)\bshall\s+have\s+(?:\w+\s+){0,2}appointments?\b")
 
 
-APPLY_B161 = False         # Dec 1 2026 (Tal ruling 3): a sentence that only creates a fund 'in the joint custody of' officials is no record; payout and deposit sentences stay; OFF until Tal's blind sample
+APPLY_B161 = True          # Dec 1 2026 (Tal ruling 3): a sentence that only creates a fund 'in the joint custody of' officials is no record; payout and deposit sentences stay; OFF until Tal's blind sample
 B161_CUSTODY = re.compile(r"(?i)\b(?:established|created|continued)\b[^.]{0,60}\bin\s+the\s+(?:joint\s+)?custody\s+of\b")
 B161_MONEY_USE = re.compile(r"(?i)\b(?:paid|payable|deposit(?:ed)?|disburs\w*|expend\w*|audit\s+and\s+warrant|transferred?|credited|apportion\w*)\b")
 
