@@ -227,6 +227,9 @@
     .m-section h2 { font-family: var(--b-display); font-size: 1rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; margin-bottom: 10px; }
     .m-section p { font-size: 0.9rem; color: var(--text-mid); line-height: 1.75; margin-bottom: 10px; }
     .m-section p:last-child { margin-bottom: 0; }
+    .m-section ol { font-size: 0.9rem; color: var(--text-mid); line-height: 1.75; padding-left: 1.3rem; margin: 0; }
+    .m-section li { margin-bottom: 8px; padding-left: 2px; }
+    .m-section li:last-child { margin-bottom: 0; }
     .m-section a { color: var(--blue); text-decoration: none; border-bottom: 1px solid var(--blue-mid); }
     .main-inner { max-width: 780px; }
   </style>
@@ -262,7 +265,7 @@
 <div class="hero">
   <div class="hero-inner">
     <div class="breadcrumb">
-      <span>Civic Reference</span>
+      <a href="/">data.nycuriosity.com</a>
       <span>›</span>
       <a href="../">NYS Legislation Trackers</a>
       <span>›</span>
@@ -280,7 +283,7 @@
   <div class="main-inner">
 
     <div class="m-section">
-      <h2>The trackers read signed laws, not bills</h2>
+      <h2>The trackers read only the bills that became law</h2>
       <p>
         The trackers start from the New York State Senate's Open Legislation API, which publishes every bill since the 2009 session with its full text, its sponsors and each action it takes on the way to the governor. Only bills the governor signed into law are read for duties and powers, <span><!-- static:meth-laws:start -->
 7,838
@@ -289,23 +292,37 @@
     </div>
 
     <div class="m-section">
-      <h2>A duty is something a government body must do, and a power is something it may do</h2>
+      <h2>A duty is what a government body must do and a power is what it may do</h2>
       <p>
-        A duty is a requirement a law places on a state or local government body, such as a report due by a date, a rule to adopt or a program to run, and a power is an authority a law grants, such as the right to issue permits, set fees or keep running a program an earlier law was set to end. A record counts only when the law creates it or widens it in new matter, so reprinted text, definitions, conditions attached to another record and duties of private parties or individuals are left out, and a duty that adds a deadline or a new group to an existing one is marked as extending an existing duty.
+        A duty is a requirement a law places on a state or local government body, such as a report due by a date, a rule to adopt or a program to run, and a power is an authority a law grants, such as the right to issue permits, set fees or keep running a program an earlier law was set to end. A record counts only when the law creates it or widens it in new matter, so reprinted text, definitions, conditions attached to another record, the setup of a fund held in an official's custody, pay or benefits a person receives, ethics rules that bind individual employees and duties of private parties are left out. An official's duty to appoint members of a board counts as that official's duty, a raised cap on what a body may do counts as a widened power, and a duty that adds a deadline, a place, an amount or a new group to an existing one is marked as extending it.
       </p>
     </div>
 
     <div class="m-section">
-      <h2>Claude reads each law, and the pipeline checks what it reads</h2>
+      <h2>Every record Claude reads is checked against the law's own text</h2>
       <p>
-        Claude reads the marked text of each signed law, where new matter is set apart from the text it amends, and lists the duties and powers with the sentence each comes from. The pipeline then keeps a record only if its sentence is found in the law, drops the kinds of text listed above, resolves each actor to a canonical public body through a crosswalk of state and local bodies, and reads the law's effective-date clause so every deadline is dated from the day the law actually takes effect. Sessions 2009 through 2023 were read by Claude on the Max plan between October and November 2026, and most of the 2025 session was read through the Claude API on November 12, 2026.
+        Claude reads the marked text of each signed law, where new matter is set apart from the text it amends, and lists the duties and powers with the sentence each comes from. The pipeline then keeps a record only if its sentence is found in the law, drops the kinds of text listed above, resolves each actor to a canonical public body through a crosswalk of state and local bodies, and reads the law's effective-date clause so every deadline is dated from the day the law takes effect. Sessions 2009 through 2023 were read by Claude on the Max plan between October and November 2026, and most of the 2025 session was read through the Claude API on November 12, 2026.
       </p>
+    </div>
+
+    <div class="m-section">
+      <h2>Raw law text goes through eight cleaning steps before a record is published</h2>
+      <ol>
+        <li>The text of each signed law comes from the Open Legislation API and is marked so new matter stands apart from the text it amends, using the underlined and struck text in laws from 2017 on and the capitalized new matter in laws from 2009 to 2015, with line-break hyphens rejoined.</li>
+        <li>Claude reads the marked text and lists each duty and power with the actor the law names, the sentence it comes from, any deadline and how often it recurs, and whether it extends an existing authority.</li>
+        <li>A record keeps its sentence only if that sentence is found in the law's own text, ignoring case and punctuation but never matching deleted text, and long quotes are trimmed to 60 words around the new matter.</li>
+        <li>A set of written rules, each tested against past audits, then drops what is not a record, from reprinted text, definitions and conditions to pay a person receives and rows of a rate table, and every dropped record is kept in a log with the rule that removed it.</li>
+        <li>Each record is labeled a duty or a power from the main verb of its sentence and the lead-in of any list it sits in, so "shall" and "must" make a duty and "may" and "is authorized" make a power, and that label is checked against Claude's own.</li>
+        <li>Each actor is resolved to a canonical public body through a crosswalk of state agencies, New York City agencies and groups of local governments, so a county's duty is filed under Counties with the county named, a term the law defines takes the body it defines, and an office inside a department is filed under the department with the office named.</li>
+        <li>Dates are computed in code from the law's own act clause, including clauses that point to the date of another chapter, and each deadline is counted from the day its section takes effect, while a duty triggered by a request or an event gets no date.</li>
+        <li>A validator checks every record in the database for errors that can be decided mechanically, such as a quote missing from its law, a duplicate record or a deadline before the law took effect, and a night's changes are published only when it finds none.</li>
+      </ol>
     </div>
 
     <div class="m-section">
       <h2>Two auditors check a blind sample every night</h2>
       <p>
-        Each night two auditors read 20 laws extracted or revised that day without seeing the stored records first, list what each law requires and allows, and then compare their lists with the records, and every class of error they confirm is fixed in the pipeline and across the whole database the same night. The results are scored against a hand-verified set of <span><!-- static:meth-gold-laws:start -->
+        Each night two auditors read 20 laws extracted or revised that day without seeing the stored records first, list what each law requires and allows, and then compare their lists with the records, and every class of error they confirm is fixed in the pipeline and across the whole database the same night. Separate rounds audit laws no audit has reached yet, and cases the written criteria leave open are settled by a ruling that then applies to every law in the trackers. The results are scored against a hand-verified set of <span><!-- static:meth-gold-laws:start -->
 589
 <!-- static:meth-gold-laws:end --></span> laws, where <span><!-- static:meth-precision-real:start -->
 90.8%
@@ -318,16 +335,16 @@
     </div>
 
     <div class="m-section">
-      <h2>What the trackers still miss</h2>
+      <h2>The longest laws are still being read section by section</h2>
       <p>
-        Some laws are not yet covered: <span><!-- static:meth-deferred:start -->
+        <span><!-- static:meth-deferred:start -->
 13
-<!-- static:meth-deferred:end --></span> long laws, mostly budget bills and recodifications, are being read section by section, and laws whose first reading missed provisions are being read again, up to 250 a night. When an amending law extends an earlier law's expiration date without naming the public body that holds the extended authority, the record says that the holder is not named in the amending law, and multi-state compact bodies in which New York takes part are marked as such.
+<!-- static:meth-deferred:end --></span> long laws, mostly budget bills and recodifications, have no records yet because they are being read section by section, and laws whose first reading missed provisions are read again, up to 250 a night. When an amending law extends an earlier law's expiration date without naming the public body that holds the extended authority, the record says that the holder is not named in the amending law, and multi-state compact bodies in which New York takes part are marked as such.
       </p>
     </div>
 
     <div class="m-section">
-      <h2>How often the trackers update</h2>
+      <h2>Newly signed laws reach the trackers within a week</h2>
       <p>
         The bill index refreshes daily from the Senate's change feed, newly signed laws are added every Monday, and the nightly cycle reads them, re-reads earlier laws and rebuilds these pages. Corrections are welcome at tal@nycuriosity.com.
       </p>
