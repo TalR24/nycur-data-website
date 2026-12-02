@@ -5014,6 +5014,40 @@ def b164_nyc_schools(o):
     return True
 
 
+APPLY_B169 = True          # Dec 1 2026 (B169): 'a city having a population of one million or more' is New York City (audit 20261201c A; 15 records left as Cities, 'City of One Million' or Unspecified)
+B169_MILLION = re.compile(r"(?i)^\W*(?:the\s+|a\s+|any\s+|each\s+|every\s+|such\s+)?cit(?:y|ies)\s+(?:having\s+|with\s+)?(?:a\s+)?population\s+(?:of\s+(?:one\s+million|1,000,000)\s+or\s+more|(?:over|in\s+excess\s+of)\s+(?:one\s+million|1,000,000))")
+
+
+def b169_city_of_million(o):
+    """B169: an actor that is itself 'a city with a population of one million or more' resolves to New York City; exclusions ('outside of', 'other than') never start the phrase, so they do not match."""
+    if not APPLY_B169 or not B169_MILLION.match(o.get("actor_raw") or "") or o.get("agency") not in ("Cities", "Unspecified"):
+        return False
+    o.update(agency="New York City", agency_full="New York City", agency_matched=True, jurisdiction="nyc", agency_org_type="local government group",
+             agency_group="New York City", agency_unit=None, agency_source="city_of_million_b169")
+    return True
+
+
+APPLY_B170 = True          # Dec 1 2026 (B170): bare 'the authority' / 'the agency' / 'the corporation' filed under a local group takes the body the law defines ('"Authority" shall mean the Albany county pine hills land authority created by this title'); audit 20261201c B, 2023-S9569 x65; 84 db
+B170_TERMS = {"the authority": "Authority", "authority": "Authority", "the agency": "Agency", "the corporation": "Corporation"}
+
+
+def b170_defined_body(o, text):
+    """B170: resolve a bare defined term to the body the law's own definition names, when the record sits in a local group."""
+    raw = (o.get("actor_raw") or "").strip().lower()
+    term = B170_TERMS.get(raw)
+    if not term or o.get("agency") not in ("Counties", "Cities", "Towns", "Villages") or not text:
+        return False
+    flat = re.sub(r"\{\{|\}\}", "", text)
+    m = re.search(r'["\u201c]' + term + r'["\u201d]\s+(?:shall\s+)?means?\s+(?:the\s+)?([A-Za-z][^.;:,"]{4,120}?)(?:\s+(?:created|established|continued)\b|[.;,])', flat)
+    if not m or not re.search(r"(?i)\b" + term.lower() + r"\b", m.group(1)):
+        return False
+    name = " ".join(w if w.isupper() else (w[0].upper() + w[1:]) if w.lower() not in ("of", "the", "and", "for", "in") else w.lower() for w in m.group(1).split())
+    name = name[0].upper() + name[1:]
+    o.update(agency=name, agency_full=name, agency_matched=True, jurisdiction="local", agency_org_type="public authority",
+             agency_group=None, agency_unit=o.get("agency_unit"), agency_source="defined_body_b170")
+    return True
+
+
 def apply_holder_verdicts(law, text, lists):
     """Match each sunset-extension record to its verdict by law and quote; drop private and not_extension, set the agency of a named government holder."""
     if not APPLY_HOLDER_VERDICTS or law["key"] not in load_holder_verdicts():
@@ -5519,7 +5553,10 @@ def build_records(laws):
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
         if APPLY_B91:
             for o in law_d + law_p:
-                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b144_nyc_actuary(o) or b164_nyc_schools(o)
+                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b144_nyc_actuary(o) or b164_nyc_schools(o) or b169_city_of_million(o)
+        if APPLY_B170:
+            for o in law_d + law_p:
+                b170_defined_body(o, text)
         for lst in (law_d, law_p):       # never merge across jurisdictions or named localities
             keep = []
             for jur in {(o.get("jurisdiction"), o.get("agency_unit")) for o in lst}:

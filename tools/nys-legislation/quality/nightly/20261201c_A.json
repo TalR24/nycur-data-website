@@ -1,0 +1,1188 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261201c",
+  "laws": 11,
+  "stored_records": 56,
+  "correct": 37,
+  "wrong_fields": 11,
+  "not_real": 8,
+  "missed": 7,
+  "precision_strict": "37/56 = 66.1% (Wilson 95% 53.0-77.1)",
+  "precision_real": "48/56 = 85.7% (Wilson 95% 74.3-92.6)",
+  "recall": "48/55 = 87.3% (Wilson 95% 76.0-93.7)",
+  "effective_dates": "11/11 correct (2023-S822 reference chapter unverified)",
+  "calibration": {
+   "2021-S1239": {
+    "records": {
+     "2021-S1239-01": "correct",
+     "2021-S1239-02": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2015-A7640": {
+    "records": {
+     "2015-A7640-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Passive fine/penalty sentences left Unspecified instead of the enforcing agency",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S885-19",
+    "2023-S885-21"
+   ],
+   "rule": "agency=='Unspecified' and re.search(r'shall be (imposed|issued a fine)|fine of up to .* shall be imposed', quote)",
+   "db_matches": 3,
+   "db_examples": [
+    "2023-A43-01",
+    "2023-S885-19",
+    "2023-S885-21"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "\"A city with a population over one million\" not resolved to New York City",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S885-04"
+   ],
+   "rule": "re.search(r'population (over|of) one million', actor_raw, re.I) and agency in ('Unspecified','Municipalities (all)')",
+   "db_matches": 9,
+   "db_examples": [
+    "2019-S5890-03",
+    "2019-S5890-06",
+    "2023-S885-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Caps and validity limits of another record stored as records",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S8031-03",
+    "2023-S885-15"
+   ],
+   "rule": "re.search(r'^No such \\w+ shall be valid|shall be valid for (a period )?not (to exceed|more than)|which shall not exceed the cost', quote) (overmatches 2023-S8031-08, a real duty whose quote carries the validity sentence)",
+   "db_matches": 4,
+   "db_examples": [
+    "2023-S1856-06",
+    "2023-S8031-03",
+    "2023-S8031-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Condition of an exemption stored as a municipal duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S885-17"
+   ],
+   "rule": "re.search(r'shall request an exception', quote)",
+   "db_matches": 1,
+   "db_examples": [
+    "2023-S885-17"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Junk agency copied from a generic actor_raw",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S837-05"
+   ],
+   "rule": "agency.lower()==actor_raw.lower().strip() and len(agency.split())>4",
+   "db_matches": 73,
+   "db_examples": [
+    "2009-A40026-15",
+    "2009-A8423-01",
+    "2009-S8245-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Private insurers' pool (NYPIUA) stored as a government actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S7189-03"
+   ],
+   "rule": "'underwriting association' in agency.lower()",
+   "db_matches": 2,
+   "db_examples": [
+    "2019-S642-01",
+    "2023-S7189-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Real government powers dropped as condition_of_other_record / exemption_or_applicability",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S837 (2 dropped)",
+    "2023-S8031 dropped written-order power"
+   ],
+   "rule": "dropped rule in (condition_of_other_record, exemption_or_applicability) and re.search(r'^(The |the )?(commissioner|department|secretary|superintendent)[^.]{0,120}\\b(may|shall)\\b', quote); plus rule exemption_or_applicability and re.search(r'where the (department|commissioner)\\W.*by written order', quote) (2 matches: 2023-S1856-05, 2023-S8031-07)",
+   "db_matches": 9,
+   "db_examples": [
+    "2013-S2605-71",
+    "2021-S6081-33",
+    "2021-S6541-10"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Joint \"county, city, town, or village\" actors collapsed to one record (known class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S885-30"
+   ],
+   "rule": "actor_raw matches r'county, city, town,? (or|and) village' and fewer than 4 records share (matter_id, quote)",
+   "db_matches": 27,
+   "db_examples": [
+    "2023-A7961-01",
+    "2023-S9688-01",
+    "2023-S9688-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Record effective_date ignores a section-scoped date (section_dates)",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2023-S8053-01",
+    "2023-S8053-02"
+   ],
+   "rule": "effective_dates[law].section_dates non-empty with a date != law date, and record.effective_date == law date (upper bound: does not check which section the record cites)",
+   "db_matches": 5816,
+   "db_examples": [
+    "2009-A10355-01",
+    "2009-A10355-02",
+    "2009-A10355-03"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "Reprinted provisions with only structural or connective braces stored as records",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S8082-01",
+    "2023-S8082-03",
+    "2023-S8031-09"
+   ],
+   "rule": "needs_judgment: braces cover only list labels or a connective (\"{{(a)}}\", \"{{and}}\") while the operative clause is reprinted",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "extends_existing wrong on cap raises and new holders",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2023-S8082-02",
+    "2023-S8031-10"
+   ],
+   "rule": "needs_judgment (Kind ruling Nov 12; Dec 1 rulings 2 and 4)",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Quote misses the operative or changed words",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2023-S3594-01",
+    "2023-S837-01",
+    "2023-S837-02"
+   ],
+   "rule": "needs_judgment",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2023-S7077": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-09-15",
+   "computed": "2023-09-15",
+   "verdict": "correct",
+   "note": "immediate, signed 2023-09-15"
+  },
+  "note": "No records; the benevolent association is a private corporation, its new purposes and use-of-tax clause bind no government actor."
+ },
+ "2023-S8082": {
+  "records": {
+   "2023-S8082-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "Reprinted: only \"{{(a)}}\" is braced; \"the commissioner may purchase ... not exceeding eighty-five thousand dollars\" is unchanged text.",
+    "quote": "the commissioner may purchase services and commodities for the office of general services or its customer agencies serviced by the office of general services business services center in an amount not exceeding eighty-five thousand dollars without a formal competitive process;"
+   },
+   "2023-S8082-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "note": "New (d) raises the MWBE/SDVOB cap from (c) \"five hundred thousand\" to \"seven hundred fifty thousand dollars\": a cap raise widens the power (Kind ruling Nov 12; Dec 1 ruling 4).",
+    "quote": "state agencies may purchase commodities or services from those certified pursuant to article fifteen-A of the executive law and article three of the veterans' services law in an amount not exceeding seven hundred fifty thousand dollars without a formal competitive process"
+   },
+   "2023-S8082-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"{{(e) state agencies may purchase}} commodities that are food ... two hundred thousand dollars[,]\" restates the existing food power; braces only relabel, amount unchanged.",
+    "quote": "state agencies may purchase commodities that are food, including milk and milk products, or animal or plant fiber products, grown, produced, harvested, or processed in New York state or textile products manufactured from animal or plant fiber grown or produced predominantly in New York state in an amount not to exceed two hundred thousand dollars without a formal competitive process."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-12-08",
+   "computed": "2023-12-08",
+   "verdict": "correct",
+   "note": "same as ch. 719 of 2023 (S7563, immediate 2023-12-08); signed 2024-03-22 after that date, so it stands (crit 8)"
+  }
+ },
+ "2023-S822": {
+  "records": {
+   "2023-S822-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such notice may be given by electronic correspondence in lieu of overnight mail with the consent of the objector or the candidate in accordance with subdivision seven of this section.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S822-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such notice may be given by electronic correspondence in lieu of mail with the consent of the candidate or the objector in accordance with subdivision seven of this section.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S822-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Duty struck from (a) and re-enacted in braces \"{{Such officer or board shall provide the objector and candidate ... an opportunity to be heard}}\"; packet rule says quote the re-enacted copy. Borderline reprint.",
+    "quote": "Such officer or board shall provide the objector and candidate or their agent or agents an opportunity to be heard as to the validity of each specific objection.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-03-23",
+   "computed": "2023-03-23",
+   "verdict": "correct",
+   "note": "same as 2022 chapter S4413/A4261; chapter_index entry bill:2021-S4413 is null, so the date is UNVERIFIED (consistent with 90 days after a 2022-12-23 signing)"
+  }
+ },
+ "2023-S8366": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-05-21",
+   "computed": "2025-05-21",
+   "verdict": "correct",
+   "note": "180th day after 2024-11-22"
+  },
+  "note": "Only new matter is an applicability proviso; no government actor."
+ },
+ "2023-S7157": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-06-30",
+   "computed": "2023-06-30",
+   "verdict": "correct",
+   "note": "immediate"
+  },
+  "note": "Sunset extension of insurer supplementary-insurance limits; dropped sunset_private_holder agrees with blind pass."
+ },
+ "2023-S3594": {
+  "records": {
+   "2023-S3594-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "twenty-five qualified voters of a municipality shall so petition and the library board of trustees shall endorse, the question of establishing or increasing the amount of funding ... shall be voted on at the next general election of such municipality"
+    },
+    "note": "Stored quote stops at \"by such municipality\" and omits the operative \"shall be voted on at the next general election of such municipality\".",
+    "quote": "twenty-five qualified voters of a municipality shall so petition and the library board of trustees shall endorse, the question of establishing or increasing the amount of funding of the annual contribution for the operating budget of a registered public or free association library by such municipality"
+   },
+   "2023-S3594-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"the library board of trustees shall endorse\" is a condition of the petition-triggered vote, not a duty of the library board.",
+    "quote": "twenty-five qualified voters of a municipality shall so petition and the library board of trustees shall endorse, the question of establishing or increasing the amount of funding of the annual contribution for the operating budget of a registered public or free association library by such municipality"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-10-25",
+   "computed": "2023-10-25",
+   "verdict": "correct",
+   "note": "immediate"
+  }
+ },
+ "2023-S8031": {
+  "records": {
+   "2023-S8031-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Rulemaking power \"as determined by the department in regulation\" in new title 11.",
+    "quote": "any other neonicotinoid as determined by the department in regulation unless a valid waiver is issued by the department to the user pursuant to subdivision two of this section",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8031-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner in consultation with the commissioner of agriculture and markets may issue a waiver to allow the use of such seeds for the production of agricultural commodities.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8031-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"No such waiver shall be valid for more than two years.\" is a cap/condition on the waiver power (S8031-02).",
+    "quote": "No such waiver shall be valid for more than two years."
+   },
+   "2023-S8031-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "\"shall be subject to review upon request by the department\" grants DEC a review power; borderline condition of waiver.",
+    "quote": "both of which shall be subject to review upon request by the department."
+   },
+   "2023-S8031-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner in consultation with the commissioner of agriculture and markets shall promulgate any appropriate regulations prior to undertaking this waiver process.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8031-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department shall annually report to the legislature on the number of waivers granted.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8031-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Duty moved \"[commissioner's] {{department's}}\" (Dec 1 ruling 2, not yet built).",
+    "quote": "Any such order shall include the basis for the department's determination and specify the approved time period, geographic scope, and purpose of the permitted use of such pesticide. An order issued pursuant to this section shall be valid for a period not to exceed one year.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8031-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "DEC part reprinted: \"The department of environmental conservation[, in consultation with] {{and}} the department of agriculture and markets ... shall conduct a study\"; only DAM's role is new.",
+    "quote": "The department of environmental conservation and the department of agriculture and markets in consultation with New York state's land grant university shall conduct a study to identify practicable and feasible alternatives to the use of pesticides containing the active ingredients clothianidin, imidacloprid, thiamethoxam, dinotefuran or acetamiprid."
+   },
+   "2023-S8031-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "note": "DAM moves from consultee to co-conductor: a wholly new duty for DAM (crit 7; Dec 1 rulings 2 and 4, not yet built).",
+    "quote": "The department of environmental conservation and the department of agriculture and markets in consultation with New York state's land grant university shall conduct a study to identify practicable and feasible alternatives to the use of pesticides containing the active ingredients clothianidin, imidacloprid, thiamethoxam, dinotefuran or acetamiprid."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "The provisions of paragraph a of this subdivision shall not apply where the department, by written order, determines that:",
+    "kind": "power",
+    "agency": "DEC",
+    "dropped_by": "exemption_or_applicability",
+    "note": "\"[commissioner] {{department}}, by written order, determines\" moves the emergency-order power to the department: Dec 1 ruling 2 (not yet built) makes it a record for the new holder."
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-03-21",
+   "computed": "2024-03-21",
+   "verdict": "correct",
+   "note": "same as ch. 755 of 2023 (S1856, 90th day = 2024-03-21); signed 2024-03-22 after that date, it stands (crit 8)"
+  }
+ },
+ "2023-S7189": {
+  "records": {
+   "2023-S7189-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "On or before October first, two thousand twenty-seven the superintendent shall require the association to report to the superintendent as to the number of policies written pursuant to this subsection and paragraph three of subsection (f) of section five thousand four hundred five of this article, and any other information the superintendent may require.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7189-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "On or before January first, two thousand twenty-eight, the superintendent shall report to the governor and the legislature regarding the number of policies issued pursuant to this section and such paragraph and shall include recommendations as to the continuation of such insurance offerings.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7189-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "through June thirtieth, two thousand twenty-six, no changes in rates, rating plans, rating rules and rate manuals applicable to motor vehicle insurance, including no-fault coverages under article fifty-one of this chapter, shall be made effective until approved by the superintendent",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7189-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "note": "\"The association may offer broad form coverage until June thirtieth, two thousand {{twenty-eight}}\": the NY Property Insurance Underwriting Association is an insurers' pool (Insurance Law art. 54), a private party, not a government actor. needs Tal ruling if gold differs.",
+    "quote": "The association may offer broad form coverage until June thirtieth, two thousand twenty-eight."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-06-30",
+   "computed": "2023-06-30",
+   "verdict": "correct",
+   "note": "immediate"
+  }
+ },
+ "2023-S8053": {
+  "records": {
+   "2023-S8053-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2024-03-01",
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "note": "Section 3 takes effect \"on the same date ... as\" S5959 chapter, amended to \"{{March 1, 2024}}\"; record carries the law-level 2024-01-26 and an on_effective_date deadline of 2024-01-26. The study is bounded by the report date \"{{September 1, 2027}}\" (S8053-02), so no separate deadline.",
+    "quote": "The superintendent of financial services, in consultation with the commissioner of motor vehicles, shall study the impact of this act to determine the efficacy of risk retention groups not chartered in this state issuing vehicle insurance policies."
+   },
+   "2023-S8053-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2024-03-01"
+    },
+    "note": "Section 3 date is 2024-03-01 (stored in section_dates) but the record carries 2024-01-26.",
+    "quote": "Such superintendent shall report the findings and any recommendations of such study to the governor and the legislature no later than September 1, 2027."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-01-26",
+   "computed": "2024-01-26",
+   "verdict": "correct",
+   "note": "immediate; sections 1-3 2024-03-01 stored in section_dates, correct at law level"
+  }
+ },
+ "2023-S837": {
+  "records": {
+   "2023-S837-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unspecified (generic recipients, State and local agencies among them)"
+    },
+    "note": "\"A person, institution or agency to whom such immunization information is furnished ... shall not divulge\": agency stored as junk \"Person, Institution Or Agency to Whom Such Immunization Information Is Furnished\".",
+    "quote": "A person, institution or agency to whom such immunization information is furnished or to whom, access to records or information has been given, shall not divulge any part thereof so as to disclose the identity of such person to whom such information or record relates"
+   },
+   "2023-S837-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "either such commissioner may disclose identifiable registrant information to the federal Centers for Disease Control and Prevention ... that the objective of the disclosure cannot be served by disclosure limited to de-identified information, or the federal health officials have committed in writing not to redisclose"
+    },
+    "note": "The widening is \"[,] {{and}} ... [and] {{or}}\" in the disclosure conditions; the stored quote holds the \"may only share\" limit instead of the changed words.",
+    "quote": "The commissioner, or in the city of New York, the commissioner of the department of health and mental hygiene, may only share registry information maintained by the department, or in the case of the citywide immunization registry, the city of New York under the provisions of this section with the federal Centers for Disease Control and Prevention"
+   },
+   "2023-S837-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "(same as S837-01, for the NYC DOHMH commissioner)"
+    },
+    "note": "Same quote problem as S837-01.",
+    "quote": "The commissioner, or in the city of New York, the commissioner of the department of health and mental hygiene, may only share registry information maintained by the department, or in the case of the citywide immunization registry, the city of New York under the provisions of this section with the federal Centers for Disease Control and Prevention"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "The commissioner or, in the city of New York, the commissioner of the department of health and mental hygiene may make regulations as reasonably necessary to require that personal information possessed, used, or under the control of a vaccine navigator shall be subject to technical safeguards",
+    "kind": "power",
+    "agency": "DOH",
+    "dropped_by": "condition_of_other_record",
+    "note": "\"[shall] {{may}} make regulations\" is a standalone rulemaking power, not a condition."
+   },
+   {
+    "blind": "b4",
+    "quote": "The commissioner or, in the city of New York, the commissioner of the department of health and mental hygiene may make regulations as reasonably necessary to require that personal information possessed, used, or under the control of a vaccine navigator shall be subject to technical safeguards",
+    "kind": "power",
+    "agency": "DOHMH",
+    "dropped_by": "condition_of_other_record",
+    "note": "Same sentence, NYC commissioner (joint actors, one record each)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2022-12-30",
+   "computed": "2022-12-30",
+   "verdict": "correct",
+   "note": "same as ch. 829 of 2022 (S6541, immediate 2022-12-30); crit 8"
+  }
+ },
+ "2023-S885": {
+  "records": {
+   "2023-S885-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department shall share this report with county, city, town, or village governments and shall make such reports available to local municipal enforcement agencies upon request.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the department may access this report and all relevant records from a booking service in response to valid legal process",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department shall share this report and records with county, city, town, or village governments and shall make such reports available to local municipal enforcement agencies when lawfully requested.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department of state shall share the report required pursuant to subdivision three of this section with municipalities with short-term residential rental unit registries upon request.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "No municipality shall create its own short-term rental residential rental unit registry after the effective date of this article.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "a municipality that has its own short-term residential rental unit registry as of the effective date of this article may continue such registry and all short-term residential rental units in such municipality shall be required to be registered with the department of state.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Municipalities with short-term residential rental unit registries as of the effective date of this article shall maintain the authority to manage such registries and to collect fines for violations related to the registration of short-term residential rental units with such municipal registry.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Municipalities with short-term residential rental unit registries as of the effective date of this article may establish registration requirements and regulations in such municipality in addition to the requirements of this section.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department of state may revoke the registration of a short-term rental host upon a determination that the short-term rental host has violated any provision of this article at least three times in two calendar years",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Proof of written consent by the owner shall be provided to and verified by the department of state or any municipality with its own registration system before the issuing or renewal of a registration number.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Proof of written consent by the owner shall be provided to and verified by the department of state or any municipality with its own registration system before the issuing or renewal of a registration number.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department of state shall make available to booking services the data necessary to allow booking services to verify the registration status of a short-term residential rental unit and that the unit is associated with the short-term rental host who registered the unit.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "DOS sets host fees (\"in an amount to be established by the department of state\").",
+    "quote": "The short-term rental host shall pay application and renewal registration fees in an amount to be established by the department of state.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department of state shall set a fee for booking service registration with the department.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The secretary of state or their designee may also seek an injunction from a court of competent jurisdiction prohibiting the collection of any fees relating to the offering or renting of the unit as a short-term residential rental.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A short-term rental host that violates the requirements of this article shall receive a warning notice issued, without penalty, by the department of state upon the first and second violation.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "In a municipality that has its own registration system, the municipality may establish and effectuate its own penalty system.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department of state may enter into agreements with a booking service for assistance in enforcing the provisions of this section",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The attorney general shall be authorized to bring an action for a violation of this article for any such violations occurring in the state, regardless of the registration system in place within the applicable jurisdiction.",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A municipality shall be entitled to bring an action for a violation of this article for any such violations of this article occurring in the municipality, and may notify the attorney general.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The department of state shall provide such report to all municipalities where listings are located on a month-ly basis, provided, the department of state shall only provide to each municipality the part of the report with information on listings in such municipality.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner may, in the commissioner's discretion develop standard language, or approve language developed by a booking service, in which the booking service obligates itself to collect the tax on behalf of all the operators of hotels.",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Kind not verifiable: the \u00a71142 lead-in is not in the packet text.",
+    "quote": "To publish a list on the department's website of booking services whose certificates of authority have been revoked",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "if necessary to protect sales tax revenue, provide by regulation or otherwise that a short-term rental unit operator will be relieved of the requirement to register and the duty to collect tax on the rent for occupancy of a short-term rental facilitated by a booking service provider only if",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Stored once for Towns; Counties, Cities, Villages missed (joint actors).",
+    "quote": "a county, city, town, or village government may enact a local law prohibiting or further limiting the listing or use of dwelling units, or portions thereof, as short-term residential rental units",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S885-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Cities",
+     "agency_unit": "New York City"
+    },
+    "note": "\"A city with a population over one million that has a short-term residential rental registry shall provide information ... to the department of state, on a quarterly basis\" is New York City; stored Unspecified.",
+    "quote": "A city with a population over one million that has a short-term residential rental registry shall provide information on short-term residential rental units registered within such municipality to the department of state, on a quarterly basis of each calendar year, in order for the department to maintain a current database of all short-term residential units registered within the state."
+   },
+   "2023-S885-19": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOS"
+    },
+    "note": "\"For a third violation a fine up to two hundred dollars shall be imposed\": passive; DOS issues the notices and violations in 447-e(4) (\"issued, without penalty, by the department of state\"). Stored Unspecified.",
+    "quote": "For a third violation a fine up to two hundred dollars shall be imposed. For each subsequent violation, a fine of up to five hundred dollars per day shall be imposed."
+   },
+   "2023-S885-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOS"
+    },
+    "note": "\"A booking service that violates ... shall be issued a fine\": passive; DOS. Stored Unspecified.",
+    "quote": "A booking service that violates the requirements of this article shall be issued a fine of up to five hundred dollars per day, per violation, until such violation is cured."
+   },
+   "2023-S885-15": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "\"Such registration fee shall include a fee for the use of the electronic verification system ... which shall not exceed the cost\": a component and cap of the host fee in S885-14.",
+    "quote": "Such registration fee shall include a fee for the use of the electronic verification system in an amount to be established by the department of state which shall not exceed the cost to build, operate, and maintain such system."
+   },
+   "2023-S885-17": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"A municipality which does not allow short-term residential rentals; provided, however, that such municipality shall request an exception\": a condition of the 447-d exemption.",
+    "quote": "A municipality which does not allow short-term residential rentals; provided, however, that such municipality shall request an exception from this article"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b34Counties",
+    "quote": "a county, city, town, or village government may enact a local law prohibiting or further limiting the listing or use of dwelling units, or portions thereof, as short-term residential rental units",
+    "kind": "power",
+    "agency": "Counties",
+    "dropped_by": null,
+    "note": "Joint actors collapsed into one Towns record (S885-30)."
+   },
+   {
+    "blind": "b34Cities",
+    "quote": "a county, city, town, or village government may enact a local law prohibiting or further limiting the listing or use of dwelling units, or portions thereof, as short-term residential rental units",
+    "kind": "power",
+    "agency": "Cities",
+    "dropped_by": null,
+    "note": "Joint actors collapsed into one Towns record (S885-30)."
+   },
+   {
+    "blind": "b34Villages",
+    "quote": "a county, city, town, or village government may enact a local law prohibiting or further limiting the listing or use of dwelling units, or portions thereof, as short-term residential rental units",
+    "kind": "power",
+    "agency": "Villages",
+    "dropped_by": null,
+    "note": "Joint actors collapsed into one Towns record (S885-30)."
+   },
+   {
+    "blind": "b25",
+    "quote": "The provisions of this article may be enforced in accordance with article eight of the multiple dwelling law or article eight of the multiple residence law, as applicable in the municipality where the short-term residential unit is located.",
+    "kind": "power",
+    "agency": "Municipalities (all)",
+    "dropped_by": null,
+    "note": "Passive enforcement power of the municipality where the unit sits."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-04-20",
+   "computed": "2025-04-20",
+   "verdict": "correct",
+   "note": "120th day after 2024-12-21"
+  }
+ },
+ "2021-S1239": {
+  "records": {
+   "2021-S1239-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The board of education or trustees of each school district and board of cooperative educational services and nonpublic schools are authorized, but not obligated to have licensed registered professional nurses, nurse practitioners, physician assistants, and physicians train unlicensed school personnel to administer prescribed glucagon or epinephrine auto injectors in emergency situations",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S1239-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The board of education or trustees of each school district and board of cooperative educational services and nonpublic schools are authorized, but not obligated to have licensed registered professional nurses, nurse practitioners, physician assistants, and physicians train unlicensed school personnel to administer prescribed glucagon or epinephrine auto injectors in emergency situations",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-08-02",
+   "computed": "2021-08-02",
+   "verdict": "correct",
+   "note": "immediate"
+  }
+ },
+ "2015-A7640": {
+  "records": {
+   "2015-A7640-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Earlier chapter's sunset sentence \"October 1, [2015] {{2020}}\" is an extension record (Oct 16); holder PSC not named in the title, UNVERIFIED.",
+    "quote": "This act shall take effect thirty days after it shall have become a law and shall expire and be deemed repealed October 1, 2020.",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-08-13",
+   "computed": "2015-08-13",
+   "verdict": "correct",
+   "note": "immediate"
+  }
+ }
+}
