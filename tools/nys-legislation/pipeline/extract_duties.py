@@ -4998,6 +4998,22 @@ def b144_nyc_actuary(o):
     return True
 
 
+APPLY_B164 = True          # Dec 1 2026 (B164): 'the city school district of the city of New York' resolved to the BERS retirement board (6) or a long named body; it is NYC Public Schools (audit 20261201b A: 2023-S843-02..04)
+B164_NYC_SCHOOLS = re.compile(r"(?i)city\s+school\s+district\s+of\s+the\s+city\s+of\s+new\s+york|^(?:the\s+)?new\s+york\s+city\s+(?:school\s+district|board\s+of\s+education|department\s+of\s+education)\b")
+
+
+def b164_nyc_schools(o):
+    """B164: an actor naming the NYC city school district or board of education (not its retirement system) resolves to NYCPS."""
+    raw = o.get("actor_raw") or ""
+    if not APPLY_B164 or not B164_NYC_SCHOOLS.search(raw) or re.search(r"(?i)retirement|pension", raw) or o.get("agency") == "NYCPS":
+        return False
+    if o.get("agency") not in ("New York City Board of Education Retirement Board", "School districts", "Unspecified") and o.get("agency_source") != "named_body":
+        return False
+    o.update(agency="NYCPS", agency_full="New York City Public Schools", agency_matched=True, jurisdiction="nyc", agency_org_type="Mayoral Agency",
+             agency_group=None, agency_unit=None, agency_source="nyc_schools_b164")
+    return True
+
+
 def apply_holder_verdicts(law, text, lists):
     """Match each sunset-extension record to its verdict by law and quote; drop private and not_extension, set the agency of a named government holder."""
     if not APPLY_HOLDER_VERDICTS or law["key"] not in load_holder_verdicts():
@@ -5503,7 +5519,7 @@ def build_records(laws):
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
         if APPLY_B91:
             for o in law_d + law_p:
-                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b144_nyc_actuary(o)
+                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b144_nyc_actuary(o) or b164_nyc_schools(o)
         for lst in (law_d, law_p):       # never merge across jurisdictions or named localities
             keep = []
             for jur in {(o.get("jurisdiction"), o.get("agency_unit")) for o in lst}:

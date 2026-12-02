@@ -1,0 +1,1142 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261201b",
+  "laws": 11,
+  "stored_records": 58,
+  "correct": 26,
+  "wrong_fields": 12,
+  "not_real": 20,
+  "missed": 3,
+  "precision_strict": "26/58 = 44.8% (Wilson 95% 32.7-57.5%)",
+  "precision_real": "38/58 = 65.5% (Wilson 95% 52.7-76.4%)",
+  "recall": "38/41 = 92.7% (Wilson 95% 80.6-97.5%) (true items = 32 blind items + 9 real stored records outside the blind list; found = those with a stored record)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2011-S5547": {
+    "records": {
+     "2011-S5547-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2017-A7509": {
+    "records": {
+     "2017-A7509-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  },
+  "db_scope": "duties+powers over sessions [2009, 2011, 2013, 2015, 2017, 2019, 2021, 2023, 2025]: 36679 records; dropped 3746; effective_dates 10673 laws"
+ },
+ "_classes": [
+  {
+   "name": "NYC city school district resolved to School districts instead of NYCPS",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S843-02",
+    "2023-S843-03",
+    "2023-S843-04"
+   ],
+   "rule": "agency=='School districts' and re.search(r'one million|city of new york', law_title+' '+actor_raw, re.I)",
+   "db_matches": 19,
+   "db_examples": [
+    "2017-S4173-01",
+    "2017-S4173-02",
+    "2021-S9460-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Reprinted duty stored as extension when the only new matter is a definition cross-reference",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S8058-03",
+    "2023-S8058-04",
+    "2023-S8058-06",
+    "2023-S8058-08",
+    "2023-S8058-09",
+    "2023-S8058-10",
+    "2023-S8058-11",
+    "2023-S8058-12"
+   ],
+   "rule": "extends_existing true and quote matches r', as defined in (paragraph|subdivision|section)[^,]{3,120},' (superset; confirm braces hold only the cross-reference)",
+   "db_matches": 31,
+   "db_examples": [
+    "2009-A903-07",
+    "2011-S6830-01",
+    "2017-A7569-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Same-quote duplicate in one law (same agency twice, or a second copy left Unspecified)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2023-S8058-05",
+    "2023-S8058-07",
+    "2023-S6149-04"
+   ],
+   "rule": "group by (matter_id, quote, kind); groups of 2+ where (agency, agency_unit, actor_raw) repeats or one copy's agency is 'Unspecified'; count every copy after the first (spot check 2009-A10507-07/08: same quote and actor, one with unit one without, real duplicates; still an upper bound)",
+   "db_matches": 1080,
+   "db_examples": [
+    "2009-A10507-07",
+    "2009-A10507-08",
+    "2009-A10681-18"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Study, assessment or program contents stored one record per topic (Dec 1 ruling 5, not yet built)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2023-S7543-07",
+    "2023-S7543-08",
+    "2023-S7081-03",
+    "2023-S7081-09",
+    "2023-S7081-10",
+    "2023-S7081-11",
+    "2023-S7081-12",
+    "2023-S7081-13"
+   ],
+   "rule": "quote starts with a list marker r'^\\((?:[a-z]|[ivx]+|\\d+)\\)\\s' and deliverable_type in study or audit/report/monitoring or testing/plan or strategy",
+   "db_matches": 87,
+   "db_examples": [
+    "2009-S5597-02",
+    "2009-S5597-03",
+    "2009-S5597-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Program run by a named body (Cornell CALS) assigned to the department whose law it sits in (DAM)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S7081-02",
+    "2023-S7081-04",
+    "2023-S7081-05",
+    "2023-S7081-06",
+    "2023-S7081-08"
+   ],
+   "rule": "actor_raw=='the program' and agency=='DAM' (superset; needs judgment per law: check the establishing sentence for the named conducting body)",
+   "db_matches": 12,
+   "db_examples": [
+    "2023-S7081-02",
+    "2023-S7081-03",
+    "2023-S7081-04"
+   ],
+   "needs_judgment": true,
+   "note": "affects 2023-S7081"
+  },
+  {
+   "name": "Effective date: section proviso applied to the whole act ('immediately, provided that section two ... one year after'); dependent deadlines shift too",
+   "criteria": [
+    "8",
+    "5"
+   ],
+   "instances": [
+    "2023-S7543 (law)",
+    "2023-S7543-14"
+   ],
+   "rule": "effective_dates entries whose raw_clause matches r'take effect immediately[;,]\\s*provided(,)? (however, )?that section' with rule != 'immediately' and empty section_dates (count = laws)",
+   "db_matches": 14,
+   "db_examples": [
+    "2009-A8219",
+    "2009-A7617",
+    "2011-S3203"
+   ],
+   "needs_judgment": false,
+   "note": "known parser-gap class (provisos); count is laws, examples are law keys"
+  },
+  {
+   "name": "Real provision dropped as duplicate_provision: parallel recipient sentence (villages vs towns) or a second duty in the same sentence dropped (annual reports)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S6149-08 (dropped)",
+    "2023-S7081-07 (dropped)"
+   ],
+   "rule": "dropped rule=='duplicate_provision' whose quote differs from the overlapped record's quote (superset: also catches near-duplicate quotes of one provision; spot check 2009-A11310-04/05 overlap another record for the same RFP sentence, so the true count is lower; the same-sentence second-duty type needs judgment)",
+   "db_matches": 387,
+   "db_examples": [
+    "2009-A11310-04",
+    "2009-A11310-05",
+    "2009-A11310-06"
+   ],
+   "needs_judgment": true,
+   "note": "all duplicate_provision drops: 540"
+  },
+  {
+   "name": "Aid recipient stored as actor of a distribution sentence (known class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S6149-03"
+   ],
+   "rule": "quote contains 'allocated to', agency in Cities/Towns/Villages/School districts, and actor_raw's first named body appears after 'allocated to'",
+   "db_matches": 4,
+   "db_examples": [
+    "2015-A10302-10",
+    "2023-S6149-03",
+    "2023-S6149-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Sunset-extension record built on the LBDC notice clause (actor = chair, kind duty, on_effective_date) instead of the extended authority",
+   "criteria": [
+    "4",
+    "5",
+    "6"
+   ],
+   "instances": [
+    "2023-S8441-01"
+   ],
+   "rule": "stored quote matches r'legislative bill drafting commission' (case-insensitive)",
+   "db_matches": 16,
+   "db_examples": [
+    "2011-S6255-83",
+    "2011-S6255-84",
+    "2011-S6255-85"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Event-triggered duty given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-S7543-04",
+    "2023-S8441-01"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and quote matches r'\\b(seeking to|upon the (receipt|occurrence)|upon receipt|prior to (any|the implementation)|whenever)\\b'",
+   "db_matches": 7,
+   "db_examples": [
+    "2013-S6357-33",
+    "2019-A57-01",
+    "2019-A57-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Tax-rate period or condition clause stored as a commission power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S8086-01"
+   ],
+   "rule": "none mechanical",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "note": "affects 2023-S8086"
+  }
+ ],
+ "2023-S843": {
+  "records": {
+   "2023-S843-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to reduce actual class sizes, beginning September two thousand twenty-three and to be achieved by September two thousand twenty-eight for all classes",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S843-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYCPS"
+    },
+    "quote": "Each year of the plan, an additional twenty percent of the classrooms in the city school district, excluding special education classes, shall be in compliance with the class size targets such that the city school district is in full compliance by two thousand twenty-eight",
+    "note": "NYC-only text ('a city school district in a city having a population of one million'); 01 has NYCPS, 02-04 'School districts'"
+   },
+   "2023-S843-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYCPS"
+    },
+    "quote": "The report shall be submitted to the commissioner on or before November fifteenth two thousand twenty-three and on or before November fifteenth of each year thereafter",
+    "note": "'The report shall be submitted to the commissioner on or before November fifteenth {{two thousand twenty-three ...}}' is the NYC district's report"
+   },
+   "2023-S843-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYCPS"
+    },
+    "quote": "the city school district shall submit a financial impact statement on November fifteenth, two thousand twenty-five",
+    "note": "'the city school district shall submit a financial impact statement on November fifteenth, [two thousand twenty-four] {{two thousand twenty-five}}' = NYC district"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-03-03 (immediately), \u00a71 amendments 2022-09-08 same_as_chapter",
+   "computed": "2023-03-03; \u00a71 amendments 2022-09-08 (same as ch. of 2022, S.9460, effective immediately on signing; amendment signed later leaves it standing)",
+   "verdict": "correct",
+   "note": "all 4 records come from \u00a71 but carry record effective_date 2023-03-03, not the 2022-09-08 section date"
+  }
+ },
+ "2023-S1351": {
+  "records": {
+   "2023-S1351-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "subject to criminal liability that is in whole or in part based on the alleged provision or receipt of, assistance in provision or receipt of, material support for, or any theory of vicarious, joint, several or conspiracy liability for reproductive health care services lawfully performed in New York shall be recognized by the governor",
+    "note": "quote drops the leading 'No demand for the extradition of a person', so it reads affirmatively; still verbatim and in new matter",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S1351-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A police officer may not arrest any person for performing or aiding in the performance of an abortion within this state that is performed in accordance with the applicable law of this state, for seeking to end, or ending, or aiding another in ending their pregnancy within this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S1351-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department related to the performance or aiding in the performance of an abortion within this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-06-13 same_as_chapter (ch. 219 of 2022)",
+   "computed": "2022-06-13",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S7702": {
+  "records": {
+   "2023-S7702-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health shall convene a workgroup of stakeholders, including but not limited to hospitals, obstetricians, midwives, doulas, maternal health care provider organizations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7702-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than one year after the effective date of this act, the workgroup shall submit their recommendations in the form of a written report to the commissioner, the speaker of the assembly, the temporary president of the senate, the minority leader of the assembly and the minority leader of the senate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": "Maternal Health Care and Birthing Standards Workgroup"
+    }
+   },
+   "2023-S7702-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon receipt of the workgroup's report, the commissioner shall publish such recommendations on the department of health's website",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7702-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "update all relevant materials provided to the public through the department's health care and wellness education and outreach program to reflect these standards",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-03-21, expires 2027-03-21",
+   "computed": "2025-03-21 (90th day after 2024-12-21), expires 2027-03-21",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S7543": {
+  "records": {
+   "2023-S7543-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(c) affects any statutorily or constitutionally provided right of an individual, shall utilize such automated decision-making system, unless such automated decision-making system is subject to continued and operational meaningful human review.",
+    "note": "quote is the tail of '{{No state agency ... shall utilize such automated decision-making system, unless ...}}'; trimmed relocated quote",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No state agency shall authorize any procurement, purchase or acquisition of any service or system utilizing, or relying on, automated decision-making systems in performing any function that is:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The use of an automated decision-making system shall not result in the: (1) discharge, displacement or loss of position, including partial displacement such as a reduction in the hours of non-overtime work, wages, or employment benefits, or result in the impairment of existing collective bargaining agreements;",
+    "note": "'The use of an automated decision-making system shall not result in the: (1) discharge ...' binds the employing agencies",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "State agencies seeking to utilize or apply an automated decision-making system permitted under section four hundred two of this article with continued and operational meaningful human review shall conduct or have conducted an impact assessment substantially completed and bearing the signature of one or more individuals responsible for meaningful human review",
+    "note": "triggered: 'State agencies seeking to utilize or apply an automated decision-making system ... shall conduct ... an impact assessment'"
+   },
+   "2023-S7543-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Following the first impact assessment, an impact assessment shall be conducted in accordance with this section at least once every two years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An impact assessment shall be conducted prior to any material change to the automated decision-making system that may change the outcome or effect of such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such impact assessments shall include: (a) a description of the objectives of the automated decision-making system; (b) an evaluation of the ability of the automated decision-making system to achieve its stated objectives; (c) a description and evaluation of the objectives and development of the automated decision-making including:",
+    "note": "Dec 1 ruling 5 (not yet built): 'Such impact assessments shall include: (a) ...' is contents of the assessment duty 04"
+   },
+   "2023-S7543-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(d) testing for: (i) accuracy, fairness, bias and discrimination, and an assessment of whether the use of the automated decision-making system produces discriminatory results on the basis of a consumer's or a class of consumers' actual or perceived race, color, ethnicity, religion, national origin, sex, gender, gender identity, sexual orientation, familial status, biometric information, lawful source of income, or disability",
+    "note": "Dec 1 ruling 5 (not yet built): '(d) testing for: (i) accuracy, fairness, bias ...' is contents of the assessment duty 04"
+   },
+   "2023-S7543-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if an impact assessment finds that the automated decision-making system produces discriminatory or biased outcomes, the state agency shall cease any utilization, application, or function of such automated decision-making system, and of any information produced using such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each impact assessment conducted pursuant to this article shall be submitted to the governor, the temporary president of the senate, and the speaker of the assembly at least thirty days prior to the implementation of the automated decision-making system that is the subject of such assessment.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The impact assessment of an automated decision-making system shall be published on the website of the relevant state agency.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such state agency may redact such information, provided that an explanatory statement on the process by which the state agency made such determination is published along with the redacted impact assessment.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such state agency may redact such information for the purposes of this subdivision, provided that an explanatory statement on the process by which the state agency made such determination is published along with the redacted impact assessment.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7543-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2025-12-21",
+     "effective_date": "2024-12-21"
+    },
+    "quote": "Any state agency, that directly or indirectly, utilizes an automated decision-making system, as defined in section 401 of the state technology law, shall submit to the legislature a disclosure on the use of such system, no later than one year after the effective date of this section.",
+    "note": "'\u00a7 4. This act shall take effect immediately, provided that section two ... one year after'; \u00a73 is in force 2024-12-21 so 'no later than one year after the effective date of this section' = 2025-12-21"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-21 (n_years_after_law, act-level)",
+   "computed": "2024-12-21 immediately; \u00a72 (State Technology Law art. IV) 2025-12-21",
+   "verdict": "wrong",
+   "note": "proviso for section two applied to the whole act; no section_dates"
+  }
+ },
+ "2023-S8058": {
+  "records": {
+   "2023-S8058-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A law that authorizes a child to be removed from their parent or guardian based on the parent or guardian allowing their child to receive gender-affirming care shall not be enforced or applied in a case pending in a court in this state.",
+    "note": "deletion '[of another state]' widens: 'A law [of another state] that authorizes a child to be removed ... shall not be enforced'",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S8058-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court in this state shall admit or consider a finding of abuse, neglect or maltreatment based on the parent or guardian allowing their child to receive or seek gender-affirming care as evidence in any proceeding",
+    "note": "'{{, neglect or maltreatment}}' widens the class",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S8058-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, performed in this state.",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, which was legally performed, sought, received, or supported in this state",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, which was legally performed, sought, received, or supported in this state",
+    "note": "duplicate of the line above with the same quote; only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "no order may be issued under this section in connection with an out-of-state proceeding relating to any abortion services or procedures or gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, which were legally performed in this state",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "no order may be issued under this section in connection with an out-of-state proceeding relating to any abortion services or procedures or gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, which were legally performed in this state",
+    "note": "duplicate of the line above with the same quote; only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A police officer may not arrest any person for performing or aiding in the performance of gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, within this state, or in procuring or aiding in the procurement of gender-affirming care in this state",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "No demand for the extradition of a person subject to criminal liability that is in whole or part based on the alleged provision or receipt of, support for, or any theory of vicarious, joint, several or conspiracy liability for gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, lawfully performed",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, for a particular patient by such licensee where such patient resides in a state wherein the performance, recommendation or provision of such",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, for a particular patient by such licensee where such patient resides in a state wherein the performance, recommendation or provision of such",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   },
+   "2023-S8058-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "gender-affirming care, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law, shall not be denied such licensure, certification, or authorization, unless the department determines that such action would have constituted professional misconduct in this state.",
+    "note": "only new matter is '{{, as defined in paragraph (c) of subdivision one of section sixty-five hundred thirty-one-b of the education law,}}'; the operative prohibition is reprinted text"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-06-25 same_as_chapter (ch. 143 of 2023)",
+   "computed": "2023-06-25",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S7460": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "This act shall take effect immediately and shall apply to all fiscal years beginning on and after January 1, 2025.",
+    "kind": "duty",
+    "agency": "Towns (Trustees of the Freeholders and Commonalty of the town of Southampton)",
+    "dropped_by": null,
+    "note": "judgment: earlier chapter's application clause changed '[2024] {{2025}}'; holder from title ('adoption and submission of an annual budget by the Trustees'), same logic as the Oct 19 title rule; extends_existing true; no stored or dropped record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-09-27 immediately",
+   "computed": "2023-09-27",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S8086": {
+  "records": {
+   "2023-S8086-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "in the Tioga county portion of region five, for the period of fiscal years two thousand twenty-four, two thousand twenty-five, and two thousand twenty-six, during which both of the following criteria are met (i) any facility's tax rate is adjusted by the commission pursuant to paragraph (b) of this subdivision",
+    "note": "new matter '{{of fiscal years two thousand twenty-four, two thousand twenty-five, and two thousand twenty-six,}}' limits the period of a tax rate; 'any facility's tax rate is adjusted by the commission' is an unchanged condition, not a granted power"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-10-13 same_as_chapter (ch. 528 of 2023), expires with referenced section",
+   "computed": "2023-10-13, expires with subdivision 1 of section 1351",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S7462": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-11",
+   "computed": "2025-02-11 (60th day after 2024-12-13)",
+   "verdict": "correct",
+   "note": "both dropped items are member entitlements/options ('may, at their option, again be credited'); drops are right though the rule name sub_item_of_parent is wrong"
+  }
+ },
+ "2023-S6149": {
+  "records": {
+   "2023-S6149-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(25) the county of Monroe is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for the period beginning December first, nineteen hundred ninety-three and ending November thirtieth, two thousand twenty-five;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Monroe"
+    }
+   },
+   "2023-S6149-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be distributed and allocated as follows: for the period of December 1, 2023 through November 30, 2025 in cash, five percent to the school districts in the area of the county outside the city of Rochester, three percent to the towns located within the county,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Monroe"
+    }
+   },
+   "2023-S6149-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties",
+     "agency_unit": "County of Monroe"
+    },
+    "quote": "The amount of the ninety and three-quarters percent to be distributed and allocated to the city of Rochester and county of Monroe shall be distributed and allocated to each so that the combined total distribution and allocation to each from the sales tax revenues",
+    "note": "recipient as actor: 'The amount ... to be distributed and allocated to the city of Rochester and county of Monroe shall be distributed and allocated to each'; the county distributes"
+   },
+   "2023-S6149-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The amount of the ninety and three-quarters percent to be distributed and allocated to the city of Rochester and county of Monroe shall be distributed and allocated to each so that the combined total distribution and allocation to each from the sales tax revenues",
+    "note": "same quote and same agency (Cities / City of Rochester) as 03"
+   },
+   "2023-S6149-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The amount so distributed and allocated to the county shall be used for county purposes.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Monroe"
+    }
+   },
+   "2023-S6149-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The foregoing cash payments to the school districts shall be allocated on the basis of the enrolled public school pupils as such term is used in subdivision (b) of section 1262 of the tax law, residing in the county of Monroe.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Monroe"
+    }
+   },
+   "2023-S6149-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The cash payments to the towns located within the county of Monroe shall be allocated on the basis of the ratio which the population of each town, exclusive of the population of any village or portion thereof located within a town, bears to the total population of the towns, exclusive of the population of the villages located within such towns.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Monroe"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "The cash payments to the villages located within the county shall be allocated on the basis of the ratio which the population of each village bears to the total population of the villages located within the county.",
+    "kind": "duty",
+    "agency": "Counties (County of Monroe)",
+    "dropped_by": "duplicate_provision",
+    "note": "parallel per-recipient sentence (villages vs towns in 07); parallel provisions are never collapsed"
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-07-28 immediately",
+   "computed": "2023-07-28",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S7081": {
+  "records": {
+   "2023-S7081-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the New York state college of agriculture and life sciences, as named pursuant to section fifty-seven hundred twelve of the education law, shall conduct, support, and develop technologies and management strategies, along with verifications systems to facilitate the sustainable and resilient co-location of crops and photovoltaics.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State College of Agriculture and Life Sciences",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7081-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York State College of Agriculture and Life Sciences"
+    },
+    "quote": "the program shall consider, but not be limited to, the following: crop varietals and/or livestock suitable for agrivoltaics; siting design considerations and array installation techniques compatible with agricultural co-location and/or biodiversity conservation; and integration of digital and robotic technologies.",
+    "note": "'In developing the program, the New York state college of agriculture and life sciences ... shall conduct'; no DAM role in the text"
+   },
+   "2023-S7081-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The program shall also concomitantly consider socio-economics in the formation of research trials and published recommendations.",
+    "note": "Dec 1 ruling 5 (not yet built): 'shall also concomitantly consider socio-economics' is a content item of the program's considerations (02)"
+   },
+   "2023-S7081-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York State College of Agriculture and Life Sciences"
+    },
+    "quote": "The program shall conduct and demonstrate successful cropping and/or livestock systems and technologies in pilot locations throughout the state of New York",
+    "note": "program run by the college, see 02"
+   },
+   "2023-S7081-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York State College of Agriculture and Life Sciences"
+    },
+    "quote": "is hereby authorized to conduct such research on the state's agricultural experiment stations, and other locations deemed suitable for private and public sector partnerships to evaluate, determine, and recommend strategies to enable agrivoltaics.",
+    "note": "'is hereby authorized to conduct such research on the state's agricultural experiment stations' - the college's program"
+   },
+   "2023-S7081-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York State College of Agriculture and Life Sciences"
+    },
+    "quote": "The Cornell Cooperative Extension system shall be utilized for knowledge transfer, and annual reports shall be made and publicly disseminated.",
+    "note": "program run by the college, see 02"
+   },
+   "2023-S7081-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York State College of Agriculture and Life Sciences"
+    },
+    "quote": "The program shall include, but not be limited to, research on the following topics, consistent with New York state's climate goals:",
+    "note": "the one record for the research-topic list (ruling 5)"
+   },
+   "2023-S7081-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(a) methods to maximize the economic efficiency and scientific efficacy of the co-location of agricultural crops and photovoltaics;",
+    "note": "Dec 1 ruling 5 (not yet built): one topic under 'The program shall include ... research on the following topics', covered by 08"
+   },
+   "2023-S7081-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(b) improvements or enhancements in biodiversity when combined with low-lying or elevated photovoltaic installments;",
+    "note": "Dec 1 ruling 5 (not yet built): one topic under 'The program shall include ... research on the following topics', covered by 08"
+   },
+   "2023-S7081-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(c) development, testing and deployment of technologies, including digital agriculture systems, small-scale robotics for planting, harvesting, and crop management;",
+    "note": "Dec 1 ruling 5 (not yet built): one topic under 'The program shall include ... research on the following topics', covered by 08"
+   },
+   "2023-S7081-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(d) research that facilitates productive agrivoltaics across several different varieties of crops including research that enables understanding of agrivoltaics effects on soil health, soil carbon sequestration, erosion, water management, and specialty crop canopy management for enhanced climate resiliency; and",
+    "note": "Dec 1 ruling 5 (not yet built): one topic under 'The program shall include ... research on the following topics', covered by 08"
+   },
+   "2023-S7081-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(e) research that quantifies total kilowatts produced, rates of crop production, and greenhouse gas emissions avoided in lieu of fossil fuel generation.",
+    "note": "Dec 1 ruling 5 (not yet built): one topic under 'The program shall include ... research on the following topics', covered by 08"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "annual reports shall be made and publicly disseminated.",
+    "kind": "duty",
+    "agency": "New York State College of Agriculture and Life Sciences",
+    "dropped_by": "duplicate_provision",
+    "note": "second duty in the sentence held by 06 (knowledge transfer); 2023-S7081-07 with the same quote was dropped; report, annual"
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-12-08 immediately",
+   "computed": "2023-12-08",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S8441": {
+  "records": {
+   "2023-S8441-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4",
+     "5",
+     "6"
+    ],
+    "fields": {
+     "actor_raw": "New York state thoroughbred breeding and development fund (from title)",
+     "kind": "power",
+     "deliverable_type": "other",
+     "deadline_kind": "none",
+     "recurrence": "ongoing"
+    },
+    "quote": "this act shall expire and be deemed repealed fourteen years after the commencement of the operation of a video lottery facility at Aqueduct racetrack; provided that the chair of the New York state thoroughbred breeding and development fund shall notify the legislative bill drafting commission",
+    "note": "the only new matter is '[thirteen] {{fourteen}} years' in an earlier chapter's sunset; Oct 19 title rule gives a power of the fund; the chair's LBDC notice is dropped by policy and was not the change"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-09-20 immediately",
+   "computed": "2024-09-20",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-S5547": {
+  "records": {
+   "2011-S5547-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Oswego is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such city for the period beginning September first, two thousand four, and ending November thirtieth, two thousand thirteen;",
+    "note": "'the city of Oswego is hereby further authorized and empowered ... ending November thirtieth, two thousand [eleven] {{thirteen;}}'; recurrence one-time is odd but not wrong",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of Oswego"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-07-28 immediately",
+   "computed": "2011-07-28",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2017-A7509": {
+  "records": {
+   "2017-A7509-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall maintain a link on its web site to the current list of all biological products determined by the Federal Food and Drug Administration to be an interchangeable biological product for a specific biological product.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2017-10-23, expires 2022-10-23",
+   "computed": "2017-10-23, expires 2022-10-23 (five years after becoming a law)",
+   "verdict": "correct",
+   "note": "pharmacist and prescriber duties are private parties; the SED web link is the only government record"
+  }
+ }
+}
