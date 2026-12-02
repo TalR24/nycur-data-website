@@ -2261,6 +2261,9 @@ X4_EVENT_PERIOD = re.compile(r"\b(?:within|no later than|not later than|not more
 X1_NOT_LATER = re.compile(r"\b(?:no|not)\s+later\s+than\b", re.I)
 X1_SUBJ = re.compile(r"^\W*(?:on or before [^,]{3,25},\s*(?:\d{4},\s*)?)?(?:such|this|the)\s+([a-z-]+(?:\s+[a-z-]+){0,3})\s+(?:shall|must)\b", re.I)
 X2_SO_ELECT = re.compile(r"\b(?:may|shall)\s+so\s+elect\s+by\s+filing\b", re.I)
+APPLY_B174 = True          # Dec 1 2026 (B174): 'X may so elect by filing' is the locality's power unless the sentence before itself grants that election with a modal; an entitlement 'upon the election of X' does not (both auditors, round 20261201d; 61 restored, 48 already stored)
+B174_GRANT = re.compile(r"(?i)\b(?:may|is\s+(?:hereby\s+)?authorized\s+to|are\s+(?:hereby\s+)?authorized\s+to|shall\s+have\s+the\s+(?:option|right)\s+to)\b")
+B174_PASSIVE = re.compile(r"(?i)upon\s+the\s+election\s+of")
 X2_GRANT = re.compile(r"\b(?:elect|authorized|option|entitled|eligible)\w*", re.I)
 
 
@@ -2846,7 +2849,8 @@ def gate_record(o, text, has_markers):
         sp_x = locate_span(q, text)
         if sp_x:
             prev = text[max(0, sp_x[0] - 700):sp_x[0]]
-            if X2_GRANT.search(re.split(BOUNDARY, prev.rstrip())[-2] if len(re.split(BOUNDARY, prev.rstrip())) > 1 else prev):
+            _ps = re.split(BOUNDARY, prev.rstrip())[-2] if len(re.split(BOUNDARY, prev.rstrip())) > 1 else prev
+            if (B174_GRANT.search(_ps) and not B174_PASSIVE.search(_ps)) if APPLY_B174 else X2_GRANT.search(_ps):
                 return "condition_of_other_record", "the procedure for exercising an election granted in the previous sentence ('may so elect by filing ...'), not a second power"
     if OPERATION_OF_LAW.search(q):
         bump("b16_operation_of_law")

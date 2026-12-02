@@ -26,5 +26,7 @@ o = {"actor_raw": "the authority", "agency": "Counties", "agency_unit": "County 
 check("B170 defined authority takes its name", ed.b170_defined_body(o, t) and o["agency"] == "Albany County Pine Hills Land Authority")
 check("B170 no definition, no change", not ed.b170_defined_body({"actor_raw": "the authority", "agency": "Counties"}, "The authority shall adopt bylaws."))
 check("B170 leaves a state agency alone", not ed.b170_defined_body({"actor_raw": "the authority", "agency": "DOS"}, t))
+check("B174 an entitlement 'upon the election of' is not a grant", bool(ed.B174_PASSIVE.search("shall be given full credit upon the election of the village of Greenwood Lake to assume the cost")) and not ed.B174_GRANT.search("shall be given full credit upon the election of the village of Greenwood Lake to assume the cost"))
+check("B174 'may elect' is a grant", bool(ed.B174_GRANT.search("Any such village may elect to provide the benefits of this section")))
 print(f"{P} passed, {F} failed")
 sys.exit(1 if F else 0)

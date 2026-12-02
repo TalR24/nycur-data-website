@@ -1,0 +1,898 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261201d",
+  "laws": 11,
+  "stored_records": 42,
+  "correct": 28,
+  "wrong_fields": 4,
+  "not_real": 10,
+  "missed": 2,
+  "precision_strict": "28/42 = 66.7% (Wilson 95% 51.6-79.0%)",
+  "precision_real": "32/42 = 76.2% (Wilson 95% 61.5-86.5%)",
+  "recall": "32/34 = 94.1% (Wilson 95% 80.9-98.4%)",
+  "effective_dates": "11/11 correct",
+  "recall_basis": "34 blind items, 32 matched by a stored record (correct or wrong), 0 stored correct records outside the blind list",
+  "calibration": {
+   "2011-S3401": {
+    "records": {
+     "2011-S3401-01": "correct"
+    },
+    "effective_date": "correct"
+   },
+   "2023-A10269": {
+    "records": {},
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "jurisdiction_continuation_split",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2023-S8724-04",
+    "2023-S8724-07",
+    "2023-S8724-10",
+    "2023-S8724-14"
+   ],
+   "rule": "re.search(r\"jurisdiction over (any|such) (such )?motion shall continue\", quote, re.I) over duties+powers",
+   "db_matches": 4,
+   "db_examples": [
+    "2023-S8724-04",
+    "2023-S8724-07",
+    "2023-S8724-10"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "credit_entitlement_as_duty (known class, recurrence)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S8989-01",
+    "2023-S7242-03"
+   ],
+   "rule": "kind=='duty' and re.search(r\"shall be given full credit|deemed to be creditable service|shall be included in computing\", quote, re.I)",
+   "db_matches": 19,
+   "db_examples": [
+    "2015-S4980-02",
+    "2015-S5453-01",
+    "2015-S5454-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "locality_may_so_elect_dropped_as_condition",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S8989 (b1 Greenwood Lake)",
+    "2023-S8989 (b2 Chester)"
+   ],
+   "rule": "dropped rule=='condition_of_other_record' and re.search(r\"\\bmay so elect\\b\", quote, re.I) (48 stored records carry the same phrase, so the gate is inconsistent)",
+   "db_matches": 62,
+   "db_examples": [
+    "2009-A3078",
+    "2009-A6731",
+    "2009-A8286"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "fixed_date_deadline_without_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-S813-01"
+   ],
+   "rule": "deadline_kind=='fixed_date' and not deadline_date",
+   "db_matches": 78,
+   "db_examples": [
+    "2009-A151-03",
+    "2009-A40023-06",
+    "2009-A40023-10"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "governing_body_as_agency_unit",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S9175-08"
+   ],
+   "rule": "agency in local groups and re.search(r\"(common council|board of trustees|town board|city council|county legislature|board of supervisors)$\", agency_unit, re.I)",
+   "db_matches": 11,
+   "db_examples": [
+    "2009-S7876-01",
+    "2015-S4393-64",
+    "2015-S4393-65"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "participating_or_generic_local_not_grouped",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S7242-01",
+    "2023-S7242-02"
+   ],
+   "rule": "re.match(r\"(participating|a |any |each )\", agency, re.I)",
+   "db_matches": 5,
+   "db_examples": [
+    "2013-S5141-02",
+    "2023-A9959-04",
+    "2023-S1327-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "borne_and_amortized_split_into_duty_and_power",
+   "criteria": [
+    "9",
+    "4"
+   ],
+   "instances": [
+    "2023-S9300-03"
+   ],
+   "rule": "same (matter_id, quote, unit) stored as both duty and power where quote matches r\"shall be borne by.*may be amortized\"",
+   "db_matches": 20,
+   "db_examples": [
+    "2013-S7086-04",
+    "2017-A6529-03",
+    "2021-S3759-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "term_or_composition_sentence_as_record",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S813-03",
+    "2023-S813-04"
+   ],
+   "rule": "candidate filter re.search(r\"term of .{0,80}shall be extended|shall consist of\", quote, re.I); many matches are valid appointment-ruling records, so each needs judgment on whether the appointing clause is new matter",
+   "db_matches": 88,
+   "db_examples": [
+    "2009-A4687-01",
+    "2009-A7432-02",
+    "2009-A8011-04"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "tax_term_cap_as_power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S9175-09"
+   ],
+   "rule": "needs_judgment (cap clauses phrased with 'may provide ... no longer than'); affects 2023-S9175",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2023-S8989": {
+  "records": {
+   "2023-S8989-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "shall be given full credit in the special twenty year retirement plan for such additional cost of such service upon the election of the village of Greenwood Lake to assume the additional cost of such service to such village and the town of Chester to assume the additional cost of such service to such town",
+    "note": "Entitlement with passive subject: \"Lee Weinstein ... shall be given full credit in the special twenty year retirement plan\"; the comptroller is not named as acting (actor_raw invented \"state comptroller (crediting service)\")."
+   },
+   "2023-S8989-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with implementing the provisions of this act shall be borne by the village of Greenwood Lake and the town of Chester and may be amortized over a ten-year period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8989-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with implementing the provisions of this act shall be borne by the village of Greenwood Lake and the town of Chester and may be amortized over a ten-year period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "The village of Greenwood Lake may so elect by filing with the state comptroller, within one year from the effective date of this act, a resolution of its local legislative body together with certification that such officer did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "kind": "power",
+    "agency": "Villages (Village of Greenwood Lake)",
+    "dropped_by": "condition_of_other_record",
+    "note": "Packet rule: a special act authorizing a named locality to elect a retirement provision records a power of that locality; the same sentence is stored as a power in 2023-S9300-01."
+   },
+   {
+    "blind": "b2",
+    "quote": "The town of Chester may so elect by filing with the state comptroller, within one year from the effective date of this act, a resolution of its local legislative body together with certification that such officer did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "kind": "power",
+    "agency": "Towns (Town of Chester)",
+    "dropped_by": "condition_of_other_record",
+    "note": "Same as b1, second locality."
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-12-13",
+   "computed": "2024-12-13",
+   "verdict": "correct",
+   "note": "\u00a7 3 immediately; signed 2024-12-13."
+  }
+ },
+ "2023-S8004": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-01-26",
+   "computed": "2024-01-26",
+   "verdict": "correct",
+   "note": "\u00a7 3 immediately (act level). Section 1 takes effect with the 2023 chapter of S.5201/A.2078 (itself amended to the 30th day); 2023-S5201 is null in chapter_index, so the section date is the known D1 same-as-chapter gap. No government records: insurer duties are private; (e) superintendent sentence is reprinted, only the letter is braced."
+  }
+ },
+ "2023-S9145": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-09-27",
+   "computed": "2024-09-27",
+   "verdict": "correct",
+   "note": "Only new matter: voter entitlement and gender word 'chairperson'; no records expected."
+  }
+ },
+ "2023-S8160": {
+  "records": {
+   "2023-S8160-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Greenwood Lake and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8160-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Greenwood Lake, in the county of Orange, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8160-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the village of Greenwood Lake by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8160-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8160-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8160-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "deposited in the general fund of the village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "Immediately; expires 3 years after (stored expires 2027-11-22, correct). Dropped cap and (8) assessment limit are acceptable drops."
+  }
+ },
+ "2023-S821": {
+  "records": {
+   "2023-S821-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of health shall make the information collected in such reports available to the public in machine-readable formats and make it publicly available on the department of health's website annually",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-12-23",
+   "computed": "2022-12-23",
+   "verdict": "correct",
+   "note": "Same as ch 771 of 2022 (S7378), effective 2022-12-23 per chapter_index; signed 2023-03-03 after that date, so it stands (criterion 8)."
+  }
+ },
+ "2023-S813": {
+  "records": {
+   "2023-S813-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2022-12-01"
+    },
+    "quote": "On or before December first, two thousand twenty-two, the chancellor shall promulgate regulations establishing a process for community district education council presidents to elect members of the board, and processes for removal of such members and for the filling of such positions in the event of a vacancy.",
+    "note": "deadline_kind fixed_date with deadline_date null; text: \"On or before December first, two thousand twenty-two, the chancellor shall promulgate regulations\"."
+   },
+   "2023-S813-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The term of the first member elected by community district education council presidents pursuant to clause (B) of this subparagraph shall be extended and end on January fourteenth, two thousand twenty-three.",
+    "note": "Term-length rule, no actor acts: \"The term of the first member ... shall be extended and end on January fourteenth, two thousand twenty-three.\" Mayor is not named; deadline on_effective_date also wrong."
+   },
+   "2023-S813-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "(C) Commencing on January fifteenth, two thousand twenty-three, the board of education shall consist of twenty-three voting members: one member to be appointed by each borough president of the city of New York; five members, one from each borough of the city of New York, to be elected by community district education council presidents;",
+    "note": "Appointing/electing text is reprinted; new matter is only \"January\", \"twenty-three\", \"voting\" in \"(C) Commencing on January fifteenth, two thousand twenty-three, the board of education shall consist of twenty-three voting members\". Nov 24 appointment ruling needs the clause in new matter. Judgment call: if a commencement-date change counts as extending the election duty, this becomes correct with deadline none and the dropped borough-president record becomes a miss."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-06-30",
+   "computed": "2022-06-30",
+   "verdict": "correct",
+   "note": "Same as ch 364 of 2022 (S9459), effective 2022-06-30; signed 2023-03-03 after, stands. expires_rule with_referenced_section correct."
+  }
+ },
+ "2023-S8724": {
+  "records": {
+   "2023-S8724-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall appoint an attorney to represent a youth who was formerly in foster care and is seeking to enforce an order made on their behalf before their twenty-first birthday while they were still in foster care, if independent legal representation is not available to such youth",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall maintain jurisdiction over a case for purposes of hearing a motion for contempt against the agency with whom the respondent was placed pursuant to section seven hundred fifty-three of the judiciary law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall maintain jurisdiction over a motion described in paragraph (a) of this subdivision if such motion is filed before the respondent attains the age of twenty-two, or after such respondent attains the age of twenty-two and upon a showing of good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall maintain jurisdiction over a case for purposes of hearing a motion for contempt against the agency with whom the respondent was placed pursuant to section seven hundred fifty-three of the judiciary law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall maintain jurisdiction over a motion described in paragraph (i) of this subdivision if such motion is filed before the respondent attains the age of twenty-two, or after such respondent attains the age of twenty-two and upon a showing of good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall also maintain jurisdiction over a case for purposes of hearing a motion brought by a former foster care youth, as defined in article ten-B of this act, or by a young adult who left foster care upon or after attaining the age of twenty-one, for contempt pursuant to section seven hundred fifty-three of the judiciary law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall maintain jurisdiction over a motion described in paragraph (i) of this subdivision if such motion is filed before the former foster care youth or young adult attains the age of twenty-two, or after the former foster care youth or young adult attains the age of twenty-two and upon a showing of good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court may direct the social services district and/or the social services official, as defined by section two of the social services law, and/or an authorized agency, as defined by subdivision ten of section three hundred seventy-one of the social services law, to provide assistance or services to such child",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall also maintain jurisdiction over a case for the purposes of hearing and deciding a motion brought by a former foster care youth, as defined in article ten-B of the family court act, or by a young adult who left foster care upon or after attaining the age of twenty-one",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall maintain jurisdiction over a motion described in subparagraph (i) of this paragraph if such motion is filed before the former foster care youth or young adult attains the age of twenty-two, or after the former foster care youth or young adult attains the age of twenty-two and upon a showing of good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8724-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.",
+    "note": "Duration clause of the preceding jurisdiction record, no new act: \"The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.\" Repeated in all four sections."
+   },
+   "2023-S8724-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.",
+    "note": "Duration clause of the preceding jurisdiction record, no new act: \"The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.\" Repeated in all four sections."
+   },
+   "2023-S8724-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.",
+    "note": "Duration clause of the preceding jurisdiction record, no new act: \"The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.\" Repeated in all four sections."
+   },
+   "2023-S8724-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.",
+    "note": "Duration clause of the preceding jurisdiction record, no new act: \"The court's jurisdiction over any such motion shall continue until such motion and any related appeals are finally resolved.\" Repeated in all four sections."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-01-20",
+   "computed": "2025-01-20",
+   "verdict": "correct",
+   "note": "30th day after 2024-12-21."
+  }
+ },
+ "2023-S9175": {
+  "records": {
+   "2023-S9175-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the city of Cortland and shall be credited to and deposited in the general fund of the city.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Cortland"
+    }
+   },
+   "2023-S9175-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Cortland, Cortland county, is hereby authorized and empowered to adopt and amend local laws imposing in such city a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such city.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Cortland"
+    }
+   },
+   "2023-S9175-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the city of Cortland by such means and in such manner as other taxes, which are now collected and administered by such officer, or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Cortland"
+    }
+   },
+   "2023-S9175-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Cortland"
+    }
+   },
+   "2023-S9175-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Cortland"
+    }
+   },
+   "2023-S9175-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall be authorized to retain the necessary revenue, in an amount not to exceed four percent of the total revenue, to defer the expense of the city in administering such tax",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Cortland"
+    }
+   },
+   "2023-S9175-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "City of Cortland"
+    },
+    "quote": "the balance of such revenues shall be allocated to the promotion of tourism, cultural programs, parks and recreation, and the critical infrastructure and capital improvements necessary to support those activities, including all financial costs and obligations incurred by the city related to the creation of such events and activities as so determined by the city of Cortland Common Council.",
+    "note": "Governing body is the locality: \"as so determined by the city of Cortland Common Council\" -> unit City of Cortland, not \"City of Cortland Common Council\"."
+   },
+   "2023-S9175-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each enactment of such local law may provide for the imposition of a hotel or motel tax for a period of time no longer than three years from the effective date of its enactment.",
+    "note": "Cap on the tax power (condition of 2023-S9175-01): \"may provide for the imposition of a hotel or motel tax for a period of time no longer than three years\"; the parallel 5% rate cap was dropped as cap_not_duty in S8160. Judgment call."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2023-S9300": {
+  "records": {
+   "2023-S9300-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with the implementation of this act shall be borne by the village of Clayton, and may be amortized over a period of five years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Clayton"
+    }
+   },
+   "2023-S9300-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The village of Clayton may so elect within one year of the effective date of this act, by filing with the state comptroller a resolution of its local legislative body together with certification that such member did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Clayton"
+    }
+   },
+   "2023-S9300-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "4"
+    ],
+    "fields": {},
+    "quote": "All employer past service costs associated with the implementation of this act shall be borne by the village of Clayton, and may be amortized over a period of five years.",
+    "note": "Same quote as 2023-S9300-02 (\"shall be borne by the village of Clayton, and may be amortized over a period of five years\"); a quote holding a duty is a duty, and S8989 stores the identical structure as one record per body."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2023-S7242": {
+  "records": {
+   "2023-S7242-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Fire districts",
+     "agency_unit": "participating Suffolk county fire districts"
+    },
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the participating Suffolk county fire district.",
+    "note": "Local group not resolved: \"shall be borne by the participating Suffolk county fire district\" stored as agency \"Participating Suffolk County Fire District\"."
+   },
+   "2023-S7242-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Fire districts",
+     "agency_unit": "participating Suffolk county fire districts"
+    },
+    "quote": "Any member employed as an emergency medical technician, critical care technician, advanced emergency medical technician, paramedic or supervisor of such titles upon an election by a participating Suffolk county fire district shall be eligible to retire pursuant to the provisions of this section.",
+    "note": "Same unresolved group for the election power \"upon an election by a participating Suffolk county fire district\"."
+   },
+   "2023-S7242-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Credit for service as a paid firefighter or officer of any organized fire department shall also be deemed to be creditable service and shall be included in computing years of total service for retirement pursuant to this section.",
+    "note": "Member entitlement, passive: \"Credit for service as a paid firefighter ... shall also be deemed to be creditable service and shall be included in computing years of total service\"; no actor named."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-12-08",
+   "computed": "2023-12-08",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2023-S8939": {
+  "records": {
+   "2023-S8939-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as designated pursuant to section one of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-11",
+   "computed": "2024-11-11",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2011-S3401": {
+  "records": {
+   "2011-S3401-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Retirement board is authorized to adopt such rules and regulations as may be necessary to implement this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Teachers' Retirement System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-09-23",
+   "computed": "2011-09-23",
+   "verdict": "correct",
+   "note": "Immediately (calibration)."
+  }
+ },
+ "2023-A10269": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-07-03",
+   "computed": "2024-07-03",
+   "verdict": "correct",
+   "note": "Calibration. Only new matter is the sunset [three]->{{six}} years of ch 429 of 2021 (Security Guard Act applicability to public-sports-venue facilities); dropped as sunset_private_holder. Title names no government body (Oct 19: re-ask), and the underlying chapter text is not in scope, so I could not verify a government holder; not scored as a miss."
+  }
+ }
+}

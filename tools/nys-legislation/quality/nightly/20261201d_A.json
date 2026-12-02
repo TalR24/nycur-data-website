@@ -1,0 +1,1516 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261201d",
+  "laws": 11,
+  "stored_records": 68,
+  "correct": 46,
+  "wrong_fields": 16,
+  "not_real": 6,
+  "missed": 9,
+  "precision_strict": "46/68 = 67.6% (Wilson 95% 55.8-77.6%)",
+  "precision_real": "62/68 = 91.2% (Wilson 95% 82.1-95.9%)",
+  "recall": "62/71 = 87.3% (Wilson 95% 77.6-93.2%)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2009-S3780": {
+    "records": {
+     "2009-S3780-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "A local government may enact more stringent standards for the application of fertilizer for lawn and non-agricultural turf than established in this title",
+      "note": ""
+     },
+     "2009-S3780-02": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "any local government that enacts such standards after January 1, 2011 must demonstrate to the Department prior to enactment that additional or more stringent standards are necessary to address local water quality conditions.",
+      "note": ""
+     },
+     "2009-S3780-03": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "shall be liable to the people of the state for a civil penalty not to exceed five hundred dollars for a first violation, and not to exceed one thousand dollars for each subsequent violation, to be assessed by the commissioner after a hearing or opportunity to be heard.",
+      "note": ""
+     },
+     "2009-S3780-04": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Any owner or owner's agent, or occupant of a household who violates any provision of title 21 of article 17 of this chapter or any Rule, regulation or order issued thereunder shall, for a first violation be issued a written warning and be provided educational materials.",
+      "note": ""
+     },
+     "2009-S3780-05": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Such penalties may be assessed by the commissioner after a hearing or opportunity to be heard.",
+      "note": ""
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2010-08-14; sections 3-6 2012-01-01; section 2 2013-07-01",
+     "computed": "2010-08-14; sections 3-6 2012-01-01; section 2 2013-07-01",
+     "verdict": "correct",
+     "note": "30th day after 2010-07-15"
+    }
+   },
+   "2023-A4060": {
+    "records": {
+     "2023-A4060-01": {
+      "verdict": "wrong",
+      "criteria": [
+       "3"
+      ],
+      "fields": {
+       "agency": "SUNY / CUNY (one record per system, joint-actor rule)"
+      },
+      "quote": "All public colleges and universities in the state shall provide menstrual products in the restrooms of such school building or buildings.",
+      "note": "\"All public colleges and universities in the state shall provide menstrual products\": the public systems are SUNY and CUNY (DB resolves such actors to SUNY 219, CUNY 69); stored Unspecified"
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2024-08-26",
+     "computed": "2024-08-26",
+     "verdict": "correct",
+     "note": "immediately"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "entitlement sentence (beneficiary subject, quote starts at the modal) stored as a duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S8989-01",
+    "2023-S895-03"
+   ],
+   "rule": "stored records where re.match(r'\\s*shall (be (given|granted|entitled|credited|paid|allowed)|receive)\\b', quote, I) or re.search(r'shall be granted a cure period|shall be given full credit', quote, I) (Dec 1 ruling 6)",
+   "db_matches": 81,
+   "db_examples": [
+    "2015-A8082-05",
+    "2015-S4880-02",
+    "2015-S4980-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "member's purchase/election option stored as a pension-fund power",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S7128-01"
+   ],
+   "rule": "kind=='power' and re.match(r'\\s*may (purchase|elect|transfer|apply|withdraw|borrow)\\b', quote, I)",
+   "db_matches": 6,
+   "db_examples": [
+    "2023-S7128-01",
+    "2009-A8570-17",
+    "2009-S7422-27"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "locality's 'may so elect by filing' power dropped as condition_of_other_record (miss)",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2023-S8989-02 (dropped)",
+    "2023-S8989-03 (dropped)"
+   ],
+   "rule": "data/dropped/*.json: rule=='condition_of_other_record' and re.search(r'\\bmay (so )?elect\\b', quote, I) (counted over dropped, not stored, records)",
+   "db_matches": 62,
+   "db_examples": [
+    "2015-A6569-02",
+    "2015-S3108-02",
+    "2015-S3892-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "per-actor appointment records dropped by the duplicate_provision gate (Nov 24 ruling: one record per appointing actor)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2023-S4266-13 (dropped)",
+    "2023-S4266-14 (dropped)"
+   ],
+   "rule": "data/dropped/*.json: rule=='duplicate_provision' and re.search(r'appointed by|shall appoint|upon the recommendation of', quote, I)",
+   "db_matches": 11,
+   "db_examples": [
+    "2019-A4129-01",
+    "2019-A4129-02",
+    "2023-S4266-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "list-item quote overruns into the next item, so the duplicate gate drops the sibling item (miss)",
+   "criteria": [
+    "2",
+    "9"
+   ],
+   "instances": [
+    "2023-S4266-06 (dropped)"
+   ],
+   "rule": "data/dropped/*.json: rule=='duplicate_provision' and the dropped quote's first 80 chars appear inside a stored quote that continues with '; (and) (<item>)'",
+   "db_matches": 13,
+   "db_examples": [
+    "2015-A9289-03",
+    "2015-S3396-03",
+    "2019-A3276-40"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "local social services districts / public colleges / public entity left Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S8650-01",
+    "2023-S8650-02",
+    "2023-S8650-04",
+    "2023-S8650-05",
+    "2023-S6632-13",
+    "2023-A4060-01 (calibration)"
+   ],
+   "rule": "agency=='Unspecified' and re.search(r'social services|public colleges|universit|public entity', actor_raw, I)",
+   "db_matches": 49,
+   "db_examples": [
+    "2023-A1395-01",
+    "2023-A1395-02",
+    "2023-A1395-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "task force created by the act stored Unspecified with no agency_unit (body name lost)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S4266-01",
+    "2023-S4266-02",
+    "2023-S4266-03",
+    "2023-S4266-04",
+    "2023-S4266-05",
+    "2023-S4266-07",
+    "2023-S4266-08",
+    "2023-S4266-09",
+    "2023-S4266-10"
+   ],
+   "rule": "agency=='Unspecified' and not agency_unit and re.search(r'task force|commission|council|working group', actor_raw, I)",
+   "db_matches": 53,
+   "db_examples": [
+    "2015-S6856-08",
+    "2019-A1316-06",
+    "2019-A3402-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "event-triggered duty given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-S8007-03",
+    "2023-S4266-10"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and re.search(r'prior to the commencement|made available to the public|after it is submitted|upon (the )?(receipt|request|final|completion)', quote, I)",
+   "db_matches": 11,
+   "db_examples": [
+    "2015-A8298-22",
+    "2019-A5370-02",
+    "2019-S6954-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sentence tail stored as a second record ('and within ...' fragment)",
+   "criteria": [
+    "9",
+    "2"
+   ],
+   "instances": [
+    "2023-S6632-21"
+   ],
+   "rule": "re.match(r'\\s*and\\s', quote) and len(quote.split())<16",
+   "db_matches": 35,
+   "db_examples": [
+    "2015-A9173-02",
+    "2015-S5965-02",
+    "2019-A10629-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "monthly dated deadline kept as none (known class: dated recurring deadlines; recurrence)",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-S4289-05"
+   ],
+   "rule": "deadline_kind=='none' and re.search(r'on or before the \\w+(-\\w+)? day of each (succeeding |calendar )?month', quote, I)",
+   "db_matches": 7,
+   "db_examples": [
+    "2023-S4289-05",
+    "2023-S5780-06",
+    "2009-S66002-36"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "private institution study duties stored with agency Unspecified",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S8007-01",
+    "2023-S8007-02"
+   ],
+   "rule": "agency=='Unspecified' and re.search(r'conducted by|qualified institution|such (state-funded )?study shall be (prepared|submitted)', quote, I)",
+   "db_matches": 6,
+   "db_examples": [
+    "2023-S8001-42",
+    "2023-S8001-43",
+    "2023-S8007-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "ex officio members (\"shall be composed of the commissioner of ...\") not recorded (Dec 1 ruling 1, not yet built)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S4266 b1-b3 (missed)"
+   ],
+   "rule": "needs a text scan of packets for \"composed of the commissioner|shall serve as a member\"; not a stored-record condition",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2023-S4266"
+   ]
+  },
+  {
+   "name": "drop reason names an unrelated record (condition_of_other_record pointing at a different object)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S6632-04 (dropped)"
+   ],
+   "rule": "no mechanical rule: needs comparison of the dropped quote with the record it names",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2023-S6632"
+   ]
+  }
+ ],
+ "2023-S8989": {
+  "records": {
+   "2023-S8989-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "shall be given full credit in the special twenty year retirement plan for such additional cost of such service upon the election of the village of Greenwood Lake to assume the additional cost of such service to such village and the town of Chester to assume the additional cost of such service to such town",
+    "note": "Dec 1 ruling 6 / entitlement: the subject is the officer, \"Lee Weinstein ... shall be given full credit in the special twenty year retirement plan\"; no comptroller duty in the sentence"
+   },
+   "2023-S8989-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with implementing the provisions of this act shall be borne by the village of Greenwood Lake and the town of Chester and may be amortized over a ten-year period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   },
+   "2023-S8989-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with implementing the provisions of this act shall be borne by the village of Greenwood Lake and the town of Chester and may be amortized over a ten-year period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Greenwood Lake"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "kind": "power",
+    "agency": "Villages (Village of Greenwood Lake)",
+    "dropped_by": "condition_of_other_record",
+    "quote": "The village of Greenwood Lake may so elect by filing with the state comptroller, within one year from the effective date of this act, a resolution of its local legislative body together with certification that such officer did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "the only grant of the election power; the drop reason (\"election granted in the previous sentence\") is wrong, the previous sentence is the officer's credit, so the power is lost"
+   },
+   {
+    "blind": "b2",
+    "kind": "power",
+    "agency": "Towns (Town of Chester)",
+    "dropped_by": "condition_of_other_record",
+    "quote": "The town of Chester may so elect by filing with the state comptroller, within one year from the effective date of this act, a resolution of its local legislative body together with certification that such officer did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "same as b1 for the town"
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-12-13",
+   "computed": "2024-12-13",
+   "verdict": "correct",
+   "note": "immediately; signed 2024-12-13"
+  }
+ },
+ "2023-S8004": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-01-26; section 1 2024-02-25",
+   "computed": "2024-01-26; section 1 2024-02-25",
+   "verdict": "correct",
+   "note": "section 1 follows ch 775 of 2023 (A2078, signed 2024-01-26 per data/signed), whose clause this act amends to \"the thirtieth day after it shall have become a law\"; signed the same day, so D1 does not apply"
+  }
+ },
+ "2023-S6632": {
+  "records": {
+   "2023-S6632-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Syracuse is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of Syracuse to install photo speed violation monitoring systems within no more than thirty-four school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that he or she operates that (i) states the date and time when, and the location where, the system was set up that day",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of Syracuse",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which he or she may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of Syracuse, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of Syracuse parking violations bureau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse Parking Violations Bureau"
+    }
+   },
+   "2023-S6632-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of Syracuse"
+    }
+   },
+   "2023-S6632-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Cities",
+     "agency_unit": "City of Syracuse"
+    },
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems",
+    "note": "\"no public entity or employee, officer or agent thereof shall disclose such information\": the records are \"for the exclusive use of the city\"; the holder is the City of Syracuse, not Unspecified"
+   },
+   "2023-S6632-21": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "2"
+    ],
+    "fields": {},
+    "quote": "and within forty-five business days if such owner is a non-resident",
+    "note": "fragment \"and within forty-five business days if such owner is a non-resident\" is the second half of the sentence already stored as 2023-S6632-20 (same mailing duty)"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "kind": "duty",
+    "agency": "Cities (City of Syracuse)",
+    "dropped_by": "condition_of_other_record",
+    "quote": "No photo speed violation monitoring system shall be used in a school speed zone unless (i) on the day it is to be used it has successfully passed a self-test of its functions; and (ii) it has undergone an annual calibration check performed pursuant to paragraph four of this subdivision.",
+    "note": "a prohibition on the city (packet rule: a prohibition on the government actor is a duty); dropped as a condition of 2023-S6632-03, which is the zone-selection criteria duty, an unrelated object"
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-10-28, expires 2028-12-31",
+   "computed": "2023-10-28, expires 2028-12-31",
+   "verdict": "correct",
+   "note": "30th day after 2023-09-28"
+  }
+ },
+ "2023-S8650": {
+  "records": {
+   "2023-S8650-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Social services districts"
+    },
+    "quote": "Low-income subsidy data transmitted from the social security administration to local departments of social services in accordance with section 1144(c)(3) of the federal social security act shall be treated as an application for the medicare savings program, without requiring submission of another application.",
+    "note": "\"Low-income subsidy data transmitted ... to local departments of social services ... shall be treated as an application\": local districts resolve to the group (51 DB records use Social services districts), not Unspecified"
+   },
+   "2023-S8650-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Social services districts"
+    },
+    "quote": "Any information verified by the social security administration shall be accepted without further verification, if the information provided through low-income subsidy data supports a determination of eligibility under this subdivision.",
+    "note": "\"Any information verified by the social security administration shall be accepted without further verification\": same local districts, left Unspecified"
+   },
+   "2023-S8650-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health shall report on an annual basis on the status of the medicare savings program and the number of applications received by local social services districts under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S8650-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Social services districts"
+    },
+    "quote": "Low-income subsidy data transmitted from the social security administration to local departments of social services in accordance with section 1144(c)(3) of the federal social security act shall be treated as an application for the medicare savings program, without requiring submission of another application.",
+    "note": "section 2 parallel copy (paragraph (c)); local districts left Unspecified"
+   },
+   "2023-S8650-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Social services districts"
+    },
+    "quote": "Any information verified by the social security administration shall be accepted without further verification, if the information provided through low-income subsidy data supports a determination of eligibility under this subdivision.",
+    "note": "section 2 parallel copy (paragraph (c)); local districts left Unspecified"
+   },
+   "2023-S8650-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health shall report on an annual basis on the status of the medicare savings program and the number of applications received by local social services districts under this article.",
+    "note": "section 2 amends a different paragraph (c) with its own effective date; kept as a separate provision, not counted as a criterion 9 duplicate",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-13; section 2 2022-04-09",
+   "computed": "2024-12-13; section 2 2022-04-09",
+   "verdict": "correct",
+   "note": "section 2 same as section 4 of part AAA of chapter 56 of 2022"
+  }
+ },
+ "2023-S7128": {
+  "records": {
+   "2023-S7128-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "may purchase credit for the period of service in such titles in the New York city police department cadet program by paying into the New York city police pension fund or the New York city fire department pension fund all member contributions plus interest, at a rate of five percent per annum",
+    "note": "\"any member of the New York city police pension fund or the New York city fire department pension fund ... may purchase credit ... by paying into\" the fund: the member's option, not a power of the fund"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-13",
+   "computed": "2024-12-13",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S9338": {
+  "records": {
+   "2023-S9338-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as designated pursuant to section one of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-11",
+   "computed": "2024-11-11",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S4289": {
+  "records": {
+   "2023-S4289-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Otsego county, acting through its local legislative body, is hereby authorized and empowered to adopt and amend local laws imposing in such county a tax of twenty-five cents for each one hundred dollars and each remaining major fraction thereof of principal debt or obligation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Otsego"
+    }
+   },
+   "2023-S4289-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The taxes imposed under the authority of this section shall be administered and collected in the same manner as the taxes imposed under subdivision one of section two hundred fifty-three and paragraph (b) of subdivision one of section two hundred fifty-five of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Otsego"
+    }
+   },
+   "2023-S4289-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where real property is situated within and without the county imposing such tax, the recording officer of the jurisdiction in which the mortgage is first recorded shall be required to collect the taxes imposed pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S4289-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "after the deduction by such treasurer of the necessary expenses of his or her office provided in section two hundred sixty-two of this article shall be deposited in the general fund of the county of Otsego for expenditure on any county purpose",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Otsego"
+    }
+   },
+   "2023-S4289-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the tax so imposed and paid upon mortgages covering real property situated in two or more counties, which under the provisions of this section or section two hundred sixty of this article are first to be apportioned by the commissioner, shall be paid over by the recording officer receiving the same as provided by the determination of the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S4289-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Certified copies of any local law described in this section shall also be filed with the county clerk of the county of Otsego, the secretary of state and the state comptroller within five days after the date it is duly enacted.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Otsego"
+    }
+   },
+   "2023-S4289-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where such property is situated both within such county and without the state, the amount due and payable to such county shall be determined in the manner prescribed in the second undesignated paragraph of such section two hundred sixty which concerns property situated within and without the state.",
+    "note": "apportionment \"shall be determined in the manner prescribed\" in Tax Law 260; DTF plausible since (5) says such taxes \"are first to be apportioned by the commissioner\"",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S4289-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2024-10-10"
+    },
+    "quote": "shall be paid over by such officer on or before the tenth day of each succeeding month to the treasurer of Otsego county",
+    "note": "\"on or before the tenth day of each succeeding month\" is a dated recurring deadline (packet rule: kind fixed_date, first date after effect); known class, recurrence"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-09-27, expires 2025-12-31",
+   "computed": "2024-09-27, expires 2025-12-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S9264": {
+  "records": {
+   "2023-S9264-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Catskill, in the county of Greene, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Catskill"
+    }
+   },
+   "2023-S9264-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the village treasurer or other fiscal officers of the village of Catskill by such means and in such manner as other taxes which are now collected and administered by such officers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Catskill"
+    }
+   },
+   "2023-S9264-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of any facility or short-term rental providing lodging on an overnight basis occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Catskill"
+    }
+   },
+   "2023-S9264-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Catskill"
+    }
+   },
+   "2023-S9264-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Catskill and shall be credited to and deposited in the general fund of the village",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Catskill"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-21, expires 2027-12-31",
+   "computed": "2024-12-21, expires 2027-12-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S8007": {
+  "records": {
+   "2023-S8007-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "a study on the fiscal, service, and taxation interests of the population which would constitute the residents of such village and the population which constitutes the residents of such town in which such village would be established shall be prepared for such proposed village incorporation, conducted by the Center for Government Research or other qualified institution",
+    "note": "\"shall be prepared ..., conducted by the Center for Government Research or other qualified institution\": the preparer is a private research institution, no government actor"
+   },
+   "2023-S8007-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "(i) such state-funded study shall be submitted for posting on the public-facing portion of the department of state website by no later than April 1, 2024",
+    "note": "\"such state-funded study shall be submitted for posting ... by no later than April 1, 2024\": submitter is the institution preparing the study, no government actor named"
+   },
+   "2023-S8007-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "such study shall be posted on the public-facing portion of the department of state website for ninety days prior to the commencement of any referendum for the approval of such a village pursuant to article 2 of the village law",
+    "note": "\"posted ... for ninety days prior to the commencement of any referendum\": triggered by a referendum, not a setup duty on the effective date"
+   },
+   "2023-S8007-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such study shall be posted on the department of state website no later than thirty days after it is submitted for posting",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-12-22 (rule same_as_chapter); other_dates 2024-01-01",
+   "computed": "2024-01-26; sections 1-5 2023-12-22",
+   "verdict": "wrong",
+   "note": "\"\u00a7 8. This act shall take effect immediately, provided however, that sections one, two, three, four and five of this act shall take effect on the same date ... as\" ch 774 of 2023: the act (incl. section 6) is effective on signing 2024-01-26; only sections 1-5 take ch 774's date (2023-12-22 under D1, signed after the original effective date). The stored law date is the proviso date, and the 2024-01-01 other_date contradicts its own D1 note"
+  }
+ },
+ "2023-S4266": {
+  "records": {
+   "2023-S4266-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "develop policy changes that will work to address the lack of care and concern for missing and murdered BIPOC women and girls with New York state governmental agencies, including identifying policies to ensure first responders are culturally competent",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "advance the knowledge of communities on the severity of BIPOC women and girls who are missing and murdered; (iii) ensure BIPOC communities are educated and trained on the prevention, protection, and protocols relating to missing BIPOC women and girls as it relates to social media",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "ensure BIPOC communities are educated and trained on the prevention, protection, and protocols relating to missing BIPOC women and girls as it relates to social media; (iv) develop a strategy to collect statistics, demographics, surveys, oral histories, and data analysis",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "develop a strategy to collect statistics, demographics, surveys, oral histories, and data analysis; (v) recommend preventive programming and ideas to advance the safety of women and girls",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "recommend preventive programming and ideas to advance the safety of women and girls, including policies that address the overlapping forms of oppression faced by BIPOC women and girls",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "identify major traffic hubs, highways, and resource extraction sites that lead to or are responsible for the facilitation of the abduction of BIPOC women and girls; and (vii) create a state-wide awareness campaign",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "In carrying out the duties of the task force, such task force shall seek public input by holding public hearings in each region of the state and accepting public input in writing.",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)"
+    },
+    "quote": "the task force shall submit to the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly a report containing its findings and recommendations",
+    "note": "\"There is hereby established a task force on missing women and girls who are black, indigenous and people of color (BIPOC)\": the body keeps its own name; stored with agency Unspecified and no unit"
+   },
+   "2023-S4266-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency_unit": "Task force on missing women and girls who are black, indigenous and people of color (BIPOC)",
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "a report containing its findings and recommendations. Such reports shall be made available to the public.",
+    "note": "\"Such reports shall be made available to the public\" follows submission of the report; on_effective_date 2024-02-19 is wrong, and the task force name is lost"
+   },
+   "2023-S4266-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Additional members shall be appointed as follows, two shall be appointed by the temporary president of the senate, two shall be appointed by the speaker of the assembly, one shall be appointed by the minority leader of the senate, and one shall be appointed by the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S4266-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Additional members shall be appointed as follows, two shall be appointed by the temporary president of the senate, two shall be appointed by the speaker of the assembly, one shall be appointed by the minority leader of the senate, and one shall be appointed by the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b13",
+    "kind": "duty",
+    "agency": "Task force on missing women and girls who are BIPOC",
+    "dropped_by": "duplicate_provision",
+    "quote": "identify major traffic hubs, highways, and resource extraction sites that lead to or are responsible for the facilitation of the abduction of BIPOC women and girls; and",
+    "note": "item (vi); dropped as 70% overlap with 2023-S4266-07 only because 07's quote overruns from (vi) into (vii); (vi) and (vii) are distinct duties"
+   },
+   {
+    "blind": "b6",
+    "kind": "duty",
+    "agency": "State Legislature (minority leader of the senate)",
+    "dropped_by": "duplicate_provision",
+    "quote": "Additional members shall be appointed as follows, two shall be appointed by the temporary president of the senate, two shall be appointed by the speaker of the assembly, one shall be appointed by the minority leader of the senate, and one shall be appointed by the minority leader of the assembly.",
+    "note": "Nov 24 ruling: one record per appointing actor; the duplicate gate merged it into the temporary president record"
+   },
+   {
+    "blind": "b7",
+    "kind": "duty",
+    "agency": "State Legislature (minority leader of the assembly)",
+    "dropped_by": "duplicate_provision",
+    "quote": "Additional members shall be appointed as follows, two shall be appointed by the temporary president of the senate, two shall be appointed by the speaker of the assembly, one shall be appointed by the minority leader of the senate, and one shall be appointed by the minority leader of the assembly.",
+    "note": "Nov 24 ruling: one record per appointing actor; dropped by the duplicate gate"
+   },
+   {
+    "blind": "b1",
+    "kind": "duty",
+    "agency": "OCFS",
+    "dropped_by": null,
+    "quote": "Such task force shall be composed of the commissioner of the office of family and children's services, the commissioner of the division of criminal justice services, the superintendent of state police, or the designees of such commissioners and superintendent.",
+    "note": "Dec 1 ruling 1 (ex officio member is a duty of that official; not yet built)"
+   },
+   {
+    "blind": "b2",
+    "kind": "duty",
+    "agency": "DCJS",
+    "dropped_by": null,
+    "quote": "Such task force shall be composed of the commissioner of the office of family and children's services, the commissioner of the division of criminal justice services, the superintendent of state police, or the designees of such commissioners and superintendent.",
+    "note": "Dec 1 ruling 1 (not yet built)"
+   },
+   {
+    "blind": "b3",
+    "kind": "duty",
+    "agency": "State Police",
+    "dropped_by": null,
+    "quote": "Such task force shall be composed of the commissioner of the office of family and children's services, the commissioner of the division of criminal justice services, the superintendent of state police, or the designees of such commissioners and superintendent.",
+    "note": "Dec 1 ruling 1 (not yet built)"
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-02-19, expires 2027-02-19",
+   "computed": "2024-02-19, expires 2027-02-19",
+   "verdict": "correct",
+   "note": "60th day after 2023-12-21"
+  }
+ },
+ "2023-S895": {
+  "records": {
+   "2023-S895-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The attorney general shall make all terms of service reports submitted pursuant to this section available to the public in a searchable repository on its official internet website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S895-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Actions for relief pursuant to this article shall be prosecuted exclusively in a court of competent jurisdiction by the attorney general in the name of the people of the state of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S895-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In assessing the amount of a civil penalty pursuant to paragraph (a) of this subdivision, the court shall consider whether the social media company has made a reasonable, good faith attempt to comply with the provisions of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S895-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Any social media company determined to have violated the provisions set forth in this article shall be granted a cure period of thirty calendar days from the date of notification of such violation.",
+    "note": "\"Any social media company determined to have violated ... shall be granted a cure period of thirty calendar days\": the subject is the company granted the cure period, an entitlement (Dec 1 ruling 6 by analogy, packet beneficiary-subject rule)"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-06-19",
+   "computed": "2025-06-19",
+   "verdict": "correct",
+   "note": "180th day after 2024-12-21"
+  }
+ },
+ "2009-S3780": {
+  "records": {
+   "2009-S3780-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A local government may enact more stringent standards for the application of fertilizer for lawn and non-agricultural turf than established in this title",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S3780-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any local government that enacts such standards after January 1, 2011 must demonstrate to the Department prior to enactment that additional or more stringent standards are necessary to address local water quality conditions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S3780-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable to the people of the state for a civil penalty not to exceed five hundred dollars for a first violation, and not to exceed one thousand dollars for each subsequent violation, to be assessed by the commissioner after a hearing or opportunity to be heard.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S3780-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any owner or owner's agent, or occupant of a household who violates any provision of title 21 of article 17 of this chapter or any Rule, regulation or order issued thereunder shall, for a first violation be issued a written warning and be provided educational materials.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S3780-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such penalties may be assessed by the commissioner after a hearing or opportunity to be heard.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-08-14; sections 3-6 2012-01-01; section 2 2013-07-01",
+   "computed": "2010-08-14; sections 3-6 2012-01-01; section 2 2013-07-01",
+   "verdict": "correct",
+   "note": "30th day after 2010-07-15"
+  }
+ },
+ "2023-A4060": {
+  "records": {
+   "2023-A4060-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "SUNY / CUNY (one record per system, joint-actor rule)"
+    },
+    "quote": "All public colleges and universities in the state shall provide menstrual products in the restrooms of such school building or buildings.",
+    "note": "\"All public colleges and universities in the state shall provide menstrual products\": the public systems are SUNY and CUNY (DB resolves such actors to SUNY 219, CUNY 69); stored Unspecified"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-08-26",
+   "computed": "2024-08-26",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}
