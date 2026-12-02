@@ -35,11 +35,14 @@ jobs:
       - name: Apply the day's changes
         run: python3 "$NYS"/pipeline/apply_updates.py
 
+      - name: Refresh the numbers printed on the pages
+        run: python3 "$NYS"/pipeline/build_site_snapshots.py
+
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "$NYS"/data/bills "$NYS"/data/hub_stats.json "$NYS"/data/index_state.json
+          git add "$NYS"/data/bills "$NYS"/data/hub_stats.json "$NYS"/data/index_state.json "$NYS"/index.html "$NYS"/bills/index.html "$NYS"/methodology/index.html "$NYS"/duties/index.html "$NYS"/powers/index.html "$NYS"/public-bodies/index.html "$NYS"/legislators/index.html
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else

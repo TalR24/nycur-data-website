@@ -85,6 +85,8 @@ def deferred_long_laws():
     import sys
     sys.path.insert(0, str(HERE / "pipeline"))
     import next_packet_batch as npb
+    if not (HERE / "pipeline" / "cache").is_dir():        # CI checkouts carry no cache: the page keeps its last value
+        return None
     keys = {c["key"] for c in npb.long_candidates()}
     ingested = {l["key"] for l in json.load(open(SITE / "laws.json"))}
     return len(keys - ingested)
@@ -107,7 +109,46 @@ def methodology_page(summary, gold):
     put(path, "meth-precision-real", "%.1f%%" % (gold["precision_real"]["rate"] * 100))
     put(path, "meth-precision-strict", "%.1f%%" % (gold["precision_strict"]["rate"] * 100))
     put(path, "meth-recall", "%.1f%%" % (gold["recall"]["rate"] * 100))
-    put(path, "meth-deferred", num(deferred_long_laws()))
+    n = deferred_long_laws()
+    if n is not None:
+        put(path, "meth-deferred", num(n))
+
+
+def bill_figures():
+    """Dec 2 2026: the hub and Bill Explorer headline numbers, from data/bills/{session}.json. A bill is a row with
+    is_resolution false; "ended in committee" is status IN_ASSEMBLY_COMM or IN_SENATE_COMM. The explorer figures cover the
+    completed sessions (every session except the newest, which is still running); the hub figures cover every session.
+    Reproduces the original 154,441 bills, 123,410 in committee and 79.9% for the 2009 to 2024 sessions."""
+    files = sorted((HERE / "data" / "bills").glob("[0-9]*.json"), key=lambda f: int(f.stem))
+    tot = {"bills": 0, "signed": 0, "vetoed": 0}
+    done = {"bills": 0, "committee": 0}
+    for i, f in enumerate(files):
+        d = json.load(open(f))
+        c = {n: k for k, n in enumerate(d["cols"])}
+        for r in d["rows"]:
+            if r[c["is_resolution"]]:
+                continue
+            tot["bills"] += 1
+            tot["signed"] += bool(r[c["signed"]])
+            tot["vetoed"] += bool(r[c["vetoed"]])
+            if i < len(files) - 1:
+                done["bills"] += 1
+                done["committee"] += r[c["status"]] in ("IN_ASSEMBLY_COMM", "IN_SENATE_COMM")
+    return tot, done, int(files[-2].stem) + 1
+
+
+def bill_pages():
+    tot, done, end_year = bill_figures()
+    path = HERE / "index.html"
+    put(path, "hub-bills", num(tot["bills"]))
+    put(path, "hub-signed", num(tot["signed"]))
+    put(path, "hub-signed-pct", "%.1f%%" % (100 * tot["signed"] / tot["bills"]))
+    put(path, "hub-vetoed", num(tot["vetoed"]) + ".")
+    path = HERE / "bills" / "index.html"
+    put(path, "bills-intro", num(done["bills"]))
+    put(path, "bills-endyear", str(end_year))
+    put(path, "bills-committee", num(done["committee"]))
+    put(path, "bills-share", "%.1f%%" % (100 * done["committee"] / done["bills"]))
 
 
 def enc(s):
@@ -177,6 +218,7 @@ def main():
     directory_pages(summary)
     methodology_page(summary, gold)
     hub_cards(summary)
+    bill_pages()
     print("changed:", changed or "nothing")
 
 
