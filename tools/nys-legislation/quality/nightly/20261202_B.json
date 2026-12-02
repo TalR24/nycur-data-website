@@ -1,0 +1,2519 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261202",
+  "laws": 11,
+  "stored_records": 147,
+  "correct": 119,
+  "wrong_fields": 9,
+  "not_real": 19,
+  "missed": 3,
+  "precision_strict": "119/147 = 81.0% (Wilson 95% 73.8-86.5)",
+  "precision_real": "128/147 = 87.1% (Wilson 95% 80.7-91.6)",
+  "recall": "128/131 = 97.7% (Wilson 95% 93.5-99.2) (approximation: every stored real record counted as matched to the blind pass; the S9569 blind list was written at clause-group level)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2013-A7175": {
+    "records": {
+     "correct": 9,
+     "wrong": 1,
+     "not_real": 0,
+     "stored": 10,
+     "missed": 1,
+     "effective_date": "correct"
+    }
+   },
+   "2015-S4739": {
+    "records": {
+     "correct": 5,
+     "wrong": 0,
+     "not_real": 1,
+     "stored": 6,
+     "missed": 0,
+     "effective_date": "correct"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Individual-employee ethics rules stored as records of the authority",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S7598-26",
+    "2023-S7598-27",
+    "2023-S7598-28",
+    "2023-S7598-29",
+    "2023-S7598-30",
+    "2023-S7598-31",
+    "2023-S9569-06",
+    "2023-S9569-78",
+    "2023-S9569-79"
+   ],
+   "rule": "regex /\\b(an|no|such|any such) authority employee\\b|members of the authority shall be required to comply/i on quote, or /authority employee/i on actor_raw (Dec 1 ruling 7; gate ethics_rule_individual catches only \"No authority employee shall\" openers)",
+   "needs_judgment": false,
+   "db_matches": 9,
+   "db_examples": [
+    "2023-S7598-28",
+    "2023-S7598-27",
+    "2023-S7598-31"
+   ]
+  },
+  {
+   "name": "General-powers list items (\"N. To ...\") stored as duties",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2023-S9569-19",
+    "2023-S9569-20",
+    "2023-S9569-28",
+    "2023-S9569-30"
+   ],
+   "rule": "file==duties and quote matches ^\\(?\\d+[.)]\\s+To [a-z]",
+   "needs_judgment": false,
+   "db_matches": 7,
+   "db_examples": [
+    "2023-S9569-20",
+    "2013-S6887-45",
+    "2023-S9569-19"
+   ]
+  },
+  {
+   "name": "Non-government or junk actor stored (private association, study institution, \"provisions\", court-or-bureau string)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2023-S7189-03",
+    "2023-S8007-01",
+    "2023-S8007-02",
+    "2015-S4739-06",
+    "2025-A11180-17"
+   ],
+   "rule": "agency+actor_raw matches /study|association|provisions|\\bor court\\b/i and agency not matching /authority|department|commission|division/i",
+   "needs_judgment": false,
+   "db_matches": 85,
+   "db_examples": [
+    "2009-A7607-01",
+    "2009-A10705-01",
+    "2023-S8001-45"
+   ]
+  },
+  {
+   "name": "State non-impairment pledge stored as a power (state_pledge gate miss)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S9569-66"
+   ],
+   "rule": "quote matches /state (does )?hereby (pledges?|covenants?)/i, excluding \"is authorized to include\"",
+   "needs_judgment": false,
+   "db_matches": 6,
+   "db_examples": [
+    "2023-S8851-78",
+    "2011-S3250-59",
+    "2023-S8851-75"
+   ]
+  },
+  {
+   "name": "Bond or debt cap stored as a duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S9569-45"
+   ],
+   "rule": "file==duties and quote matches /shall not exceed ... dollars/ and /aggregate|principal|outstanding/",
+   "needs_judgment": false,
+   "db_matches": 34,
+   "db_examples": [
+    "2009-A8570-27",
+    "2019-S5666-03",
+    "2009-S7422-38"
+   ]
+  },
+  {
+   "name": "Plan contents or approval condition split into extra joint records",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2023-S7598-07",
+    "2023-S7598-08",
+    "2023-S7598-13",
+    "2023-S7598-14"
+   ],
+   "rule": "needs_judgment (Dec 1 ruling 5 not yet built; laws: 2023-S7598)",
+   "needs_judgment": true,
+   "db_matches": null,
+   "db_examples": []
+  },
+  {
+   "name": "Distinct joint actor dropped as duplicate_provision",
+   "criteria": [
+    "3",
+    "9"
+   ],
+   "instances": [
+    "2023-S9569 chair",
+    "2013-A7175 state financing agency"
+   ],
+   "rule": "data/dropped rule==duplicate_provision and quote has >=2 of \"appointed by\" or contains \"authorizes and requires\"",
+   "needs_judgment": false,
+   "db_matches": 16,
+   "db_examples": [
+    "2019-S4197-09",
+    "2009-S7696-09",
+    "2011-S7501-08"
+   ]
+  },
+  {
+   "name": "Narrowing amendment stored as an extension record",
+   "criteria": [
+    "7",
+    "9"
+   ],
+   "instances": [
+    "2025-A4997-02"
+   ],
+   "rule": "needs_judgment (laws: 2025-A4997)",
+   "needs_judgment": true,
+   "db_matches": null,
+   "db_examples": []
+  }
+ ],
+ "2023-S9714": {
+  "records": {
+   "2023-S9714-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying any room for hire in any hotel.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Medina"
+    }
+   },
+   "2023-S9714-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the village of Medina by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Medina"
+    }
+   },
+   "2023-S9714-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Medina"
+    }
+   },
+   "2023-S9714-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Medina"
+    }
+   },
+   "2023-S9714-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Medina and shall be credited to and deposited in the general fund of such village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Medina"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22 immediately; expires 2025-12-31",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 2. This act shall take effect immediately and shall expire December 31, 2025, when upon such date the provisions of this act shall be deemed repealed."
+  }
+ },
+ "2025-A4997": {
+  "records": {
+   "2025-A4997-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may, until December thirty-first, two thousand twenty-seven, fix by regulation measures for the management of crabs of any kind including horseshoe crabs (Limulus sp.),",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A4997-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "7"
+    ],
+    "fields": {},
+    "quote": "excluding horseshoe crabs (Limulus sp.), including minimum and maximum size limits, catch and possession limits, open and closed seasons including lunar closures",
+    "note": "Same subdivision 7 power as -01; section 2 \"[including]{{, excluding}} horseshoe crabs\" narrows the power, so it is neither a new record nor an extension (extends_existing true is wrong); quote is a mid-sentence fragment."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-19",
+   "computed": "2025-12-19; section 2 2026-01-01",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 3. This act shall take effect immediately; provided, however, that the provisions of section two of this act shall take effect January 1, 2026."
+  }
+ },
+ "2023-S7189": {
+  "records": {
+   "2023-S7189-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before October first, two thousand twenty-seven the superintendent shall require the association to report to the superintendent as to the number of policies written pursuant to this subsection and paragraph three of subsection (f) of section five thousand four hundred five of this article, and any other information the superintendent may require.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7189-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before January first, two thousand twenty-eight, the superintendent shall report to the governor and the legislature regarding the number of policies issued pursuant to this section and such paragraph and shall include recommendations as to the continuation of such insurance offerings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7189-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The association may offer broad form coverage until June thirtieth, two thousand twenty-eight.",
+    "note": "\"The association may offer broad form coverage until June thirtieth, two thousand {{twenty-eight}}\": the NY Property Insurance Underwriting Association is an association of private insurers, not a government actor."
+   },
+   "2023-S7189-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "provision_kind": "power"
+    },
+    "quote": "through June thirtieth, two thousand twenty-six, no changes in rates, rating plans, rating rules and rate manuals applicable to motor vehicle insurance, including no-fault coverages under article fifty-one of this chapter, shall be made effective until approved by the superintendent",
+    "note": "\"no changes in rates ... shall be made effective until approved by the superintendent\": prior-approval authority of the superintendent extended to {{twenty-six}}; an approval power, not a duty."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-06-30",
+   "computed": "2023-06-30 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 8. This act shall take effect immediately."
+  }
+ },
+ "2025-A10742": {
+  "records": {
+   "2025-A10742-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signage shall state \"Highway Dedicated to East Fishkill Veterans\"",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 3. This act shall take effect immediately."
+  }
+ },
+ "2023-S9569": {
+  "records": {
+   "2023-S9569-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "four shall be appointed by the county executive, two shall be appointed by the chairperson of the county legislature, and one shall be appointed by the mayor of the city of Albany",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "four shall be appointed by the county executive, two shall be appointed by the chairperson of the county legislature, and one shall be appointed by the mayor of the city of Albany",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The members of the authority, once appointed, shall designate one of the seven members of the authority to serve as the chairperson of the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may provide for such officers as may be determined necessary",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "All members of the authority shall be required to comply with the Albany county code of ethics and to complete all disclosure forms required by such code of ethics.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"All members of the authority shall be required to comply with the Albany county code of ethics\"."
+   },
+   "2023-S9569-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county may, from time to time, appropriate by resolution sums of money to defray project costs or any other costs and expenses of the authority including operating expenses.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county may determine if the monies so appropriated shall be subject to repayment by the authority to the county and, in such event, the manner and time or times for such repayment.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any public corporation may, by a majority vote of its governing body and the approval of its chief executive officer, give, grant, sell, convey, loan, license the use of, or lease to the authority any property or facilities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9569-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such public corporation may contract with the authority to lease, borrow, license, operate, maintain, manage, and provide services for such facilities upon such terms and conditions and for such term or terms of years, subject to the rights of holders of bonds, as the authority and such public corporation may agree.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9569-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority, in furtherance of any purchase, conveyance, or lease of any property or facility from any public corporation, may assume the primary responsibility for the payment of the principal and interest on any bonds or notes issued by such public corporation for such property or facility.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county may acquire by purchase, grant, lease, gift, or condemnation pursuant to the eminent domain procedure law, real property in the name of the county for any corporate purpose of the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "agency_unit": null
+    },
+    "quote": "any officer or employee of the county, may, at the request of the authority and with the consent of the county executive, be transferred to the authority",
+    "note": "\"any officer or employee of the county, may, at the request of the authority and with the consent of the county executive, be transferred\": consenting county executive stored as actor (approver-as-actor class)."
+   },
+   "2023-S9569-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "during the period of their employment by the authority, all contributions to such funds or systems to be paid by the employer on account of such officers or employees shall be paid by the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "2. To have a seal and alter the same at pleasure;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "3. To borrow money and issue bonds for any of its corporate purposes or its projects and to provide for the rights of the holders thereof;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "4. To make and alter by-laws for its organization and management, and, subject to agreements with its bondholders, to make and alter rules and regulations governing the exercise of its powers and the fulfillment of its purposes under this title;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-19": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "provision_kind": "power"
+    },
+    "quote": "5. To acquire by purchase, grant, lease, gift, or otherwise and to hold and use property necessary, convenient, or desirable to carry out its corporate purposes, and to sell, convey, mortgage, lease, pledge, exchange, or otherwise dispose of any such property in such manner as the authority shall determine;",
+    "note": "List item under \"the authority shall have power: ... 5. To acquire by purchase...\" is a power; stored in duties."
+   },
+   "2023-S9569-20": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "provision_kind": "power"
+    },
+    "quote": "6. To acquire, construct, reconstruct, lease, expand, improve, maintain, equip, furnish, or operate one or more projects and, if necessary, to pay or finance the cost thereof;",
+    "note": "List item under \"the authority shall have power: ... 6. To acquire, construct...\" is a power; stored in duties."
+   },
+   "2023-S9569-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "7. To accept gifts, grants, loans, or contributions of funds or property or financial or other aid in any form from, and enter into contracts or other transactions with, the federal government, the state, the county of Albany, or any public corporation or any other source",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "8. To grant options to renew any lease with respect to any project or projects and to grant options to buy any project at such price as the authority may deem desirable;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "9. To designate the depositories of its money; 10. To establish its fiscal year;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "9. To designate the depositories of its money; 10. To establish its fiscal year;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "11. To enter into contracts, agreements and leases with the federal government, the state, the county, any person or other public corporation and to execute all instruments necessary or convenient to accomplishing its corporate purposes;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "12. To appoint such officers, employees, and agents as the authority may require for the performance of its duties, in coordination with the advance Albany county alliance, and to fix and determine their qualifications, duties, and compensation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "13. With the consent of the county executive, and in coordination with the advance Albany county alliance, to use employees, agents, consultants, and facilities of the county, paying the county its agreed proportion of the compensation or costs;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-28": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "provision_kind": "power"
+    },
+    "quote": "14. To make and adopt plans, surveys, and studies necessary, convenient, or desirable to the effectuation of the purposes and powers of the authority and to prepare recommendations in regard thereto;",
+    "note": "List item under \"the authority shall have power: ... 14. To make and adopt plans...\" is a power; stored in duties."
+   },
+   "2023-S9569-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "15. To enter upon such lands, waters, or premises as in the judgment of the authority may be necessary, convenient, or desirable for the purpose of making surveys, soundings, borings, and examinations to accomplish any purpose authorized by this title",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-30": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "provision_kind": "power"
+    },
+    "quote": "16. To covenant and consent that the interest on any of its bonds or notes issued pursuant to this title shall be includable, under the United States Internal Revenue Code of 1986",
+    "note": "List item under \"the authority shall have power: ... 16. To covenant and consent...\" is a power; stored in duties."
+   },
+   "2023-S9569-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "17. To insure or provide for the insurance of the authority's property or operations as required by law and also against such other risks as the authority may deem advisable.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may enter into any joint service arrangements as hereinafter provided.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may, on such terms and conditions as the authority may determine necessary, convenient, or desirable establish, construct, effectuate, operate, manage, maintain, renovate, improve, extend, or repair any of the college of Saint Rose facilities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may establish, fix, revise, levy, and collect or cause to be established, fixed, revised, levied, and collected and, in the case of a joint service arrangement, join with others in the establishment, fixing, revision, levy and collection of such rentals, rates, charges, concession fees and other fees",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such rentals, rates, charges, concession fees, or other fees shall be at least sufficient at all times in the judgment of the authority to establish and maintain the operations of the authority on a self-sustaining basis.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may establish and, in the case of joint service arrangements, join with others in the establishment of such schedules and standards of operations and such other rules and regulations including but not limited to rules and regulations governing the conduct, safety, and security of the public",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such rules and regulations governing the conduct, safety, and security of the public shall be filed with the department of state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may do all things it deems necessary, convenient, or desirable to manage, control, and direct the maintenance and operation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-39": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall provide for such facilities police, fire, and health protection services.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may accept unconditional grants of money or property from any municipality",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-41": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority shall not enter into such contract, lease, joint service arrangement, or establish, fix, revise, or levy any charge, rental, concession fee, or other fee unless and until the authority has held a public hearing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-42": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notice of such public hearing shall be published by the authority at least ten days before the date set therefor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any decision of the authority on matters considered at such public hearing shall be in writing and be made available in the office of the authority for public inspection",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall have the power and is hereby authorized from time to time to issue bonds, notes or other obligations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-45": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The aggregate principal amount of such bonds, notes, or other obligations outstanding shall not exceed eighty million dollars",
+    "note": "\"The aggregate principal amount of such bonds ... shall not exceed eighty million dollars\": a cap on the bond power, not a duty."
+   },
+   "2023-S9569-46": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall have power from time to time to renew bonds or to issue renewal bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may also enter into loan agreements, lines of credit and other security agreements",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Bonds shall be authorized by resolution of the authority, be in such denominations and bear such date or dates and mature at such time or times, as such resolution may provide, provided that bonds and renewals thereof shall mature within forty years from the date of original issuance",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the bonds of the authority issued pursuant to this section shall be sold to the bidder offering the lowest true interest cost, taking into consideration any premium or discount not less than four nor more than fifteen days, Sundays excepted, after a notice of such sale has been published at least once in a newspaper",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority, in its discretion, may reject any or all bids made in pursuance of such advertisements, and in the event of such rejection, the authority is authorized to negotiate a private or public sale or readvertise for bids",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-51": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the members of the authority, on the written recommendation of the chairperson, may authorize the sale of such bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall set guidelines governing the terms and conditions of any such private or public sales.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall have the power from time to time to amend such private bond sale guidelines",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall annually prepare and approve a bond sale report",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall annually submit its bond sale report to the state comptroller and the county comptroller",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-56": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall make available to the public copies of its bond sale report upon reasonable request thereof.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-57": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any resolution or resolutions authorizing bonds or any issue of bonds may contain provisions which may be a part of the contract with the holders of the bonds thereby authorized as to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-58": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority shall have power in connection with the issuance of bonds to adopt resolutions and enter into such trust indentures, agreements or other instruments",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority shall have power out of any funds available therefor to purchase bonds of the authority, which shall thereupon be cancelled",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-60": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All monies of the authority from whatever source derived shall be paid to the treasurer of the authority and shall be deposited forthwith in a bank or banks designated by the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-61": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All deposits of such monies shall be secured by obligations of the United States or of the state or of any municipality of a market value equal at all times to the amount on deposit",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-62": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent practicable, consistent with the cash requirements of the authority, all such monies shall be deposited in interest bearing accounts.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-63": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall have power, notwithstanding the provisions of this section, to contract with the holders of any bonds as to the custody, collection, security, investment and payment of any monies of the authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-64": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any monies of the authority not required for immediate use or disbursement may, at the discretion of the authority, be invested",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-65": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "with the approval of the state comptroller, the authority shall prescribe a system of accounts.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-66": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The state does hereby pledge to and agree with the holders of any bonds issued by the authority pursuant to this title and with those persons or public corporations who may enter into contracts with the authority pursuant to the provisions of this title that the state will not alter, limit or impair",
+    "note": "\"The state does hereby pledge to and agree with the holders of any bonds\": a non-impairment covenant; the same text is dropped elsewhere by rule state_pledge (2013-A7175)."
+   },
+   "2023-S9569-67": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority is authorized to include this pledge and agreement of the state in any agreement with the holders of bonds.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-68": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county is authorized to pledge to and agree with the holders of any bonds issued by the authority pursuant to this title and with those persons or public corporations who may enter into contracts with the authority pursuant to the provisions of this title that the county will not alter, limit or impair",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-69": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Neither the state, the county, nor the city shall be liable on the bonds of the authority and such bonds shall not be a debt of the state, the county or the city, and such bonds shall contain on the face thereof a statement to such effect.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-70": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall have the right to demand an examination of the claimant relative to the occurrence and extent of the injuries or damages",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-71": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may require any person presenting for settlement an account or claim for any cause whatever against the authority to be sworn",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-72": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall have power to settle or adjust all claims in favor of or against the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-73": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be preferred over all other civil causes of action or cases, except election causes of action or cases, in all courts of the state and shall be heard and determined in preference to all other civil business pending therein except election causes, irrespective of position on the calendar",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9569-74": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All contracts for construction shall be let by the authority in conformity with the applicable provisions of section one hundred thirty-five of the state finance law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-75": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may, in its discretion, assign contracts for supervision and coordination to the successful bidder",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-76": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall not award any construction contract except to the lowest bidder who, in its opinion, is qualified to perform the work required and who is responsible and reliable.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-77": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may, however, reject any or all bids or waive any informality in a bid if it believes that the public interest will be promoted thereby.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-78": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall abstain from making personal investments in enterprises which such authority employee has reason to believe may be directly involved in decisions to be made by such authority employee",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"An authority employee shall abstain from making personal investments\"."
+   },
+   "2023-S9569-79": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "such authority employee shall file with the secretary of state a written statement that such authority employee has such a financial interest in such activity",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"such authority employee shall file with the secretary of state a written statement\"."
+   },
+   "2023-S9569-80": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority may, with the approval of the county, but shall not be required to, enter into agreements with any municipality of the state to pay annual sums in lieu of taxes",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-81": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority, or lessee thereof, as the case may be, may, with the approval of the county, enter into agreements with any municipality of the state to pay annual sums in lieu of taxes",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-82": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall determine (i) the amount of such annual payments in lieu of taxes; (ii) whether the use of such property is for purposes other than public purposes; and (iii) the extent to which such property is used for purposes other than public purposes.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-83": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "agency_unit": null
+    },
+    "quote": "the accounts of the authority shall be subject to the supervision of the state comptroller and an annual audit shall be performed by an independent certified accountant",
+    "note": "\"the accounts of the authority shall be subject to the supervision of the state comptroller and an annual audit shall be performed by an independent certified accountant\": the audit duty is the authority's; comptroller supervision is a condition, not an annual audit by OSC."
+   },
+   "2023-S9569-84": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall annually submit to the county comptroller, county legislature, county executive, governor, the state comptroller, the chairperson of the senate finance committee, and the chairperson of the assembly ways and means committee a detailed report",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-85": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall inure to the benefit of and be binding upon the authority and shall be assigned and transferred by the county to the authority unless such assignment and transfer is prohibited by federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   },
+   "2023-S9569-86": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no non-hazardous solid waste, toxic, or hazardous waste site, center, consolidated collection, or transfer area, shall be located or maintained at the college of Saint Rose facilities or lands adjacent thereto",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Albany County Pine Hills Land Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Albany"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b-chair",
+    "quote": "two shall be appointed by the chairperson of the county legislature",
+    "kind": "duty",
+    "agency": "Counties (County of Albany, county legislature chairperson)",
+    "dropped_by": "duplicate_provision",
+    "note": "Nov 24 ruling: one appointment duty per appointing actor; county executive (-01) and mayor (-03) stored, legislature chair dropped as duplicate."
+   },
+   {
+    "blind": "b-sue",
+    "quote": "Except as otherwise limited by this title, the authority shall have power: 1. To sue and be sued;",
+    "kind": "power",
+    "agency": "Albany County Pine Hills Land Authority",
+    "dropped_by": "condition_of_other_record",
+    "note": "General power item 1 dropped with the lead-in; items 2-17 stored."
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-06-28",
+   "computed": "2024-06-28 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 2. This act shall take effect immediately."
+  }
+ },
+ "2023-S9678": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-06-28",
+   "computed": "2024-06-28 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 2. This act shall take effect immediately."
+  }
+ },
+ "2023-S8007": {
+  "records": {
+   "2023-S8007-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "a study on the fiscal, service, and taxation interests of the population which would constitute the residents of such village and the population which constitutes the residents of such town in which such village would be established shall be prepared for such proposed village incorporation, conducted by the Center for Government Research or other qualified institution",
+    "note": "\"shall be prepared ..., conducted by the Center for Government Research or other qualified institution\": preparer is a private institution; agency field is a junk string \"Study ... Conducted By the Center for Government Research\"."
+   },
+   "2023-S8007-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "such state-funded study shall be submitted for posting on the public-facing portion of the department of state website by no later than April 1, 2024",
+    "note": "\"such state-funded study shall be submitted for posting ... by no later than April 1, 2024\": submitter is the study institution (private), no government actor named; agency Unspecified."
+   },
+   "2023-S8007-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "such study shall be posted on the public-facing portion of the department of state website for ninety days prior to the commencement of any referendum for the approval of such a village pursuant to article 2 of the village law",
+    "note": "\"posted ... for ninety days prior to the commencement of any referendum\": triggered by a referendum, no setup deadline; stored on_effective_date 2023-12-22 also predates this section's own effective date (2024-01-26)."
+   },
+   "2023-S8007-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such study shall be posted on the department of state website no later than thirty days after it is submitted for posting",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-12-22",
+   "computed": "2024-01-26 (act: \"This act shall take effect immediately\", signed 2024-01-26); sections 1-5 = chapter 774 of 2023 (S7538) = 2023-12-22",
+   "verdict": "wrong",
+   "note": "Stored main date 2023-12-22 (rule same_as_chapter) is the date of sections 1-5 only; the act clause is \"immediately, provided however, that sections one ... five ... shall take effect on the same date ... as a chapter ... S. 7538\". Section 6 (the DOS posting duties) takes effect 2024-01-26, so the on_effective_date 2023-12-22 on -01/-03 is wrong."
+  }
+ },
+ "2025-A3949": {
+  "records": {
+   "2025-A3949-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized to discontinue the use of the school district-owned parkland more particularly described in section three of this act and to lease such parklands at fair market value, for a term not to exceed thirty years, to the town of Onondaga",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Jamesville-DeWitt Central School District"
+    }
+   },
+   "2025-A3949-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such town of Onondaga shall continue to provide access to such parkland and/or recreational facilities to all residents of the Jamesville-DeWitt central school district and the town shall not enact any fees or charges which are higher for residents of the Jamesville-DeWitt central school district who are not town residents",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Onondaga"
+    }
+   },
+   "2025-A3949-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The land to be leased pursuant to this act and all structures and facilities situated on such land shall be maintained and operated for park purposes by the town of Onondaga.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Onondaga"
+    }
+   },
+   "2025-A3949-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The use of such parklands and facilities to be leased pursuant to this act shall continue to be made available to the general public of the state of New York, including all residents of the town of Onondaga and the Jamesville-DeWitt central school district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Onondaga"
+    }
+   },
+   "2025-A3949-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where the availability of such services is limited, use of such facilities must be determined by an equitable method.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Onondaga"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-08-15",
+   "computed": "2025-08-15 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 7. This act shall take effect immediately."
+  }
+ },
+ "2023-S7598": {
+  "records": {
+   "2023-S7598-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Additionally, the following shall have appointments to the board: the county executive of Onondaga county, two; and the mayor of the city of Syracuse, two;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Onondaga"
+    }
+   },
+   "2023-S7598-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Additionally, the following shall have appointments to the board: the county executive of Onondaga county, two; and the mayor of the city of Syracuse, two;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Onondaga"
+    }
+   },
+   "2023-S7598-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board shall work cooperatively and in consultation with the department of agriculture and markets to ensure the proper development of agriculture and regional market facilities, in the central New York regional market district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and the department of agriculture and markets, hereinafter in this title referred to as \"the department,\" shall jointly develop a plan for the future development and viability of agriculture and regional market facilities in the district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and the department of agriculture and markets, hereinafter in this title referred to as \"the department,\" shall jointly develop a plan for the future development and viability of agriculture and regional market facilities in the district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such plan shall annually allocate no less than seventy-five percent of the authority's available funds for the creation, development, and enhancement of agriculture and regional market facilities, in the district.",
+    "note": "\"Such plan shall annually allocate no less than seventy-five percent\": content of the plan already recorded in -05/-06 (Dec 1 ruling 5 analog: contents are one record with the plan)."
+   },
+   "2023-S7598-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such plan shall annually allocate no less than seventy-five percent of the authority's available funds for the creation, development, and enhancement of agriculture and regional market facilities, in the district.",
+    "note": "Same as -07: plan content, not a separate DAM duty."
+   },
+   "2023-S7598-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and department shall meet annually prior to the close of the authority's fiscal year to evaluate the effectiveness of the use of funds for that fiscal year, review the goals and objectives of the plan, and properly prepare for the allocation and use of such funds for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board and department shall meet annually prior to the close of the authority's fiscal year to evaluate the effectiveness of the use of funds for that fiscal year, review the goals and objectives of the plan, and properly prepare for the allocation and use of such funds for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The plan shall be updated annually to make appropriate modifications to such plan for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The plan shall be updated annually to make appropriate modifications to such plan for the next fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Prior to any such funds being expended, both the board and the department must approve such plan, its goals and objectives as well as the projected revenues and proposed allocations.",
+    "note": "\"Prior to any such funds being expended, both the board and the department must approve such plan\": condition precedent on expenditure (approval), not a separate duty."
+   },
+   "2023-S7598-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Prior to any such funds being expended, both the board and the department must approve such plan, its goals and objectives as well as the projected revenues and proposed allocations.",
+    "note": "Same as -13 for DAM: approval as condition precedent."
+   },
+   "2023-S7598-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall furnish an annual real estate report detailing all real estate holdings and detailed property information, including but not limited to the tenants, important lease terms, rents, durations of leases, as well as copies of each lease.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority shall furnish all required reports, audits, and reviews, including the annual real estate report, to all parties enumerated in paragraph (a) of subdivision one of section twenty-eight hundred of this chapter, to the department of agriculture and markets",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "publish such report on its website within ninety days after the end of its fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board of Directors"
+    }
+   },
+   "2023-S7598-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state comptroller or such comptroller's legally authorized representatives are hereby authorized and empowered from time to time to examine the accounts and books of the authority, including its receipts, disbursements, contracts, sinking funds, reserve funds, investments and any other matters relating to its financial standing.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7598-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall make available their code of ethics on their website, which is applicable to all authority employees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Central New York Regional Market Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7598-26": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall not by conduct give reasonable basis for the impression that any person can improperly influence such employee or unduly enjoy favor in the performance of official duties, or that such employee is affected by the kinship, rank, position or influence of any party or person.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"An authority employee shall not by conduct give reasonable basis...\""
+   },
+   "2023-S7598-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall abstain from making personal investments in enterprises which such employee has reason to believe may be directly involved in decisions to be made by the employee or which will otherwise create substantial conflict between duty in the public inter-est and such employee's private interest.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"An authority employee shall abstain from making personal investments\""
+   },
+   "2023-S7598-28": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "An authority employee shall endeavor to pursue a course of conduct which will not raise suspicion among the public that such employee is likely to be engaged in acts that are in violation of trust.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"An authority employee shall endeavor to pursue a course of conduct\""
+   },
+   "2023-S7598-29": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall sell goods or services to any person, firm, authority or association which is licensed or whose rates are fixed by the authority in which such employee serves or is employed.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"No authority employee employed on a full-time basis ... shall sell goods or services\""
+   },
+   "2023-S7598-30": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "such authority employee shall file with the secretary of state a written statement that such authority employee has such a financial interest in such activity which statement shall be open to public inspection.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"such authority employee shall file with the secretary of state a written statement\""
+   },
+   "2023-S7598-31": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "any such authority employee who shall knowingly and intentionally violate any of the provisions of this section may be fined, suspended or removed from office or employment.",
+    "note": "Dec 1 ruling 7: ethics rules on individual employees are not records of the body. \"any such authority employee who shall knowingly and intentionally violate ... may be fined, suspended or removed\": penalty on the employee, no holder named."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-13",
+   "computed": "2024-12-13 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 4. This act shall take effect immediately."
+  }
+ },
+ "2025-A11180": {
+  "records": {
+   "2025-A11180-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Pelham is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such village",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the village of Pelham to install photo speed violation monitoring systems within no more than seven school speed zones within such village at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the village shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The village shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The village shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The village shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the village upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The liability of the owner pursuant to this section shall not exceed fifty dollars for each violation; provided, however, that such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation, the location where such violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which the person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the village of Pelham, or by any other entity authorized by the village to prepare and mail such notice of liability.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   },
+   "2025-A11180-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Villages",
+     "agency_unit": "Village of Pelham"
+    },
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court having jurisdiction over traffic infractions.",
+    "note": "\"by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court\": agency stored as junk string \"Traffic Violations Bureau Or Court Having Jurisdiction...\"; a GML 370 bureau is the village's (else the local court)."
+   },
+   "2025-A11180-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section and on the same date in each succeeding",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Village of Pelham"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b9",
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems",
+    "kind": "duty",
+    "agency": "Villages (Village of Pelham)",
+    "dropped_by": null,
+    "note": "Non-disclosure duty with warrant/subpoena furnishing exceptions; no stored or dropped record."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13 (30th day after 2026-08-14); expires 2031-12-31",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 4. This act shall take effect on the thirtieth day after it shall have become a law and shall expire December 31, 2031, when upon such date the provisions of "
+  }
+ },
+ "2025-A203": {
+  "records": {
+   "2025-A203-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner shall work with the critical access hospital, sole community hospital, or rural emergency hospital to come into compliance with the requirement, to have at least one off-duty law enforcement officer or trained security personnel on premises at all times",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-18",
+   "computed": "2026-09-18 (280th day after 2025-12-12)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 3. This act shall take effect on the two hundred eightieth day after it shall have become a law."
+  }
+ },
+ "2013-A7175": {
+  "records": {
+   "2013-A7175-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To facilitate the marketing of any issue of bonds or notes of the city of New York issued on or before June thirtieth, two thousand fourteen, the mayor and comptroller of such city may, subject to the approval of the state comptroller and the limitations on private sales of bonds and notes, respectively, provided by law:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7175-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before July fifteenth, two thousand fourteen the mayor and comptroller of the city of New York may:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7175-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To facilitate the marketing of any issue of bonds or notes of the city of New York issued on or before June thirtieth, two thousand fourteen, the mayor and comptroller of such city may, subject to the approval of the state comptroller and the limitations on private sales of bonds and notes, respectively, provided by law:",
+    "note": ""
+   },
+   "2013-A7175-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before July fifteenth, two thousand fourteen the mayor and comptroller of the city of New York may:",
+    "note": ""
+   },
+   "2013-A7175-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the case of sales by the city of New York prior to July first, two thousand fourteen, also to the municipal assistance corporation for the city of New York or to any other purchaser with the consent of the mayor and the comptroller of such city and approval of the state comptroller",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7175-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if, in the case of the city of New York prior to July first, two thousand fourteen, the annual payment required for principal and interest on the refunding bond is less than the annual payment required for principal and interest on the bond to be refunded",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7175-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the bonds to be refunded were issued by the city of New York after June thirtieth, nineteen hundred seventy-eight and prior to July first, two thousand fourteen and contain covenants referring to the existence of the New York state financial control board for the city of New York",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7175-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of New York may without further approval issue bonds or notes, on or before July fifteenth, two thousand fourteen, with interest rates that vary in accordance with a formula or procedure and are subject to a maximum rate of interest",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7175-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "2"
+    ],
+    "fields": {
+     "agency": "New York City"
+    },
+    "quote": "the state of New York hereby authorizes the city and authorizes and requires such state financing agency to include a pledge and agreement of the state of New York in any agreement made by the city or such state financing agency with holders or guarantors of such notes or bonds",
+    "note": "\"the state of New York hereby authorizes the city\": \"the city\" in the Financial Emergency Act is the City of New York, stored as Cities with no unit; quote omits the braced {{2014}} that sits earlier in the same sentence."
+   },
+   "2013-A7175-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately, provided, that section three of this act shall expire and be deemed repealed July 15, 2014.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b7b",
+    "quote": "the state of New York hereby authorizes the city and authorizes and requires such state financing agency to include a pledge and agreement of the state of New York",
+    "kind": "duty",
+    "agency": "State financing agency (unspecified State agency)",
+    "dropped_by": "duplicate_provision",
+    "note": "\"authorizes and requires\" the state financing agency is a duty of a second actor; joint-actor rule wants one record per body, gate dropped it as duplicate of -09."
+   }
+  ],
+  "effective_date": {
+   "stored": "2013-06-30",
+   "computed": "2013-06-30 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 10. This act shall take effect immediately."
+  }
+ },
+ "2015-S4739": {
+  "records": {
+   "2015-S4739-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the commissioner of health determines that there is an outbreak of disease, or that there is the imminent threat of an outbreak of disease, then the commissioner of health may issue a non-patient specific regimen applicable statewide.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S4739-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health, in consultation with the superintendent of financial services and the commissioner of education, shall prepare and submit a report to the governor and to the temporary president of the senate and the speaker of the assembly, on or before October first, two thousand nineteen",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S4739-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health, superintendent of financial services and the commissioner of education may require pharmacists, private insurers, public insurers and others to submit information necessary to the completion of the report.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S4739-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health, superintendent of financial services and the commissioner of education may require pharmacists, private insurers, public insurers and others to submit information necessary to the completion of the report.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S4739-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health, superintendent of financial services and the commissioner of education may require pharmacists, private insurers, public insurers and others to submit information necessary to the completion of the report.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S4739-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "This act shall take effect on the ninetieth day after it shall have become a law and shall expire and be deemed repealed July 1, 2019",
+    "note": "\"shall expire and be deemed repealed [March 31, 2016] {{July 1}}, 2019\": extends pharmacists' immunization authority (private actors); title names no government body, so per Oct 19 it is a re-ask, not an SED power."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-06-30",
+   "computed": "2015-06-30 (immediately)",
+   "verdict": "correct",
+   "note": "act clause: \u00a7 8. This act shall take effect immediately; provided, however, that: (a) the amendments to subdivision 7 of section 6527 of the education law made by section o"
+  }
+ }
+}

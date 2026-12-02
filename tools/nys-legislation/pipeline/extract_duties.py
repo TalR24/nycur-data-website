@@ -2682,6 +2682,8 @@ def ppu_sunset_record(o, text):
 APPLY_B158 = True          # Dec 1 2026 (Tal ruling 7): ethics rules on individual employees are not records; dry run 15 (2023-S612, 2023-S7598, 2023-S9569, 2011-A373)
 B158_SUBJECT = re.compile(r"(?i)^\W*no\s+(?:such\s+)?(?:[a-z-]+\s+){0,3}?(?:officers?|employees?|members?\s+of\s+the\s+(?:board|authority|commission)|officials?)\b")
 B158_COI = re.compile(r"(?i)\bshall\s+(?:have|maintain|hold)\s+(?:any|a)\s+(?:direct\s+)?(?:financial\s+)?interest|\bshall\s+accept\s+(?:other\s+)?employment|\bshall\s+(?:engage|participate)\s+in\s+(?:or\s+participate\s+in\s+)?any\s+(?:trade|business|transaction|professional)|\bshall\s+disclose\s+confidential\s+information|\bshall\s+use\s+or\s+attempt\s+to\s+use\b[^.]{0,40}\bofficial\s+position|\bshall\s+remain\s+on\s+the\b[^.]{0,60}\bpayroll\s+while\b")
+B158_SUBJ2 = re.compile(r"(?i)^\W*(?:(?:an?|any|such|every|each)\s+(?:such\s+)?(?:[a-z-]+\s+){0,2}?(?:officers?|employees?|members?)\b|shall\s+sell\s+goods\s+or\s+services)")
+B158_COI2 = re.compile(r"(?i)\bshall\s+not\s+by\s+(?:his\s+or\s+her\s+|their\s+)?conduct\b|\bshall\s+abstain\s+from\s+making\s+personal\s+investments\b|\bshall\s+endeavor\s+to\s+pursue\s+a\s+course\s+of\s+conduct\b|\bshall\s+file\s+with\s+the\s+secretary\s+of\s+state\s+a\s+(?:written\s+)?statement\b|\bwho\s+shall\s+knowingly\s+and\s+intentionally\s+violate\b|\bshall\s+sell\s+goods\s+or\s+services\s+to\s+any\s+person\b")
 APPLY_B151 = True          # Dec 1 2026 (B151): both auditors, 2023-S7372 x20; 54 rows in four NYC pension laws (2013-A2296, 2021-S7159, 2009-A8933)
 B151_RATE_ROW = re.compile(r"(?i)\b(?:nycers|nyctrs|trs|ppf|fpf|bers)\b\s+\d[\d /]*%\s+July\s+1,\s+\d{4}\s+to\s+June\s+30,\s+\d{4}")
 B151_VERB = re.compile(r"(?i)\b(?:shall|must|may|will|is|are|be|authorized|directed|required)\b")
@@ -2691,7 +2693,7 @@ B152_APPOINTMENTS = re.compile(r"(?i)\bshall\s+have\s+(?:\w+\s+){0,2}appointment
 
 APPLY_B161 = True          # Dec 1 2026 (Tal ruling 3): a sentence that only creates a fund 'in the joint custody of' officials is no record; payout and deposit sentences stay; OFF until Tal's blind sample
 B161_CUSTODY = re.compile(r"(?i)\b(?:established|created|continued)\b[^.]{0,60}\bin\s+the\s+(?:joint\s+)?custody\s+of\b")
-B161_MONEY_USE = re.compile(r"(?i)\b(?:paid|payable|deposit(?:ed)?|disburs\w*|expend\w*|audit\s+and\s+warrant|transferred?|credited|apportion\w*)\b")
+B161_MONEY_USE = re.compile(r"(?i)\b(?:shall|must|may)\s+(?:be\s+)?(?:paid|deposit(?:ed)?|disburs\w*|expend\w*|transferred|credited|apportion\w*|used)\b|\baudit\s+and\s+warrant\b|\bpayable\s+(?:from|out|on)\b")          # Dec 2 2026: a payout rule carries a modal; a fund purpose that mentions moneys deposited is still the setup sentence (2023-S2129-53/-54)
 
 
 def b161_fund_establishment(q):
@@ -2743,7 +2745,7 @@ def gate_record(o, text, has_markers):
     B110_CTX["text"] = text
     if b161_fund_establishment(q):          # B161, Tal ruling 3 (Dec 1 2026)
         return "fund_establishment", "a sentence that only creates a fund in the custody of named officials; how the money is paid, deposited or used is recorded separately (Tal, Dec 1 2026)"
-    if APPLY_B158 and B158_SUBJECT.search(q) and B158_COI.search(q):          # B158, Tal ruling 7 (Dec 1 2026)
+    if APPLY_B158 and ((B158_SUBJECT.search(q) and B158_COI.search(q)) or (B158_SUBJ2.search(q) and B158_COI2.search(q))):          # B158, Tal ruling 7 (Dec 1 2026); second pattern Dec 2 2026 (code-of-ethics standards)
         return "ethics_rule_individual", "a conflict-of-interest rule binding individual employees or members, not a duty of the body (Tal, Dec 1 2026)"
     if APPLY_B151 and B151_RATE_ROW.search(q) and not B151_VERB.search(q):          # B151: a pension interest-rate table row binds no actor
         return "rate_table_row", "a row of a retirement-system rate table (system, rate, period) with no verb; the actuary's duty is recorded elsewhere"
