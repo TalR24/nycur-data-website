@@ -491,9 +491,8 @@
 
       <h3>Included legislation types</h3>
       <ul>
-        <li><strong>Introductions (Int.)</strong>, proposed local laws. These become binding law if passed by the Council and signed by the Mayor.</li>
-        <li><strong>Resolutions (Res.)</strong>, formal Council positions, requests, or ceremonial acts. Resolutions don't create law, but some carry real fiscal implications (e.g. approving a contract).</li>
-        <li><strong>Pre-Considered Resolutions</strong>, resolutions introduced and voted on in the same session, bypassing the normal committee referral.</li>
+        <li><strong>Introductions (Int.)</strong>, proposed local laws. These become binding law if passed by the Council and signed by the Mayor. Pre-considered introductions, which go to a vote without the usual committee referral, are included.</li>
+        <li><strong>Resolutions on State bills</strong>, where the Council asks Albany to pass a bill that would change the City's costs or revenue. Resolutions don't create law, and every resolution in the tracker today is one of these.</li>
       </ul>
 
       <p>Bills with no cost, bills with costs the Finance Division could not estimate, drafts not yet introduced, and budget modification resolutions are left out, for the reasons in <a href="#filters" style="color:var(--blue)">section 06</a>.</p>
@@ -508,18 +507,18 @@
       <p>Legistar doesn't provide a bulk download of fiscal impact statements. The tracker identifies relevant bills by searching Legistar's legislation index for attachments containing the phrase <strong>"Fiscal Impact Statement"</strong>, the standard title the Finance Division uses for these documents.</p>
 
       <h3>Two sources, checked monthly</h3>
-      <p>The tracker searches Legistar's web interface using the attachment text search, retrieving every bill that has a matching attachment. That index is shallow: it returns roughly 300 matters in total, almost all from the current Council session, so the monthly job also walks the full list of enacted local laws maintained by the <a href="/tools/legislation/implementation/" style="color:var(--blue)">Obligations Tracker</a> and checks each one for a fiscal impact statement. Bills already checked and found to have no quantified impact are recorded in a skip list so they are not downloaded again.</p>
-      <p>Every local law enacted from 2014 onward is checked. About one enacted law in five (<span data-sum="laws_with_statement"><!-- static:fm-laws-with:start -->
+      <p>The tracker searches Legistar's web interface using the attachment text search, retrieving every bill that has a matching attachment. That index is shallow: it returns roughly 300 matters in total, almost all from the current Council session, so the tracker also walks the list of enacted local laws maintained by the <a href="/tools/legislation/implementation/" style="color:var(--blue)">Obligations Tracker</a> and checks each one for a fiscal impact statement. The full list back to 2014 was walked once, and the monthly job checks the laws enacted in the current and previous year. Bills already checked and found to have no quantified impact are recorded in a skip list so they are not downloaded again.</p>
+      <p>Every local law enacted from 2014 onward has been checked. About one enacted law in five (<span data-sum="laws_with_statement"><!-- static:fm-laws-with:start -->
 409
 <!-- static:fm-laws-with:end --></span> of <span data-sum="laws_in_scope"><!-- static:fm-laws-scope:start -->
 2,183
 <!-- static:fm-laws-scope:end --></span>) carries a non-zero fiscal impact statement, and the rest are costed at $0 by the Finance Division and are not in the table.</p>
-      <div class="callout note"><strong>Note on Legistar's year filter:</strong> Legistar's built-in year filter does not work for attachment searches, and it returns the same set of results regardless of the year selected. The tracker works around this by searching "All Years" and handling deduplication itself.</div>
+      <div class="callout note"><strong>Note on Legistar's year filter:</strong> Legistar's basic year filter does not work for attachment searches, and it returns the same set of results regardless of the year selected. The tracker works around this by searching "All Years" and handling deduplication itself.</div>
 
-      <h3>Historical bills (2014–2023)</h3>
-      <p>Records for older bills come from the Legistar REST API (<code>webapi.legistar.com/v1/nyc</code>), which enumerates every NYC Council matter and its attachment URLs. The API uses its own record numbers, distinct from the ones in Legistar's web links, so those records are matched to their web pages through the enacted-law list, and <span data-sum="state_bills"><!-- static:fm-state-bills:start -->
+      <h3>Resolutions on State bills (2014–2023)</h3>
+      <p>Most older bills were found through the enacted-law list. Resolutions on State bills have no entry there, so the older ones come from the Legistar REST API (<code>webapi.legistar.com/v1/nyc</code>), which enumerates every NYC Council matter and its attachment URLs. The API uses its own record numbers, distinct from the ones in Legistar's web links, so the <span data-sum="state_bills"><!-- static:fm-state-bills:start -->
 17
-<!-- static:fm-state-bills:end --></span> state bills and pre-considered introductions from 2014 to 2019 cannot be matched and are shown without a Legistar link.</p>
+<!-- static:fm-state-bills:end --></span> resolutions found this way cannot be matched to a web page and are shown without a Legistar link.</p>
       <h3>Bill status: five buckets</h3>
       <p>Each bill's status comes from its Legistar page and is re-read on every monthly refresh. Every bill lands in one of five buckets:</p>
       <ul>
@@ -527,7 +526,7 @@
         <li><strong>Passed, awaiting mayor:</strong> the Council passed the bill and it sits on the mayor's desk for signature.</li>
         <li><strong>In progress:</strong> any bill still moving through the Council.</li>
         <li><strong>Lapsed or failed:</strong> filed at the end of a session, withdrawn, vetoed or disapproved by the mayor, failed or defeated.</li>
-        <li><strong>Status unknown:</strong> an older record with no matched Legistar page.</li>
+        <li><strong>Status unknown:</strong> a resolution on a State bill with no matched Legistar page.</li>
       </ul>
       <p>Charts and the overview total enacted laws and adopted resolutions by default, and the Bill status filter widens them to pending or lapsed bills. The Bill Table and the agency and council-member profiles list every bill with a statement, tagged by status.</p>
       <p>The table currently holds no lapsed bill from sessions before 2026, because Legistar's statement index only reaches the current session. Earlier lapsed bills enter the table only through a separate sweep of Legistar's API, run on request.</p>
@@ -579,13 +578,13 @@
         <li><strong>The Full Fiscal Impact column.</strong> The statement's own figure for a year of full implementation. When a statement has no column labelled full impact, the last fiscal-year column is used.</li>
         <li><strong>The recurring yearly cost</strong>, when the statement separates one-time start-up costs from the ongoing cost and the full-impact figure includes both. A start-up cost is paid once, so the tracker records the cost that repeats each year.</li>
         <li><strong>The sum of the columns</strong>, when the full-impact figure is zero: a one-time cost paid in the first year would otherwise disappear.</li>
-        <li><strong>The figure stated in prose</strong>, when the table has nothing for that category: a cell reading "See below", or a capital cost described only in the narrative while the table shows $0.</li>
+        <li><strong>The figure stated in prose</strong>, when the table carries no figures at all, or when a cell reads "See below" and the narrative gives the amount.</li>
         <li><strong>Pilots and other time-limited programs</strong> have no steady year. When the statement prices every year the program runs, the figure is that whole run: the sum of its years, counting a year that appears twice (once as "FY Succeeding" and again as "Full Fiscal Impact") only once. When the program runs past the years the statement prices, the figure is the annual cost at full implementation, as for every other bill, and the bill's detail panel gives the end year and quotes the statement's sunset sentence. The unpriced years are never estimated. A bill counts as time-limited only when the statement quotes an end date for the program that carries the cost, and a sunset on one reporting clause does not qualify.</li>
         <li><strong>Multi-year plans</strong> carry their own total. When a statement prices a multi-year plan and its full-impact column is only the first year of a ramp-up, the tracker stores the statement's total for the whole plan and says so on the bill.</li>
       </ul>
       <p>The overview's annual figures count operating costs and revenue only, while capital, a one-time outlay, and bills priced over a whole program or plan are listed separately below them.</p>
       <p>When one statement prices several bills together as a package, its cost is recorded once, on one bill of the package, and the other bills point to it, so the package is never counted twice.</p>
-      <p>Expenditure and capital are always recorded as positive numbers, and capital is <code>null</code> when a bill has none. Each record's <code>totals_basis</code> field names which rule produced its figures.</p>
+      <p>Capital is the exception to the annual rule: it is recorded as the full amount the statement prices, across however many years the work takes, because a capital project is paid for once. Expenditure and capital are recorded as positive numbers, except on the few bills a statement prices as a net saving, which carry a negative expenditure. Capital is <code>null</code> when a bill has none. Each record's <code>totals_basis</code> field names which rule produced its figures.</p>
       <div class="callout warn"><strong>Most figures are annual, and short pilots are the exception.</strong> A $5M bill costs about $5M in each year of full implementation. A two-year pilot the statement prices in full, recorded at $750,000, costs that amount across both years. A five-year pilot the statement prices for two years is recorded at its annual cost. The bill detail panel shows the year-by-year columns.</div>
 
       <h3>Costs already in the city's budget</h3>
@@ -596,15 +595,15 @@
       <div class="formula">
         Net Fiscal Impact = Total Revenue − Total Expenditure − Total Capital
       </div>
-      <p>A <strong>negative</strong> net fiscal impact means the bill is a net cost to the city (expenses exceed revenues). A <strong>positive</strong> net fiscal impact means the bill generates more revenue than it costs, which <span data-sum="rev_bills"><!-- static:fm-rev-bills:start -->
+      <p>A <strong>negative</strong> net fiscal impact means the bill is a net cost to the city (expenses exceed revenues). A <strong>positive</strong> net fiscal impact means the bill brings in more than it costs or saves the City money, which <span data-sum="rev_bills"><!-- static:fm-rev-bills:start -->
 24
 <!-- static:fm-rev-bills:end --></span> of the <span data-sum="enacted_bills"><!-- static:fm-enacted:start -->
 429
 <!-- static:fm-enacted:end --></span> enacted bills do, such as a bill that imposes a new fee.</p>
       <p>This matches the sign convention used in the Finance Division's own documents, where net figures appear as negative numbers in parentheses when they represent a cost.</p>
 
-      <h3>Revenue reductions (pre-2019 documents)</h3>
-      <p>Older narrative-format documents sometimes describe a fiscal impact as a <em>reduction</em> in revenue rather than an increase in expenditure, e.g. "this legislation would reduce revenues by $204,000." A revenue reduction is a real cost to the city. When the document frames it this way, the tracker records it as an expenditure so the net figure is negative (a cost), rather than as a positive revenue figure that would make the bill appear to be a money-maker.</p>
+      <h3>Revenue reductions</h3>
+      <p>Statements sometimes describe a fiscal impact as a <em>reduction</em> in revenue rather than an increase in expenditure, e.g. "this legislation would reduce revenues by $204,000." A revenue reduction is a real cost to the city. When the document frames it this way, the tracker records it as an expenditure so the net figure is negative (a cost), rather than as a positive revenue figure that would make the bill appear to be a money-maker.</p>
 
       <h3>Balanced-budget bills</h3>
       <p>Some bills are designed to be cost-neutral: new expenditures are fully offset by new revenues, so the net impact is $0. These are <em>included</em> in the tracker because the total expenditure and revenue figures are both non-zero and represent real resource flows, even if they cancel out.</p>
@@ -621,7 +620,7 @@
       <ul>
         <li>
           <span class="tag exclude">EXCLUDED</span>
-          <strong>All fiscal values are zero.</strong> If total expenditure, total capital, total revenue, and net fiscal impact are all zero or null, the bill has no real fiscal impact and is not tracked.
+          <strong>All fiscal values are zero.</strong> If total expenditure, total capital, total revenue, and net fiscal impact are all zero or null, the bill has no real fiscal impact and is not tracked. The exception is a bill priced inside a package, which stays in the table with no figure of its own and points to the bill that carries the package's cost.
         </li>
         <li>
           <span class="tag exclude">EXCLUDED</span>
@@ -652,7 +651,7 @@
 
       <h3>Only agencies with actual cost line items</h3>
       <p>Fiscal impact statements often mention agencies in narrative text for reasons other than fiscal responsibility, such as the Office of Management and Budget as a reviewer, the Independent Budget Office as a reference source, and the City Council itself as the bill's introducer. None of these agencies are incurring costs.</p>
-      <p>The tracker assigns agencies only to bills where that agency appears in at least one line item in the cost breakdown table. Agencies mentioned only in narrative text are excluded from the agency list for that bill.</p>
+      <p>The tracker assigns agencies only to bills where that agency appears in at least one line item in the cost breakdown table. Agencies mentioned only in narrative text are excluded from the agency list for that bill. When a statement has no cost breakdown table, the agencies it names as bearing the cost are kept as extracted.</p>
 
       <h3>Street signs → DOT</h3>
       <p>Many bills require the installation or fabrication of new street signs, co-namings, street redesignations, or new regulatory signs. These costs are sometimes attributed in the document to whichever agency sponsored the request (parks, police, sanitation), but the actual work of fabricating and installing street signs in New York City is performed exclusively by the <strong>Department of Transportation (DOT)</strong>.</p>
@@ -691,7 +690,7 @@
       <p>Every figure in this tracker is a <em>pre-passage estimate</em> prepared by the City Council's Finance Division. They represent what the bill is expected to cost if enacted and implemented as written. Actual costs after a bill becomes law may differ significantly, because appropriations may be lower, implementation may be phased, or agencies may absorb costs within existing budgets.</p>
 
       <h3>One figure per bill hides the ramp-up</h3>
-      <p>The "total expenditure," "total capital," and "net fiscal impact" columns show one year of full implementation (or, for a pilot the statement prices in full, its whole run), so a bill that phases in over three years shows only its final-year cost. Two bills with the same figure can spend very different amounts in their first years, and the bill detail panel shows each year.</p>
+      <p>The "total expenditure" column shows one year of full implementation (or, for a pilot the statement prices in full, its whole run), and "net fiscal impact" follows it, so a bill that phases in over three years shows only its final-year cost. Two bills with the same figure can spend very different amounts in their first years, and the bill detail panel shows each year.</p>
 
       <h3>AI extraction may contain errors</h3>
       <p>Numbers are extracted from document text by a large language model. While the model performs well on structured tables, it can occasionally misread a figure, misattribute a cost to the wrong category, or misparse a complex multi-agency breakdown. If you spot a discrepancy, compare against the original document linked in each bill's detail panel (via the Legistar link).</p>

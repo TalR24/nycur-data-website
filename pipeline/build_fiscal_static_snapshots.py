@@ -156,7 +156,7 @@ def overview(all_records):
                            f"{link('awaiting_mayor')} passed the Council and await the mayor's signature, "
                            f"{link('in_progress')} are still moving through the Council, "
                            f"{'and ' if not sc['unknown'] else ''}{link('lapsed')} lapsed or failed"
-                           + (f", and {sc['unknown']:,} state bills and pre-considered introductions from 2014 to 2019 have no matched Legistar page" if sc["unknown"] else "") + ".")
+                           + (f", and {sc['unknown']:,} resolutions on State bills have no matched Legistar page" if sc["unknown"] else "") + ".")
 
     by_agency, votes = {}, {}
     for r in records:
