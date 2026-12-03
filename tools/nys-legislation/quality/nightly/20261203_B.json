@@ -1,0 +1,1129 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261203",
+  "laws": 11,
+  "stored_records": 62,
+  "correct": 40,
+  "wrong_fields": 4,
+  "not_real": 18,
+  "missed": 5,
+  "precision_strict": "40/62 = 64.5% (Wilson 95% 52.1-75.3)",
+  "precision_real": "44/62 = 71.0% (Wilson 95% 58.7-80.8)",
+  "recall": "38/48 = 79.2% (Wilson 95% 65.7-88.3); blind items 43, matched 38; stored correct records the blind pass missed 5 (2025-A11000-01/02/03, 2023-S7537-01, 2023-S7537-26)",
+  "effective_dates": "11/11 correct (2023-S7537 section 3-a date unresolved, main date correct)",
+  "calibration": {
+   "2015-S6916": {
+    "records": {
+     "2015-S6916-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "quote": "The commissioner shall develop clear and detailed definitions of at least four categories of types of injuries that a staff member or person confined may experience as the result of an assault by or an altercation between a person confined and any staff member or other person confined in state forensic psychiatric centers",
+      "note": ""
+     },
+     "2015-S6916-02": {
+      "verdict": "correct",
+      "criteria": [],
+      "quote": "On at least a quarterly basis beginning in January of each year, the commissioner shall report to the legislature on the number of types of injuries within the detailed categories required by this subdivision.",
+      "note": "'quarterly basis beginning in January of each year': first January after 2016-09-29 = 2017-01-01"
+     }
+    }
+   },
+   "2009-S7182": {
+    "records": {
+     "2009-S7182-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "quote": "is hereby authorized to make participation in such plan available to Patricia Willard, Jill Nye, Seth Armstrong and Michael Lug, police officers employed by the village of Cornwall-on-Hudson",
+      "note": "dropped -02 ('may so elect by filing') is the procedure of this power; filing cutoff Dec 31 2010 is not a deadline (crit 5)"
+     },
+     "2009-S7182-03": {
+      "verdict": "correct",
+      "criteria": [],
+      "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the village of Cornwall-on-Hudson over a period of ten years.",
+      "note": "cost-bearing 'shall be borne by the village': kind none, ongoing per packet rule"
+     }
+    }
+   }
+  },
+  "calibration_summary": "4 stored, 4 correct, 0 missed, effective dates 2/2"
+ },
+ "_classes": [
+  {
+   "name": "offset deadline counted from the law-level date when the record carries its own section date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A914-07"
+   ],
+   "rule": "deadline_kind=='days_after_effective' and record.effective_date != effective_dates[law].effective_date and deadline_date shares day (or month+day) with the law-level date",
+   "db_matches": 12,
+   "db_examples": [
+    "2021-S7836-03",
+    "2023-A986-01",
+    "2023-A986-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "study or recommendation contents split into one record per item (Dec 1 ruling 5, not yet built)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-A914-02",
+    "2025-A914-03",
+    "2025-A914-04",
+    "2025-A914-05",
+    "2025-A914-06",
+    "2023-S7537-14",
+    "2023-S7537-15"
+   ],
+   "rule": "(lead_in matches /recommendations shall include|study shall|shall examine|shall include, but not be limited to|report shall (provide|include)|shall evaluate|best practices/i and quote starts with a list marker) OR quote matches /^The (first|second|third) study shall/",
+   "db_matches": 17,
+   "db_examples": [
+    "2015-A8298-75",
+    "2015-A8298-76",
+    "2015-A8298-77"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "appointment clauses dropped by designation_composition (contradicts Nov 24 ruling)",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2023-S7537-02 (dropped)"
+   ],
+   "rule": "data/dropped/*.json rule=='designation_composition' and quote matches /appointed by|shall appoint|upon the recommendation of/i",
+   "db_matches": 41,
+   "db_examples": [
+    "2009-A4097-01",
+    "2009-A4097-02",
+    "2009-S7422-53"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "vacancy-fill sentences stored as extra appointment records",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2023-S7537-05",
+    "2023-S7537-06",
+    "2023-S7537-07"
+   ],
+   "rule": "quote matches /vacanc[a-z]* .{0,60}filled in the same manner/i",
+   "db_matches": 19,
+   "db_examples": [
+    "2011-A373-12",
+    "2015-A10558-16",
+    "2017-S5349-10"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "conditions and terms of a power stored as records with a thing as actor (passive-subject class, recurring)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-A10341-02",
+    "2025-A10341-03",
+    "2025-A10341-04",
+    "2025-A10341-06",
+    "2025-A10341-07",
+    "2023-S7537-17"
+   ],
+   "rule": "actor_raw matches /^(any such amendment|no amendment|such conservation easement|the easement|the conservation easement|the report)/i (broad screen: agency=='Unspecified' gives 1188)",
+   "db_matches": 23,
+   "db_examples": [
+    "2017-S478-03",
+    "2019-S1079-03",
+    "2019-S1079-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "stopgap appropriation: comptroller 'authorized and directed to utilize' period extensions missed",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A8115 b2",
+    "2025-A8115 b3",
+    "2025-A8115 b4"
+   ],
+   "rule": "laws with a record quoting 'All expenditures and disbursements made against the appropriations' but no record quoting 'authorized and directed to utilize' (law-level count; confirm braces in packet)",
+   "db_matches": 6,
+   "db_examples": [
+    "2021-S8715",
+    "2023-A9762",
+    "2025-A8068"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "one-time 'authorized and directed' setup duty left with deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A10341-01"
+   ],
+   "rule": "kind_adjusted=='authorized_and_directed' and recurrence=='one-time' and deadline_kind=='none' (includes some event-triggered ones; review)",
+   "db_matches": 45,
+   "db_examples": [
+    "2009-A11514-01",
+    "2009-A40023-11",
+    "2009-S249-18"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Article 78 judicial review sentence stored as a court power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S7537-25"
+   ],
+   "rule": "kind=='power' and quote matches /subject to (judicial )?review/i",
+   "db_matches": 8,
+   "db_examples": [
+    "2011-S3945-05",
+    "2011-S863-07",
+    "2015-S4240-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "earlier chapter's sunset extension with holder in the title not stored or dropped",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A8597 b1"
+   ],
+   "rule": "needs packet scan (sunset sentence with [YYYY] {{YYYY}} and no stored or dropped record); not run tonight",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-A8597"
+   ]
+  }
+ ],
+ "2025-A8237": {
+  "records": {
+   "2025-A8237-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "immediately; signed 2025-09-10"
+  }
+ },
+ "2025-A7348": {
+  "records": {
+   "2025-A7348-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "a tax on each deed by which any real property is conveyed (measured by the consideration or value of the interest or property conveyed) at a rate not to exceed one and one-half percent of such consideration or value with respect to all conveyances",
+    "note": "cap raised 'one {{and one-half}} percent': power, extends_existing true (Kind ruling Nov 12)",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of Mount Vernon"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-05",
+   "computed": "2025-12-05",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A8597": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "nothing contained in this act shall be construed so as to extend the provisions of this act beyond October 1, 2027, when upon such date this act shall expire",
+    "kind": "power",
+    "agency": "Counties (County of Onondaga, holder from title 'big game hunting authorization for the county of Onondaga')",
+    "dropped_by": null,
+    "note": "earlier chapter's (ch. 230 of 2023) sunset moved [2025] {{2027}}: extension record per Oct 19 decision (sunset_extension_from_title, extends_existing true); no stored and no dropped record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-08-07",
+   "computed": "2025-08-07",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A7892": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-26",
+   "computed": "2025-09-26",
+   "verdict": "correct",
+   "note": "no records expected: new matter binds church trustees (private) and adds 'five-d' to a notice exemption"
+  }
+ },
+ "2025-A916": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-03-21",
+   "computed": "2025-03-21",
+   "verdict": "correct",
+   "note": "same as ch. 619 of 2024 (2023-A7184), effective 2025-03-21; signed 2025-02-14 before that date so it stands; no records expected (new matter: guardian may commence proceeding = private; hospital notification = private)"
+  }
+ },
+ "2015-S6916": {
+  "records": {
+   "2015-S6916-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The commissioner shall develop clear and detailed definitions of at least four categories of types of injuries that a staff member or person confined may experience as the result of an assault by or an altercation between a person confined and any staff member or other person confined in state forensic psychiatric centers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OMH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S6916-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "On at least a quarterly basis beginning in January of each year, the commissioner shall report to the legislature on the number of types of injuries within the detailed categories required by this subdivision.",
+    "note": "'quarterly basis beginning in January of each year': first January after 2016-09-29 = 2017-01-01",
+    "fields_at_audit": {
+     "agency": "OMH",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-09-29",
+   "computed": "2016-09-29",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-S7182": {
+  "records": {
+   "2009-S7182-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "is hereby authorized to make participation in such plan available to Patricia Willard, Jill Nye, Seth Armstrong and Michael Lug, police officers employed by the village of Cornwall-on-Hudson",
+    "note": "dropped -02 ('may so elect by filing') is the procedure of this power; filing cutoff Dec 31 2010 is not a deadline (crit 5)",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Cornwall-on-Hudson"
+    }
+   },
+   "2009-S7182-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the village of Cornwall-on-Hudson over a period of ten years.",
+    "note": "cost-bearing 'shall be borne by the village': kind none, ongoing per packet rule",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Cornwall-on-Hudson"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-09-17",
+   "computed": "2010-09-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A10341": {
+  "records": {
+   "2025-A10341-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "quote": "the commissioner of transportation is hereby authorized and directed, pursuant to article 49, title 3 of the environmental conservation law, including but not limited to sections 49-0303 and 49-0305, to grant a perpetual conservation easement over certain real property under the jurisdiction of the department located in Suffolk County",
+    "note": "one-time setup duty with no stated deadline: 'is hereby authorized and directed ... to grant a perpetual conservation easement' keeps on_effective_date",
+    "fields": {
+     "deadline_kind": "on_effective_date",
+     "deadline_date": "2026-07-06"
+    }
+   },
+   "2025-A10341-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "Such conservation easement shall: (a) prohibit residential, commercial, industrial, or roadway development inconsistent with open space preservation; (b) preserve the property in its natural, scenic, and open space condition;",
+    "note": "terms of the easement granted in -01 ('Such conservation easement shall: (a) prohibit ...'), a condition of another record, not a duty of a body"
+   },
+   "2025-A10341-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "The easement shall be granted to one or more of the following entities, subject to acceptance: (a) the commissioner of the New York State Office of Parks, Recreation and Historic Preservation; (b) Suffolk County; (c) the Town of Brookhaven;",
+    "note": "'The easement shall be granted to one or more of the following entities, subject to acceptance' names the grantee of -01: a condition of that record"
+   },
+   "2025-A10341-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "quote": "the conservation easement authorized by this act may be amended solely for the purpose of boundary adjustments or re-routing of trail alignments, provided that:",
+    "note": "passive 'the conservation easement ... may be amended': the grantor (commissioner of transportation, sec 2.1) amends; agency left Unspecified",
+    "fields": {
+     "actor_raw": "the commissioner of transportation",
+     "agency": "NYSDOT"
+    }
+   },
+   "2025-A10341-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "(f) the commissioner of environmental conservation determines that the amendment is consistent with article 49 of the environmental conservation law and will not materially impair conservation purposes.",
+    "note": "'(f) the commissioner of environmental conservation determines that the amendment is consistent' is a proviso of the amendment power (approver as actor)"
+   },
+   "2025-A10341-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "quote": "Any such amendment shall be: (a) subject to public notice and a minimum thirty-day public comment period; and (b) accompanied by written findings demonstrating compliance with this section.",
+    "note": "'Any such amendment shall be: (a) subject to public notice ...' is a condition of the amendment power; actor 'Any such amendment' is a passive subject"
+   },
+   "2025-A10341-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "No amendment shall authorize development of a type or scale otherwise prohibited under this act.",
+    "note": "'No amendment shall authorize development of a type or scale otherwise prohibited' is a limit on the power, no actor"
+   },
+   "2025-A10341-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Prior to conveyance or amendment, the commissioner of transportation shall cause a survey and metes and bounds description to be prepared and filed.",
+    "note": "'Prior to conveyance or amendment' is a precondition trigger: deadline none",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-06",
+   "computed": "2026-07-06",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A914": {
+  "records": {
+   "2025-A914-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The commissioner shall, in conjunction with hospitals, obstetricians, midwives, doulas, maternal health care provider organizations; mental health care provider organizations; and any additional stakeholders that the commissioner deems necessary, evaluate and make recommendations related to the development of maternal health care and birthing best practices which support each patient receiving the highest quality of care.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A914-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "(i) fair, courteous and respectful culturally competent care free of discrimination;",
+    "note": "Dec 1 ruling 5 (not yet built): contents list of the recommendations ('These recommendations shall include ... best practices for every patient to receive:') is one record with -01, not one per item"
+   },
+   "2025-A914-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "(ii) accurate and judgment-free advice and recommendations that allow for informed decision making and consent regarding care and treatment, including risks, benefits, outcomes and alternative procedures;",
+    "note": "Dec 1 ruling 5 (not yet built): contents list of the recommendations ('These recommendations shall include ... best practices for every patient to receive:') is one record with -01, not one per item"
+   },
+   "2025-A914-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "(iii) clear, concise and easily understood information about their care and treatment outcomes, medical team and birthing options, the policies and procedures of the hospital or birthing center, and resources available to them;",
+    "note": "Dec 1 ruling 5 (not yet built): contents list of the recommendations ('These recommendations shall include ... best practices for every patient to receive:') is one record with -01, not one per item"
+   },
+   "2025-A914-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "(iv) an opportunity to discuss their birthing preferences with their care team and have such preferences documented; and",
+    "note": "Dec 1 ruling 5 (not yet built): contents list of the recommendations ('These recommendations shall include ... best practices for every patient to receive:') is one record with -01, not one per item"
+   },
+   "2025-A914-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "(v) adequate support during their pregnancy, labor and childbirth, including access to doula and mental health services.",
+    "note": "Dec 1 ruling 5 (not yet built): contents list of the recommendations ('These recommendations shall include ... best practices for every patient to receive:') is one record with -01, not one per item"
+   },
+   "2025-A914-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "quote": "No later than one year after the effective date of this subdivision the commissioner shall publish such recommendations on the department of health's website and update all relevant materials provided to the public through the department to reflect these standards.",
+    "note": "'No later than one year after the effective date of this subdivision': subdivision (sec 2) takes effect 2025-06-19 (stored record effective_date), so deadline is 2026-06-19; stored 2026-02-14 counts from the law-level date 2025-02-14",
+    "fields": {
+     "deadline_date": "2026-06-19"
+    }
+   },
+   "2025-A914-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such recommendations shall be updated at least once after publishing and as necessary thereafter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14 (sections 1-2: 2025-06-19)",
+   "computed": "2025-02-14 (sections 1-2: 2025-06-19)",
+   "verdict": "correct",
+   "note": "sec 3 moves the 2024 chapter (2023-S7702, ch. 661, signed 2024-12-21) to the '{{one hundred eightieth}} day' = 2025-06-19; signed 2025-02-14 before the original 2025-03-21 date, so the amended date applies"
+  }
+ },
+ "2025-A6815": {
+  "records": {
+   "2025-A6815-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "the following municipalities are hereby authorized and empowered to adopt and amend local laws imposing a tax on persons occupying rooms in hotels or motels in such town or village, as the legislature has or would have the power and authority to impose",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such tax may be collected and administered by the commissioner of finance or other fiscal officer of the town of Fishkill or of the village of Fishkill, as the case may be, by such means and in such manner as other taxes which are now collected and administered by such officers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Revenues resulting from the imposition of tax authorized by this section shall be paid into the treasury of the town of Fishkill or of the village of Fishkill, and shall be credited to and deposited in the general fund of such town or village",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "may thereafter be allocated at the discretion of the board of legislators of the town of Fishkill or of the village of Fishkill for any town or village purpose",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "the following municipalities are hereby authorized and empowered to adopt and amend local laws imposing a tax on persons occupying rooms in hotels or motels in such town or village, as the legislature has or would have the power and authority to impose",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such tax may be collected and administered by the commissioner of finance or other fiscal officer of the town of Fishkill or of the village of Fishkill, as the case may be, by such means and in such manner as other taxes which are now collected and administered by such officers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Revenues resulting from the imposition of tax authorized by this section shall be paid into the treasury of the town of Fishkill or of the village of Fishkill, and shall be credited to and deposited in the general fund of such town or village",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   },
+   "2025-A6815-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "may thereafter be allocated at the discretion of the board of legislators of the town of Fishkill or of the village of Fishkill for any town or village purpose",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Fishkill"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-10-16",
+   "computed": "2025-10-16",
+   "verdict": "correct",
+   "note": "expires 2027-12-31 stored and correct; dropped -05/-08/-13/-16 (three-year limits) are conditions of the tax power, correctly dropped"
+  }
+ },
+ "2025-A8115": {
+  "records": {
+   "2025-A8115-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "All expenditures and disbursements made against the appropriations in this act shall, upon final action by the legislature on appropriation bills submitted by the governor pursuant to article VII of the state constitution for the support of government for the state fiscal year beginning April 1, 2025, be transferred by the comptroller as expenditures and disbursements to such appropriations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for nonpersonal service liabilities incurred by the judiciary from April 1 through May 6, 2025",
+    "kind": "duty",
+    "agency": "State Comptroller",
+    "dropped_by": null,
+    "note": "comptroller directive whose period is extended 'May [1] {{6}}, 2025': extension of an existing duty, extends_existing true; the parallel directives in 2025-A11000 (-01..-03) ARE stored"
+   },
+   {
+    "blind": "b3",
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for aid to localities liabilities incurred by the judiciary from April 1",
+    "kind": "duty",
+    "agency": "State Comptroller",
+    "dropped_by": null,
+    "note": "comptroller directive whose period is extended 'May [1] {{6}}, 2025': extension of an existing duty, extends_existing true; the parallel directives in 2025-A11000 (-01..-03) ARE stored"
+   },
+   {
+    "blind": "b4",
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for employee fringe benefit liabilities incurred by the judiciary from April 1 through May 6, 2025",
+    "kind": "duty",
+    "agency": "State Comptroller",
+    "dropped_by": null,
+    "note": "comptroller directive whose period is extended 'May [1] {{6}}, 2025': extension of an existing duty, extends_existing true; the parallel directives in 2025-A11000 (-01..-03) ARE stored"
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-05-01",
+   "computed": "2025-05-01",
+   "verdict": "correct",
+   "note": "retroactive_to 2025-04-01 stored and correct"
+  }
+ },
+ "2025-A11000": {
+  "records": {
+   "2025-A11000-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for nonper- sonal service liabilities incurred by the judiciary from April 1 through April 20, 2026",
+    "note": "period extended '[16] {{20}}': extends_existing true correct",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for aid to localities liabilities incurred by the judiciary from April 1 through April 20, 2026",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for employ- ee fringe benefit liabilities incurred by the judiciary from April 1 through April 20, 2026",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Notwithstanding any other provision of law, up to $43,700 of this appropriation may be transferred to the New York State Educa- tion Departments' Adult Career and Contin- uing Education Services - Vocational Reha- bilitation (ACCES-VR) program",
+    "note": "transfer cap '[$34,500] {{$43,700}}' raised: power, extends true (Kind ruling Nov 12)",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "All expenditures and disbursements made against the appropriations in this act shall, upon final action by the legislature on appropriation bills submitted by the governor pursuant to article VII of the state constitution for the support of government for the state fiscal year beginning April 1, 2026, be transferred by the comptroller as expenditures and disbursements to such appropriations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-04-16",
+   "computed": "2026-04-16",
+   "verdict": "correct",
+   "note": "retroactive_to 2026-04-01 correct"
+  }
+ },
+ "2023-S7537": {
+  "records": {
+   "2023-S7537-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "There is hereby established within the department of state a village incorporation commission.",
+    "note": "establishment setup duty, on_effective_date"
+   },
+   "2023-S7537-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The commission shall consist of three members appointed as follows: (1) one member appointed by the secretary of state; (2) one member appointed by the comptroller; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "(2) one member appointed by the comptroller; and (3) one member appointed by the attorney general.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "quote": "A vacancy occurring other than by expiration of term shall be filled in the same manner as the original appointment, but for the unexpired term only.",
+    "note": "'A vacancy ... shall be filled in the same manner as the original appointment' repeats the appointment duty; Nov 24 ruling: one record per appointing actor"
+   },
+   "2023-S7537-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "quote": "A vacancy occurring other than by expiration of term shall be filled in the same manner as the original appointment, but for the unexpired term only.",
+    "note": "'A vacancy ... shall be filled in the same manner as the original appointment' repeats the appointment duty; Nov 24 ruling: one record per appointing actor"
+   },
+   "2023-S7537-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "quote": "A vacancy occurring other than by expiration of term shall be filled in the same manner as the original appointment, but for the unexpired term only.",
+    "note": "'A vacancy ... shall be filled in the same manner as the original appointment' repeats the appointment duty; Nov 24 ruling: one record per appointing actor"
+   },
+   "2023-S7537-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "A majority of the members of the commission shall constitute a quorum for the purpose of conducting the business thereof and a majority vote of all the members in office shall be necessary for action.",
+    "note": "'A majority of the members ... shall constitute a quorum' is a composition rule, no act required"
+   },
+   "2023-S7537-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The commission shall: a. accept petitions filed pursuant to this article;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "a. accept petitions filed pursuant to this article; b. hold hearings as required by this article;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "c. accept and deposit with the state comptroller all such monies required to be paid by those seeking to incorporate a village pursuant to this article; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "d. evaluate petitions filed pursuant to this article and make decisions with regard to whether a village incorporation election shall proceed based upon the commission's judgment of the criteria established in sections 2-200 and 2-206 of this article and any other requirements established in this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Prior to issuing its decision with regard to whether a village incorporation election shall proceed, the commission shall complete two studies after receiving a petition for village incorporation, which shall take the following form:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "The first study shall consist of a feasibility assessment, which shall examine the proposed village's ability to provide services to its population in an efficient manner.",
+    "note": "Dec 1 ruling 5 (not yet built): 'The first study shall consist of a feasibility assessment' is study contents of -13 ('shall complete two studies')"
+   },
+   "2023-S7537-15": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "quote": "The second study shall consist of an impact assessment that shall evaluate the fiscal and operational effects of incorporation on the surrounding town and the rest of the local area.",
+    "note": "Dec 1 ruling 5 (not yet built): 'The second study shall consist of an impact assessment' is study contents of -13"
+   },
+   "2023-S7537-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "the village incorporation commission shall also produce a report on its recommendations with regard to the village incorporation process pursuant to this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "quote": "The report required pursuant to paragraph c of this subdivision shall be published on the public facing portion of the department of state's website,",
+    "note": "passive 'The report ... shall be published on the public facing portion of the department of state's website': actor_raw is the report (passive-subject class); agency DOS is right",
+    "fields": {
+     "actor_raw": "the department of state"
+    }
+   },
+   "2023-S7537-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "the secretary of state or his or her designee shall transmit the commission's findings and recommendations to the speaker of the assembly, the temporary president of the senate, and the governor on or before two years from the effective date of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7537-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "the commission shall post a notice of its decision on the public-facing portion of the department of state's website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village Incorporation Commission"
+    }
+   },
+   "2023-S7537-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Within twenty days after the filing of such petition or copies thereof, the village incorporation commission established pursuant to section 2-259 of this article shall cause to be posted in five public places located in the territory where such village shall be incorporated",
+    "note": "Dec 1 ruling 2: '[each supervisor] {{the village incorporation commission}} shall cause to be posted' is a record for the new holder"
+   },
+   "2023-S7537-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "The village incorporation commission established pursuant to section 2-259 of this article shall meet at the time and place specified in such notice and shall hear objections which may be presented as to the incorporation based upon any of the following grounds:",
+    "note": "Dec 1 ruling 2"
+   },
+   "2023-S7537-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "2. The commission shall conduct the hearing. 3. All objections must be in writing and signed by one or more residents",
+    "note": "Dec 1 ruling 2"
+   },
+   "2023-S7537-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "Within ten days after such hearing is concluded the village incorporation commission established pursuant to section 2-259 of this article shall determine whether the petition complies with the requirements of this article and shall make and sign a decision as to whether a village incorporation shall proceed to election",
+    "note": "Dec 1 ruling 2"
+   },
+   "2023-S7537-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "shall be filed by the commission within fifteen days after the hearing is concluded, with the town clerk of the same town in which the original copy of the petition was filed.",
+    "note": "Dec 1 ruling 2; 'within fifteen days after the hearing is concluded' is event-anchored: none"
+   },
+   "2023-S7537-25": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "The decision of the village incorporation commission established pursuant to section 2-259 of this article as to whether a village incorporation shall proceed to election shall be subject to judicial review in the manner provided in article seventy-eight of the civil practice law and rules.",
+    "note": "'shall be subject to judicial review in the manner provided in article seventy-eight' reprints existing Article 78 review; new matter only renames the decision-maker; no new court power"
+   },
+   "2023-S7537-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "quote": "the expenses incurred by the towns in which any part of such territory is located for payment of cost of posting, publishing and serving required notices, stenographic services and services of inspectors of election shall be paid from the fund deposited with the village incorporation commission established pursuant to section 2-259 of this article.",
+    "note": "Dec 1 ruling 2: fund deposited with '[supervisor] {{commission}}'"
+   },
+   "2023-S7537-27": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "quote": "monies constituting the funds of the village incorporation commission established pursuant to section 2-259 of the village law shall be deposited with the state comptroller and held for the purposes of the village incorporation commission established in article two of the village law",
+    "note": "Dec 1 ruling 3: 'monies ... shall be deposited with the state comptroller and held for the purposes of the village incorporation commission' is fund custody, not a record by itself; deposit duty already -11"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6a",
+    "quote": "The commission shall consist of three members appointed as follows: (1) one member appointed by the secretary of state;",
+    "kind": "duty",
+    "agency": "Department of State (secretary of state)",
+    "dropped_by": "designation_composition",
+    "note": "Nov 24 ruling: appointment clauses are duties, one per appointing actor; comptroller (-03) and attorney general (-04) kept, secretary of state's dropped as -02"
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-01-01",
+   "computed": "2024-01-01",
+   "verdict": "correct",
+   "note": "main date correct; section 3-a section date stored null (same_as_chapter_unresolved) where the clause says it 'shall take effect immediately' (2023-12-22) and expires when section 3 takes effect (2024-01-01): known proviso parser gap"
+  }
+ }
+}

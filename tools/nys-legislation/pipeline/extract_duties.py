@@ -1536,9 +1536,11 @@ def item_lead_full(span, text, max_paras=60, keep_markup=False):
 APPLY_B110 = True        # Nov 24 2026 (Tal's ruling, criteria.md "Rulings"): an appointment clause in new matter is a duty of EACH government actor that appoints; OFF until Tal's blind sample
 B110_ACTOR = (r"(?:governor|temporary\s+president(?:\s+of\s+the\s+senate)?|speaker(?:\s+of\s+the\s+assembly)?|(?:minority|majority)\s+leader(?:\s+of\s+the\s+(?:senate|assembly))?"
               r"|board\s+of\s+regents|mayor|county\s+executive|comptroller|attorney\s+general|chief\s+judge|board\s+of\s+supervisors|(?:county\s+)?legislature|city\s+council|town\s+board"
-              r"|commissioner(?:\s+of\s+(?!and\b|or\b)[a-z]+(?:\s+(?!and\b|or\b|upon\b|with\b|to\b)[a-z]+){0,3})?)")
+              r"|commissioner(?:\s+of\s+(?!and\b|or\b)[a-z]+(?:\s+(?!and\b|or\b|upon\b|with\b|to\b)[a-z]+){0,3})?"
+              r"|secretary\s+of\s+state|lieutenant\s+governor|state\s+comptroller|chancellor(?:\s+of\s+the\s+[a-z]+(?:\s+[a-z]+){0,3})?"
+              r"|(?:president|chair(?:person|man|woman)?|director|superintendent|executive\s+director)\s+of\s+(?:the\s+)?(?!and\b|or\b)[a-z]+(?:\s+(?!and\b|or\b|upon\b|with\b|to\b)[a-z]+){0,4})")          # Dec 3 2026: secretary of state, lieutenant governor, presidents, chairs, directors (audit 20261203: 2023-S7537-02)
 B110_WORD = re.compile(r"\b(?:appoint\w*|designat\w*|nominat\w*|recommend\w*|select\w*|named)\b", re.I)
-B110_BY = re.compile(r"\b(?:by|recommendation\s+of|nomination\s+of)\s+the\s+(" + B110_ACTOR + r")\b", re.I)
+B110_BY = re.compile(r"\b(?:by|recommendation\s+of|nomination\s+of|appointees?\s+of)\s+the\s+(" + B110_ACTOR + r")\b", re.I)
 B110_SHALL = re.compile(r"\bthe\s+(" + B110_ACTOR + r")\s+shall\s+(?:appoint|designate|name)\b", re.I)
 B110_COMPOSITION = re.compile(r"\b(?:shall\s+(?:consist|be\s+(?:composed|comprised|appointed))|consist(?:s|ing)?\s+of|composed\s+of|comprised\s+of|members?\s+(?:to\s+be\s+|shall\s+be\s+)?appointed)\b", re.I)
 B110_HEREBY = re.compile(r"\b(?:is|are)\s+hereby\s+(?:created|established)\b|\bthere\s+is\s+hereby\s+(?:created|established)\b", re.I)
@@ -1552,8 +1554,12 @@ def b110_appointers(q):
     for m in B110_SHALL.finditer(q):
         found.append((m.start(), m.group(1)))
     for m in B110_BY.finditer(q):
-        if B110_WORD.search(q[:m.start()]) or m.group(0).lower().startswith(("recommendation", "nomination")):
+        if B110_WORD.search(q[:m.start()]) or m.group(0).lower().startswith(("recommendation", "nomination", "appointee")):
             found.append((m.start(), m.group(1)))
+    lm = re.search(r"\b(?:appointed|designated|nominated)\s+by\s+each\s+of\s+the\s+following\s*:(.*)$", q, re.I | re.S)          # Dec 3 2026: list form (2015-A10255-52..55)
+    if lm:
+        for m in re.finditer(r"\bthe\s+(" + B110_ACTOR + r")\b", lm.group(1), re.I):
+            found.append((lm.start(1) + m.start(), m.group(1)))
     out, seen = [], set()
     for _, a in sorted(found):
         k = re.sub(r"\s+", " ", a.lower())
