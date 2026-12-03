@@ -6,7 +6,10 @@ run that adds records (the refresh workflow does this automatically).
 """
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 REPO_ROOT = Path(__file__).parent.parent
 TRACKER = REPO_ROOT / "tools/legislation/fiscal"
@@ -62,9 +65,19 @@ def main():
         data = json.load(f)
     records = data["records"]
 
+    # one display name per prime sponsor (fiscal_sponsor_names.py); the statement's string is kept as *_raw
+    from fiscal_sponsor_names import sponsor_display_map
+    names, report = sponsor_display_map(records)
+    with open(TRACKER / "data" / "prime_sponsors.json", "w") as f:
+        json.dump({"names": names, "report": report}, f, indent=1, ensure_ascii=False, sort_keys=True)
+    print(f"Sponsor names: {report}")
+
     enriched = []
     for rec in records:
         r = dict(rec)
+        if rec.get("prime_sponsor"):
+            r["prime_sponsor_raw"] = rec["prime_sponsor"]
+            r["prime_sponsor"] = names.get(str(rec.get("matter_id")), rec["prime_sponsor"].strip())
         r["intro_year"] = get_intro_year(rec)
         r["fy_first_normalized"] = normalize_fy(rec.get("fy_first_effective"))
         enriched.append(r)

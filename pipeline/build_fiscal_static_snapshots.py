@@ -278,6 +278,11 @@ def row(r):
 
 def hub(records):
     page = TRACKER / "index.html"
+    # the Bill Table shows one display name per prime sponsor (data/prime_sponsors.json), as the page script does
+    names_path = TRACKER / "data" / "prime_sponsors.json"
+    names = json.loads(names_path.read_text(encoding="utf-8")).get("names", {}) if names_path.exists() else {}
+    records = [dict(r, prime_sponsor=names.get(str(r.get("matter_id")), (r.get("prime_sponsor") or "").strip()) or None)
+               for r in records]
     # Default view: date_prepared descending, undated bills last (index.html sort).
     recent = sorted(records, key=lambda r: r.get("date_prepared") or "", reverse=True)[:10]
     blocks = {

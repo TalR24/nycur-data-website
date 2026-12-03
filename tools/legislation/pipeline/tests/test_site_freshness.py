@@ -538,6 +538,33 @@ def check_profiles_in_step():
             ok()
 
 
+def check_sponsor_names():
+    """i  the fiscal pages group prime sponsors by member: data/prime_sponsors.json and agency-fiscal-impact/data.json
+    equal a fresh run of pipeline/fiscal_sponsor_names.py, and no display name still carries a "(Speaker)" suffix."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "pipeline"))  # the resolver and roster of this checkout
+    import fiscal_sponsor_names
+    recs = json.loads((T / "fiscal" / "data/fiscal_impacts.json").read_text())["records"]
+    want, _ = fiscal_sponsor_names.sponsor_display_map(recs)
+    stored_path = T / "fiscal" / "data/prime_sponsors.json"
+    stored = json.loads(stored_path.read_text()).get("names", {}) if stored_path.exists() else {}
+    if stored != want:
+        fail("fiscal/data/prime_sponsors.json", 1, "sponsor names differ from a fresh build on %d bills: run pipeline/regenerate_agency_data.py"
+             % sum(1 for k in set(want) | set(stored) if want.get(k) != stored.get(k)))
+    else:
+        ok()
+    chart = json.loads((T / "fiscal" / "agency-fiscal-impact/data.json").read_text())["records"]
+    bad = [r.get("matter_id") for r in chart if r.get("prime_sponsor") and r["prime_sponsor"] != want.get(str(r.get("matter_id")))]
+    if bad:
+        fail("fiscal/agency-fiscal-impact/data.json", 1, "%d chart records carry a sponsor name that differs from the resolved one (first: %s)" % (len(bad), bad[0]))
+    else:
+        ok()
+    left = sorted({v for v in want.values() if "(speaker" in v.lower()})
+    if left:
+        fail("fiscal/data/prime_sponsors.json", 1, "display names still split a member: %s" % ", ".join(left))
+    else:
+        ok()
+
+
 def main():
     check_markers()
     tmp = rebuild()
@@ -553,6 +580,7 @@ def main():
     check_prose()
     check_manual()
     check_profiles_in_step()
+    check_sponsor_names()
     print("%d passed, %d failed, %d warnings" % (passed, failed, warned))
     sys.exit(1 if failed else 0)
 
