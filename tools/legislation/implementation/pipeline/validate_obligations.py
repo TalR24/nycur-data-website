@@ -161,7 +161,11 @@ def load_cache_rows(overrides):
     return _load(overrides)
 
 def main() -> None:
+    global DATA
     ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default=None,
+                    help="read obligations/powers/laws JSON from this folder instead of "
+                         "../data (used to prove a check fails on an injected bad copy)")
     ap.add_argument("--fetch-missing", action="store_true",
                     help="before checking, fetch the text of any law missing from the local "
                          "cache from Legistar (no model, no key); only when the cache exists")
@@ -172,6 +176,8 @@ def main() -> None:
                     help="update quote_verified in the extraction caches to match "
                          "the current cached law text, then exit")
     args = ap.parse_args()
+    if args.data_dir:
+        DATA = Path(args.data_dir)
     today = date.fromisoformat(args.today)
 
     data = json.loads((DATA / "obligations.json").read_text())
@@ -217,6 +223,32 @@ def main() -> None:
 
     hard: dict[str, list] = defaultdict(list)
     soft: dict[str, list] = defaultdict(list)
+
+    # --- HARD: every law in laws.json has a row or a logged reason ---------
+    # Dec 3 2026: Local Laws 138, 164, 165, 171 of 2026 sat in laws.json with
+    # no row because the incremental path skipped any law with no cached text
+    # and CI has no text cache. A law with zero duties and powers still gets a
+    # row in obligations.json "laws"; a law the build could not process must
+    # appear in "skipped_laws" with its reason.
+    _laws_path = DATA / "laws.json"
+    if _laws_path.exists():
+        _row_ids = {l["matter_id"] for l in data["laws"]}
+        _skipped = {s_["matter_id"]: s_.get("reason") for s_ in data.get("skipped_laws", [])}
+        for _l in json.loads(_laws_path.read_text())["laws"]:
+            _m = _l["matter_id"]
+            if _m not in _row_ids and not _skipped.get(_m):
+                hard["law_without_records_or_reason"].append(
+                    f"{_l.get('law_number_display') or _l.get('file_number')} (matter {_m}): "
+                    f"in laws.json, no row in obligations.json and no logged skip reason")
+
+    # --- HARD: a law cannot sunset on or before it was enacted --------------
+    # Dec 3 2026 review: LL 121 of 2023, LL 140 of 2021 and LL 114 of 2020 carried a
+    # sunset date read from [deleted] text of a clause amending ANOTHER law's expiry.
+    for _l in (json.loads(_laws_path.read_text())["laws"] if _laws_path.exists() else data["laws"]):
+        _sd, _ed = _l.get("sunset_date"), _l.get("enactment_date")
+        if _sd and _ed and _sd <= _ed:
+            hard["sunset_not_after_enactment"].append(
+                f"{_l.get('law_number_display')}: sunset {_sd} <= enacted {_ed}")
 
     # --- HARD: identifiers must be unique -----------------------------------
     for oid, n in Counter(o["obligation_id"] for o in obs).items():
@@ -413,6 +445,30 @@ def main() -> None:
                 soft["kind_not_rederived_no_text"].append(o["obligation_id"])
             elif classify(o.get("quote"), t) != rule:
                 hard["stored_rule_label_differs_from_rule"].append(f"{o['obligation_id']} ({table})")
+    # --- SOFT: new law, any record whose agency is left Unspecified ----------
+    # Dec 3 2026: all 7 records on LL 166 and LL 163 of 2026 read Unspecified
+    # for "the office" / "the commissioner" / "the department" that the code
+    # title or the law's definitions settle; LL 165 of 2026 left 3 more on "an agency designated by
+    # the mayor". Every Unspecified record on a law enacted in the last 120 days
+    # are the ones the monthly routine has not yet reviewed.
+    for o in obs + (json.loads((DATA / "powers.json").read_text())["powers"]
+                    if (DATA / "powers.json").exists() else []):
+        ed = o.get("enactment_date")
+        if (o.get("agency") == "Unspecified" and ed
+                and (today - date.fromisoformat(ed[:10])).days <= 120):
+            soft["new_law_generic_actor_unspecified"].append(
+                f"{o['obligation_id']}: {o.get('actor_raw')!r} ({o.get('law_number_display')})")
+
+    # --- HARD: deliverable_type must be one of the 14 taxonomy values --------
+    # Dec 3 2026 audit: 42 duties and 3 powers carried a blank type or an alias
+    # ('notice', 'publication', 'program') because override `add` records and
+    # hand answers bypass the schema enum. Duties and powers both.
+    from extract_obligations import DELIVERABLE_TYPES
+    for table, rows in (("duties", obs), ("powers", powers)):
+        for o in rows:
+            if o.get("deliverable_type") not in DELIVERABLE_TYPES:
+                hard["deliverable_type_off_taxonomy"].append(
+                    f"{o['obligation_id']} ({table}): {o.get('deliverable_type')!r}")
     # A power should never carry a deadline (extract_law strips it). Kept as a
     # HARD invariant only while the corpus actually has zero of them: if a
     # change ever leaves some in place, downgrading to a tracked SOFT count

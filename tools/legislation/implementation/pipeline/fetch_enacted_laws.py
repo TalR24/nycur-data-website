@@ -321,6 +321,8 @@ _SUNSET_DATE = re.compile(
 _SUNSET_REL = re.compile(
     r"\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(year|month)s?\s+"
     r"after\s+(?:it becomes law|the effective date|its effective date|such effective date)", re.I)
+_SUNSET_FOLLOWING = re.compile(
+    r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|month|year)s?\s+following\b", re.I)
 _MONTHS = {m: i + 1 for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July", "August",
      "September", "October", "November", "December"])}
@@ -328,18 +330,120 @@ _NUMWORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
              "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 
-def parse_sunset(text: str, enactment_date: str | None) -> tuple[str | None, str | None]:
+_UNIT_DAYS = {"day": 1, "month": 30, "year": 365}      # same house convention as compute_date
+_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+         "eighty": 80, "ninety": 90}
+_TEENS = {"eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+          "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19}
+
+
+def _number(words: str) -> int | None:
+    """"180", "three", "one hundred eighty", "ninety" -> int; None if not a number."""
+    w = words.strip().lower().replace("-", " ")
+    if re.fullmatch(r"\d+", w):
+        return int(w)
+    total, seen = 0, False
+    for tok in w.split():
+        if tok == "and":
+            continue
+        if tok in _NUMWORDS:
+            total += _NUMWORDS[tok]
+        elif tok in _TEENS:
+            total += _TEENS[tok]
+        elif tok in _TENS:
+            total += _TENS[tok]
+        elif tok == "hundred":
+            total = (total or 1) * 100
+        else:
+            return None
+        seen = True
+    return total if seen else None
+
+
+_EFFECT_SENTENCE = re.compile(
+    r"\b(?:this|such)\s+local\s+law\s+(?:shall\s+)?takes?\s+effect\b(?P<rest>[^.;]{0,200})", re.I)
+_EFFECT_REL = re.compile(
+    r"^\s*(?P<n>[\w\- ]{1,40}?)\s+(?P<u>day|month|year)s?\s+after\s+"
+    r"(?:it\s+becomes\s+(?:a\s+)?law|its\s+enactment|enactment|the\s+date\s+(?:it\s+becomes|of\s+its\s+enactment))", re.I)
+_EFFECT_FIXED = re.compile(
+    r"^\s*(?:on\s+)?(January|February|March|April|May|June|July|August|September|October|"
+    r"November|December)\s+(\d{1,2}),\s*(\d{4})")
+
+
+def parse_effective_date(text: str, enactment_date: str | None) -> str | None:
+    """The law's effective date, read from its own "takes effect" sentence the way
+    the extractor's deadline arithmetic reads it: immediate = enactment,
+    "N days/months/years after it becomes law" = enactment + N days (months 30
+    days, years 365), a named calendar date = that date. None when the clause is
+    anything else (an event, a cross-reference): callers must not guess."""
+    flat = re.sub(r"\s+", " ", text or "")
+    base = None
+    if enactment_date:
+        try:
+            base = date.fromisoformat(enactment_date[:10])
+        except ValueError:
+            base = None
+    for m in reversed(list(_EFFECT_SENTENCE.finditer(flat))):
+        rest = m.group("rest")
+        if re.match(r"\s*immediately\b", rest, re.I):
+            return base.isoformat() if base else None
+        rm = _EFFECT_REL.match(rest)
+        if rm and base:
+            n = _number(rm.group("n"))
+            if n is not None:
+                return (base + timedelta(days=n * _UNIT_DAYS[rm.group("u").lower()])).isoformat()
+        fm = _EFFECT_FIXED.match(rest)
+        if fm:
+            try:
+                return date(int(fm.group(3)), _MONTHS[fm.group(1)], int(fm.group(2))).isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def parse_sunset(text: str, enactment_date: str | None,
+                 effective_date: str | None = None) -> tuple[str | None, str | None]:
     """Return (clause_text, sunset_date) for a self-repealing law.
 
     Only clauses that resolve to a calendar date produce a date; sunsets tied
     to an event ("upon submission of the report") keep the clause with no date,
     exactly as the tracker handles event-anchored deadlines.
+
+    "N years after such effective date" counts from the law's EFFECTIVE date, not
+    enactment (Dec 3 2026: LL 163 of 2026 took effect 180 days after enactment
+    and repeals 3 years after that, but the date was stored from enactment, six
+    months early). "N years after it becomes law" still counts from enactment.
+    When the effective date cannot be read, the date stays empty rather than
+    wrong.
     """
     flat = re.sub(r"\s+", " ", text or "")
-    m = SUNSET_CLAUSE.search(flat)
+    m = None
+    for cand in SUNSET_CLAUSE.finditer(flat):
+        c = cand.group(0)
+        before = flat[max(0, cand.start() - 600):cand.start()]
+        # (R1, Dec 3 2026) text in [brackets] is struck from the code, so a clause
+        # that carries it is rewriting ANOTHER law's expiry (LL 121 of 2023, LL 140 of
+        # 2021, LL 114 of 2020 all got a sunset on or before their own enactment);
+        # so is one inside a restated section of an earlier local law
+        pre = flat[:cand.start()]
+        if "[" in c or pre.rfind("[") > pre.rfind("]") or re.search(
+                r"local law (?:number )?\d+ for the year \d{4}[^§]{0,300}\bamended to read as follows", before, re.I):
+            continue
+        # "Such list shall remain in effect until publication of a new program
+        # list" is a list's life, not the law's repeal (LL 138 of 2026)
+        if (re.search(r"\blist\s+$", flat[max(0, cand.start() - 12):cand.start()], re.I)
+                or re.search(r"until (?:the )?publication of", c, re.I)):
+            continue
+        m = cand
+        break
     if not m:
         return None, None
     clause = m.group(0).strip()
+    if _SUNSET_FOLLOWING.search(clause):
+        # "expires 180 days following the expiration of the state of emergency
+        # declared ... on March 12, 2020": the only date in the clause belongs to
+        # the event, not the sunset (LL 90 of 2020), so no date is better than that one
+        return clause, None
     dm = _SUNSET_DATE.search(clause)
     if dm:
         try:
@@ -348,13 +452,18 @@ def parse_sunset(text: str, enactment_date: str | None) -> tuple[str | None, str
         except ValueError:
             return clause, None
     rm = _SUNSET_REL.search(clause)
-    if rm and enactment_date:
+    if rm:
         n = _NUMWORDS.get(rm.group(1).lower())
         if n is None:
             n = int(rm.group(1))
         days = n * 365 if rm.group(2).lower() == "year" else n * 30
+        from_enactment = re.search(r"it becomes law", rm.group(0), re.I) is not None
+        base = enactment_date if from_enactment else (
+            effective_date or parse_effective_date(text, enactment_date))
+        if not base:
+            return clause, None
         try:
-            y, mo, dd = (int(x) for x in enactment_date[:10].split("-"))
+            y, mo, dd = (int(x) for x in base[:10].split("-"))
             return clause, (date(y, mo, dd) + timedelta(days=days)).isoformat()
         except ValueError:
             return clause, None
@@ -470,7 +579,30 @@ def main() -> None:
     ap.add_argument("--incremental", action="store_true",
                     help="Reuse records already in data/laws.json (or cache/laws/) "
                          "and only fetch newly enacted matters")
+    ap.add_argument("--rederive-sunsets", metavar="CHANGES_JSON", default=None,
+                    help="no network: re-run parse_sunset() over every law with cached text, "
+                         "update sunset_clause/sunset_date in laws.json, write the list of "
+                         "changed laws (old, new, clause) to CHANGES_JSON, and exit")
     args = ap.parse_args()
+
+    if args.rederive_sunsets:
+        data = json.loads(LAWS_JSON.read_text())
+        changes = []
+        for rec in data["laws"]:
+            tp = TEXT_CACHE / f"{rec['matter_id']}.txt"
+            if not tp.exists():
+                continue
+            clause, sd = parse_sunset(tp.read_text(errors="ignore"), rec.get("enactment_date"))
+            if (clause, sd) != (rec.get("sunset_clause"), rec.get("sunset_date")):
+                changes.append({"law": rec["law_number_display"], "matter_id": rec["matter_id"],
+                                "old": rec.get("sunset_date"), "new": sd,
+                                "clause_changed": clause != rec.get("sunset_clause"),
+                                "clause": clause})
+                rec["sunset_clause"], rec["sunset_date"] = clause, sd
+        LAWS_JSON.write_text(json.dumps(data, indent=1))
+        Path(args.rederive_sunsets).write_text(json.dumps(changes, indent=1))
+        log.info(f"re-derived sunsets: {len(changes)} laws changed; wrote {args.rederive_sunsets}")
+        return
 
     for d in (DATA, TEXT_CACHE, LAW_CACHE):
         d.mkdir(parents=True, exist_ok=True)

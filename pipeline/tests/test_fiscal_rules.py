@@ -35,6 +35,7 @@ alone don't say "these two years are one split cost, not a Full-column read."
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -540,6 +541,23 @@ from validate_fiscal_impacts import narrative_multi_year_total as _nmyt  # noqa:
 check("narrative_multi_year_total: a per-unit amount is not a total (Int 0353-2024)",
       _nmyt({"totals_basis": "document_stated", "impact_narrative_expenditure":
              "For each megawatt (MW) that is achieved through PPA it is estimated the City's expense cost will increase by $4.6 million over 20 years."}) is None)
+
+from validate_fiscal_impacts import narrative_says_capital_but_capital_null as _nscn  # noqa: E402
+_cap_txt = ("Under the assumption that the City would comply, it is estimated that there would be an impact on "
+            "the City\u2019s capital budget of $8 million over four fiscal years, to support the cost of a ferry barge.")
+check("narrative_says_capital_but_capital_null: capital budget with a dollar figure and null capital flags",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": _cap_txt, "total_capital": None, "total_expenditure": 2500000}) is not None)
+check("narrative_says_capital_but_capital_null: capital total present passes",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": _cap_txt, "total_capital": 8000000}) is None)
+check("narrative_says_capital_but_capital_null: no dollar figure passes",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "There would be no impact on the capital budget.", "total_capital": None}) is None)
+check("narrative_says_capital_but_capital_null: Int 0846-2026 as stored before the override flags",
+      _nscn({"matter_id": "7984667", "impact_narrative_expenditure": _cap_txt, "total_capital": None, "total_expenditure": 2500000}) is not None)
+_i846 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
+         if r["matter_id"] == "7984667"][0]
+check("Int 0846-2026 (7984667) stores $8M capital, no expenditure, and its override figure_note",
+      _i846["total_capital"] == 8000000 and not _i846["total_expenditure"] and _i846["net_fiscal_impact"] == -8000000
+      and "capital budget" in (_i846.get("figure_note") or ""), str({k: _i846.get(k) for k in ("total_capital", "total_expenditure")}))
 
 print(f"\n{PASSED} passed, {FAILED} failed")
 if FAILED:

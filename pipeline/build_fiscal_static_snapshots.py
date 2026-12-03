@@ -288,10 +288,27 @@ def hub(records):
     return page, changed
 
 
+def methodology(records):
+    """Methodology numbers. "N of M" = laws that carry a non-zero fiscal impact statement / enacted laws in scope:
+    M = len(implementation/data/laws.json) (every enacted local law since 2014), N = distinct fiscal records whose
+    matter_id is one of those laws and whose expenditure, revenue, capital or net is not zero.
+    State bills = fiscal records with no legistar_url (Albany bills and pre-considered introductions)."""
+    page = TRACKER / "methodology" / "index.html"
+    laws = json.loads((ROOT / "tools/legislation/implementation/data/laws.json").read_text(encoding="utf-8"))
+    laws = laws["laws"] if isinstance(laws, dict) else laws
+    ids = {str(l["matter_id"]) for l in laws}
+    with_stmt = {str(r["matter_id"]) for r in records if str(r["matter_id"]) in ids and any(
+        r.get(k) for k in ("total_expenditure", "total_revenue", "total_capital", "net_fiscal_impact"))}
+    blocks = {"fm-laws-with": f"{len(with_stmt):,}", "fm-laws-scope": f"{len(ids):,}",
+              "fm-state-bills": f"{sum(1 for r in records if not r.get('legistar_url')):,}"}
+    changed = [bid for bid, html in blocks.items() if inject(page, bid, html)]
+    return page, changed
+
+
 def main():
     data = json.loads((TRACKER / "agency-fiscal-impact" / "data.json").read_text(encoding="utf-8"))
     hub_records = json.loads((TRACKER / "data" / "fiscal_impacts.json").read_text(encoding="utf-8"))["records"]
-    for page, changed in (overview(data["records"]), hub(hub_records)):
+    for page, changed in (overview(data["records"]), hub(hub_records), methodology(hub_records)):
         rel = page.relative_to(ROOT)
         print(f"{'updated' if changed else 'unchanged'} {rel}" + (f": {', '.join(changed)}" if changed else ""))
 

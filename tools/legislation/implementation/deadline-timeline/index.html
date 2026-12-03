@@ -73,6 +73,8 @@
     .reset-btn { font-family: var(--b-sans); font-size: 0.72rem; font-weight: 600; color: var(--text-muted); background: none; border: 1px solid var(--border); border-radius: var(--b-radius-sm); padding: 8px 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
     .reset-btn:hover { color: var(--red); border-color: var(--red); }
 
+    .lapsed-note { font-family: var(--b-sans); font-size: 0.78rem; color: var(--text-muted); margin: 12px 0 0; }
+    .lapsed-note a, .lapsed-note button { color: var(--blue); font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
     .tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
     .tab-btn { font-family: var(--b-sans); font-size: 0.75rem; font-weight: 600; padding: 7px 14px; border-radius: var(--b-radius-pill); border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
     .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
@@ -248,13 +250,13 @@
 
     <div class="tab-row" id="tabRow">
       <button class="tab-btn active" data-tab="upcoming">Upcoming <span class="count" id="cntUpcoming"><!-- static:dt-cnt-upcoming:start -->
-(151)
+(155)
 <!-- static:dt-cnt-upcoming:end --></span></button>
       <button class="tab-btn" data-tab="overdue">Past due <span class="count" id="cntOverdue"><!-- static:dt-cnt-overdue:start -->
 (1,194)
 <!-- static:dt-cnt-overdue:end --></span></button>
       <button class="tab-btn" data-tab="recurring">Recurring duties <span class="count" id="cntRecurring"><!-- static:dt-cnt-recurring:start -->
-(4,577)
+(4,498)
 <!-- static:dt-cnt-recurring:end --></span></button>
     </div>
 
@@ -293,11 +295,44 @@
 (function () {
   var ALL = [];
   var activeTab = 'upcoming';
+  var showLapsed = false;
+// One agency count everywhere (Dec 2026): a record counts under its agency INCLUDING the offices and bodies
+// data/agencies.json folds into it (redirects, from build_agency_profiles.py _unit_of), so a bar, the list a
+// bar opens and the Agencies page agree. Records matching no agency stay out of the bars and are counted aside.
+function foldAgencies(recs, ag) {
+  var slug = function (s) { return String(s || '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'agency'; };
+  var red = ag.redirects || {}, ids = {}, label = {}, full = {};
+  (ag.agencies || []).forEach(function (a) { ids[a.id] = a; });
+  recs.forEach(function (o) { var s = slug(o.agency); if (ids[s] && !label[s]) { label[s] = o.agency; full[s] = o.agency_full || o.agency; } });
+  recs.forEach(function (o) {
+    var s = slug(o.agency), p = red[s] || s;
+    if (!ids[p]) { o.agency_matched = false; return; }
+    o.agency_matched = true;
+    if (p !== s) {
+      var child = o.agency_full || o.agency;
+      o.agency_unit = !o.agency_unit ? child : (o.agency_unit.toLowerCase() === child.toLowerCase() ? o.agency_unit : o.agency_unit + ' (' + child + ')');
+      o.agency = label[p] || ids[p].name;
+      o.agency_full = full[p] || ids[p].name;
+    }
+  });
+}
+function loadFolded(url, key, agUrl) {
+  return Promise.all([
+    fetch(url).then(function (r) { return r.json(); }),
+    fetch(agUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) { if (res[1]) foldAgencies(res[0][key] || [], res[1]); return res[0]; });
+}
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // a recurring duty of a law whose sunset date has passed no longer binds anyone: counted aside, not in the standing counts
+  function isLapsed(o, today) { return !!o.law_sunset_date && o.law_sunset_date < today; }
 
-  fetch('../data/obligations.json')
-    .then(function (r) { return r.json(); })
+  loadFolded('../data/obligations.json', 'obligations', '../../data/agencies.json')
     .then(function (data) {
       ALL = data.obligations || [];
+      if (location.hash === '#lapsed') {   // the Agency Workload "See them" link
+        activeTab = 'recurring'; showLapsed = true;
+        document.querySelectorAll('.tab-btn').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-tab') === 'recurring'); });
+      }
       if (data.generated_at) {
         var gen = new Date(data.generated_at);
         var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -353,10 +388,10 @@
     var rows = filtered();
     var today = new Date(); today.setHours(0, 0, 0, 0);
 
-    var upcoming = [], overdue = [], recurring = [];
+    var upcoming = [], overdue = [], recurring = [], lapsed = [], todayStr = todayIso();
     rows.forEach(function (o) {
       // same rule as the obligations table and agency workload: one-time and as-needed duties are not recurring
-      if (o.recurrence !== 'one-time') { if (o.recurrence !== 'as-needed') recurring.push(o); return; }
+      if (o.recurrence !== 'one-time') { if (o.recurrence !== 'as-needed') (isLapsed(o, todayStr) ? lapsed : recurring).push(o); return; }
       if (!o.deadline_date) return;
       var d = new Date(o.deadline_date + 'T00:00:00');
       if (d < today) overdue.push(o); else upcoming.push(o);
@@ -376,10 +411,21 @@
       el.innerHTML = timelineHtml(overdue, true) ||
         '<p class="empty-note">No past-due deadlines match these filters.</p>';
     } else {
-      el.innerHTML = recurringHtml(recurring) ||
-        '<p class="empty-note">No recurring duties match these filters.</p>';
+      el.innerHTML = lapsedNote(lapsed.length)
+        + (recurringHtml(recurring) || '<p class="empty-note">No recurring duties match these filters.</p>')
+        + (showLapsed && lapsed.length ? '<div class="recur-section"><div class="recur-head">Lapsed laws (' + lapsed.length.toLocaleString() + ')</div>'
+          + lapsed.sort(function (x, y) { return (x.agency || '').localeCompare(y.agency || ''); }).map(function (o) { return card(o, false, true); }).join('') + '</div>' : '');
+      var tg = document.getElementById('lapsedToggle');
+      if (tg) tg.addEventListener('click', function () { showLapsed = !showLapsed; render(); });
     }
     bindCards();
+  }
+
+  function lapsedNote(n) {
+    if (!n) return '';
+    return '<p class="lapsed-note">' + n.toLocaleString() + ' recurring ' + (n === 1 ? 'duty belongs' : 'duties belong')
+      + ' to laws that have lapsed and ' + (n === 1 ? 'is' : 'are') + ' not counted here. <button type="button" id="lapsedToggle">'
+      + (showLapsed ? 'Hide them' : 'List them') + '</button></p>';
   }
 
   function byDate(dir) {
@@ -429,7 +475,7 @@
     return html + '</div>';
   }
 
-  function card(o, isOverdue) {
+  function card(o, isOverdue, lapsed) {
     var dateBit = o.deadline_date
       ? '<span class="tl-date' + (isOverdue ? ' overdue' : '') + '">' + fmtDate(o.deadline_date) + '</span>'
       : '';
@@ -437,6 +483,7 @@
       + '<div class="tl-top">' + dateBit
       + '<span class="agency-badge' + (o.agency === 'Unspecified' ? ' unspec' : '') + '" title="' + esc(o.agency_full) + '">' + esc(o.agency) + '</span>'
       + '<span class="tl-law">' + esc(o.law_number_display || o.file_number) + '</span>'
+      + (lapsed ? '<span class="tl-law">Lapsed ' + esc(o.law_sunset_date) + '</span>' : '')
       + '</div>'
       + '<div class="tl-action">' + esc(o.action_summary) + '</div>'
       + '<div class="tl-detail">'

@@ -278,6 +278,7 @@
     .total-item .total-val.blue  { color: var(--blue); }
 
     /* ── TABLE ───────────────────────────────────────────────── */
+    .link-notice { font-size: 0.82rem; color: var(--text-mid); background: var(--blue-light); border: 1px solid var(--blue-mid); border-radius: var(--b-radius-sm); padding: 8px 12px; margin: 0 0 12px; }
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -862,6 +863,8 @@ Showing <strong>492</strong> of <strong>492</strong> bills
       <div class="results-totals" id="results-totals"></div>
     </div>
 
+    <p class="link-notice" id="billNotice" role="status" hidden>No bill matches that link. The search box shows what was in it.</p>
+
     <!-- TABLE -->
     <figure class="chart-card table-wrap" id="chart-box" data-slug="nyc-council-fiscal-impacts-bill-table">
       <div class="c-plot">
@@ -1068,6 +1071,7 @@ async function loadData() {
     if (billParam) {
       introMatch = allRecords.find(r => String(r.matter_id) === String(billParam)) || null;
       document.getElementById("f-search").value = introMatch ? billLabel(introMatch) : billParam;
+      document.getElementById("billNotice").hidden = !!introMatch;
       if (introMatch) expandedId = introMatch.matter_id;
     } else if (introParam) {
       const digits = (introParam.match(/\d+/) || [""])[0].replace(/^0+/, "");

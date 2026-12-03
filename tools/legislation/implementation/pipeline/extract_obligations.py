@@ -230,6 +230,38 @@ DELIVERABLE_TYPES = [
     "notice or posting", "designation or staffing", "other",
 ]
 
+# Aliases that reach a record through paths the schema enum does not guard (an
+# override `add` or `set`, a hand-written packet answer). Dec 3 2026: 'notice',
+# 'publication' and 'program' sat on 5 records, and 38 override adds carried no
+# type at all. Unknown non-empty values fall to "other", the same default
+# finalize_extraction uses; a missing type stays missing so the validator's
+# deliverable_type_off_taxonomy check catches it.
+DELIVERABLE_TYPE_ALIASES = {
+    "notice": "notice or posting", "notices": "notice or posting", "posting": "notice or posting",
+    "publication": "database or data publication", "data publication": "database or data publication",
+    "database": "database or data publication",
+    "program": "program or service", "service": "program or service", "programs": "program or service",
+    "study": "study or audit", "audit": "study or audit",
+    "plan": "plan or strategy", "strategy": "plan or strategy",
+    "signage": "signage or installation", "installation": "signage or installation",
+    "outreach": "outreach or education", "education": "outreach or education",
+    "enforcement": "enforcement or inspection", "inspection": "enforcement or inspection",
+    "monitoring": "monitoring or testing", "testing": "monitoring or testing",
+    "designation": "designation or staffing", "staffing": "designation or staffing",
+    "reports": "report", "rules": "rulemaking", "rule": "rulemaking",
+}
+
+
+def normalize_deliverable_type(v):
+    """Taxonomy value for v: exact match, alias, else "other"; None/blank stays None."""
+    if v is None or (isinstance(v, str) and not v.strip()):
+        return None
+    k = str(v).strip().lower()
+    if k in DELIVERABLE_TYPES:
+        return k
+    return DELIVERABLE_TYPE_ALIASES.get(k, "other")
+
+
 # Duty / power / neither, as the model is asked to judge it. The same wording
 # the blind reviewers applied in the Sep 2026 audit (methodology page).
 KIND_DEFINITIONS = """- duty: the provision REQUIRES a NYC government agency, office, board or official to do something, or to refrain from something ("shall", "must", "is required to"). A prohibition on the government actor ("no agency may purchase", "the board may not approve") is a duty. "Shall have the power and duty to" is a duty. A provision that requires anything of the government actor is a duty even if it also grants discretion ("shall inspect and may impose a fee"). Street co-naming ("the following street name is hereby designated") is a duty (DOT signage).
@@ -1067,6 +1099,8 @@ def apply_record_overrides(records: list[dict], matter_id: str,
         # agency (Sep 28 2026: ~46 verdicts were skipped as ambiguous)
         for target in cands:
             fields = _deadline_fields(dict(entry.get("fields", {})), target)
+            if "deliverable_type" in fields:
+                fields["deliverable_type"] = normalize_deliverable_type(fields["deliverable_type"])
             if "kind" in fields:
                 target["kind_override"] = fields["kind"]
             target.update(fields)
@@ -1100,6 +1134,8 @@ def apply_record_overrides(records: list[dict], matter_id: str,
         records.remove(cands[0])
     for entry in ov.get("add", []):
         fields = _deadline_fields({k: v for k, v in entry.items() if k not in ("why", "source")}, {})
+        if "deliverable_type" in fields:
+            fields["deliverable_type"] = normalize_deliverable_type(fields["deliverable_type"])
         prefix = normalize_quote(fields.get("quote", ""))[:80]
         agency = fields.get("agency")
         match = next((o for o in records + added
@@ -1110,7 +1146,12 @@ def apply_record_overrides(records: list[dict], matter_id: str,
             # instead of dropping them (Sep 28 2026: 2524277's 27 judged
             # reprints were skipped this way and still showed as new matter)
             for k in ("kind", "agency_unit", "deadline_kind", "deadline_date",
-                      "recurrence", "existing_code", "restated", "restated_source"):
+                      "recurrence", "existing_code", "restated", "restated_source",
+                      "deliverable_type"):
+                # a judged type only fills a missing or off-taxonomy one; it never
+                # overwrites a type the extraction already assigned
+                if k == "deliverable_type" and match.get("deliverable_type") in DELIVERABLE_TYPES:
+                    continue
                 if k in fields:
                     if k == "kind":
                         match["kind_override"] = fields[k]
@@ -1220,7 +1261,10 @@ def apply_unspecified_agency_rules(o: dict, agencies_by_canon: dict) -> bool:
     if o.get("agency_matched") or o.get("agency") not in (None, "", "Unspecified"):
         return False
     quote = o.get("quote") or ""
-    if MAYOR_DESIGNATED_RE.search(quote):
+    # the designation can sit in the actor phrase rather than the quoted sentence
+    # ("An agency or agencies to be designated by the mayor" ... "Such plan shall be
+    # submitted"): LL 165 of 2026 records -02 to -04 stayed Unspecified (Dec 3 2026)
+    if MAYOR_DESIGNATED_RE.search(quote + " " + (o.get("actor_raw") or "")):
         canon = "Mayor's Office"
         o["agency"] = canon
         o["agency_full"] = agencies_by_canon.get(canon, {}).get("full_name", canon)
@@ -2284,9 +2328,7 @@ def finalize_extraction(result: dict, law: dict, text: str, op_text: str,
             law["matter_id"],
             [o.get("actor_raw") or "", o.get("actor_resolved") or ""],
             lookup, agencies_by_canon)
-        dtype = o.get("deliverable_type", "other")
-        if dtype not in DELIVERABLE_TYPES:
-            dtype = "other"
+        dtype = normalize_deliverable_type(o.get("deliverable_type")) or "other"
         deadline_date = sanitize_deadline(
             resolve_deadline(o.get("deadline", {}), enactment, effective), enactment)
         obligations.append({
@@ -2395,6 +2437,34 @@ def run_extraction_batch(client, model: str, laws_and_texts: list[tuple[dict, st
     return results
 
 
+def ensure_law_text(law: dict) -> tuple[str | None, str | None]:
+    """Law text for extraction: the cached file, else fetched from Legistar
+    (no model, no key; same recovery as validate_obligations --fetch-missing).
+    Returns (text, None) or (None, reason). CI has no text cache, so a law
+    new since the last run used to be skipped silently here (Dec 3 2026: Local
+    Laws 138, 164, 165, 171 of 2026 sat without records for weeks)."""
+    tp = TEXT_CACHE / f"{law['matter_id']}.txt"
+    if tp.exists():
+        return tp.read_text(), None
+    url = law.get("legistar_url")
+    if not url:
+        return None, "no cached text and no Legistar URL"
+    try:
+        import requests
+        from sweep_restated_duties import fetch_marked_text, UA
+        session = requests.Session()
+        session.headers.update({"User-Agent": UA})
+        marked = fetch_marked_text(session, url)
+    except Exception as e:  # network or import failure must not abort the build
+        return None, f"no cached text; Legistar fetch failed ({type(e).__name__})"
+    if not marked or len(marked) < 400:
+        return None, "no cached text; Legistar page carried no usable law text"
+    TEXT_CACHE.mkdir(parents=True, exist_ok=True)
+    tp.write_text(marked)
+    log.info(f"fetched text for {law.get('law_number_display')} from Legistar ({len(marked)} chars)")
+    return marked, None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=DEFAULT_MODEL)
@@ -2471,6 +2541,8 @@ def main() -> None:
                 "obligations": obs_by_matter.get(l["matter_id"], []),
             }
 
+    skipped_no_text: dict[str, str] = {}   # matter_id -> reason, written to obligations.json
+
     def select_todo() -> list[tuple[dict, str]]:
         """Laws this run would otherwise call extract_law() for: same skip
         conditions the main per-law loop below uses. Shared by packet mode
@@ -2484,10 +2556,11 @@ def main() -> None:
             if law["matter_id"] in gate_ids:
                 skipped_gated += 1
                 continue
-            text_file = TEXT_CACHE / f"{law['matter_id']}.txt"
-            if not text_file.exists():
+            text, why = ensure_law_text(law)
+            if text is None:
+                skipped_no_text[law["matter_id"]] = why
                 continue
-            out.append((law, text_file.read_text()))
+            out.append((law, text))
         if skipped_gated:
             log.info(f"MAX_REFRESH_GATE=1: skipped {skipped_gated} ids done on Max this month")
         return out
@@ -2541,14 +2614,14 @@ def main() -> None:
         if args.incremental and law["matter_id"] in prior:
             all_results.append(prior[law["matter_id"]])
             continue
-        text_file = TEXT_CACHE / f"{law['matter_id']}.txt"
-        if not text_file.exists():
-            log.warning(f"[{i}] no cached text for {law['file_number']}; skipping")
-            continue
         if law["matter_id"] in batch_results:
             all_results.append(batch_results[law["matter_id"]])
             continue
-        text = text_file.read_text()
+        text, why = ensure_law_text(law)
+        if text is None:
+            skipped_no_text[law["matter_id"]] = why
+            log.warning(f"[{i}] SKIPPED {law['file_number']} {law.get('law_number_display')}: {why}")
+            continue
         log.info(f"[{i}/{len(laws)}] {law['file_number']} "
                  f"{law['law_number_display']} ({len(text)} chars)")
         try:
@@ -2612,6 +2685,8 @@ def main() -> None:
             o["deadline_date"] = sanitize_deadline(
                 o.get("deadline_date"), law.get("enactment_date"))
             o["recurrence"] = normalize_recurrence(o.get("recurrence"))
+            if o.get("deliverable_type") is not None:
+                o["deliverable_type"] = normalize_deliverable_type(o["deliverable_type"])
             # Step 2 mechanical fixes (Sep 25 2026 audit): quote cleanup,
             # event-anchored deadlines, two-fixed-dates-a-year recurrence.
             mid = res["matter_id"]
@@ -2642,6 +2717,11 @@ def main() -> None:
                 excluded.append(o["obligation_id"])
                 continue
             o.setdefault("agency_source", "model" if o.get("agency_matched") else None)
+            # resolved through pipeline/actor_overrides.json after the record was
+            # stored without a source (LL 166 and LL 163 of 2026, Dec 3 2026)
+            if (o.get("agency_matched") and o.get("agency_source") is None
+                    and o.get("actor_raw") in ACTOR_OVERRIDES.get(str(res["matter_id"]), {})):
+                o["agency_source"] = "actor_override"
             # a record an override `add` created keeps the judge's agency: the
             # rules below re-resolved it on every rebuild (Nov 2 2026, 3331734)
             if not is_override_add_product(o, mid):
@@ -2852,6 +2932,12 @@ def main() -> None:
                        key=lambda l: (l.get("enactment_date") or "", l["file_number"]),
                        reverse=True),
         "obligations": flat,
+        # laws in laws.json this build could not give a row (no text, no fetch);
+        # the validator's law_without_records_or_reason check reads this list
+        "skipped_laws": [
+            {"matter_id": mid, "law_number_display": law_by_id[mid].get("law_number_display"),
+             "reason": why}
+            for mid, why in sorted(skipped_no_text.items()) if mid in law_by_id],
     }
     # compact separators: the file is large (8k+ obligations) and every
     # tracker page fetches it; GitHub Pages gzips it over the wire
@@ -2862,6 +2948,28 @@ def main() -> None:
     # same records the obligations table counts, not from report_filings.json
     # (which also lists ids that no longer exist in obligations.json).
     _filing_status = _Counter(o["filing"].get("status") for o in flat if o.get("filing"))
+    # Dec 3 2026 audit: every headline count a page prints comes from here, so
+    # pages carry no hardcoded numbers. Definitions:
+    #   laws_in_scope          every law in laws.json (the denominator)
+    #   laws_with_records      laws with at least one duty or power record
+    #   doris_matched          duties whose DORIS filing status is known (unknown excluded)
+    #   doris_unknown          duties matched to a DORIS mandate whose status is "unknown"
+    #   reports_without_doris  reports_total - doris_matched - doris_unknown
+    #                          (a report with a DORIS mandate of any status is "with")
+    #   sunset_dates_passed    dated sunsets strictly before generated_at's date
+    #   lapsed_recurring_duties  recurring duties (recurrence not one-time/as-needed,
+    #                          the rule the timeline and workload pages use) whose
+    #                          law_sunset_date is before generated_at's date
+    #   dated_one_time         one-time duties with a deadline_date (the timeline's
+    #                          Upcoming plus Overdue tabs)
+    #   dated_all              every duty with a deadline_date (the table's count,
+    #                          which adds the first due date of recurring duties)
+    _today = (out.get("generated_at") or "")[:10]
+    _doris_unknown = _filing_status.get("unknown", 0)
+    _doris_matched = sum(_filing_status.values()) - _doris_unknown
+    _reports_total = sum(1 for o in flat if o.get("deliverable_type") == "report")
+    _type_counts = _Counter(o.get("deliverable_type") for o in flat)
+    _sunset_rows = [l for l in law_summaries if l.get("sunset_clause")]
     (DATA / "summary.json").write_text(json.dumps({
         "generated_at": out.get("generated_at"),
         "laws": len(law_summaries),
@@ -2872,8 +2980,31 @@ def main() -> None:
         "records_total": len(flat) + len(powers),
         "records_agency_matched": sum(1 for o in flat + powers if o.get("agency_matched")),
         "model_counts": out.get("model_counts"),
-        "doris_matched": sum(_filing_status.values()),
+        "doris_matched": _doris_matched,
+        "doris_unknown": _doris_unknown,
         "doris_status_counts": dict(sorted(_filing_status.items(), key=lambda x: -x[1])),
+        "laws_in_scope": len(laws),
+        "laws_with_records": len({o["matter_id"] for o in flat + powers}),
+        "laws_with_duties": len({o["matter_id"] for o in flat}),
+        "laws_with_powers": len({o["matter_id"] for o in powers}),
+        "duties_agency_matched": sum(1 for o in flat if o.get("agency_matched")),
+        "powers_agency_matched": sum(1 for o in powers if o.get("agency_matched")),
+        "reports_total": _reports_total,
+        "reports_without_doris": _reports_total - _doris_matched - _doris_unknown,
+        "sunset_laws": len(_sunset_rows),
+        "sunset_laws_dated": sum(1 for l in _sunset_rows if l.get("sunset_date")),
+        "sunset_dates_passed": sum(1 for l in _sunset_rows
+                                   if l.get("sunset_date") and l["sunset_date"] < _today),
+        "lapsed_recurring_duties": sum(
+            1 for o in flat
+            if o.get("recurrence") not in ("one-time", "as-needed")
+            and o.get("law_sunset_date") and o["law_sunset_date"] < _today),
+        "type_counts": dict(sorted(((k, v) for k, v in _type_counts.items()),
+                                   key=lambda kv: (-kv[1], str(kv[0])))),
+        "crosswalk_variants": len(lookup),
+        "dated_one_time": sum(1 for o in flat
+                              if o.get("recurrence") == "one-time" and o.get("deadline_date")),
+        "dated_all": sum(1 for o in flat if o.get("deadline_date")),
     }, indent=1) + "\n")
     POWERS_JSON.write_text(json.dumps({
         "generated_at": out["generated_at"],

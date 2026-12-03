@@ -25,6 +25,7 @@ Steps
    - Pre-rendered pages, after BOTH trackers are rebuilt: `python3 tools/legislation/implementation/pipeline/build_static_snapshots.py` (rewrites the obligations and powers pages and the umbrella hub; staged in step 4).
 
 3. Gold check (repo root): `python3 tools/legislation/quality/score_gold.py` and note the regressions count. Do not commit gold files.
+   Freshness check: run both snapshot builders, then `python3 tools/legislation/pipeline/tests/test_site_freshness.py`; it must print `0 failed` before you commit the pages.
 
 4. Commit and push to main. Stage explicit paths only, never `git add .` or `-A` on a directory:
    - tools/legislation/fiscal/data/fiscal_impacts.json, tools/legislation/fiscal/agency-fiscal-impact/data.json, tools/legislation/fiscal/overview/index.html, tools/legislation/fiscal/index.html, tools/legislation/index.html, pipeline/no_impact_matters.json, pipeline/skip_attachments.json (stage it with `git add -A --`, it may be new)

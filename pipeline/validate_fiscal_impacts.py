@@ -135,6 +135,25 @@ def narrative_multi_year_total(r: dict, overrides: dict | None = None) -> str | 
     return None
 
 
+_CAPITAL_PHRASE = re.compile(r"capital\s+(?:budget|costs?)\b", re.I)
+
+
+def narrative_says_capital_but_capital_null(r: dict) -> str | None:
+    """SOFT rule (Dec 3 2026, Int 0846-2026): the expenditure narrative prices a
+    cost on the capital budget ("an impact on the City's capital budget of $8
+    million over four fiscal years") while total_capital is null or 0, so the
+    cost sits under expenditure or nowhere. Returns the sentence, or None. A
+    sentence counts only when it names "capital budget" or "capital cost(s)"
+    AND a dollar figure; "no impact on the capital budget" does not."""
+    if r.get("package_note") or (r.get("total_capital") or 0) != 0:
+        return None
+    text = re.sub(r"\s+", " ", r.get("impact_narrative_expenditure") or "")
+    for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+        if _CAPITAL_PHRASE.search(sent) and re.search(r"\$\s*\d", sent):
+            return sent.strip()
+    return None
+
+
 def _col_year(label_text: str) -> int | None:
     m = re.search(r"FY\s?(\d{2,4})\b", label_text or "")
     return int(m.group(1)) % 100 if m else None
@@ -190,6 +209,7 @@ def main() -> None:
     soft["later_column_dwarfs_total"]  # always reported, 0 included
     soft["narrative_multi_year_total"]  # Oct 14 2026
     soft["full_impact_column_earlier_than_succeeding"]  # Oct 14 2026
+    soft["narrative_says_capital_but_capital_null"]  # Dec 3 2026
 
     # --- HARD: identity ------------------------------------------------------
     seen: Counter = Counter(str(r.get("matter_id")) for r in records)
@@ -270,6 +290,8 @@ def main() -> None:
             soft["narrative_multi_year_total"].append(label(r))
         if full_impact_column_earlier_than_succeeding(r, OVERRIDES_BY_MATTER):
             soft["full_impact_column_earlier_than_succeeding"].append(label(r))
+        if narrative_says_capital_but_capital_null(r):
+            soft["narrative_says_capital_but_capital_null"].append(label(r))
         fy_first = r.get("fy_first_effective")
         end_fy = r.get("program_end_fy")
         if fy_first and end_fy is not None:

@@ -13,6 +13,8 @@ Idempotent. See seo/static_snapshot.py.
 """
 
 import json
+import os
+import re
 import sys
 from datetime import date
 from urllib.parse import quote
@@ -82,7 +84,67 @@ def load(p):
     return json.loads(Path(p).read_text(encoding="utf-8"))
 
 
+def today():
+    """Build date for the date-dependent blocks. SNAPSHOT_TODAY=YYYY-MM-DD pins it (the freshness test does)."""
+    return os.environ.get("SNAPSHOT_TODAY") or date.today().isoformat()
+
+
+def is_recurring(o):
+    return o.get("recurrence") not in ("one-time", "as-needed")
+
+
+def is_lapsed(o, now=None):
+    """A recurring duty of a law whose sunset date has passed (mirrors isLapsed() on the pages): counted aside."""
+    return is_recurring(o) and bool(o.get("law_sunset_date")) and o["law_sunset_date"] < (now or today())
+
+
+def lapsed_text(n):
+    if not n:
+        return ""
+    return "%s recurring %s to laws that have lapsed and %s not counted here." % (
+        num(n), "duty belongs" if n == 1 else "duties belong", "is" if n == 1 else "are")
+
+
+def slug(s):
+    return re.sub(r"[^a-zA-Z0-9]+", "-", s or "").strip("-").lower() or "agency"
+
+
+def fold_agencies(recs, ag):
+    """One agency count everywhere: a record counts under its agency INCLUDING the offices and bodies
+    data/agencies.json folds into it (`redirects`, from build_agency_profiles.py `_unit_of`), so a bar, the list
+    a bar opens and the Agencies page agree. Records matching no agency get agency_matched False.
+    Mirrors foldAgencies() in every page that counts agencies; the loop below is that function line for line."""
+    red = ag.get("redirects") or {}
+    ids = {a["id"]: a for a in ag.get("agencies", [])}
+    label, full = {}, {}
+    for o in recs:
+        s = slug(o.get("agency"))
+        if s in ids and s not in label:
+            label[s], full[s] = o.get("agency"), o.get("agency_full") or o.get("agency")
+    for o in recs:
+        s = slug(o.get("agency"))
+        p = red.get(s, s)
+        if p not in ids:
+            o["agency_matched"] = False
+            continue
+        o["agency_matched"] = True
+        if p != s:
+            child = o.get("agency_full") or o.get("agency")
+            unit = o.get("agency_unit")
+            o["agency_unit"] = child if not unit else (unit if unit.lower() == child.lower() else "%s (%s)" % (unit, child))
+            o["agency"] = label.get(p) or ids[p]["name"]
+            o["agency_full"] = full.get(p) or ids[p]["name"]
+
+
 # ---------------------------------------------------------------- tracker home
+def updated_label(doc):
+    g = (doc.get("generated_at") or "")[:10]
+    if not g:
+        return ""
+    d = date.fromisoformat(g)
+    return "%s %d" % (MONTHS[d.month - 1], d.year)
+
+
 def build_home(obl):
     laws, obs = obl.get("laws", []), obl.get("obligations", [])
     p = HERE / "index.html"
@@ -93,6 +155,8 @@ def build_home(obl):
     by_agency = count_by(matched, lambda o: o["agency"])
     top10 = sum(v for _, v in top_n(by_agency, 10))
     pct = round(top10 / len(matched) * 100) if matched else 0
+    put(p, "home-updated", "Updated " + updated_label(obl))
+    put(p, "home-foot", ("%s duties name no identifiable agency and are not in the bars." % num(len(obs) - len(matched))) if len(obs) > len(matched) else "")
     put(p, "home-title", esc("The top 10 agencies carry %d%% of the Council's duties matched to an agency" % pct))
     put(p, "home-agency", hbars(top_n(by_agency, 12)))
     put(p, "home-type", hbars(top_n(count_by(obs, lambda o: o.get("deliverable_type")), 13)))
@@ -139,12 +203,16 @@ def build_workload(obl):
     p = HERE / "agency-workload" / "index.html"
     ag = {}
     laws = set()
-    recurring = 0
+    recurring = lapsed = unmatched = 0
     for o in obs:
         laws.add(o.get("matter_id"))
-        if o.get("recurrence") not in ("one-time", "as-needed"):
-            recurring += 1
+        if is_recurring(o):
+            if is_lapsed(o):
+                lapsed += 1
+            else:
+                recurring += 1
         if not o.get("agency_matched"):
+            unmatched += 1
             continue
         a = ag.setdefault(o["agency"], {"total": 0, "segs": {}, "full": o.get("agency_full")})
         a["total"] += 1
@@ -154,6 +222,10 @@ def build_workload(obl):
     put(p, "aw-agencies", num(len(ag)))
     put(p, "aw-laws", num(len(laws)))
     put(p, "aw-recurring", num(recurring))
+    put(p, "aw-lapsed", (lapsed_text(lapsed) + ' <a href="../deadline-timeline/#lapsed">See them</a>') if lapsed else "")
+    put(p, "aw-foot", "<span>Created by Tal Roded \u00b7 NYCuriosity \u00b7 Source: Author's analysis of enacted local law text from "
+        '<a href="https://legistar.council.nyc.gov" target="_blank" rel="noopener">NYC Legistar</a>'
+        + (". %s duties name no identifiable agency and are not in the bars." % num(unmatched) if unmatched else "") + "</span>")
     put(p, "aw-legend", "".join(
         '<li class="c-legend-item"><span class="sw" style="background:%s"></span>%s</li>' % (c, esc(l))
         for _k, l, c, _m in BUCKETS))
@@ -188,14 +260,14 @@ def tl_card(o):
 def build_timeline(obl):
     obs = obl.get("obligations", [])
     p = HERE / "deadline-timeline" / "index.html"
-    today = date.today().isoformat()  # date-dependent: rerun on each data refresh
+    now = today()  # date-dependent: rerun on each data refresh
     upcoming, overdue, recurring = [], [], []
     for o in obs:
         if o.get("recurrence") != "one-time":
-            if o.get("recurrence") != "as-needed":  # same rule as the obligations table and agency workload
+            if o.get("recurrence") != "as-needed" and not is_lapsed(o, now):  # same rule as the obligations table and agency workload
                 recurring.append(o)
         elif o.get("deadline_date"):
-            (overdue if o["deadline_date"] < today else upcoming).append(o)
+            (overdue if o["deadline_date"] < now else upcoming).append(o)
     put(p, "dt-cnt-upcoming", "({:,})".format(len(upcoming)))
     put(p, "dt-cnt-overdue", "({:,})".format(len(overdue)))
     put(p, "dt-cnt-recurring", "({:,})".format(len(recurring)))
@@ -214,6 +286,10 @@ def build_timeline(obl):
 
 
 # ------------------------------------------------------------------ methodology
+TYPE_WORDS = {"report": "reports", "notice or posting": "notices or postings",
+              "database or data publication": "data publications", "program or service": "programs and services"}
+
+
 def build_methodology():
     d = load(HERE / "data" / "summary.json")
     p = HERE / "methodology" / "index.html"
@@ -230,8 +306,33 @@ def build_methodology():
         "overdue": num(st.get("overdue", 0)), "current": num(st.get("current", 0)),
         "unknown": num(st.get("unknown", 0)),
     }
+    # Dec 2026 keys, written to summary.json by extract_obligations.py; a key not yet in the file leaves the page's text as it is
+    def have(*ks):
+        return all(d.get(k) is not None for k in ks)
+    vals["as-of-2"] = vals["as-of"]
+    for k in ("crosswalk_variants", "sunset_laws", "sunset_laws_dated", "sunset_dates_passed", "reports_total", "reports_without_doris"):
+        if have(k):
+            vals[k.replace("_", "-")] = num(d[k])
+    if have("reports_total", "reports_without_doris") and d["reports_total"]:
+        vals["reports-without-doris-pct"] = "%d%%" % round(100 * d["reports_without_doris"] / d["reports_total"])
+    if d.get("type_counts"):
+        tc = d["type_counts"]   # an ordered mapping type -> count, most common first (a list of pairs also works)
+        names = list(tc) if isinstance(tc, dict) else [(r[0] if isinstance(r, (list, tuple)) else r.get("type") or r.get("name")) for r in tc]
+        words = [TYPE_WORDS.get(n, n) for n in names if n != "other"]   # "other" is a remainder bucket, not a type a reader can picture
+        vals["type-lead"] = words[0][:1].upper() + words[0][1:]
+        rest = words[1:4]
+        vals["type-rest"] = ", ".join(rest[:-1]) + ", and " + rest[-1] if len(rest) > 1 else ", ".join(rest)
+    mem = load(HUB / "data" / "council_members.json")   # the roster the Council Members page reads
+    vals["members"] = num(len(mem.get("members", mem) if isinstance(mem, dict) else mem))
+    # gold-set agreement, from the committed score file (written by quality/score_gold.py)
+    gold = (load(HUB / "quality" / "gold_score.json").get("obligations_powers") or {})
+    fa = gold.get("field_agreement") or {}
+    if gold.get("gold_entries") and all(fa.get(f, {}).get("total") for f in ("agency", "deadline_date", "kind")):
+        vals["gold-entries"] = num(gold["gold_entries"])
+        for f, key in (("agency", "gold-agency"), ("deadline_date", "gold-date"), ("kind", "gold-kind")):
+            vals[key] = "%d%%" % int(100 * fa[f]["agree"] / fa[f]["total"])   # floor, never round a rate up
     for k, v in vals.items():
-        put(p, "meth-" + k, v)
+        put(p, "meth-" + k.replace("_", "-"), v)
 
 
 # ----------------------------------------------------------- obligations table
@@ -267,20 +368,22 @@ def base_row(o):
 def build_obligations_table(obl):
     obs = obl.get("obligations", [])
     p = HERE / "obligations-table" / "index.html"
-    today = date.today().isoformat()
+    now = today()
     ag = {o["agency"] for o in obs if o.get("agency_matched")}
     laws = {o.get("matter_id") for o in obs}
     put(p, "ot-agencies", num(len(ag)))
     put(p, "ot-laws", num(len(laws)))
     put(p, "ot-dated", num(sum(1 for o in obs if o.get("deadline_date"))))
-    put(p, "ot-recurring", num(sum(1 for o in obs if o.get("recurrence") not in ("one-time", "as-needed"))))
+    put(p, "ot-recurring", num(sum(1 for o in obs if is_recurring(o) and not is_lapsed(o, now))))
+    n_lapsed = sum(1 for o in obs if is_lapsed(o, now))
+    put(p, "ot-lapsed", (lapsed_text(n_lapsed) + ' <button type="button" id="lapsedToggle">List them</button>') if n_lapsed else "")
     put(p, "ot-count", "Showing <strong>1\u2013%d</strong> of %s matching obligations" % (TOP_N, num(len(obs))))
     rows = sorted(obs, key=lambda o: o.get("deadline_date") or "9999-12-31")  # default sort: deadline
     h = ""
     for o in rows[:TOP_N]:
         dl_class = ""
         if o.get("deadline_date") and o.get("recurrence") == "one-time":
-            dl_class = "overdue" if o["deadline_date"] < today else "upcoming"
+            dl_class = "overdue" if o["deadline_date"] < now else "upcoming"
         dl_text = fmt_date(o["deadline_date"]) if o.get("deadline_date") else ("\u2014" if o.get("deadline_kind") == "none" else "not dated")
         h += base_row(o)
         h += '<td class="deadline-cell %s">%s</td><td class="recur-cell">%s</td></tr>' % (dl_class, dl_text, esc(o.get("recurrence")))
@@ -315,6 +418,7 @@ def build_powers_home(pw):
     pows = pw.get("powers", [])
     total = len(pows)
     p = HERE / "powers" / "index.html"
+    put(p, "pw-updated", "Updated " + updated_label(pw))
     put(p, "pw-powers", num(total))
     put(p, "pw-laws", num(len({o["matter_id"] for o in pows if o.get("matter_id")})))
     put(p, "pw-agencies", num(len({o["agency"] for o in pows if o.get("agency_matched")})))
@@ -325,6 +429,8 @@ def build_powers_home(pw):
             by_ag[o["agency"]] = by_ag.get(o["agency"], 0) + 1
             full[o["agency"]] = o.get("agency_full") or o["agency"]
     ranked = top_n(by_ag, 10)
+    put(p, "pw-foot", (". %s powers name no identifiable agency and are not in the bars." % num(sum(1 for o in pows if not o.get("agency_matched"))))
+        if any(not o.get("agency_matched") for o in pows) else "")
     put(p, "pw-agency", hbars(ranked, full))
     if ranked:
         put(p, "pw-title-agency", esc("%s holds %s of the %s powers, more than any other agency"
@@ -388,7 +494,7 @@ def build_agency_powers(pw):
     put(p, "ap-chart", stacked_bars(ag, POWER_TYPES))
     put(p, "ap-foot", '<span>Created by Tal Roded \u00b7 NYCuriosity \u00b7 Source: Author\'s analysis of enacted local law text from '
         '<a href="https://legistar.council.nyc.gov" target="_blank" rel="noopener">NYC Legistar</a>'
-        + ("." + " %s powers in this filter could not be matched to an agency and are left out of the bars." % num(unmatched)
+        + ("." + " %s powers name no identifiable agency and are not in the bars." % num(unmatched)
            if unmatched else "") + "</span>")
 
 
@@ -437,7 +543,7 @@ PUBLIC_BODY_DESC = {
 def fmt_money(n):
     if n is None:
         return "\u2014"
-    sign, a = ("-" if n < 0 else ""), abs(n)
+    sign, a = ("\u2212" if n < 0 else ""), abs(n)
     if a >= 1e9:
         return sign + "$" + ("%.1f" % (a / 1e9)).removesuffix(".0") + "B"
     if a >= 1e6:
@@ -464,10 +570,10 @@ def agency_card(a):
     if not a.get("public_body"):
         h += '<span class="sector-badge" style="background:%s;color:%s">%s</span>' % (
             SECTOR_LIGHT.get(sector, "#F2EBE1"), SECTOR_TEXT.get(sector, "#1A1208"), esc(sector))
-    h += ('<div class="ac-nums"><div class="ac-num"><span class="ac-num-val">%d</span><span class="ac-num-label">%s</span></div>'
-          '<div class="ac-num"><span class="ac-num-val">%d</span><span class="ac-num-label">%s</span></div>'
+    h += ('<div class="ac-nums"><div class="ac-num"><span class="ac-num-val">%s</span><span class="ac-num-label">%s</span></div>'
+          '<div class="ac-num"><span class="ac-num-val">%s</span><span class="ac-num-label">%s</span></div>'
           '<div class="ac-num"><span class="ac-num-val">%s</span><span class="ac-num-label">budget</span></div></div></a>'
-          % (duties, "duty" if duties == 1 else "duties", powers, "power" if powers == 1 else "powers",
+          % (num(duties), "duty" if duties == 1 else "duties", num(powers), "power" if powers == 1 else "powers",
              fmt_money(b) if b else "\u2014"))
     return h
 
@@ -521,7 +627,7 @@ def member_card(m):
             % (quote(str(m["id"]), safe="-_.!~*'()"), esc(m["full_name"]), party_class(m.get("party")),
                esc(party_short(m.get("party"))), '<span class="current-badge">Current</span>' if m.get("current") else "",
                m.get("district") or "\u2014", esc(m.get("borough") or ""), esc(span),
-               s["legislation_total"], s["obligations_sum"], fmt_money(s["fiscal_net_sum"])))
+               num(s["legislation_total"]), num(s["obligations_sum"]), fmt_money(s["fiscal_net_sum"])))
 
 
 def build_hub_members():
@@ -535,12 +641,15 @@ def build_hub_members():
 
 def main():
     obl = load(HERE / "data" / "obligations.json")
+    ag_doc = load(HUB / "data" / "agencies.json")
+    fold_agencies(obl.get("obligations", []), ag_doc)
     build_home(obl)
     build_workload(obl)
     build_timeline(obl)
     build_methodology()
     build_obligations_table(obl)
     pw = load(HERE / "data" / "powers.json")
+    fold_agencies(pw.get("powers", []), ag_doc)
     build_powers_table(pw)
     build_powers_home(pw)
     build_agency_powers(pw)

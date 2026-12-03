@@ -113,6 +113,8 @@
     .deadline-cell.upcoming { color: var(--text); font-weight: 600; }
     .recur-cell { font-family: var(--b-mono); font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
 
+    .lapsed-note { font-family: var(--b-sans); font-size: 0.78rem; color: var(--text-muted); margin: 12px 0 0; }
+    .lapsed-note a, .lapsed-note button { color: var(--blue); font: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
     .detail-row td { background: var(--bg); padding: 18px 20px; }
     .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .detail-block h4 { font-family: var(--b-sans); font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: normal; color: var(--text-faint); margin-bottom: 6px; }
@@ -330,23 +332,26 @@
 
     <div class="result-row">
       <p class="result-count" id="resultCount"><!-- static:ot-count:start -->
-Showing <strong>1–10</strong> of 8,303 matching obligations
+Showing <strong>1–10</strong> of 8,339 matching obligations
 <!-- static:ot-count:end --></p>
       <div class="quick-stats">
         <span class="qs"><span class="n" id="qsAgencies"><!-- static:ot-agencies:start -->
-106
+99
 <!-- static:ot-agencies:end --></span><span class="l">agencies</span></span>
         <span class="qs"><span class="n" id="qsLaws"><!-- static:ot-laws:start -->
-1,855
+1,858
 <!-- static:ot-laws:end --></span><span class="l">laws with obligations</span></span>
         <span class="qs"><span class="n" id="qsDated"><!-- static:ot-dated:start -->
-2,656
+2,682
 <!-- static:ot-dated:end --></span><span class="l">dated deadlines</span></span>
         <span class="qs"><span class="n" id="qsRecurring"><!-- static:ot-recurring:start -->
-4,577
+4,498
 <!-- static:ot-recurring:end --></span><span class="l">recurring</span></span>
       </div>
     </div>
+    <p class="lapsed-note" id="lapsedNote"><!-- static:ot-lapsed:start -->
+92 recurring duties belong to laws that have lapsed and are not counted here. <button type="button" id="lapsedToggle">List them</button>
+<!-- static:ot-lapsed:end --></p>
 
 
     <figure class="chart-card" id="chart-box" data-slug="nyc-obligations-table">
@@ -423,9 +428,38 @@ Duties a law only reprints are listed under the law that created them, or marked
   var PAGE_SIZE = 25;
   var page = 1;
   var ROWS = [];
+  var lapsedOnly = false;   // the "list them" toggle under the quick stats
+// One agency count everywhere (Dec 2026): a record counts under its agency INCLUDING the offices and bodies
+// data/agencies.json folds into it (redirects, from build_agency_profiles.py _unit_of), so a bar, the list a
+// bar opens and the Agencies page agree. Records matching no agency stay out of the bars and are counted aside.
+function foldAgencies(recs, ag) {
+  var slug = function (s) { return String(s || '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'agency'; };
+  var red = ag.redirects || {}, ids = {}, label = {}, full = {};
+  (ag.agencies || []).forEach(function (a) { ids[a.id] = a; });
+  recs.forEach(function (o) { var s = slug(o.agency); if (ids[s] && !label[s]) { label[s] = o.agency; full[s] = o.agency_full || o.agency; } });
+  recs.forEach(function (o) {
+    var s = slug(o.agency), p = red[s] || s;
+    if (!ids[p]) { o.agency_matched = false; return; }
+    o.agency_matched = true;
+    if (p !== s) {
+      var child = o.agency_full || o.agency;
+      o.agency_unit = !o.agency_unit ? child : (o.agency_unit.toLowerCase() === child.toLowerCase() ? o.agency_unit : o.agency_unit + ' (' + child + ')');
+      o.agency = label[p] || ids[p].name;
+      o.agency_full = full[p] || ids[p].name;
+    }
+  });
+}
+function loadFolded(url, key, agUrl) {
+  return Promise.all([
+    fetch(url).then(function (r) { return r.json(); }),
+    fetch(agUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) { if (res[1]) foldAgencies(res[0][key] || [], res[1]); return res[0]; });
+}
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // a recurring duty of a law whose sunset date has passed no longer binds anyone: counted aside, not in the standing counts
+  function isLapsed(o, today) { return o.recurrence !== 'one-time' && o.recurrence !== 'as-needed' && !!o.law_sunset_date && o.law_sunset_date < today; }
 
-  fetch('../data/obligations.json')
-    .then(function (r) { return r.json(); })
+  loadFolded('../data/obligations.json', 'obligations', '../../data/agencies.json')
     .then(function (data) {
       ALL = data.obligations || [];
       GENERATED = data.generated_at || '';
@@ -557,6 +591,7 @@ Duties a law only reprints are listed under the law that created them, or marked
     document.getElementById('fExistingCode').checked = true;
     Object.keys(MS).forEach(function (k) { MS[k].reset(); });
     lawFilter = null;
+    lapsedOnly = false;
     showNotice('');
   }
 
@@ -633,8 +668,10 @@ Duties a law only reprints are listed under the law that created them, or marked
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var yearOut = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
 
+    var todayStr = todayIso();
     var rows = ALL.filter(function (o) {
       if (lawFilter && String(o.matter_id) !== lawFilter) return false;
+      if (lapsedOnly && !isLapsed(o, todayStr)) return false;
       if (!showExistingCode && o.restated) return false;
       if (!MS.agency.pass(agencyFilterKey(o))) return false;
       if (!MS.type.pass(o.deliverable_type)) return false;
@@ -693,13 +730,19 @@ Duties a law only reprints are listed under the law that created them, or marked
     }
     document.getElementById('restatedSummary').innerHTML = notes.length
       ? notes.join(' ') + ' <a href="../methodology/">How this is measured</a>' : '';
-    var agSet = {}, lawSet = {}, dated = 0, recurring = 0;
+    var agSet = {}, lawSet = {}, dated = 0, recurring = 0, lapsed = 0;
     rows.forEach(function (o) {
       if (o.agency_matched) agSet[o.agency] = 1;
       lawSet[o.matter_id] = 1;
       if (o.deadline_date) dated++;
-      if (o.recurrence !== 'one-time' && o.recurrence !== 'as-needed') recurring++;
+      if (o.recurrence !== 'one-time' && o.recurrence !== 'as-needed') { if (isLapsed(o, todayStr)) lapsed++; else recurring++; }
     });
+    var noteEl = document.getElementById('lapsedNote');
+    noteEl.innerHTML = lapsed
+      ? lapsed.toLocaleString() + ' recurring ' + (lapsed === 1 ? 'duty belongs' : 'duties belong') + ' to laws that have lapsed and ' + (lapsed === 1 ? 'is' : 'are') + ' not counted here. <button type="button" id="lapsedToggle">'
+        + (lapsedOnly ? 'Show every duty' : 'List them') + '</button>' : '';
+    var tg = document.getElementById('lapsedToggle');
+    if (tg) tg.addEventListener('click', function () { lapsedOnly = !lapsedOnly; applyFilters(); });
     document.getElementById('qsAgencies').textContent = Object.keys(agSet).length.toLocaleString();
     document.getElementById('qsLaws').textContent = Object.keys(lawSet).length.toLocaleString();
     document.getElementById('qsDated').textContent = dated.toLocaleString();
@@ -710,17 +753,23 @@ Duties a law only reprints are listed under the law that created them, or marked
     });
   }
 
+  // rows with no enactment date sort last in either direction
+  function byEnacted(a, b) {
+    if (!a.enactment_date || !b.enactment_date) return (a.enactment_date ? 0 : 1) - (b.enactment_date ? 0 : 1);
+    return sortDir * -a.enactment_date.localeCompare(b.enactment_date);
+  }
+
   function cmp(a, b) {
     var va, vb;
     switch (sortKey) {
-      case 'law': va = a.enactment_date || ''; vb = b.enactment_date || ''; return sortDir * -va.localeCompare(vb);
+      case 'law': return byEnacted(a, b);
       case 'agency': va = agencyDisplay(a) || '￿'; vb = agencyDisplay(b) || '￿'; return sortDir * va.localeCompare(vb);
       case 'action': va = a.action_summary || ''; vb = b.action_summary || ''; return sortDir * va.localeCompare(vb);
       case 'type': va = a.deliverable_type || ''; vb = b.deliverable_type || ''; return sortDir * va.localeCompare(vb);
       case 'recurrence': va = a.recurrence || ''; vb = b.recurrence || ''; return sortDir * va.localeCompare(vb);
       case 'committee': va = a.committee || '￿'; vb = b.committee || '￿'; return sortDir * va.localeCompare(vb);
       case 'sponsor': va = a.prime_sponsor || '￿'; vb = b.prime_sponsor || '￿'; return sortDir * va.localeCompare(vb);
-      case 'enacted': va = a.enactment_date || ''; vb = b.enactment_date || ''; return sortDir * -va.localeCompare(vb);
+      case 'enacted': return byEnacted(a, b);
       case 'deadline':
       default:
         va = a.deadline_date || '9999-12-31'; vb = b.deadline_date || '9999-12-31';
@@ -838,6 +887,7 @@ Duties a law only reprints are listed under the law that created them, or marked
       + '<div class="detail-block"><h4>Law</h4><p>' + esc(o.law_title || '') + '</p></div>'
       + '<div class="detail-block"><h4>Responsible entity as written</h4><p>' + esc(o.actor_raw || o.agency_full) + '</p></div>'
       + '<div class="detail-block"><h4>Deadline clause</h4><p>' + esc(o.deadline_text || 'None stated') + '</p></div>'
+      + (isLapsed(o, todayIso()) ? '<div class="detail-block"><h4>Law status</h4><p>Lapsed: the law\'s sunset date, ' + fmtDate(o.law_sunset_date) + ', has passed, so this recurring duty is not counted in the standing totals.</p></div>' : '')
       + '<div class="detail-block"><h4>Key dates</h4><p>Enacted ' + fmtDate(o.enactment_date)
       + (o.effective_date ? ' · Effective ' + fmtDate(o.effective_date) : '')
       + (o.deadline_date ? ' · Due ' + fmtDate(o.deadline_date) : '') + '</p></div>'
