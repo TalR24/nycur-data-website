@@ -162,7 +162,11 @@ def build_home(obl):
     put(p, "home-type", hbars(top_n(count_by(obs, lambda o: o.get("deliverable_type")), 13)))
     by_year = count_by([o for o in obs if o.get("enactment_date")], lambda o: o["enactment_date"][:4])
     put(p, "home-year", columns([("'" + k[2:], by_year[k]) for k in sorted(by_year)]))
-    put(p, "home-sponsor", hbars(top_n(count_by([o for o in obs if o.get("prime_sponsor")], lambda o: o["prime_sponsor"]), 10)))
+    home_spons = top_n(count_by([o for o in obs if o.get("prime_sponsor")], lambda o: o["prime_sponsor"]), 10)
+    put(p, "home-sponsor", hbars(home_spons))
+    if home_spons:
+        put(p, "home-title-sponsor", esc("%s wrote the laws behind %s duties, more than any other council member"
+                                         % (home_spons[0][0], num(home_spons[0][1]))))
 
 
 # ------------------------------------------------------------- agency workload
@@ -219,6 +223,10 @@ def build_workload(obl):
         k = bucket_of(o.get("deliverable_type"))
         a["segs"][k] = a["segs"].get(k, 0) + 1
     put(p, "aw-obs", num(len(obs)))
+    aw_total = sum(a["total"] for a in ag.values())
+    aw_top10 = sum(sorted((a["total"] for a in ag.values()), reverse=True)[:10])
+    put(p, "aw-title", esc("The top 10 agencies carry %d%% of the Council's duties matched to an agency"
+                           % int(aw_top10 / aw_total * 100 + 0.5)) if len(ag) > 10 else "Duties by responsible agency")
     put(p, "aw-agencies", num(len(ag)))
     put(p, "aw-laws", num(len(laws)))
     put(p, "aw-recurring", num(recurring))

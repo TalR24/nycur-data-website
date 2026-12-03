@@ -556,7 +556,9 @@ The top 10 agencies carry 56% of the Council&#x27;s duties matched to an agency
 
       <figure class="chart-card" data-slug="nyc-obligations-by-prime-sponsor">
         <div class="c-head">
-          <h2 class="c-title">Who writes the to-do lists</h2>
+          <h2 class="c-title" id="titleSponsor"><!-- static:home-title-sponsor:start -->
+Daniel Dromm wrote the laws behind 285 duties, more than any other council member
+<!-- static:home-title-sponsor:end --></h2>
           <p class="c-deck">Obligations by the prime sponsor of the underlying law, top 10.</p>
         </div>
         <div class="c-plot">
@@ -691,7 +693,10 @@ function loadFolded(url, key, agUrl) {
     // Chart 4: by prime sponsor (top 10)
     var bySponsor = countBy(obs.filter(function (o) { return o.prime_sponsor; }),
                             function (o) { return o.prime_sponsor; });
-    hbars('chartSponsor', topN(bySponsor, 10));
+    var topSponsors = topN(bySponsor, 10);
+    hbars('chartSponsor', topSponsors);
+    if (topSponsors.length) document.getElementById('titleSponsor').textContent = topSponsors[0][0] + ' wrote the laws behind '
+      + topSponsors[0][1].toLocaleString() + ' duties, more than any other council member';
   }
 
   function countBy(arr, keyFn) {

@@ -308,7 +308,9 @@
 
     <figure class="chart-card" id="chart-box" data-slug="nyc-agency-workload">
       <div class="c-head">
-        <h2 class="c-title">Obligations by responsible agency</h2>
+        <h2 class="c-title" id="chartTitle"><!-- static:aw-title:start -->
+The top 10 agencies carry 56% of the Council&#x27;s duties matched to an agency
+<!-- static:aw-title:end --></h2>
         <p class="c-deck" id="chartSub">Local laws enacted 2014 to present, top 20 agencies.</p>
         <ul class="c-legend" id="legend"><!-- static:aw-legend:start -->
 <li class="c-legend-item"><span class="sw" style="background:#C84609"></span>Reports</li><li class="c-legend-item"><span class="sw" style="background:#89C4E1"></span>Rulemaking</li><li class="c-legend-item"><span class="sw" style="background:#226287"></span>Programs &amp; services</li><li class="c-legend-item"><span class="sw" style="background:#6B5B4A"></span>Outreach &amp; education</li><li class="c-legend-item"><span class="sw" style="background:var(--b-ink-4)"></span>Everything else</li>
@@ -331,8 +333,8 @@
     </div>
 
     <div class="footnotes">
-      <p><strong>Reading the bars:</strong> each bar counts distinct obligations, not their difficulty or cost. A one-time report and a permanent enforcement duty each count once; use the recurrence filter to separate them.</p>
-      <p><strong>Deliverable types:</strong> the five legend buckets group the full taxonomy; "everything else" includes studies, plans, signage, notices, training, enforcement, and staffing duties. The <a href="../obligations-table/">obligations table</a> shows the exact type for every record.</p>
+      <p><strong>Reading the bars:</strong> each bar counts distinct obligations, not their difficulty or cost. A one-time report and a permanent enforcement duty each count once, and the recurrence filter separates them.</p>
+      <p><strong>Deliverable types:</strong> the five legend buckets group the full taxonomy, and "everything else" includes studies, plans, signage, notices, training, enforcement, and staffing duties. The <a href="../obligations-table/">obligations table</a> shows the exact type for every record.</p>
       <p><strong>Method:</strong> obligations are extracted from enacted local law text on <a href="https://legistar.council.nyc.gov" target="_blank" rel="noopener">NYC Legistar</a> using Claude, with every quoted passage mechanically checked against the source text. Agency names are normalized with the <a href="https://data.cityofnewyork.us/City-Government/NYC-Agencies-and-Governance-Organizations/t3jq-9nkf/about_data" target="_blank" rel="noopener">NYC Agencies and Governance Organizations</a> dataset. Obligations whose responsible entity could not be matched to a known agency (for example "an agency designated by the mayor") are excluded from this chart but appear in the table.</p>
     </div>
 
@@ -553,6 +555,12 @@ function render() {
           : sel.size + ' ' + pair[1]);
       }
     });
+  var matchedTotal = Object.keys(agencyCounts).reduce(function (n, a) { return n + agencyCounts[a].total; }, 0);
+  var top10 = ranked.slice(0, 10).reduce(function (n, r) { return n + r.total; }, 0);
+  document.getElementById('chartTitle').textContent = Object.keys(agencyCounts).length > 10
+    ? 'The top 10 agencies carry ' + Math.round(top10 / matchedTotal * 100) + '% of '
+      + (filterBits.length ? 'the duties these filters select' : 'the Council\'s duties matched to an agency')
+    : 'Duties by responsible agency';
   document.getElementById('chartSub').textContent = filterBits.length
     ? 'Filtered to ' + filterBits.join(' · ') + '. Top 20 agencies.'
     : 'Local laws enacted 2014 to present, top 20 agencies.';

@@ -73,10 +73,6 @@ MANUAL_FACTS = [
      "tools/legislation/implementation/pipeline/doris_mandates.json", "8be4920aefdf", "2026-12-03"),
     ("implementation/methodology", "On 71 of those laws the tracker recorded the duty under a different label",
      "tools/legislation/implementation/pipeline/doris_mandates.json", "8be4920aefdf", "2026-12-03"),
-    ("implementation/methodology", "In the latest audit (December 3, 2026), 83 of 95 recorded duties and powers in 20 sampled laws were correct (87.4%, 95% confidence interval 79.2% to 92.6%), and the records captured 83 of the 94 the reviewer found in the law text (88.3%).",
-     "tools/legislation/quality/audit_trend.md", "2ef5c86d57a7", "2026-12-03"),
-    ("fiscal/methodology", "In the latest round (December 3, 2026), 16 of 20 sampled bills matched their statements on every figure, agency, flag and fiscal year checked.",
-     "tools/legislation/quality/audit_trend.md", "2ef5c86d57a7", "2026-12-03"),
 ]
 
 # ------------------------------------------------------------------ allowlist
@@ -372,6 +368,9 @@ def check_bindings():
     ids = {str(l["matter_id"]) for l in laws}
     nz = {str(r["matter_id"]) for r in recs if str(r["matter_id"]) in ids and any(r.get(k) for k in ("total_expenditure", "total_revenue", "total_capital", "net_fiscal_impact"))}
     fwant = {"laws_with_statement": fmt(len(nz)), "laws_in_scope": fmt(len(ids)), "state_bills": fmt(sum(1 for r in recs if not r.get("legistar_url")))}
+    enacted = [r for r in recs if r.get("status_bucket") == "enacted"]
+    fwant["enacted_bills"] = fmt(len(enacted))
+    fwant["rev_bills"] = fmt(sum(1 for r in enacted if (r.get("net_fiscal_impact") or 0) > 0))
     for m in re.finditer(r'<span data-sum="(\w+)"><!-- static:([\w-]+):start -->\n?(.*?)\n?<!-- static:\2:end --></span>', ft, re.S):
         key, val = m.group(1), m.group(3).strip()
         if val == fwant.get(key):

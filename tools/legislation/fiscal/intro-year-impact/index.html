@@ -238,7 +238,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
     </div>
     <div class="hero-tag">Bar Chart</div>
     <h1>Which legislative years produced the most <span>fiscally significant bills?</span></h1>
-    <p>Total fiscal impact of NYC Council legislation, grouped by the year each bill was introduced. Each bar sums all estimated costs and revenues across bills legislated that year. Charts show enacted laws and adopted resolutions by default; use the Bill status filter to include pending or lapsed bills.</p>
+    <p>Total fiscal impact of NYC Council legislation, grouped by the year each bill was introduced. Each bar sums all estimated costs and revenues across bills legislated that year. Charts show enacted laws and adopted resolutions by default, and the Bill status filter adds pending or lapsed bills.</p>
   </div>
 </div>
 
@@ -326,7 +326,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
       </div>
       <figcaption class="c-foot">
         <div class="c-foot-text">
-          <span>Net fiscal impact of NYC Council legislation grouped by the year each bill was introduced. Negative values indicate net costs to the city; positive values indicate net revenue gains.
+          <span>Net fiscal impact of NYC Council legislation grouped by the year each bill was introduced. Negative values indicate net costs to the city, and positive values indicate net revenue gains.
         Source: NYC Council Legistar fiscal impact statements, processed by NYCuriosity.</span>
           <span>Created by Tal Roded · NYCuriosity</span>
           <span id="record-count-note" style="font-family:'JetBrains Mono', ui-monospace, monospace;font-size:0.65rem;color:var(--text-faint);"></span>
@@ -340,9 +340,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
       <h3>Methodology</h3>
       <ul>
         <li>Each bill is attributed to the year it was introduced: the year in its Legistar file number ("Int 0360-2014" is 2014). A bill with no file number takes the year its fiscal impact statement was prepared. A bill introduced in one year and passed the next counts in the year it was introduced.</li>
-        <li><strong>Net fiscal impact</strong> = total revenue − total operational expense − total capital expense. Negative = net cost to the city.</li>
-        <li>Only bills with at least one non-zero, estimable fiscal figure are included. Bills where costs could not be estimated are excluded.</li>
-        <li>Source: <a href="https://legistar.council.nyc.gov" target="_blank">NYC Council Legistar</a> fiscal impact statement documents, extracted and structured by NYCuriosity from Legistar's public pages with Claude.</li>
+        <li>The <a href="/tools/legislation/fiscal/methodology/">methodology</a> covers how net fiscal impact is calculated, which bills are left out, and where the figures come from.</li>
       </ul>
     </div>
 
@@ -574,6 +572,17 @@ function updateStats(records) {
   // 2014–2026 was already wrong for Int 0172-2010 and would go stale in 2027)
   function yrSpan(rs) { var ys = rs.map(function (r) { return r.intro_year; }).filter(Boolean);
     return ys.length ? Math.min.apply(null, ys) + '–' + Math.max.apply(null, ys) : ''; }
+  // Takeaway title from the bars on screen; falls back to the plain label when nothing leads.
+  function takeawayTitle(pairs, metric, fallback, lead) {
+    if (!pairs.length) return fallback;
+    var top = pairs.slice().sort(function (a, b) { return Math.abs(b[1].total) - Math.abs(a[1].total); })[0];
+    if (!top[1].total) return fallback;
+    var amount = fmt(top[1].total).replace(/^[−+]/, '');
+    var what = metric === 'net' ? (top[1].total < 0 ? 'the largest net cost' : 'the largest net revenue gain')
+      : metric === 'expenditure' ? 'the largest operational expense'
+      : metric === 'capital' ? 'the largest capital expense' : 'the most revenue';
+    return lead(top[0]) + ' ' + what + ': ' + amount;
+  }
 function render() {
   const base = getFiltered();
   const wholeProgram = base.filter(isWholeProgram);
@@ -581,12 +590,13 @@ function render() {
   updateStats(filtered);
 
   const cfg = METRIC_CONFIG[activeMetric];
-  document.getElementById('chart-title').textContent = cfg.label + ' by Year Legislated';
   document.getElementById('chart-sub').textContent   = subWithNote(cfg.sub);
   document.getElementById('record-count-note').textContent =
     `${filtered.length} bills shown · ${yrSpan(filtered)} · ${statusNote()} ${figuresNote(wholeProgram.length)}`;
 
-  const pairs   = aggregateByIntroYear(filtered, cfg.key);
+  const pairs = aggregateByIntroYear(filtered, cfg.key);
+  document.getElementById('chart-title').textContent =
+    takeawayTitle(pairs, activeMetric, cfg.label + ' by Year Legislated', function (k) { return 'Bills introduced in ' + k + ' carry'; });
   const empty   = document.getElementById('empty-state');
   const canvas  = document.getElementById('myChart');
   const yrData  = Object.fromEntries(pairs);

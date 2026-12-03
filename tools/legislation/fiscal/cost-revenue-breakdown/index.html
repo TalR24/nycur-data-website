@@ -243,7 +243,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
     </div>
     <div class="hero-tag">Diverging Bar Chart</div>
     <h1>The bills that cost the city the most, next to the few that <span class="green">raise revenue</span></h1>
-    <p id="intro-counts">Most bills cost the city money; a few bring in net revenue. This chart puts both sides next to each other. Charts show enacted laws and adopted resolutions by default; use the Bill status filter to include pending or lapsed bills.</p>
+    <p id="intro-counts">Most bills cost the city money, and a few bring in net revenue. This chart puts both sides next to each other. Charts show enacted laws and adopted resolutions by default, and the Bill status filter adds pending or lapsed bills.</p>
   </div>
 </div>
 
@@ -325,7 +325,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
     <figure class="chart-card" id="chart-box" data-slug="fiscal-costs-vs-revenue">
       <div class="c-head">
         <h2 class="c-title" id="chart-title">Net Fiscal Impact: Biggest Costs vs. Revenue Generators</h2>
-        <p class="c-deck" id="chart-sub">Bars extending left = net cost to the city. Bars extending right = net revenue gain. Only the top 5 bills per side are shown; use filters to narrow the dataset. Net counts capital, a one-time outlay, alongside yearly costs.</p>
+        <p class="c-deck" id="chart-sub">Bars extending left = net cost to the city. Bars extending right = net revenue gain. Only the top 5 bills per side are shown, and the filters narrow the dataset. Net counts capital, a one-time outlay, alongside yearly costs.</p>
       </div>
       <div class="c-plot">
         <div class="chart-legend">
@@ -342,7 +342,7 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
       </div>
       <figcaption class="c-foot">
         <div class="c-foot-text">
-          <span><span id="foot-measure">Net fiscal impact of NYC Council legislation. Net = total revenue − operational expense − capital expense. Negative values are net costs; positive values are net revenue gains.</span>
+          <span><span id="foot-measure">Net fiscal impact of NYC Council legislation. Net = total revenue − operational expense − capital expense. Negative values are net costs, and positive values are net revenue gains.</span>
         Source: NYC Council Legistar fiscal impact statements, processed by NYCuriosity.</span>
           <span>Created by Tal Roded · NYCuriosity</span>
           <span id="record-count-note" style="font-family:'JetBrains Mono', ui-monospace, monospace;font-size:0.65rem;color:var(--text-faint);"></span>
@@ -355,11 +355,10 @@ footer{background:var(--surface);border-top:1px solid var(--border);padding:18px
     <div class="footnotes">
       <h3>Methodology</h3>
       <ul>
-        <li><strong>Net fiscal impact</strong> = total revenue − total operational expense − total capital expense. Negative = net cost to the city. Positive = net revenue gain.</li>
         <li>Net shows the largest net costs and the largest net revenue gains, the chosen number on each side. Operational expense, capital expense and revenue show the largest bills by that figure. Use the "Top 5 / 10 / 15" selector to adjust. The stat pills above always reflect the full filtered dataset.</li>
         <li>The revenue bills include tax amnesties and extensions, a wireless surcharge and a cut to a tax credit.</li>
         <li>Bills assessed as part of a legislative package (e.g., the 2022 and 2023 DSS rental assistance package) are shown with the cost attributed to the primary bill only, to avoid double-counting. See <a href="/tools/legislation/fiscal/">bill table</a> for package details.</li>
-        <li>Source: <a href="https://legistar.council.nyc.gov" target="_blank">NYC Council Legistar</a> fiscal impact statement documents, extracted and structured by NYCuriosity using the Legistar REST API and Claude AI.</li>
+        <li>The <a href="/tools/legislation/fiscal/methodology/">methodology</a> covers how net fiscal impact is calculated, which bills are left out, and where the figures come from.</li>
       </ul>
     </div>
 
@@ -595,12 +594,12 @@ function updateIntro() {
   var sel = MS.status.selected();
   var noun = (sel && sel.size === 1 && sel.has('enacted')) ? ' enacted laws and adopted resolutions' : ' bills with a fiscal impact statement';
   document.getElementById('intro-counts').textContent = cost.toLocaleString() + ' of ' + scope.length.toLocaleString()
-    + noun + ' cost the city money; ' + gain.toLocaleString() + ' bring in net revenue. '
-    + (scope.length - priced.length).toLocaleString() + ' more share a package statement counted on another bill. This chart puts both sides next to each other. Charts show enacted laws and adopted resolutions by default; use the Bill status filter to include pending or lapsed bills.';
+    + noun + ' cost the city money, and ' + gain.toLocaleString() + ' bring in net revenue. '
+    + (scope.length - priced.length).toLocaleString() + ' more share a package statement counted on another bill. This chart puts both sides next to each other. Charts show enacted laws and adopted resolutions by default, and the Bill status filter adds pending or lapsed bills.';
 }
 
 const FOOT_MEASURE = {
-  net: 'Net fiscal impact of NYC Council legislation. Net = total revenue − operational expense − capital expense. Negative values are net costs; positive values are net revenue gains.',
+  net: 'Net fiscal impact of NYC Council legislation. Net = total revenue − operational expense − capital expense. Negative values are net costs, and positive values are net revenue gains.',
   expenditure: 'Operational expense of NYC Council legislation, the largest bills in the filtered set.',
   capital: 'Capital expense of NYC Council legislation, the largest bills in the filtered set. Capital is a one-time outlay, summed over the years each statement prices.',
   revenue: 'Revenue generated by NYC Council legislation, the largest bills in the filtered set.'
@@ -627,8 +626,8 @@ function render() {
     ? 'Net Fiscal Impact: Biggest Costs vs. Revenue Generators'
     : cfg.label + ': Largest Bills';
   document.getElementById('chart-sub').textContent = subWithNote(isNet
-    ? 'Bars extending left = net cost to the city. Bars extending right = net revenue gain. Only the top ' + topN + ' bills per side are shown; use filters to narrow the dataset.'
-    : 'Bars show each bill\'s total ' + cfg.label.toLowerCase().replace(' generated', '') + ', largest first. Only the top ' + topN + ' bills are shown; use filters to narrow the dataset.');
+    ? 'Bars extending left = net cost to the city. Bars extending right = net revenue gain. Only the top ' + topN + ' bills per side are shown, and the filters narrow the dataset.'
+    : 'Bars show each bill\'s total ' + cfg.label.toLowerCase().replace(' generated', '') + ', largest first. Only the top ' + topN + ' bills are shown, and the filters narrow the dataset.');
   document.getElementById('legend-cost').style.display = (isNet || activeMetric !== 'revenue') ? '' : 'none';
   document.getElementById('legend-rev').style.display  = (isNet || activeMetric === 'revenue') ? '' : 'none';
   if (!isNet) document.getElementById(activeMetric === 'revenue' ? 'legend-rev-text' : 'legend-cost-text').textContent = cfg.legend;

@@ -126,7 +126,7 @@ def overview(all_records):
     total_rev = sum(r.get("total_revenue") or 0 for r in annual)
     rev_bills = sum(1 for r in records if (r.get("net_fiscal_impact") or 0) > 0)
     blocks = {"sp-bills": f"{total:,}", "sp-cost": fmt(total_cost), "sp-revenue": fmt(total_rev),
-              "sp-rev-bills": f"{rev_bills:,}"}
+              "sp-rev-bills": f"{rev_bills:,}", "hero-multi": f"{len(multi):,}"}
 
     def bill_link(r, amount):
         return f'<a href="../?bill={r["matter_id"]}">{esc(r.get("legistar_file") or r.get("file_number") or "a bill")}</a> ({fmt(amount)})'
@@ -156,7 +156,7 @@ def overview(all_records):
                            f"{link('awaiting_mayor')} passed the Council and await the mayor's signature, "
                            f"{link('in_progress')} are still moving through the Council, "
                            f"{'and ' if not sc['unknown'] else ''}{link('lapsed')} lapsed or failed"
-                           + (f", and {sc['unknown']:,} older records have no matched Legistar page" if sc["unknown"] else "") + ".")
+                           + (f", and {sc['unknown']:,} state bills and pre-considered introductions from 2014 to 2019 have no matched Legistar page" if sc["unknown"] else "") + ".")
 
     by_agency, votes = {}, {}
     for r in records:
@@ -207,7 +207,7 @@ def overview(all_records):
     pkg = len(records) - len(with_net)
     blocks["deck-cost-rev"] = esc(f"Bills by the sign of their net fiscal impact. {pkg:,} bills share a package "
                                   f"statement counted once on another bill and carry no figure of their own.")
-    blocks["title-cost-rev"] = esc(f"{cost_b:,} of {len(records):,} bills cost the city money; {rev_b:,} raise revenue")
+    blocks["title-cost-rev"] = esc(f"{cost_b:,} of {len(records):,} bills cost the city money while {rev_b:,} raise revenue")
 
     changed = [bid for bid, html in blocks.items() if inject(page, bid, html)]
     return page, changed
@@ -301,6 +301,10 @@ def methodology(records):
         r.get(k) for k in ("total_expenditure", "total_revenue", "total_capital", "net_fiscal_impact"))}
     blocks = {"fm-laws-with": f"{len(with_stmt):,}", "fm-laws-scope": f"{len(ids):,}",
               "fm-state-bills": f"{sum(1 for r in records if not r.get('legistar_url')):,}"}
+    # same scope as the overview pills: enacted laws and adopted resolutions, revenue bills = net above zero
+    enacted = [r for r in records if r.get("status_bucket") == "enacted"]
+    blocks["fm-enacted"] = f"{len(enacted):,}"
+    blocks["fm-rev-bills"] = f"{sum(1 for r in enacted if (r.get('net_fiscal_impact') or 0) > 0):,}"
     changed = [bid for bid, html in blocks.items() if inject(page, bid, html)]
     return page, changed
 
