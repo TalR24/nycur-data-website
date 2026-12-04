@@ -63,7 +63,7 @@ def build_prompt(version=1):
     p = _sub(p, "effective date of this local law", "effective date of this act")
     p = _sub(p, "Include ONLY duties of NYC government entities.", "Include ONLY duties of State government entities and local governments.")
     p = _sub(p, "(employers, landlords, businesses)", "(employers, landlords, businesses, insurers, hospitals and other private providers)")
-    i = p.index("- Street co-naming laws:")
+    i = p.index("- Street co-naming laws:") if "- Street co-naming laws:" in p else p.index("- Naming laws:")          # Dec 4 2026: the Council prompt renamed this bullet (3170b488)
     j = p.index("\n", i)
     p = p[:i] + ("- Local governments and named entities: a duty or power of a local government is recorded with actor_resolved set to the group ('counties', 'cities', 'towns', 'villages', 'school districts', 'municipalities') or to the named unit exactly as the law names it ('town of hempstead'). A duty of the City of New York or of a New York City agency named in this State law (the mayor of the city of new york, the NYC department of education) is recorded too, under that name. A special act that only authorizes one named locality to do something (accept a tax-exemption application, elect a retirement provision) records a power of that locality.") + p[j:]
     p = _sub(p, "taken from Legistar's underline styling", "taken from the bill's underlined (new matter) text")
@@ -93,7 +93,7 @@ def build_prompt(version=1):
           .replace("{kind_definitions}", eo.KIND_DEFINITIONS))
     p = _sub(p, "REQUIRES a NYC government agency, office, board or official", "REQUIRES a New York State or local government agency, office, board or official")
     p = _sub(p, "AUTHORIZES a NYC government agency, office, board or official", "AUTHORIZES a New York State or local government agency, office, board or official")
-    p = _sub(p, ' Street co-naming ("the following street name is hereby designated") is a duty (DOT signage).', "")
+    p = p.replace(' Street co-naming ("the following street name is hereby designated") is a duty (DOT signage).', "")          # Dec 4 2026: the Council now calls naming 'neither' (3170b488), which also holds for State law, so its new sentence stays
     left = [m.group(0) for m in re.finditer(r"(?i:legistar)|\bNYC\b|Council|local law|\bcity agency|DOT\b", p)]
     left = [l for l in left if l.lower() != "nyc"]   # kept: my own text names the NYC department of education
     if left:

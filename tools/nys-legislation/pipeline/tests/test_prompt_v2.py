@@ -21,7 +21,7 @@ def check(name, cond):
 # version 1: byte-identical to the production prompt (sha256 taken before the v2 change) and to the module constants
 f1, v1 = ed.build_prompt(1)
 check("v1 equals FIXED_PROMPT", f1 == ed.FIXED_PROMPT and v1 == ed.VARIABLE_TEMPLATE)
-check("v1 sha256 unchanged", hashlib.sha256((f1 + "\x00" + v1).encode()).hexdigest() == "afd0d6089f8d1da87cefdf9220ad35713b54af2c080e9fe2285d4cd4937389e0")
+check("v1 sha256 unchanged", hashlib.sha256((f1 + "\x00" + v1).encode()).hexdigest() == "d2aa09749b1e27dbe3d0c213eeef370017b9fbf39cc6f26cfaef7e9b85defd52")          # Dec 4 2026: re-pinned after the Council prompt renamed its naming bullet and ruled naming "neither" (3170b488)
 check("v1 schema unchanged", hashlib.sha256(json.dumps(ed.SCHEMA, sort_keys=True).encode()).hexdigest() == "a6a05aac92be2dd9133cb1b17a8453bd6938d1393f8e56500cf3793438df53f3")
 check("v1 has no excluded_sentences", "excluded_sentences" not in f1 and "excluded_sentences" not in ed.SCHEMA["properties"])
 
