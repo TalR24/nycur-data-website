@@ -459,6 +459,24 @@ def main() -> None:
             soft["new_law_generic_actor_unspecified"].append(
                 f"{o['obligation_id']}: {o.get('actor_raw')!r} ({o.get('law_number_display')})")
 
+    # --- HARD: a street naming designation clause carries no record ----------
+    # Tal, Dec 3 2026: "the following street name is hereby designated" requires
+    # nothing of an agency, so the implied DOT signage record is not recorded
+    # (24 removed). Fails if an extraction brings one back.
+    naming = re.compile(r"hereby (co-)?named|names? (is|are) hereby designated|hereby designated as hereafter indicated|"
+                        r"following (new )?(street|thoroughfare|intersection|bridge|park) names?", re.I)
+    naming_title = re.compile(r"\b(naming|renaming|co-naming)\b", re.I)
+    map_clause = re.compile(r"official map of the city of new york shall be amended", re.I)
+    for o in obs + (json.loads((DATA / "powers.json").read_text())["powers"]
+                    if (DATA / "powers.json").exists() else []):
+        q = o.get("quote") or ""
+        on_naming_law = naming_title.search(o.get("law_title") or "")
+        # an explicit display duty stays (LL 48 of 2024: the new name "will be
+        # affixed and prominently displayed on the exterior of such facility")
+        if naming.search(q) or (on_naming_law and map_clause.search(q)):
+            hard["street_naming_designation_record"].append(
+                f"{o['obligation_id']} ({o.get('law_number_display')})")
+
     # --- HARD: deliverable_type must be one of the 14 taxonomy values --------
     # Dec 3 2026 audit: 42 duties and 3 powers carried a blank type or an alias
     # ('notice', 'publication', 'program') because override `add` records and

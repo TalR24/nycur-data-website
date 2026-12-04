@@ -1169,7 +1169,7 @@ def apply_overrides(records: list) -> list:
     if removed:
         skip = json.loads(SKIP_PATH.read_text()) if SKIP_PATH.exists() else {}
         for mid in removed:
-            skip[str(mid)] = "audited_no_new_cost"
+            skip[str(mid)] = ov[str(mid)].get("skip_reason") or "audited_no_new_cost"
         SKIP_PATH.write_text(json.dumps(skip, indent=1, ensure_ascii=False) + "\n")
         log.info(f"Overrides removed {len(removed)} audited records: {removed}")
     return out
@@ -1337,6 +1337,13 @@ def is_proposed_bill(fiscal: dict, matter_id: str | None = None) -> bool:
     if matter_id and str(matter_id) in enacted_matter_ids():
         return False
     file_number = (fiscal.get("file_number") or "").strip()
+    # a bill Legistar still files under a T-number has not been introduced: a
+    # pre-introduction draft, left out like any other draft (Tal, Dec 3 2026).
+    # The statement's own file number cannot tell: a statement written before
+    # introduction keeps its T-number after the bill gets an Int number.
+    legistar_file = fiscal.get("legistar_file") or (LEGISTAR_FILE_BY_MATTER.get(str(matter_id)) if matter_id else None)
+    if re.fullmatch(r"T\d{4}-\d+", (legistar_file or "").strip()):
+        return True
     return file_number.lower().startswith("proposed")
 
 

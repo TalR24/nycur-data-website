@@ -71,3 +71,10 @@ the law creates that has no record at all.
 
 One verdict per bill (the tracker keeps one figure per category), with one `errors` entry per
 wrong field. `right_value` is required whenever it is knowable from the statement.
+
+## Rulings of Dec 3 2026 (Tal)
+- **Street naming laws carry no record.** A designation clause ("the following street name is hereby designated") requires nothing of an agency, so no implied DOT signage record and no record on the official-map clause. The 24 records on the 33 street naming laws were removed; the gold entries marking them wrong stand.
+- **Board procedure and membership clauses are not recorded.** "Shall serve as chair", "vacancies shall be filled in the same manner", "shall serve without compensation", "shall elect a chairperson", the list of who sits on a board, and how often it decides to meet are not duties or powers for the trackers. A board's substantive duties (report, hold a public meeting, advise, invite testimony) and the appointing duty of the mayor or speaker are recorded.
+- **Office of Civil Justice and its coordinator are filed under the Mayor's Office**, unit "Office of Civil Justice": the law has the mayor establish the office.
+- **A contract-clause duty whose actor is only "the city contracting agency" is recorded as Citywide (all agencies)** (Local Law 54 of 2024).
+- **Fiscal: a pre-introduction draft (a bill with only a T-number) is left out** until it is introduced.
