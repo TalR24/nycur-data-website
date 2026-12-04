@@ -2690,6 +2690,10 @@ B158_SUBJECT = re.compile(r"(?i)^\W*no\s+(?:such\s+)?(?:[a-z-]+\s+){0,3}?(?:offi
 B158_COI = re.compile(r"(?i)\bshall\s+(?:have|maintain|hold)\s+(?:any|a)\s+(?:direct\s+)?(?:financial\s+)?interest|\bshall\s+accept\s+(?:other\s+)?employment|\bshall\s+(?:engage|participate)\s+in\s+(?:or\s+participate\s+in\s+)?any\s+(?:trade|business|transaction|professional)|\bshall\s+disclose\s+confidential\s+information|\bshall\s+use\s+or\s+attempt\s+to\s+use\b[^.]{0,40}\bofficial\s+position|\bshall\s+remain\s+on\s+the\b[^.]{0,60}\bpayroll\s+while\b")
 B158_SUBJ2 = re.compile(r"(?i)^\W*(?:(?:an?|any|such|every|each)\s+(?:such\s+)?(?:[a-z-]+\s+){0,2}?(?:officers?|employees?|members?)\b|shall\s+sell\s+goods\s+or\s+services)")
 B158_COI2 = re.compile(r"(?i)\bshall\s+not\s+by\s+(?:his\s+or\s+her\s+|their\s+)?conduct\b|\bshall\s+abstain\s+from\s+making\s+personal\s+investments\b|\bshall\s+endeavor\s+to\s+pursue\s+a\s+course\s+of\s+conduct\b|\bshall\s+file\s+with\s+the\s+secretary\s+of\s+state\s+a\s+(?:written\s+)?statement\b|\bwho\s+shall\s+knowingly\s+and\s+intentionally\s+violate\b|\bshall\s+sell\s+goods\s+or\s+services\s+to\s+any\s+person\b")
+APPLY_B191 = True          # Dec 4 2026 (B191): a quote that is only an eligibility condition (no grant or modal word) is not a record; audit A 2025-S10085 x19; 40 db, all checked
+B191_ELIG = re.compile(r"(?i)^\W*(?:\(?\d+\)?\.?\s*)?(?:has|have|had|is|was|were|dies|died|who|whose|retired|served|became)\b")
+B191_GRANT = re.compile(r"(?i)authoriz|empower|\bpower\b|\bauthority\b|\bshall\b|\bmay\b|\bmust\b|\bwill\b|\bdirected\b|\brequired\b|\belect")
+B191_COND = re.compile(r"(?i)\bretired\b|\bdies\b|\bdied\b|\bserved\b|\bmember\b|\bresident\b|\bemploy|\bcompleted\b|\bqualif|\beligib|\bdischarg")
 APPLY_B151 = True          # Dec 1 2026 (B151): both auditors, 2023-S7372 x20; 54 rows in four NYC pension laws (2013-A2296, 2021-S7159, 2009-A8933)
 B151_RATE_ROW = re.compile(r"(?i)\b(?:nycers|nyctrs|trs|ppf|fpf|bers)\b\s+\d[\d /]*%\s+July\s+1,\s+\d{4}\s+to\s+June\s+30,\s+\d{4}")
 B151_VERB = re.compile(r"(?i)\b(?:shall|must|may|will|is|are|be|authorized|directed|required)\b")
@@ -2753,6 +2757,8 @@ def gate_record(o, text, has_markers):
         return "fund_establishment", "a sentence that only creates a fund in the custody of named officials; how the money is paid, deposited or used is recorded separately (Tal, Dec 1 2026)"
     if APPLY_B158 and ((B158_SUBJECT.search(q) and B158_COI.search(q)) or (B158_SUBJ2.search(q) and B158_COI2.search(q))):          # B158, Tal ruling 7 (Dec 1 2026); second pattern Dec 2 2026 (code-of-ethics standards)
         return "ethics_rule_individual", "a conflict-of-interest rule binding individual employees or members, not a duty of the body (Tal, Dec 1 2026)"
+    if APPLY_B191 and B191_ELIG.search(q) and not B191_GRANT.search(q) and B191_COND.search(q):          # B191 (Dec 4 2026)
+        return "eligibility_condition", "an eligibility condition for a benefit or license ('who served on active duty', 'dies from a qualifying condition'), binding no government body (Tal ruling 6, Dec 1 2026)"
     if APPLY_B151 and B151_RATE_ROW.search(q) and not B151_VERB.search(q):          # B151: a pension interest-rate table row binds no actor
         return "rate_table_row", "a row of a retirement-system rate table (system, rate, period) with no verb; the actuary's duty is recorded elsewhere"
     if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):

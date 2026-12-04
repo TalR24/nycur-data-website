@@ -91,6 +91,22 @@ def reask_priority(key: str, entry: dict) -> tuple:
     return (tier, key)
 
 
+REASK_MAX_BYTES = 60000          # B184: a re-ask packet over this size is never drawn whole (agents skipped 7-15 a night, Dec 1-4 2026)
+REASK_TOO_LONG = []
+
+
+def defer_too_long(keys, deferred_path=None):
+    """B184: add re-ask laws too long for a whole-law answer to data/deferred_skipped.json so the window path reads them. Returns the keys added."""
+    deferred_path = deferred_path or DATA / "deferred_skipped.json"
+    dj = json.load(open(deferred_path)) if Path(deferred_path).exists() else {"laws": []}
+    have = {x["key"] if isinstance(x, dict) else x for x in dj["laws"]}
+    new = [k for k in dict.fromkeys(keys) if k not in have]
+    if new:
+        dj["laws"] += [{"key": k, "reason": "re-ask too long for one pass (over %d bytes): read window by window" % REASK_MAX_BYTES} for k in new]
+        Path(deferred_path).write_text(json.dumps(dj, indent=2, ensure_ascii=False))
+    return new
+
+
 def reask_candidates(skip: set[str], data_dir: Path | None = None, packets_dir: Path | None = None,
                      sessions: tuple | None = None) -> list[tuple[str, dict]]:
     """Laws in data/reask/{Y}.json that can still be re-asked, in reask_priority order. A law whose only reasons are mechanical checks is not a candidate.
@@ -109,6 +125,9 @@ def reask_candidates(skip: set[str], data_dir: Path | None = None, packets_dir: 
             continue
         for key, entry in json.load(open(f))["laws"].items():
             if key in skip or not live_reasons(entry) or not (packets_dir / str(y) / f"{key}.txt").exists():
+                continue
+            if REASK_MAX_BYTES and (packets_dir / str(y) / f"{key}.txt").stat().st_size > REASK_MAX_BYTES:
+                REASK_TOO_LONG.append(key)          # B184 (Dec 4 2026): agents skip whole re-asks this long; they go to the section-by-section path instead
                 continue
             ans = packets_dir / str(y) / "results_reask" / f"{key}.json"
             if ans.exists() and int(ans.stat().st_mtime) != (hist.get(key) or {}).get("answered"):
@@ -440,6 +459,8 @@ def main() -> None:
     all_paths, reask_chunks, reask_laws, reask_left = [], [], 0, None
     if a.reask:
         cands = reask_candidates(skip)
+        for k in defer_too_long(REASK_TOO_LONG):
+            print("deferred (re-ask too long for one pass): " + k, file=sys.stderr)
         picks = cands[:a.reask]
         packets = write_reask_packets(picks, tag)
         reask_chunks = make_chunks(packets, a.chunks - (a.long_reserve if a.long and a.extract else 0), a.max_bytes, a.max_laws)
