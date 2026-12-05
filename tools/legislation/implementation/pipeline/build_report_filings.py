@@ -213,6 +213,31 @@ def law_of(local_law: str | None) -> str | None:
     return f"Local Law {int(m.group(1))} of {int(m.group(2))}" if m else None
 
 
+def law_crosscheck(mandates: list, ours: dict, today: date) -> dict:
+    """Law-by-law comparison with DORIS's mandate list, the figures the
+    methodology page prints (same rules as validate_against_doris.py): the
+    DORIS mandates traced to a 2014+ local law, the laws both hold, the laws
+    DORIS names where this tracker extracted nothing, and the laws where it
+    extracted a duty but none typed as a report."""
+    our_laws = {l["law_number_display"] for l in ours["laws"]}
+    got: dict[str, list] = defaultdict(list)
+    for o in ours["obligations"]:
+        got[o["law_number_display"]].append(o)
+    doris: dict[str, int] = defaultdict(int)
+    for m in mandates:
+        law = law_of(m.get("local_law"))
+        if law and 2014 <= int(law.rsplit(" ", 1)[1]) <= today.year:
+            doris[law] += 1
+    shared = sorted(set(doris) & our_laws)
+    return {
+        "mandates_traced": sum(doris.values()),
+        "laws_in_both": len(shared),
+        "coverage_gaps": [k for k in shared if not got.get(k)],
+        "relabelled_laws": sum(1 for k in shared if got.get(k)
+                               and not any(o.get("deliverable_type") == "report" for o in got[k])),
+    }
+
+
 def parse_dt(v: str | None) -> date | None:
     if not v:
         return None
@@ -475,6 +500,7 @@ def main() -> None:
         },
         "matched": sum(v for k, v in counts.items() if k != "unknown"),
         "status_counts": dict(sorted(counts.items(), key=lambda x: -x[1])),
+        "law_crosscheck": law_crosscheck(mandates, ours, today),
         "filings": out,
     }
     try:

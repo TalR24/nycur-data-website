@@ -318,6 +318,12 @@ def build_methodology():
     def have(*ks):
         return all(d.get(k) is not None for k in ks)
     vals["as-of-2"] = vals["as-of"]
+    # DORIS law-by-law figures, written monthly by build_report_filings.py
+    rf = HERE / "data" / "report_filings.json"
+    lc = (load(rf).get("law_crosscheck") if rf.exists() else None) or {}
+    for src, key in (("mandates_traced", "doris-traced"), ("laws_in_both", "doris-laws"), ("relabelled_laws", "doris-relabelled")):
+        if lc.get(src) is not None:
+            vals[key] = num(lc[src])
     for k in ("crosswalk_variants", "sunset_laws", "sunset_laws_dated", "sunset_dates_passed", "reports_total", "reports_without_doris"):
         if have(k):
             vals[k.replace("_", "-")] = num(d[k])

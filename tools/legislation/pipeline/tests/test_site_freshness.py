@@ -68,12 +68,9 @@ def line_of(text, idx):
 # source when the text was last checked against it, reviewed date). The test fails when the source file's content
 # differs from the stored sha: recheck the text, then update sha and reviewed. A content hash, not a file date,
 # because a CI checkout gives every file the same mtime.
-MANUAL_FACTS = [
-    ("implementation/methodology", "DORIS traces 1,552 report mandates to local laws enacted since 2014, covering 661 laws this tracker also holds.",
-     "tools/legislation/implementation/pipeline/doris_mandates.json", "8be4920aefdf", "2026-12-03"),
-    ("implementation/methodology", "On 71 of those laws the tracker recorded the duty under a different label",
-     "tools/legislation/implementation/pipeline/doris_mandates.json", "8be4920aefdf", "2026-12-03"),
-]
+# The DORIS law-by-law figures were manual until Dec 5 2026; they are now filled from report_filings.json
+# (law_crosscheck, written monthly by build_report_filings.py), so this list is empty.
+MANUAL_FACTS = []
 
 # ------------------------------------------------------------------ allowlist
 # (page or "*", regex matched against the number plus ~45 characters either side, reason). Anything else in reader
@@ -336,6 +333,15 @@ def check_bindings():
             pending.append(k)
     if "reports_total" in s and "reports_without_doris" in s:
         want["reports_without_doris_pct"] = "%d%%" % round(100 * s["reports_without_doris"] / s["reports_total"])
+    lc = json.loads((IMPL / "data/report_filings.json").read_text(encoding="utf-8")).get("law_crosscheck") or {}
+    for src, k in (("mandates_traced", "doris_traced"), ("laws_in_both", "doris_laws"), ("relabelled_laws", "doris_relabelled")):
+        if src in lc:
+            want[k] = fmt(lc[src])
+        else:
+            pending.append(k)
+    # the page names the one law DORIS lists that this tracker has no record for; a different set makes that sentence wrong
+    if lc and lc.get("coverage_gaps") != ["Local Law 152 of 2023"]:
+        fail(IMPL / "methodology/index.html", 1, "DORIS coverage gaps are now %r; the methodology sentence names only Local Law 152 of 2023" % lc.get("coverage_gaps"))
     path = IMPL / "methodology/index.html"
     text = path.read_text(encoding="utf-8")
     for m in re.finditer(r'<span data-sum="(\w+)"><!-- static:([\w-]+):start -->\n?(.*?)\n?<!-- static:\2:end --></span>', text, re.S):

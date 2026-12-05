@@ -70,7 +70,7 @@ MUTATIONS = [
     ("emptied marker", "implementation", "<!-- static:home-agency:start -->", "<!-- static:home-agency:start --><!-- static:home-agency:end -->\n<!-- static:home-agency:start -->", ),
     ("unbalanced marker (end comment removed)", "implementation/powers", "<!-- static:pw-powers:end -->", ""),
     ("span bound to the wrong key", "implementation/methodology", 'data-sum="never"', 'data-sum="overdue"'),
-    ("manual fact edited (On 71 -> On 72 of those laws)", "implementation/methodology", "On 71 of those laws", "On 72 of those laws"),
+    ("DORIS relabelled-laws fill edited (69 -> 70)", "implementation/methodology", "<!-- static:meth-doris-relabelled:start -->\n69\n", "<!-- static:meth-doris-relabelled:start -->\n70\n"),
     ("stale data number next to a year in prose", "implementation", "</body>", "<p>The tracker holds 8,303 duties from laws enacted since 2014.</p></body>"),
     ("stale number inside a backtick JS template literal", "implementation", "</body>", "<script>function f() { return `The tracker now lists 8,303 duties for every agency`; }</script></body>"),
     ("made-up dollar total in fiscal prose", "fiscal", "</body>", "<p>Council bills would cost the city $4.5 billion a year in total.</p></body>"),
