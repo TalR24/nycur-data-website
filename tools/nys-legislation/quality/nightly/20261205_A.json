@@ -1,0 +1,1064 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261205",
+  "laws": 11,
+  "stored_records": 43,
+  "correct": 27,
+  "wrong_fields": 7,
+  "not_real": 9,
+  "missed": 10,
+  "precision_strict": "27/43 = 62.8% (Wilson 95% 47.9-75.6)",
+  "precision_real": "34/43 = 79.1% (Wilson 95% 64.8-88.6)",
+  "recall": "34/44 = 77.3% (Wilson 95% 63.0-87.2)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2021-S4404": {
+    "records": {
+     "2021-S4404-01": "correct",
+     "2021-S4404-02": "correct"
+    },
+    "missed": 0
+   },
+   "2009-S4096": {
+    "records": {
+     "2009-S4096-01": "correct",
+     "2009-S4096-02": "wrong"
+    },
+    "missed": 1
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "designation_no_actor drops list items whose lead-in sits in reprinted text (sunset-extension species lists, numbered powers-and-duties items)",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A8658-01 (dropped)",
+    "2025-S8802-01 (dropped)"
+   ],
+   "rule": "dropped rule=='designation_no_actor' and quote matches ^\\(?[a-z0-9]{1,3}[.)]\\s+(to [a-z]+|.*\\buntil\\b)",
+   "db_matches": 49,
+   "db_examples": [
+    "2011-A6954-01",
+    "2011-A6955-01",
+    "2011-A6961-01"
+   ],
+   "needs_judgment": false,
+   "scope": "data/dropped/*.json"
+  },
+  {
+   "name": "benefit_entitlement gate drops State payout and recoupment clauses (audit and warrant of the comptroller, deducted from aid) contrary to Dec 1 ruling 3",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S10102-09",
+    "2025-S10102-10",
+    "2025-S10102-11 (all dropped)"
+   ],
+   "rule": "dropped rule=='benefit_entitlement' and quote matches audit and warrant|shall (first )?be deducted|shall be payable",
+   "db_matches": 15,
+   "db_examples": [
+    "2011-A2289-19",
+    "2011-A2289-20",
+    "2013-A7514-04"
+   ],
+   "needs_judgment": false,
+   "scope": "data/dropped/*.json"
+  },
+  {
+   "name": "reprinted_gender_neutral drops duties moved to a new holder ([council] {{commissioner}}, [commissioner] {{superintendent}}) (Dec 1 ruling 2, not yet built)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S8802-08",
+    "2025-S8802-13",
+    "2025-S8802-24",
+    "2025-S8802-25",
+    "2025-S8802-26 (dropped)"
+   ],
+   "rule": "dropped rule=='reprinted_gender_neutral' in a law whose packet matches \\[(the )?(commissioner|council|department|board|superintendent|director|...)[^\\]]{0,40}\\]\\s*\\{\\{(the )?[a-z ]{0,40}(commissioner|superintendent|...) (law-level filter, upper bound)",
+   "db_matches": 78,
+   "db_examples": [
+    "2009-S8090-64",
+    "2011-A10569-02",
+    "2011-A5318-22"
+   ],
+   "needs_judgment": false,
+   "scope": "data/dropped/*.json"
+  },
+  {
+   "name": "reprinted actor kept when braces only add a second actor or a qualifier (\"The commissioner, or designee{{; and the superintendent}}\", \"{{health}} department\")",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8802-16",
+    "2025-S8802-20",
+    "2025-S8802-22"
+   ],
+   "rule": "candidate: identical quote stored for 2+ agencies in one law (1377 candidate groups, mostly legitimate joint actors); needs brace-position check per sentence",
+   "db_matches": 1377,
+   "db_examples": [
+    "2009-A10096-01",
+    "2009-A10468-23",
+    "2009-A11144-04"
+   ],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S8802"
+   ]
+  },
+  {
+   "name": "reprinted duty kept when the only new matter is its condition (\"If the {{approvals}} ... {{have been obtained}}, the commissioner shall either approve or reject\")",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8802-10",
+    "2025-S8802-11"
+   ],
+   "rule": "quote matches ^If the approvals required (narrow); general form needs_judgment",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8802-10",
+    "2025-S8802-11"
+   ],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S8802"
+   ]
+  },
+  {
+   "name": "list items stored as powers under a mandatory \"shall have the following powers and duties:\" lead-in (recurrence of Oct 17 fix)",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S8802-03",
+    "2025-S8802-04"
+   ],
+   "rule": "powers record whose quote starts with an item label or 'to <verb>'/advise|make|assist|review|coordinate|receive and whose packet text within 3000 chars before the quote contains 'shall have the following powers and duties:' or 'shall have the power and duty'",
+   "db_matches": 23,
+   "db_examples": [
+    "2009-S8357-11",
+    "2011-A55-20",
+    "2011-A55-23"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "instrument or passive subject as actor_raw (\"this act\", \"Such local laws\", \"All revenues\")",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-A8597-01",
+    "2025-S6834-04",
+    "2025-S6834-05",
+    "2025-S6834-07"
+   ],
+   "rule": "actor_raw matches ^(this act|such (local )?laws?|(all |such |any )?(revenues|funds|moneys|local laws?|taxes|amounts|reports?)( \\w+)?)$ (case-insensitive)",
+   "db_matches": 231,
+   "db_examples": [
+    "2009-A40023-21",
+    "2009-S4235-01",
+    "2011-S6255-93"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "agency Unspecified though actor_raw names a single resolvable State office",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S10102-16"
+   ],
+   "rule": "agency=='Unspecified' and actor_raw matches inspector general|comptroller|commissioner of|department of|superintendent of|attorney general and not designated|any agency|or the|, the",
+   "db_matches": 6,
+   "db_examples": [
+    "2013-A5503-04",
+    "2021-A3331-03",
+    "2021-A3331-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "report contents split into a separate record (Dec 1 ruling 5, not yet built)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2025-S10102-14"
+   ],
+   "rule": "quote matches as part of (such|the|each) (report|study)",
+   "db_matches": 5,
+   "db_examples": [
+    "2009-S8367-10",
+    "2013-A7514-11",
+    "2019-S4957-15"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "aid-recipient \"shall be paid\" sentence stored as a State duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S10102-06"
+   ],
+   "rule": "duties record, quote has 'shall be paid', actor_raw names a district/county/city/town/village, agency in a State group (SED, DOB, OSC, Comptroller, State agencies, DTF)",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S10102-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "new payment period added to an existing distribution duty stored extends_existing false (Dec 1 ruling 4, not yet built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2009-S4096-02 (calibration)"
+   ],
+   "rule": "extends_existing is False and quote matches during the period beginning .{5,80} and ending",
+   "db_matches": 2,
+   "db_examples": [
+    "2009-S4096-02",
+    "2015-S4105-02"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2025-A8597": {
+  "records": {
+   "2025-A8597-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the county of Onondaga"
+    },
+    "quote": "nothing contained in this act shall be construed so as to extend the provisions of this act beyond October 1, 2027, when upon such date this act shall expire and the provisions contained herein shall be deemed repealed.",
+    "note": "Sunset extension \"beyond October 1, [2025] {{2027}}\" is real, holder from the title per Oct 19 decision, agency and extends_existing right; actor_raw \"this act\" is the instrument, not a body."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-08-07",
+   "computed": "2025-08-07",
+   "verdict": "correct",
+   "note": "\"This act shall take effect immediately\", signed 2025-08-07."
+  }
+ },
+ "2025-S8802": {
+  "records": {
+   "2025-S8802-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "advise the commissioner on policy matters related to the establishment and operation of continuing care retirement communities",
+    "note": "\"to [assist] {{advise}} the commissioner on policy matters\": council duty under \"shall have the following powers and duties\".",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Continuing Care Retirement Community Council"
+    }
+   },
+   "2025-S8802-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The council shall meet as often as the commissioner may deem necessary to fulfill its responsibilities.",
+    "note": "\"The council shall meet as often as {{the commissioner}} may [be deemed] {{deem}} necessary\": changed holder of the call, record acceptable.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Continuing Care Retirement Community Council"
+    }
+   },
+   "2025-S8802-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The continuing care retirement community council is hereby established, to consist of the following, or their designees: the attorney general; the commissioner; the director of the office for the aging; and eight public members appointed by the governor",
+    "note": "\"eight public members appointed by the governor [with the advice and consent of the senate]\": appointment duty (Nov 24 ruling), deletion widens, extends_existing true.",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the superintendent of financial services as to the actuarial principles involved, the financial feasibility of the facility, the form and content of the proposed contracts to be entered into with residents",
+    "note": "\"{{(i)}} the {{superintendent of financial services as to the}} actuarial principles\": approval moved to DFS (Dec 1 ruling 2).",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "as long as such increase or decrease does not exceed a relevant cost index or indices which reflect all components of continuing care including the costs associated with provision of health care as determined and promulgated at least annually by the superintendent",
+    "note": "\"as determined and promulgated at least annually by the [commissioner ...] {{superintendent}}\": DFS annual duty.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Conditions set forth by the New York state department of financial services, based upon the superintendent's assessment of the following:",
+    "note": "\"Conditions set forth by the {{New York state}} department {{of financial services}}, based upon the [commissioner's] {{superintendent's}} assessment\": moved to DFS.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such other reasonable financial and other information as the commissioner and superintendent may require with respect to the operator or the community, or its directors, controlling persons, trustees, members, branches, subsidiaries or affiliates",
+    "note": "\"as the commissioner {{and superintendent}} may require\": new DFS power.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, or designee; and the superintendent, or designee; may at any time, and shall at least once every three years, visit each community and examine the business of any applicant for a certificate of authority and any operator",
+    "note": "\"{{and the superintendent, or designee;}} may at any time, and shall at least once every three years, visit each community\": new DFS duty.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The representative or examiner designated by the commissioners or superintendent, respectively may, at any time, examine the records and affairs and inspect the community's facilities, whether in connection with a formal examination or not.",
+    "note": "\"designated by the [commissioner] {{commissioners or superintendent, respectively}} may ... examine the records\": new DFS power.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any duly authorized officer, employee, or agent of the health department, or department of financial services may, upon presentation of proper identification, have access to, and inspect, any records maintained by the community relevant to the respective agency's regulatory authority",
+    "note": "\"agent of the {{health}} department{{, or department of financial services}} may ... inspect\": new DFS power.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent may promulgate regulations in effectuating the purposes and the provisions of this chapter and article forty-six of the public health law, which may include requirements applicable to the contracts between a continuing care retirement community and its residents.",
+    "note": "\"{{(b) The superintendent may promulgate regulations\": new power.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to commencing action under such article seventy-four, the superintendent shall consult with the continuing care retirement community council established pursuant to section forty-six hundred two of the public health law",
+    "note": "\"{{Prior to commencing action under such article seventy-four, the superintendent shall consult\": new duty.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8802-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "advise the commissioner in the development of the state's overall policy regarding continuing care retirement communities and cause studies and research to be conducted as it may deem advisable and necessary",
+    "note": "List item \"to [assist] {{advise}} the commissioner in the development of the state's overall policy\" has no modal of its own under \"The council shall have the following powers and duties:\" (Kind ruling: takes the lead modal); -02 from the same list is a duty."
+   },
+   "2025-S8802-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "to make any other recommendations to the commissioner as may be necessary to encourage or further regulate the development of continuing care retirement communities",
+    "note": "List item \"to make [such] {{any other}} recommendations to the [governor and the legislature] {{commissioner}}\" has no modal of its own under \"The council shall have the following powers and duties:\" (Kind ruling: takes the lead modal); -02 from the same list is a duty."
+   },
+   "2025-S8802-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "If the approvals required by subdivision four of this section have been obtained, the commissioner shall either approve or reject the application.",
+    "note": "\"If the [applicant has satisfied the criteria] {{approvals}} required by subdivision four of this section {{have been obtained}}, the commissioner shall either approve or reject\": the duty is reprinted; the only new matter is the condition."
+   },
+   "2025-S8802-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "If the approvals required by subdivision four-a of this section have been obtained, the commissioner shall either approve or reject the application.",
+    "note": "Same as -10 in PHL 4655(5): \"the commissioner shall either approve or reject the application\" is reprinted; new matter is only the approvals condition."
+   },
+   "2025-S8802-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner, or designee; and the superintendent, or designee; may at any time, and shall at least once every three years, visit each community and examine the business of any applicant for a certificate of authority and any operator",
+    "note": "\"The commissioner, or designee{{; and the superintendent, or designee;}} may at any time, and shall at least once every three years\": the commissioner's duty is reprinted; only DFS (-17) is new (gate reprinted_existing_actor missed it)."
+   },
+   "2025-S8802-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The representative or examiner designated by the commissioners or superintendent, respectively may, at any time, examine the records and affairs and inspect the community's facilities, whether in connection with a formal examination or not.",
+    "note": "The commissioner's examiner power is reprinted (\"[commissioner] {{commissioners or superintendent, respectively}}\"); only the DFS copy (-21) is new."
+   },
+   "2025-S8802-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Any duly authorized officer, employee, or agent of the health department, or department of financial services may, upon presentation of proper identification, have access to, and inspect, any records maintained by the community relevant to the respective agency's regulatory authority",
+    "note": "\"agent of the {{health}} department\": inserting \"health\" restates the existing DOH access power; only DFS (-23) is new."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "18. to coordinate the interagency regulatory review of the applications, development and operations of communities in order to minimize duplication or delay.",
+    "kind": "duty",
+    "agency": "DOH",
+    "dropped_by": "designation_no_actor",
+    "note": "Wholly new item {{18.}} under \"The commissioner shall have the following powers and duties:\"; the lead-in is reprinted, so the gate found no actor."
+   },
+   {
+    "blind": "b9b",
+    "quote": "the rates and rating methodology, if any, to be used by the operator to determine any entrance fee, monthly care fee and/or any separate charges for the housing component of the continuing care contract",
+    "kind": "duty",
+    "agency": "DFS",
+    "dropped_by": null,
+    "note": "\"{{(ii) the superintendent of financial services as to}} the rates and rating methodology\": approval moved to DFS (Dec 1 ruling 2, not yet built); no stored or dropped record."
+   },
+   {
+    "blind": "b9c",
+    "quote": "Subsequent increases in any entrance or monthly care fee in excess of fees calculated pursuant to the approved rating methodology shall require approval of the superintendent.",
+    "kind": "duty",
+    "agency": "DFS",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "\"[commissioner] {{superintendent}}\": duty moved to a new holder is a record for the new holder (Dec 1 ruling 2, not yet built); dropped as -08."
+   },
+   {
+    "blind": "b14",
+    "quote": "If the commissioner does not receive the annual statement within four months of the end of the operator's fiscal year or has not granted an extension of time to file, the commissioner may charge a late fee.",
+    "kind": "power",
+    "agency": "DOH",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "\"the [council] {{commissioner}} may charge a late fee\": power moved to the commissioner (Dec 1 ruling 2, not yet built); dropped as -13."
+   },
+   {
+    "blind": "b17a",
+    "quote": "The commissioner, in consultation with the superintendent, shall provide for adequate disclosure to residents of their options, rights and obligations under such an arrangement",
+    "kind": "duty",
+    "agency": "DOH",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "\"The [council] {{commissioner}} ... shall provide for adequate disclosure\": moved holder (Dec 1 ruling 2, not yet built); dropped as -24."
+   },
+   {
+    "blind": "b17b",
+    "quote": "and shall establish standards for the remittance and collection of premiums and monthly care fees.",
+    "kind": "duty",
+    "agency": "DOH",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "Second duty of the same moved sentence (Dec 1 ruling 2, not yet built); dropped as -25."
+   },
+   {
+    "blind": "b18",
+    "quote": "The assets in support of reserve liabilities of subdivision one of this section shall meet quantitative and qualitative standards set forth in regulations issued by the superintendent.",
+    "kind": "duty",
+    "agency": "DFS",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "Reserve regulations moved \"[commissioner] {{superintendent of financial services}}\" (PHL 4611(1), (1)(b), (2)); rulemaking duty of DFS (Dec 1 ruling 2, not yet built); dropped as -26."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13 (ss 1-16: 2025-12-19)",
+   "verdict": "correct",
+   "note": "Sections 1-16 take effect with chapter 691 of 2025 (S4585), effective 2025-12-19, stored in other_dates; rest immediately on 2026-02-13."
+  }
+ },
+ "2025-S10102": {
+  "records": {
+   "2025-S10102-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized to issue serial bonds, subject to the provisions of section 10.10 of the local finance law, on or before October 31, 2027, in an aggregate principal amount not to exceed eleven million dollars ($11,000,000) for the specific object or purpose of liquidating actual deficits in its general fund",
+    "note": "\"is hereby authorized to issue serial bonds\": district power; October 31, 2027 is a cutoff, deadline none correct.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In anticipation of the issuance and sale of such serial bonds, bond anticipation notes are hereby authorized to be issued.",
+    "note": "\"bond anticipation notes are hereby authorized to be issued\": separate note-issuing power of the district (not on blind list).",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education of the district is hereby authorized to levy a tax to be collected in annual installments sufficient to pay the principal of and interest on said bonds and bond anticipation notes and to adopt a bond resolution authorizing the serial bonds authorized to be issued pursuant to this section.",
+    "note": "\"the board of education of the district is hereby authorized to levy a tax\": power.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Amounts provided from the proceeds of obligations issued pursuant to this section in excess of the amount of the deficit as confirmed by the state comptroller shall be accounted for in the same manner as prescribed by the state comptroller",
+    "note": "\"shall be accounted for in the same manner as prescribed by the state comptroller\": district accounting duty.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education of the district shall make adjustments to the district's proposed budget consistent with any recommendations by the state comptroller and the commissioner of education.",
+    "note": "\"the board of education of the district shall make adjustments to the district's proposed budget\": duty.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Funds apportioned pursuant to this subdivision shall be used for services and expenses of the district and shall be applied to support of its educational programs and any liability incurred by the district in carrying out its functions and responsibilities under the education law.",
+    "note": "\"Funds apportioned ... shall be used for services and expenses of the district\": use restriction on the district (not on blind list).",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the chief fiscal officer of the district shall monitor all budgets and for each budget, shall prepare a quarterly report of summarized budget data depicting overall trends of actual revenues and budget expenditures for the entire budget as well as individual line items.",
+    "note": "\"the chief fiscal officer of the district shall monitor all budgets ... shall prepare a quarterly report\": duty, quarterly.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All quarterly reports shall be accompanied by a recommendation from the superintendent of schools or chief fiscal officer to the board of education setting forth any remedial actions necessary to resolve any unfavorable budget variance including the overestimation of revenue and underestimation of appropriations",
+    "note": "\"All quarterly reports shall be accompanied by a recommendation from the superintendent of schools or chief fiscal officer\": duty.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All reports shall be completed within sixty days after the end of each quarter and shall be submitted to the chief fiscal officer and the board of education of the district, the state division of budget, the office of the state comptroller, the commissioner of education",
+    "note": "\"All reports shall be completed within sixty days after the end of each quarter and shall be submitted to\": submission duty; event-anchored recurring clock, deadline none acceptable.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "South Country Central School District"
+    }
+   },
+   "2025-S10102-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The South Country central school district (hereinafter referred to in this section as the \"district\") shall be paid on an accelerated schedule pursuant to this section.",
+    "note": "\"The South Country central school district ... shall be paid on an accelerated schedule\": the subject is the aid recipient (entitlement/lead-in); the payout duty is in subd. 2 and was dropped (see missed)."
+   },
+   "2025-S10102-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall be payable upon determination by such commissioner that the form has been submitted as prescribed and that the district has complied with the reporting requirements of this section.",
+    "note": "\"shall be payable upon determination by such commissioner that the form has been submitted\": a condition of the payment, not a separate record (approver as actor class)."
+   },
+   "2025-S10102-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The chief fiscal officer shall also prepare, as part of such report, a quarterly trial balance of general ledger accounts in accordance with generally accepted accounting principles as prescribed by the state comptroller",
+    "note": "\"The chief fiscal officer shall also prepare, as part of such report, a quarterly trial balance\": content of the -12 report, one record per report (Dec 1 ruling 5, not yet built)."
+   },
+   "2025-S10102-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Office of the State Inspector General"
+    },
+    "quote": "provided however, that subdivisions two, three, four and five of section 912 of the general municipal law, as added by section one of this act, and subdivision 8 of section 54 of the executive law, as added by section two of this act, shall expire and be deemed repealed four years after such effective date.",
+    "note": "actor_raw \"the state inspector general\" is resolvable (title: \"directing the state inspector general to appoint an independent monitor\"); agency stored Unspecified. Extension \"[three] {{four}} years\" with extends_existing true is right."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "such approved amount shall be payable on or before June thirtieth of such school year upon the audit and warrant of the state comptroller on vouchers certified or approved by the commissioner of education",
+    "kind": "duty",
+    "agency": "Comptroller",
+    "dropped_by": "benefit_entitlement",
+    "note": "Payout rule on the audit and warrant of the comptroller stays a record (Dec 1 ruling 3); dropped as -09 and -10."
+   },
+   {
+    "blind": "b7",
+    "quote": "an amount equal to the amount paid to the district during the base year pursuant to subdivisions 1 and 2 of this section shall first be deducted from general aid payments due during the current school year",
+    "kind": "duty",
+    "agency": "SED",
+    "dropped_by": "benefit_entitlement",
+    "note": "Recoupment of the advance from general aid payments is a State payment duty, not an entitlement of the district; dropped as -11."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-04-29",
+   "computed": "2026-04-29",
+   "verdict": "correct",
+   "note": "Act and Part A \"take effect immediately\", signed 2026-04-29; Part A is \"deemed to have been in full force and effect on and after April 1, 2026\" but retroactive_to is null (display gap, not a date error)."
+  }
+ },
+ "2025-A8658": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "alewife (Alosa pseudoharengus) until December thirty-first, two thousand twenty-eight,",
+    "kind": "power",
+    "agency": "DEC",
+    "dropped_by": "designation_no_actor",
+    "note": "Extension of DEC's ECL 13-0339-a authority \"until December thirty-first, two thousand [twenty-five] {{twenty-eight}}\": a sunset extension record (criteria 1, 7; extends_existing true); the lead-in sits in the reprinted opening of subdivision 1, so the gate wrongly found no actor."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-07-29",
+   "computed": "2025-07-29",
+   "verdict": "correct",
+   "note": "\"take effect immediately\", signed 2025-07-29."
+  }
+ },
+ "2025-S8783": {
+  "records": {
+   "2025-S8783-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor of the town of Bedford, county of Westchester, is hereby authorized to accept from the Bedford Hills Fire District, an application for exemption from school taxes and real property taxes pursuant to section 410 of the real property tax law with respect to the 2022-2023 assessment roll",
+    "note": "Only new matter is \"section [464] {{410}}\"; power of the Town of Bedford, extends_existing true acceptable for a changed class.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Town of Bedford"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-19",
+   "computed": "2025-12-19",
+   "verdict": "correct",
+   "note": "Same as chapter 687 of 2025 (S4043), effective immediately 2025-12-19; this law signed 2026-02-13 leaves that date standing (criterion 8)."
+  }
+ },
+ "2025-S8925": {
+  "records": {
+   "2025-S8925-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be subject to a civil penalty of not more than five hundred dollars for a first violation, and one thousand dollars for each subsequent violation, recoverable in an action by the attorney general of the state of New York.",
+    "note": "\"recoverable in an action by the attorney general\": AG enforcement power.",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8925-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All funds collected or received by the state from civil penalties imposed under this section shall be deposited in the New York state drug treatment and public education fund established pursuant to section ninety-nine-jj of the state finance law.",
+    "note": "\"All funds collected or received by the state ... shall be deposited\": State deposit duty, \"the state\" -> State agencies per Oct 16.",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State of New York"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-02-21",
+   "computed": "2027-02-21",
+   "verdict": "correct",
+   "note": "90th day after 2026-11-23."
+  }
+ },
+ "2025-S7808": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-28",
+   "computed": "2026-09-28",
+   "verdict": "correct",
+   "note": "\"take effect immediately\". Salary base sentence is an entitlement; dropped benefit_entitlement correctly."
+  }
+ },
+ "2025-S7412": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "\"take effect immediately\". Residency rule for the Montour town justice: no record (criterion 1)."
+  }
+ },
+ "2025-S9853": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-11-20",
+   "computed": "2026-11-20",
+   "verdict": "correct",
+   "note": "\"take effect immediately\". Physician supervision cap [four] {{six}} binds private physicians: no record."
+  }
+ },
+ "2025-S9969": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-10-23",
+   "computed": "2026-10-23",
+   "verdict": "correct",
+   "note": "\"take effect immediately\". Residency rule for the Dix town justice: no record (criterion 1)."
+  }
+ },
+ "2025-S6834": {
+  "records": {
+   "2025-S6834-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Oneonta, in the county of Otsego, is hereby authorized and empowered to adopt and amend local laws imposing in such city a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "\"authorized and empowered to adopt and amend local laws imposing in such city a tax\": power of the City of Oneonta.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Oneonta"
+    }
+   },
+   "2025-S6834-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the city of Oneonta by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "\"Such taxes may be collected and administered by the chief fiscal officer of the city of Oneonta\": power.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Oneonta"
+    }
+   },
+   "2025-S6834-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such revenues may be used to support municipal services, infrastructure and other essential expenditures as determined by the common council of the city of Oneonta.",
+    "note": "\"Such revenues may be used ... as determined by the common council of the city of Oneonta\": power.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Oneonta"
+    }
+   },
+   "2025-S6834-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the city of Oneonta"
+    },
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel, or other similar place of public accommodation occupied",
+    "note": "\"Such local laws may provide ...\": real power of the city; actor_raw is the instrument \"Such local laws\", not a government body (agency Cities/City of Oneonta is right)."
+   },
+   "2025-S6834-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the city of Oneonta"
+    },
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "\"Such local laws may provide ...\": real power of the city; actor_raw is the instrument \"Such local laws\", not a government body (agency Cities/City of Oneonta is right)."
+   },
+   "2025-S6834-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the city of Oneonta"
+    },
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the city of Oneonta and shall be credited to and deposited in the general fund of the city.",
+    "note": "\"All revenues ... shall be paid into the treasury of the city of Oneonta\": passive sentence, actor_raw is the grammatical subject \"All revenues\" (agency right)."
+   },
+   "2025-S6834-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment.",
+    "note": "\"Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years\": a limit on the tax power, same as the three-year assessment limit the gate dropped as condition_of_tax_power."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "\"take effect immediately and shall expire December 31, 2027\"; expires_date 2027-12-31 stored."
+  }
+ },
+ "2021-S4404": {
+  "records": {
+   "2021-S4404-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county of Columbia may so elect within one year of the effective date of this act, by filing with the state comptroller a resolution of its local legislative body together with certification that such member did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "\"The county of Columbia may so elect within one year of the effective date\": power; the one-year window is a cutoff on the power, deadline none kept with text.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Columbia"
+    }
+   },
+   "2021-S4404-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with the implementation of this act shall be borne by Columbia county, and may be amortized over a period of five years.",
+    "note": "\"shall be borne by Columbia county, and may be amortized over a period of five years\": cost-bearing duty, kind none, ongoing.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Columbia"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-12-29",
+   "computed": "2021-12-29",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2009-S4096": {
+  "records": {
+   "2009-S4096-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Steuben is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, nineteen hundred ninety-two and ending November thirtieth, two thousand eleven",
+    "note": "\"ending November thirtieth, two thousand [nine] {{eleven;}}\": extension power, extends_existing true.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Steuben"
+    }
+   },
+   "2009-S4096-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven, the county of Steuben shall annually pay or cause to be paid to the city of Hornell the sum of seven hundred ten thousand dollars, to the city of Corning the sum of seven hundred ten thousand dollars",
+    "note": "\"{{And during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven, the county of Steuben shall annually pay ...}}\" extends the existing distribution duty to a new period and amounts (Dec 1 ruling 4: new amount on an existing action = true); also collapses Hornell and Corning into one record."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "and the sum of seven hundred fifty thousand dollars to the towns and villages of the county of Steuben, on the basis of the ratio which the full valuation of real property in each town or village bears",
+    "kind": "duty",
+    "agency": "Counties",
+    "dropped_by": null,
+    "note": "Parallel recipient payment (towns and villages) not stored; parallel per-recipient provisions are separate records (packet rule)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2009-07-28",
+   "computed": "2009-07-28",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}

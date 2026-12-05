@@ -1367,10 +1367,15 @@ def b104_employee_pay(q):
     return not re.search(r"(?i)\bappointed\s+by\b|\bshall\s+(?:appoint|fix|pay|establish)\b", q[:m.start()])
 
 
+APPLY_B195 = True          # Dec 5 2026 (B195): audit 20261205 A (2025-S10102-09..-11); 6 drops
+
+
 def benefit_entitlement(o, q):
     """M13 (Oct 11 2026). 'Eligible dwelling units ... shall receive a partial abatement', 'such property shall be exempt', 'the owner shall be
     entitled to': the grammatical subject is the beneficiary. Dropped when no government noun precedes the modal and the record's
     actor_raw does not appear in the quote."""
+    if APPLY_B195 and re.search(r"(?i)\baudit\s+and\s+warrant\b|\bwarrant\s+of\s+the\s+(?:state\s+)?comptroller\b", q or ""):
+        return False          # B195 (Dec 5 2026, Tal ruling 3): a payout on the comptroller's audit and warrant is a payout rule, a record
     if salary_entitlement(q) or paid_entitlement(o, q):
         return True
     if APPLY_B104 and b104_employee_pay(q):

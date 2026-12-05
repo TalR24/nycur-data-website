@@ -24,5 +24,6 @@ g = gate("has not been retired for more than thirty-five years; and (3) dies fro
 check("B191 eligibility condition dropped", bool(g) and g[0] == "eligibility_condition")
 g = gate("Have the power to establish pilot programs for the filing of petitions for temporary orders of protection by electronic means.")
 check("B191 a power list item stays", not g or g[0] != "eligibility_condition")
+check("B195 audit-and-warrant payout is not an entitlement", not ed.benefit_entitlement({"actor_raw": "x"}, "such approved amount shall be payable on or before June thirtieth of such school year upon the audit and warrant of the state comptroller"))
 print(f"{P} passed, {F} failed")
 sys.exit(1 if F else 0)
