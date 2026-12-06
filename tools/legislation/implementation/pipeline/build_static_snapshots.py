@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pre-render static snapshots for the Obligations Tracker pages and the umbrella
+Pre-render static snapshots for the Duties Tracker pages and the umbrella
 hub pages (agencies, council members), so crawlers that do not run JavaScript
 see real content. Each block mirrors the markup the page's own JS builds from
 the same JSON, sits between <!-- static:<id>:start/end --> markers inside the
@@ -391,7 +391,7 @@ def build_obligations_table(obl):
     put(p, "ot-recurring", num(sum(1 for o in obs if is_recurring(o) and not is_lapsed(o, now))))
     n_lapsed = sum(1 for o in obs if is_lapsed(o, now))
     put(p, "ot-lapsed", (lapsed_text(n_lapsed) + ' <button type="button" id="lapsedToggle">List them</button>') if n_lapsed else "")
-    put(p, "ot-count", "Showing <strong>1\u2013%d</strong> of %s matching obligations" % (TOP_N, num(len(obs))))
+    put(p, "ot-count", "Showing <strong>1\u2013%d</strong> of %s matching duties" % (TOP_N, num(len(obs))))
     rows = sorted(obs, key=lambda o: o.get("deadline_date") or "9999-12-31")  # default sort: deadline
     h = ""
     for o in rows[:TOP_N]:
@@ -636,7 +636,7 @@ def member_card(m):
     return ('<a class="member-card" href="?member=%s"><div class="mc-top"><span class="mc-name">%s</span>'
             '<span class="party-badge %s">%s</span>%s</div><div class="mc-sub">District %s \u00b7 %s \u00b7 %s</div>'
             '<div class="mc-stats"><span class="mc-stat"><span class="n">%s</span><span class="l">tracked bills</span></span>'
-            '<span class="mc-stat"><span class="n">%s</span><span class="l">obligations</span></span>'
+            '<span class="mc-stat"><span class="n">%s</span><span class="l">duties</span></span>'
             '<span class="mc-stat"><span class="n">%s</span><span class="l">net fiscal impact</span></span></div></a>'
             % (quote(str(m["id"]), safe="-_.!~*'()"), esc(m["full_name"]), party_class(m.get("party")),
                esc(party_short(m.get("party"))), '<span class="current-badge">Current</span>' if m.get("current") else "",

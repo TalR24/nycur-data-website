@@ -2,7 +2,7 @@
 
 Read-only. Judge each record against the source document in its packet only. Write your results file with a python heredoc via Bash (you have no Write tool); touch nothing else.
 
-## Duties and powers (Obligations / Powers trackers)
+## Duties and powers (Duties / Powers trackers)
 A record is CORRECT if all hold:
 (1) the quote appears in the law text (ignore {{ }} markers and whitespace);
 (2) it is a real duty (the law requires a city agency or official to do something) or power (the law authorises one to act), not a private party's obligation or a construction clause;

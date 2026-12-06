@@ -1,6 +1,6 @@
 /*
  * MSFilter — shared multi-select filter dropdown for the NYC Council
- * Legislation Trackers (used by both the obligations and fiscal pages).
+ * Legislation Trackers (used by both the duties and fiscal pages).
  *
  * Usage:
  *   var f = new MSFilter('mountId', {

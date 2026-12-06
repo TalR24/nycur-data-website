@@ -74,6 +74,9 @@ MUTATIONS = [
     ("stale data number next to a year in prose", "implementation", "</body>", "<p>The tracker holds 8,303 duties from laws enacted since 2014.</p></body>"),
     ("stale number inside a backtick JS template literal", "implementation", "</body>", "<script>function f() { return `The tracker now lists 8,303 duties for every agency`; }</script></body>"),
     ("made-up dollar total in fiscal prose", "fiscal", "</body>", "<p>Council bills would cost the city $4.5 billion a year in total.</p></body>"),
+    ("old tracker name back in prose", "implementation", "</body>", "<p>See the Obligations Tracker for the full list.</p></body>"),
+    ("old tracker word in a JS-built label", "implementation/agency-workload", "</body>", "<script>function g(n) { return n + ' obligations due'; }</script></body>"),
+    ("old tracker word in a meta description", "implementation/powers", "</head>", '<meta name="twitter:description" content="Every obligation a law places on an agency."></head>'),
     ("cross-page: hub duties differ from the workload page", ".", ">\n%s\n<!-- static:hub-obl-duties:end" % D, ">\n%s\n<!-- static:hub-obl-duties:end" % D1),
 ]
 

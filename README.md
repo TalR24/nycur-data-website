@@ -18,7 +18,7 @@ The site holds three kinds of content:
 | `index.html` | Homepage: start cards, tool cards, post cards (newest first). |
 | `tools/legislation/` | Trackers umbrella hub, Council Members, Agencies (also the NYC government bodies browser), shared multiselect and tracker-switch JS, `data/*.json`, `pipeline/`, `quality/` (gold sets and scorers), `quality_reports/`. |
 | `tools/legislation/fiscal/` | Fiscal Impacts Tracker: bill table, overview and four chart pages, methodology, `data/`. Pipeline doc: `PIPELINE_REFERENCE.md`. |
-| `tools/legislation/implementation/` | Obligations Tracker, Powers Tracker, Law Explorer (`law/`), deadline timeline, agency workload, member tools page (`alerts/`), methodology, `data/`, `pipeline/`, `quality_reports/`. |
+| `tools/legislation/implementation/` | Duties Tracker, Powers Tracker, Law Explorer (`law/`), deadline timeline, agency workload, member tools page (`alerts/`), methodology, `data/`, `pipeline/`, `quality_reports/`. |
 | `tools/community-boards/member-guide/` | Slide deck and handout: how to be an effective community board member. |
 | `tools/community-boards/block-party-maps/` | Block Party demo maps for Manhattan community boards (`data/` holds per-board JS payloads). |
 | `tools/gov-bodies/`, `civic_reference/state_capacity_ecosystem/` | Redirect stubs only. |
@@ -46,11 +46,11 @@ Other repos this site touches: `statecapacityecosystem` (the State Capacity Ecos
 ### NYC Council Legislation Trackers
 Hub: `/tools/legislation/`. Free, no data downloads for anyone, members included.
 - **Fiscal Impacts Tracker** (`/tools/legislation/fiscal/`): Council bills with a Finance Division fiscal impact statement showing a new non-zero cost or revenue, by agency, sponsor, committee and year.
-- **Obligations Tracker** (`/tools/legislation/implementation/`): the duties each enacted local law since 2014 gives agencies, with deadlines and DORIS report filing status. **Powers Tracker** (`.../powers/`): the powers those laws grant.
+- **Duties Tracker** (`/tools/legislation/implementation/`): the duties each enacted local law since 2014 gives agencies, with deadlines and DORIS report filing status. **Powers Tracker** (`.../powers/`): the powers those laws grant.
 - **Council Members** and **Agencies** profiles, and the **Law Explorer** (`.../law/`).
 - Member email alerts and "Ask the Trackers" live on the premium origin; this repo builds their inputs (`send_alerts.py`, `build_ask_index.py`).
 
-Concept credit: the Obligations Tracker adapts the implementation-checklist approach Marci Dale prototyped in ["What if every new law came with a checklist?"](https://marcidale.substack.com/p/what-if-every-new-law-came-with-a).
+Concept credit: the Duties Tracker adapts the implementation-checklist approach Marci Dale prototyped in ["What if every new law came with a checklist?"](https://marcidale.substack.com/p/what-if-every-new-law-came-with-a).
 
 ### Community Board tools (`/tools/community-boards/`)
 - **Member Tracker** (`member-tracker/`): leaders, members and term-limit openings for all 59 boards; board profiles, alerts signup, methodology. Pipeline in `member-tracker/pipeline/` (schema: `pipeline/extracted/ROSTER_SCHEMA.md`).
@@ -86,7 +86,7 @@ All CSS and JS are loaded from shared assets or inline per page; there is no bui
 | Dataset | Scripts | Output |
 |---|---|---|
 | Fiscal impacts | `pipeline/fetch_fiscal_impacts.py`, `regenerate_agency_data.py`, `validate_fiscal_impacts.py` | `tools/legislation/fiscal/data/fiscal_impacts.json`, `agency-fiscal-impact/data.json` |
-| Obligations and powers | `tools/legislation/implementation/pipeline/` (`fetch_enacted_laws.py`, `extract_obligations.py`, `reextract_queued.py`, `build_report_filings.py`, `label_kinds.py`, `validate_obligations.py`) | `legislation_implementation_tracker/data/` (`laws.json`, `obligations.json`, `powers.json`, `report_filings.json`) |
+| Duties and powers | `tools/legislation/implementation/pipeline/` (`fetch_enacted_laws.py`, `extract_obligations.py`, `reextract_queued.py`, `build_report_filings.py`, `label_kinds.py`, `validate_obligations.py`) | `legislation_implementation_tracker/data/` (`laws.json`, `obligations.json`, `powers.json`, `report_filings.json`) |
 | Council members, agencies | `tools/legislation/pipeline/` (`rebuild_profiles.sh` runs the roster, stats, agency, votes and context builders) | `nyc_council_legislation_trackers/data/*.json` |
 | CB member tracker | `tools/community-boards/member-tracker/pipeline/` (`fetch_open_data.py`, `fetch_board_pages.py`, `recrawl_gaps.py`, `extract_rosters.py`, `build_tracker_data.py`) | `member-tracker/data/boards.json`, `members.json`, `pipeline/extracted/rosters/` |
 | Ask index | `build_ask_index.py` | `worker/ask_index.json` in the premium repo |
@@ -109,7 +109,7 @@ Eleven workflows in `.github/workflows/` (times UTC). Workflows need "Read and w
 | Workflow | Schedule | What it does |
 |---|---|---|
 | `refresh_fiscal_data.yml` | 1st 18:23; 2nd to 7th 12:00 | Fiscal pipeline in batch mode (skips ids the Max routine finished), agency data, validator, static snapshots, commit. Days 2 to 7 only resume a pending batch. |
-| `refresh_implementation_data.yml` | 1st 21:40; 2nd to 7th 13:00 | Fetch enacted laws, re-extract queued laws, DORIS filings, extract obligations, rebuild profiles, static snapshots, commit, send member alerts, rebuild the Ask index. Days 2 to 7 resume pending batches. |
+| `refresh_implementation_data.yml` | 1st 21:40; 2nd to 7th 13:00 | Fetch enacted laws, re-extract queued laws, DORIS filings, extract duties, rebuild profiles, static snapshots, commit, send member alerts, rebuild the Ask index. Days 2 to 7 resume pending batches. |
 | `refresh_cb_member_data.yml` | 5th 11:23 | Open Data fetch, board site crawl, roster extraction for changed boards, tracker rebuild, static boards, commit, CB alerts. |
 | `monthly_quality_report.yml` | 3rd 14:00 | Runs the tracker validators, commits `quality_reports/`, emails the summary. |
 | `seo_monthly.yml` | 2nd 12:00 | Search Console pull for `sc-domain:nycuriosity.com`; emails the to-do report and files `YYYY-MM.{md,json,html}` in the premium repo's `seo_reports/`. |

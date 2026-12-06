@@ -7,14 +7,14 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#170C03">
-  <title>Deadline Timeline — Obligations Tracker — NYCuriosity</title>
+  <title>Deadline Timeline — Duties Tracker — NYCuriosity</title>
   <meta name="description" content="Statutory deadlines from NYC local laws in chronological order: what city agencies owe, when it is due, what is past due, and the recurring duties that never expire.">
   <link rel="canonical" href="https://data.nycuriosity.com/tools/legislation/implementation/deadline-timeline/">
   <meta property="og:image" content="https://data.nycuriosity.com/website_logo.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type"        content="website">
   <meta property="og:url"         content="https://data.nycuriosity.com/tools/legislation/implementation/deadline-timeline/">
-  <meta property="og:title"       content="Deadline Timeline — Obligations Tracker">
+  <meta property="og:title"       content="Deadline Timeline — Duties Tracker">
   <meta property="og:description" content="Statutory deadlines from NYC local laws in chronological order: what city agencies owe, when it is due, and what is past due.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,10 +172,10 @@
   </style>
   <script defer src="/assets/site.js?v=20261119"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
-  <script defer src="/tools/legislation/assets/tracker-switch.js?v=8"></script>
+  <script defer src="/tools/legislation/assets/tracker-switch.js?v=9"></script>
   <style id="tracker-theme">
     /* each tracker's accents use its Trackers-bar colour (Tal, Sep 24 2026):
-       Fiscal orange, Obligations blue, Powers pink */
+       Fiscal orange, Duties blue, Powers pink */
     :root {
       --blue: var(--b-topic-transit-ink);
       --blue-hover: color-mix(in srgb, var(--b-topic-transit-ink) 80%, var(--b-ink));
@@ -193,7 +193,7 @@
   <div class="header-inner">
     <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block"></a>
     <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
-    <a href="../" class="back-link">← Obligations Tracker</a>
+    <a href="../" class="back-link">← Duties Tracker</a>
     <div class="header-divider"></div>
     <p class="site-header-title">Deadline Timeline</p>
     <div class="header-actions">
@@ -206,8 +206,8 @@
 
 <div class="pill-nav">
   <span class="pill-label">Views in this tool:</span>
-  <a href="../">Obligations overview</a>
-  <a href="../obligations-table/">Obligations Table</a>
+  <a href="../">Duties overview</a>
+  <a href="../obligations-table/">Duties Table</a>
   <a href="../agency-workload/">Agency Workload</a>
   <a href="./" class="active">Deadline Timeline</a>
   <a href="../law/">Law Explorer</a>
@@ -221,12 +221,12 @@
       <span>›</span>
       <a href="/tools/legislation/">NYC Council Legislation Trackers</a>
       <span>›</span>
-      <a href="../">Obligations Tracker</a>
+      <a href="../">Duties Tracker</a>
       <span>›</span>
       <span>Deadline Timeline</span>
     </div>
     <div class="hero-meta">
-      <span class="hero-tag">Obligations Tracker</span>
+      <span class="hero-tag">Duties Tracker</span>
       <span class="hero-updated" id="heroUpdated"></span>
     </div>
     <h1>Every deadline the Council has set for city agencies, <span>in date order</span></h1>
@@ -253,7 +253,7 @@
 (154)
 <!-- static:dt-cnt-upcoming:end --></span></button>
       <button class="tab-btn" data-tab="overdue">Past due <span class="count" id="cntOverdue"><!-- static:dt-cnt-overdue:start -->
-(1,189)
+(1,197)
 <!-- static:dt-cnt-overdue:end --></span></button>
       <button class="tab-btn" data-tab="recurring">Recurring duties <span class="count" id="cntRecurring"><!-- static:dt-cnt-recurring:start -->
 (4,500)
@@ -266,8 +266,8 @@
 
     <div class="footnotes">
       <p><strong>How dates are computed:</strong> from the law's enactment date on <a href="https://legistar.council.nyc.gov" target="_blank" rel="noopener">NYC Legistar</a> plus the effective-date and deadline clauses in the enacted text. Months are converted at 30 days and years at 365 days, so a computed date can differ from an agency's own reading by a few days.</p>
-      <p><strong>Past due means the deadline passed, not that the agency failed.</strong> For reports DORIS tracks, the obligations table shows whether they were filed, and for everything else this calendar tells you what to go ask for.</p>
-      <p><strong>Recurring duties</strong> list the obligations that repeat on a schedule (annual, quarterly, monthly and others) or apply on an ongoing basis. Their first due date appears when the law states one.</p>
+      <p><strong>Past due means the deadline passed, not that the agency failed.</strong> For reports DORIS tracks, the duties table shows whether they were filed, and for everything else this calendar tells you what to go ask for.</p>
+      <p><strong>Recurring duties</strong> list the duties that repeat on a schedule (annual, quarterly, monthly and others) or apply on an ongoing basis. Their first due date appears when the law states one.</p>
     </div>
 
   </div>
@@ -390,7 +390,7 @@ function loadFolded(url, key, agUrl) {
 
     var upcoming = [], overdue = [], recurring = [], lapsed = [], todayStr = todayIso();
     rows.forEach(function (o) {
-      // same rule as the obligations table and agency workload: one-time and as-needed duties are not recurring
+      // same rule as the duties table and agency workload: one-time and as-needed duties are not recurring
       if (o.recurrence !== 'one-time') { if (o.recurrence !== 'as-needed') (isLapsed(o, todayStr) ? lapsed : recurring).push(o); return; }
       if (!o.deadline_date) return;
       var d = new Date(o.deadline_date + 'T00:00:00');

@@ -13,7 +13,7 @@
   var TOOLS_MENU = [
     { label: 'NYC Council Legislation Trackers', href: '/tools/legislation/', sub: [
       { label: 'Fiscal Impacts', href: '/tools/legislation/fiscal/overview/' },
-      { label: 'Obligations', href: '/tools/legislation/implementation/' },
+      { label: 'Duties', href: '/tools/legislation/implementation/' },
       { label: 'Powers', href: '/tools/legislation/implementation/powers/' },
       { label: 'Council Members', href: '/tools/legislation/council-members/' },
       { label: 'Agencies', href: '/tools/legislation/agencies/' }

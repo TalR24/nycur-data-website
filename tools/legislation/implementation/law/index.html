@@ -7,14 +7,14 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#170C03">
-  <title>Law Explorer — Obligations Tracker — NYCuriosity</title>
+  <title>Law Explorer — Duties Tracker — NYCuriosity</title>
   <meta name="description" content="Pick any NYC local law enacted since 2014 and see its full implementation checklist: every agency action it requires, with deadlines, statutory language, and Legistar links.">
   <link rel="canonical" href="https://data.nycuriosity.com/tools/legislation/implementation/law/">
   <meta property="og:image" content="https://data.nycuriosity.com/website_logo.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type"        content="website">
   <meta property="og:url"         content="https://data.nycuriosity.com/tools/legislation/implementation/law/">
-  <meta property="og:title"       content="Law Explorer — Obligations Tracker">
+  <meta property="og:title"       content="Law Explorer — Duties Tracker">
   <meta property="og:description" content="Pick any NYC local law enacted since 2014 and see its full implementation checklist.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -185,7 +185,7 @@
   </style>
   <script defer src="/assets/site.js?v=20261119"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
-  <script defer src="/tools/legislation/assets/tracker-switch.js?v=8"></script>
+  <script defer src="/tools/legislation/assets/tracker-switch.js?v=9"></script>
 </head>
 <body>
 
@@ -193,7 +193,7 @@
   <div class="header-inner">
     <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block"></a>
     <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
-    <a href="../" class="back-link">← Obligations Tracker</a>
+    <a href="../" class="back-link">← Duties Tracker</a>
     <div class="header-divider"></div>
     <p class="site-header-title">Law Explorer</p>
     <div class="header-actions">
@@ -208,7 +208,7 @@
   <!-- shared views bar: every tracker page that belongs to no single tracker (Tal, Sep 24 2026) -->
   <span class="pill-label">Views in this tool:</span>
   <a href="/tools/legislation/fiscal/overview/">Fiscal Impacts overview</a>
-  <a href="/tools/legislation/implementation/">Obligations overview</a>
+  <a href="/tools/legislation/implementation/">Duties overview</a>
   <a href="/tools/legislation/implementation/powers/">Powers overview</a>
   <a href="/tools/legislation/council-members/">Council Members</a>
   <a href="/tools/legislation/agencies/">Agencies</a>
@@ -311,7 +311,7 @@
       + '<div id="msYear"></div>'
       + '<select id="fSort" aria-label="Sort laws">'
       + '<option value="newest">Newest first</option>'
-      + '<option value="obligations">Most obligations</option>'
+      + '<option value="obligations">Most duties</option>'
       + '</select>'
       + '</div>'
       + '<p class="result-count" id="resultCount"></p>'
@@ -355,7 +355,7 @@
         + '<div class="law-item-top">'
         + '<span class="law-no">' + esc(l.law_number_display || l.file_number) + '</span>'
         + '<span class="law-file">' + esc(l.file_number) + (l.enactment_date ? ' · enacted ' + fmtDate(l.enactment_date) : '') + '</span>'
-        + '<span class="ob-count">' + l.obligation_count + ' obligation' + (l.obligation_count === 1 ? '' : 's') + '</span>'
+        + '<span class="ob-count">' + l.obligation_count + (l.obligation_count === 1 ? ' duty' : ' duties') + '</span>'
         + '</div>'
         + '<div class="law-item-title">' + esc(shortTitle(l)) + '</div>'
         + '</a>';
@@ -386,7 +386,7 @@
     var obs = allObs.filter(function (o) { return !o.restated; });
     var existingObs = allObs.filter(function (o) { return o.restated; });
 
-    document.title = law.law_number_display + ' — Obligations Tracker — NYCuriosity';
+    document.title = law.law_number_display + ' — Duties Tracker — NYCuriosity';
     document.getElementById('crumbLast').textContent = law.law_number_display || law.file_number;
     document.getElementById('heroTitle').innerHTML =
       esc(law.law_number_display || law.file_number) + ': <span>' + esc(shortTitle(law)) + '</span>';
@@ -407,7 +407,7 @@
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var html = '<div class="section-head">Implementation checklist (' + obs.length + ' action' + (obs.length === 1 ? '' : 's') + ')</div>';
     if (!obs.length) {
-      html += '<p class="loading-note">No agency obligations were extracted from this law. It may be a street co-naming or similar law whose only duty is routine, or the text may impose duties only on private parties.</p>';
+      html += '<p class="loading-note">No agency duties were extracted from this law. It may be a street naming law, which requires nothing of an agency in its text, or the text may impose duties only on private parties.</p>';
     }
     obs.forEach(function (o, i) {
       var dl = '';

@@ -216,12 +216,12 @@ def overview(all_records):
 def type_badge(t):
     if not t:
         return '<span class="type-badge other">?</span>'
-    if "Pre-Considered" in t:
-        return '<span class="type-badge res">Pre-Consid.</span>'
+    if t == "Pre-Considered Introduction":
+        return '<span class="type-badge intro">Pre-Consid.</span>'
     if t == "Introduction":
         return '<span class="type-badge intro">Int.</span>'
-    if t == "Resolution":
-        return '<span class="type-badge res">Res.</span>'
+    if t == "State Legislation Resolution":
+        return '<span class="type-badge res">State res.</span>'
     return f'<span class="type-badge other">{esc(t[:6])}</span>'
 
 

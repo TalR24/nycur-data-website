@@ -1,9 +1,9 @@
 /* Tracker switcher: one bar on every Council tracker page for moving between
- * the three trackers (Fiscal Impacts, Obligations, Powers). Inserted above the
+ * the three trackers (Fiscal Impacts, Duties, Powers). Inserted above the
  * page's own view row (.pill-nav / .chart-nav), or above the hero on pages
  * without one. Each button opens that tracker's overview page (Tal, Sep 24 2026).
  * The current tracker is read from the URL; law/ and methodology/ are shared
- * by Obligations and Powers, so nothing is highlighted there.
+ * by Duties and Powers, so nothing is highlighted there.
  * Include with: <script defer src="/tools/legislation/assets/tracker-switch.js"></script>
  */
 (function () {
@@ -15,7 +15,7 @@
   var TRACKERS = [
     { key: 'fiscal', label: 'Fiscal Impacts', note: 'what it costs',
       href: BASE + 'fiscal/overview/', ink: '--b-topic-budget-ink' },
-    { key: 'obligations', label: 'Obligations', note: 'what it requires',
+    { key: 'obligations', label: 'Duties', note: 'what it requires',
       href: BASE + 'implementation/', ink: '--b-topic-transit-ink' },
     { key: 'powers', label: 'Powers', note: 'what it allows',
       href: BASE + 'implementation/powers/', ink: '--b-topic-cb-ink' }

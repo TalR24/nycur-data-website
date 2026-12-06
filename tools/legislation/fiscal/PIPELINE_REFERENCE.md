@@ -78,7 +78,7 @@ Billing: the extraction model is `claude-sonnet-5` and API calls are billed per 
 
 ## How the pipeline works
 
-1. **Find bills.** The Legistar web search with "Fiscal Impact Statement" attachment text and "All Years" scope returns about 300 matters, so every run also walks the enacted-law list `laws.json` (from the Obligations Tracker) for the previous and current year through `--seed-laws auto`.
+1. **Find bills.** The Legistar web search with "Fiscal Impact Statement" attachment text and "All Years" scope returns about 300 matters, so every run also walks the enacted-law list `laws.json` (from the Duties Tracker) for the previous and current year through `--seed-laws auto`.
 2. **Find the statement.** Each matter's detail page lists attachments; the fiscal `.docx` is the one whose filename contains "fiscal" or "impact". Files cache in `pipeline/cache/docx/`.
 3. **Pre-check.** If every dollar figure in the text is `$0` and the text has no "See below", the matter goes on the skip list as `zero_precheck` with no model call. Unreadable files are skip-listed as `unreadable_attachment`. The pre-check is bypassed on `--reextract`.
 4. **Extract.** Claude returns structured JSON under a schema (fixed instructions first, document text last, so prompt caching applies). Key rules in the prompt: sponsors as last names; costs as positive numbers; a "See below" cell is read from the narrative paragraph; a cost already reflected in the City's Financial Plan is left out of every total; a program counts as time-limited only when the statement states its own end date.

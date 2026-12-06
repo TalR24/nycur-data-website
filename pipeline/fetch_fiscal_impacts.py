@@ -152,7 +152,7 @@ Return a JSON object with exactly these fields (an empty string for missing text
 
 {{
   "file_number": "e.g. Int. No. 805  or  T2026-1631  or  Res. No. 1234-A  — as written",
-  "legislation_type": "Introduction or Resolution or Pre-Considered Resolution or Other",
+  "legislation_type": "Introduction or Pre-Considered Introduction or State Legislation Resolution",
   "title": "full title as written",
   "committee": "committee name only (e.g. Transportation, Aging, Finance)",
   "sponsors": ["Last Name 1", "Last Name 2"],
@@ -1246,9 +1246,30 @@ def apply_status_and_summary(records: list) -> list:
     return records
 
 
+LEGISLATION_TYPES = ("Introduction", "Pre-Considered Introduction", "State Legislation Resolution")
+
+
+def normalize_legislation_type(r: dict) -> str:
+    """One of LEGISLATION_TYPES. The model's free-text label drifted
+    ("Preconsidered Introduction", "Other" on 13 State Legislation Resolutions
+    and one pre-considered Int, Dec 2026 audit), which left those rows outside
+    every Type filter option. Legistar's file number settles it: an Int file is
+    an introduction, and everything else with a statement is a resolution on a
+    State bill (SLR files, and the 2014-2023 ones with no Legistar page)."""
+    t = (r.get("legislation_type") or "").lower()
+    stmt = (r.get("file_number") or "").lower()
+    pre = "pre-considered" in t or "preconsidered" in t or "pre-considered" in stmt or "preconsidered" in stmt
+    lf = (r.get("legistar_file") or "").strip()
+    if lf.startswith("Int") or (not lf and "introduction" in t):
+        return "Pre-Considered Introduction" if pre else "Introduction"
+    return "State Legislation Resolution"
+
+
 def save_output(path: Path, records: list) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     records = apply_status_and_summary(normalize_fiscal_years(fill_blank_titles(apply_overrides(records))))
+    for r in records:
+        r["legislation_type"] = normalize_legislation_type(r)
     data = {
         "metadata": {
             "last_updated": datetime.utcnow().isoformat() + "Z",

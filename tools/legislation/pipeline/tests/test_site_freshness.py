@@ -531,6 +531,39 @@ def check_manual():
         print("  %s | %s | %s (reviewed %s)" % (page, fact[:48], src.split("/")[-1], reviewed))
 
 
+def check_tracker_name():
+    """The tracker is the Duties Tracker (renamed Dec 5 2026). URLs and data keys keep the old word
+    (obligations-table, obligations.json, obligation_id); nothing a reader sees may."""
+    word = re.compile(r"obligation", re.I)
+    plain = re.compile(r"[\w./#?=&:%+-]*")
+    for pg in PAGES + [T / "assets/tracker-switch.js", REPO / "assets/site.js"]:
+        text = pg.read_text(encoding="utf-8")
+        hits = []
+        if pg.suffix == ".html":
+            body = re.sub(r"<!--.*?-->", lambda m: " " * len(m.group(0)), text, flags=re.S)
+            body = re.sub(r"<(script|style)\b.*?</\1>", lambda m: " " * len(m.group(0)), body, flags=re.S)
+            for m in re.finditer(r'\b(content|title|placeholder|aria-label|alt)="([^"]*)"', body):
+                if word.search(m.group(2)) and not m.group(2).startswith(("http", "/")):
+                    hits.append((m.start(), m.group(2)))
+            vis = re.sub(r"<[^>]*>", lambda m: " " * len(m.group(0)), body)
+            hits += [(m.start(), vis[max(0, m.start() - 30):m.end() + 20]) for m in word.finditer(vis)]
+            scripts = [(m.start(2), m.group(2)) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", text, re.S)]
+        else:
+            scripts = [(0, text)]
+        for off, js in scripts:
+            js = re.sub(r"(?m)^\s*//.*$|/\*.*?\*/", lambda m: " " * len(m.group(0)), js, flags=re.S)
+            for m in re.finditer(r"'([^'\n]*)'|\"([^\"\n]*)\"|`([^`]*)`", js):
+                lit = m.group(1) or m.group(2) or m.group(3) or ""
+                shown = re.sub(r"\$\{[^}]*\}|<[^>]*>", " ", lit)
+                if word.search(shown) and not plain.fullmatch(lit.strip()):
+                    hits.append((off + m.start(), lit))
+        if hits:
+            for pos, s in hits[:5]:
+                fail(pg, line_of(text, pos), "old tracker word in reader-facing text: %r" % re.sub(r"\s+", " ", s)[:70])
+        else:
+            ok()
+
+
 def check_profiles_in_step():
     """h  the agency and member profiles were rebuilt from the same tracker data the pages show (rebuild_profiles.sh);
     stale profiles make the Agencies page disagree with the tracker bars."""
@@ -587,6 +620,7 @@ def main():
     check_manual()
     check_profiles_in_step()
     check_sponsor_names()
+    check_tracker_name()
     print("%d passed, %d failed, %d warnings" % (passed, failed, warned))
     sys.exit(1 if failed else 0)
 

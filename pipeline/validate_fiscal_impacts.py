@@ -282,6 +282,10 @@ def main() -> None:
         # a time-limited program with no end year is unconfirmed coverage
         # (program_end_fy() returned None): flag it rather than silently
         # trusting an annual figure with no known program life
+        # Dec 5 2026: the Type filter matches exact values, so a free-text
+        # label ("Other", "Preconsidered Introduction") hides the row from it
+        if r.get("legislation_type") not in ("Introduction", "Pre-Considered Introduction", "State Legislation Resolution"):
+            hard["legislation_type_off_list"].append(f"{label(r)}: {r.get('legislation_type')!r}")
         if r.get("time_limited_program") and not r.get("program_end_fy"):
             soft["time_limited_without_program_end_fy"].append(label(r))
         if later_column_dwarfs_total(r, OVERRIDES_BY_MATTER):
