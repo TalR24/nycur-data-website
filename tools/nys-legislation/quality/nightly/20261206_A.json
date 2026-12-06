@@ -1,0 +1,975 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261206",
+  "laws": 11,
+  "stored_records": 72,
+  "correct": 56,
+  "wrong_fields": 7,
+  "not_real": 9,
+  "missed": 3,
+  "precision_strict": "56/72 = 77.8% (Wilson 95% 66.9-85.8)",
+  "precision_real": "63/72 = 87.5% (Wilson 95% 77.9-93.3)",
+  "recall": "54/66 = 81.8% (Wilson 95% 70.9-89.3) (blind items 57, matched 54, stored-correct not on blind list 9)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2013-A2448": {
+    "records": {
+     "2013-A2448-01": {
+      "verdict": "not_real",
+      "criteria": [
+       "1"
+      ],
+      "quote": "No more than two members shall be less than eighteen years of age."
+     },
+     "2013-A2448-02": {
+      "verdict": "not_real",
+      "criteria": [
+       "1"
+      ],
+      "quote": "recreation commissions, or community boards in the city of new york only, members of such boards or commissions may be under the age of eighteen years, but must have attained the age of sixteen years on or before appointment"
+     }
+    },
+    "missed": [],
+    "effective_date": "correct"
+   },
+   "2011-A7668": {
+    "records": {
+     "2011-A7668-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "quote": "paragraph (b) of subdivision 1 of section 97-a of the alcoholic beverage control law as added by section two of this act shall expire and be deemed repealed October 12, 2012"
+     }
+    },
+    "missed": [],
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "local-law period cap stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9027-10",
+    "2025-S4887-08",
+    "2025-S7692-07"
+   ],
+   "rule": "re.search(r'tax for a period of time no longer than', quote, re.I) over duties+powers",
+   "db_matches": 33,
+   "db_examples": [
+    "2009-A4718-11",
+    "2009-A4768-11",
+    "2009-A7143-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "tax statement as passive actor, agency Unspecified (known class: passive-subject actors, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S741-01",
+    "2025-S741-02",
+    "2025-S741-03"
+   ],
+   "rule": "agency=='Unspecified' and actor_raw matches ^(such|the|any|each|a) (tax )?(statement|bill|notice|report|application|return)s?$",
+   "db_matches": 10,
+   "db_examples": [
+    "2011-S4313-10",
+    "2011-S4313-11",
+    "2011-S4313-12"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted_existing_text gate drops a new-matter sentence that repeats reprinted wording",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2009-S4096-03 (dropped)"
+   ],
+   "rule": "dropped rule=='reprinted_existing_text' and first 80 chars of quote occur inside a {{...}} span of the packet LAW TEXT",
+   "db_matches": 34,
+   "db_examples": [
+    "2009-A5222-05",
+    "2009-A5667-02",
+    "2009-A8518-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sunset extension of a list item dropped as designation_no_actor (Oct 19 holder-from-title rule not applied)",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A8658-01 (dropped)"
+   ],
+   "rule": "dropped rule=='designation_no_actor' and re.search(r'until .{0,60}(two thousand|20\\d\\d)', quote, re.I)",
+   "db_matches": 58,
+   "db_examples": [
+    "2009-S2312-02",
+    "2011-A6954-01",
+    "2011-A6955-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "fund interest/composition sentence stored as a comptroller duty (Dec 1 ruling 3)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8150-20"
+   ],
+   "rule": "re.search(r'interest .{0,120}shall be (retained in|added to|credited to|deposited)', quote, re.I); over-matches, review hits",
+   "db_matches": 21,
+   "db_examples": [
+    "2009-A2733-06",
+    "2009-A8901-51",
+    "2013-A6357-63"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "effective-date parser takes a schedule separator as the act clause (budget bill text truncated)",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2025-S9002"
+   ],
+   "rule": "effective_dates entry with raw_clause matching ^\\s*[=\\-]+\\s*$ or rule=='text_truncated'",
+   "db_matches": 23,
+   "db_examples": [
+    "2009-A152",
+    "2009-S6602",
+    "2009-A9708"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "report-content list items stored as separate duties (Dec 1 ruling 5, not built)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2025-S7791-14"
+   ],
+   "rule": "records with 'shall be provided at least annually' grouped by (matter_id, agency); every record after the first",
+   "db_matches": 5,
+   "db_examples": [
+    "2021-S415-58",
+    "2021-S415-60",
+    "2025-S7791-14"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "traffic violations bureau resolved to Unified Court System",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S7791-11"
+   ],
+   "rule": "actor_raw matches 'traffic violations bureau' and agency=='Unified Court System'",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S10058-28",
+    "2025-S7791-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "extends_existing set against Dec 1 ruling 4 (new action in existing list marked true; new period on existing action marked false)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S2295-05",
+    "2009-S4096-02"
+   ],
+   "rule": "none mechanical",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S2295",
+    "2009-S4096"
+   ]
+  },
+  {
+   "name": "agency rename in an object or approver position stored as a moved duty (Dec 1 ruling 2 over-applied)",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S2295-08",
+    "2025-S2295-09"
+   ],
+   "rule": "none mechanical",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S2295"
+   ]
+  }
+ ],
+ "2025-S9002": {
+  "records": {
+   "2025-S9002-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"the amount to be expended from this appropriation shall be limited to the amount, as determined by the comptroller\" is a cap on an appropriation amount (criterion 1: appropriation amount / cap), not a concrete duty.",
+    "quote": "the amount to be expended from this appropriation shall be limited to the amount, as determined by the comptroller, to be necessary to maintain the exemption from federal taxation of the interest paid to the holders of state obligations"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": null,
+   "computed": "not computable from packet: the law text carries no \"This act shall take effect\" clause (packet ends at the ALL FUNDS schedule); default Legislative Law s43 would be 2026-06-29",
+   "verdict": "wrong",
+   "note": "Stored null with rule text_truncated and raw_clause \"==============\": parser took a schedule separator line as the act clause. Packet text appears truncated; date should be resolved from the API."
+  }
+ },
+ "2025-A8658": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "f. alewife (Alosa pseudoharengus) until December thirty-first, two thousand twenty-eight,",
+    "kind": "power",
+    "agency": "DEC",
+    "dropped_by": "designation_no_actor",
+    "note": "Sunset extension \"two thousand [twenty-five] {{twenty-eight}}\" of DEC's 13-0339-a management authority; title names the holder (\"Extends the authority of the department of environmental conservation to manage alewife\"), so per Oct 19 decision it is a power, extends_existing true, record_source sunset_extension_from_title. Dropped instead."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-07-29",
+   "computed": "2025-07-29",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S4887": {
+  "records": {
+   "2025-S4887-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the county of Herkimer, is hereby authorized and empowered to adopt and amend local laws imposing in such county a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying any room for hire in any hotel"
+   },
+   "2025-S4887-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the county of Herkimer by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law."
+   },
+   "2025-S4887-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel, or other similar place of public accommodation occupied"
+   },
+   "2025-S4887-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time."
+   },
+   "2025-S4887-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the county of Herkimer and shall be credited to and deposited in the general fund of the county."
+   },
+   "2025-S4887-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "credited to and deposited in the general fund of the county. Such revenues may be used for any lawful purpose."
+   },
+   "2025-S4887-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years\" is a cap on the tax power (criterion 1).",
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21 (expires 2029-12-31)",
+   "computed": "2026-08-21, expires 2029-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S9027": {
+  "records": {
+   "2025-S9027-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the village of Ellicottville, Cattaraugus county, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax"
+   },
+   "2025-S9027-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the village of Ellicottville by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law."
+   },
+   "2025-S9027-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied"
+   },
+   "2025-S9027-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time."
+   },
+   "2025-S9027-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Ellicottville and shall be credited to and deposited in the general fund of the village."
+   },
+   "2025-S9027-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The village shall be authorized to retain the necessary revenue, in an amount not to exceed four percent of the total revenue, to defer the expense of the village in administering such tax"
+   },
+   "2025-S9027-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the balance of such revenues shall be allocated to community and economic development, planning and tourism."
+   },
+   "2025-S9027-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"Each enactment of such local law may provide for the imposition of a hotel or motel tax for a period of time no longer than three years\" is a cap on the tax power (criterion 1: cap), a limit on record -01, not a separate power.",
+    "quote": "Each enactment of such local law may provide for the imposition of a hotel or motel tax for a period of time no longer than three years from the effective date of its enactment."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21 (expires 2027-09-01)",
+   "computed": "2026-08-21, expires 2027-09-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S741": {
+  "records": {
+   "2025-S741-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "the collecting officer's locality (Counties/Cities/Towns per RPTL 922 tax statement)",
+     "actor_raw": "the collecting officer"
+    },
+    "note": "Passive subject: \"such statement shall clearly disclose the due dates\" names the statement, not the body issuing it; stored agency Unspecified.",
+    "quote": "notwithstanding any general, special or local law to the contrary, if the taxes set forth in the state-ment are payable in installments such statement shall clearly disclose the due dates for payment of such installments without interest or penalties."
+   },
+   "2025-S741-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties (RPTL 974: installment program under \"the local law enacted by the county\")"
+    },
+    "note": "\"In addition, such statement shall clearly disclose the due dates\" - actor left Unspecified (actor_raw \"such statement\").",
+    "quote": "In addition, such statement shall clearly disclose the due dates for payment of such installments without interest and penalties"
+   },
+   "2025-S741-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "School districts (RPTL 1338, school district tax statements)"
+    },
+    "note": "\"In addition, such statement shall clearly disclose the due dates\" in RPTL 1338 - actor left Unspecified.",
+    "quote": "In addition, such statement shall clearly disclose the due dates for payment of such installments without interest and penalties"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14 (sections 1-3: 2024-09-27)",
+   "computed": "2025-02-14 immediate, retro 2024-09-27; s1-3 same as ch 373 of 2024 (2023-S3604, signed and effective 2024-09-27)",
+   "verdict": "correct",
+   "note": "Criterion 8: S741 signed after ch 373 original effective date, so 2024-09-27 stands. Note: S741 s4 rewrites ch 373 s4 to \"the one hundred twentieth day after it shall have become a law\" (=2025-01-25); if that amendment governs, sections 1-3 would be 2025-01-25. Flagged, scored correct under criterion 8 as written."
+  }
+ },
+ "2025-S8150": {
+  "records": {
+   "2025-S8150-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner shall establish an informational outreach program to raise awareness of veterans' benefits matter frauds."
+   },
+   "2025-S8150-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such program shall disseminate to intended recipients: (a) general information on veterans' benefits matter frauds, including descriptions of the most common types of fraud, scams and other deceptive business practices, and measures intended recipients can take to protect against such veterans' benefits matter frauds;"
+   },
+   "2025-S8150-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The program shall include the following elements: (a) public service announcements;"
+   },
+   "2025-S8150-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "note": "\"establishment of a toll-free telephone hotline and email address\" is a one-time setup element of the program with no stated deadline: on_effective_date (criterion 5), stored none.",
+    "quote": "establishment of a toll-free telephone hotline and email address to receive complaints regarding veterans' benefits matter frauds targeting or adversely affecting intended recipients"
+   },
+   "2025-S8150-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "maintaining a page on the department's website to serve as a resource for information regarding veterans' benefits matter frauds that target or adversely affect intended recipients, which shall include but not be limited to:"
+   },
+   "2025-S8150-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "providing seminars three times per year at locations throughout the state to advise intended recipients of the information under subdivision two of this section."
+   },
+   "2025-S8150-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner shall collaborate with relevant state agencies and officials including the division of consumer protection, the secretary of state, the attorney general, local directors and veterans' service organizations to monitor the market for veterans' benefits matter frauds"
+   },
+   "2025-S8150-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall establish standard protocols and procedures for employees of the department and local veterans' service agencies for handling any complaints of veterans' benefits matter fraud that may be reported to such employees"
+   },
+   "2025-S8150-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A description of the program's activities and the commissioner's recommendations to the legislature regarding such program shall be included in the annual report required under subdivision seventeen of section four of this article."
+   },
+   "2025-S8150-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The court may award costs and reasonable attorney's fees to a prevailing plaintiff."
+   },
+   "2025-S8150-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Whenever the court shall determine that a violation of this section has occurred, the court may impose a civil penalty of not more than ten thousand dollars for each violation."
+   },
+   "2025-S8150-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the court may order as part of the sentence imposed restitution or reparation to the victim of the crime pursuant to section 60.27 of the penal law"
+   },
+   "2025-S8150-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The attorney general shall have the power to prosecute any violation of paragraph (a) of subdivision two of this section."
+   },
+   "2025-S8150-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the court shall consider, in addition to other appropriate factors as determined by the court, the extent to which the following factors are present"
+   },
+   "2025-S8150-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Restitution ordered pursuant to the provisions of law listed in paragraph (a) of this subdivision or pursuant to any other section of law shall be given priority over the imposition of civil penalties ordered by the court under this subdivision."
+   },
+   "2025-S8150-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the commissioner of veterans' services shall provide a written report to the temporary president of the senate, speaker of the assembly, chair of the senate finance committee, chair of the assembly ways and means committee, chair of the senate committee on veterans, homeland security and military affairs, chair of the assembly veterans' affairs committee, the state comptroller and the public."
+   },
+   "2025-S8150-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the comptroller shall certify to the governor, the temporary president of the senate, the speaker of the assembly, the chair of the senate finance committee and the chair of the assembly ways and means committee, the amount of money deposited in the veterans' services fund during the preceding calendar year"
+   },
+   "2025-S8150-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Moneys of the fund shall be expended only for the award of grants to veterans' service organizations certified by the United States department of veterans affairs to assist claimants in the preparation, presentation, and prosecution of claims for United States department of veterans affairs benefits, as determined by the department of veterans' services."
+   },
+   "2025-S8150-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Moneys shall be paid out of the fund on the audit and warrant of the comptroller on vouchers approved and certified by the commissioner of veterans' services."
+   },
+   "2025-S8150-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"Any interest received by the comptroller on moneys on deposit in the veterans' services fund shall be retained in and become part of such fund\" is fund composition (Dec 1 ruling 3: fund creation/custody not a record; only payout rules are), not a comptroller duty.",
+    "quote": "Any interest received by the comptroller on moneys on deposit in the veterans' services fund shall be retained in and become part of such fund."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-05-04",
+   "computed": "2026-05-04 (180th day after 2025-11-05)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S7692": {
+  "records": {
+   "2025-S7692-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying any room for hire in any hotel."
+   },
+   "2025-S7692-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the village of Baldwinsville by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law."
+   },
+   "2025-S7692-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied"
+   },
+   "2025-S7692-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time."
+   },
+   "2025-S7692-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Baldwinsville and shall be credited to and deposited in the general fund of the village."
+   },
+   "2025-S7692-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be credited to and deposited in the general fund of the village. Such revenues may be used for any lawful purpose."
+   },
+   "2025-S7692-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years\" is a cap on the tax power (criterion 1).",
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-10-16 (expires 2027-12-31)",
+   "computed": "2025-10-16, expires 2027-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S7791": {
+  "records": {
+   "2025-S7791-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the village of Croton-on- Hudson is hereby authorized and empowered to adopt and amend a local law or ordinance establishing a demonstration program imposing monetary liability on the owner of a vehicle"
+   },
+   "2025-S7791-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such demonstration program shall empower such village to install and operate traffic-control signal photo violation-monitoring devices at no more than three intersections within and under the jurisdiction of such village at any one time."
+   },
+   "2025-S7791-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs produced by such traffic-control signal photo violation-monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle."
+   },
+   "2025-S7791-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period."
+   },
+   "2025-S7791-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section."
+   },
+   "2025-S7791-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section, the registration number of the vehicle involved in such violation,"
+   },
+   "2025-S7791-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice."
+   },
+   "2025-S7791-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The notice of liability shall be prepared and mailed by the village of Croton-on-Hudson or by any other entity authorized by such village to prepare and mail such notification of violation."
+   },
+   "2025-S7791-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall be available for inspection in any proceeding to adjudicate the liability for such violation pursuant to a local law or ordinance adopted pursuant to this section."
+   },
+   "2025-S7791-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Villages",
+     "agency_unit": "Village of Croton-on-Hudson (traffic violations bureau; court fallback = Unified Court System)"
+    },
+    "note": "\"shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law\" - a GML 370 bureau is a municipal body established by the locality, not the Unified Court System.",
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court having jurisdiction over traffic infractions."
+   },
+   "2025-S7791-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Any village that adopts a demonstration program pursuant to subdivision (a) of this section shall submit an annual report detailing the results of the use of such traffic-control signal photo violation-monitoring system to the governor, the temporary president of the senate and the speaker of the assembly"
+   },
+   "2025-S7791-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the number and percentage of violations adjudicated and results of such adjudications including breakdowns of dispositions made for violations recorded by such systems which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications;"
+   },
+   "2025-S7791-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "note": "Duplicate of 2025-S7791-13: both are report-content items \"which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications\" (items 7 and 10); one duty per actor (criterion 9; Dec 1 ruling 5 not yet built: report contents are one record).",
+    "quote": "quality of the adjudication process and its results which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-26 (expires 2030-12-31)",
+   "computed": "2025-11-26 (30th day after 2025-10-27), expires 2030-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S2295": {
+  "records": {
+   "2025-S2295-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The council shall promulgate rules and regulations requiring training and instruction for all police officers with respect to crimes involving sexual assault."
+   },
+   "2025-S2295-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All new officers shall receive such training and instruction, as part of the basic curriculum at the state police academy or at municipal police academies, as applicable."
+   },
+   "2025-S2295-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All new officers shall receive such training and instruction, as part of the basic curriculum at the state police academy or at municipal police academies, as applicable."
+   },
+   "2025-S2295-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The council shall promulgate such rules and regulations as it deems necessary concerning periodic retraining of police officers regarding crimes involving sexual assault."
+   },
+   "2025-S2295-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "note": "\"{{standards for the development of a training curriculum for child protective services workers ...}}\" is a new action added to the existing list of OCFS regulation duties: Dec 1 ruling 4 (not yet built) says false.",
+    "quote": "The office of children and family services shall promulgate regulations to establish standards for the development of a training curriculum for child protective services workers which teaches appropriate investigatory techniques for reports of sexual abuse and mandates on-going training for child protective services workers,"
+   },
+   "2025-S2295-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office of children and family services shall also issue guidelines which shall set forth the circumstances or conditions under which:"
+   },
+   "2025-S2295-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office of children and family services shall promulgate regulations establishing minimum standards and practices for the delivery of child protective services in connection with monitoring and supervising respondents and their families as ordered by a family court pursuant to section ten hundred thirty-nine"
+   },
+   "2025-S2295-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "note": "Operative \"promulgate regulations setting forth training requirements\" is reprinted text; the only new matter is \"a course approved by the [department] {{office of children and family services}}\", a rename of the course approver (a condition), so not a moved duty under Dec 1 ruling 2.",
+    "quote": "promulgate regulations setting forth training requirements which shall specify, among other things, that all persons hired by a child protective service on or after April first, nineteen hundred eighty-six shall have satisfactorily completed a course approved by the office of children and family services within the first three months of employment"
+   },
+   "2025-S2295-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "note": "\"take all reasonable and necessary actions to assure that the local departments ... are kept apprised\" is reprinted; new matter only renames whose policies (\"policies of the [department] {{office of children and family services}}\"); holder unchanged, so Dec 1 ruling 2 does not apply.",
+    "quote": "take all reasonable and necessary actions to assure that the local departments of social services are kept apprised on a current basis of the laws, regulations and policies of the office of children and family services concerning child abuse and maltreatment."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-12",
+   "computed": "2026-03-12 (90th day after 2025-12-12)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-S4096": {
+  "records": {
+   "2009-S4096-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the county of Steuben is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, nineteen hundred ninety-two and ending November thirtieth, two thousand eleven"
+   },
+   "2009-S4096-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "note": "New period \"{{And during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven, the county of Steuben shall annually pay}}\" adds a period/amount to an existing payment duty: Dec 1 ruling 4 (new amount/period on existing action = true). Also collapses Hornell and Corning (parallel per-amount provisions, known class).",
+    "quote": "during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven, the county of Steuben shall annually pay or cause to be paid to the city of Hornell the sum of seven hundred ten thousand dollars, to the city of Corning the sum of seven hundred ten thousand dollars"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "to the city of Corning the sum of seven hundred ten thousand dollars",
+    "kind": "duty",
+    "agency": "Counties (County of Steuben)",
+    "dropped_by": null,
+    "note": "Parallel per-payee amount collapsed into 2009-S4096-02 (known class: parallel per-person/amount provisions collapsed)."
+   },
+   {
+    "blind": "b4",
+    "quote": "and the sum of seven hundred fifty thousand dollars to the towns and villages of the county of Steuben, on the basis of the ratio which the full valuation of real property in each town or village bears",
+    "kind": "duty",
+    "agency": "Counties (County of Steuben)",
+    "dropped_by": "reprinted_existing_text",
+    "note": "Quote sits inside the braced new sentence \"{{And during the period beginning December first, two thousand nine ...}}\"; the gate matched the identical words in the reprinted 2007-2009 sentence and dropped a real new-matter payment."
+   }
+  ],
+  "effective_date": {
+   "stored": "2009-07-28",
+   "computed": "2009-07-28",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S789": {
+  "records": {
+   "2025-S789-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the court shall inform the respondent that such an admission or consent will result in the court making a fact-finding order of neglect or abuse, as the case may be, and shall further inform the respondent in substantially the following terms of the potential consequences of such order, including but not limited to the following:"
+   },
+   "2025-S789-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "note": "\"the existence of such report may be made known to employers required to screen\" is content of the notice the court reads to the respondent (FCA 1051(f)(iii) \"the potential consequences of such order\"), not a power granted to the court; disclosure is by the State Central Register, not the court.",
+    "quote": "the existence of such report may be made known to employers required to screen employee or volunteer applicants for positions where the individual has the potential for regular and substantial contact with children, and to child care agencies if the respondent applies to become a foster parent or adoptive parent unless:"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-19",
+   "computed": "2025-02-19 (same as ch 621 of 2024, 2023-A7348, signed 2024-12-21, 60th day)",
+   "verdict": "correct",
+   "note": "Signed 2025-03-20, after the referenced date, which stands (criterion 8)."
+  }
+ },
+ "2013-A2448": {
+  "records": {
+   "2013-A2448-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"{{No more than two members shall be less than eighteen years of age.}}\" is a qualification/cap on community board membership; Nov 24 ruling: qualifications of appointees do not count.",
+    "quote": "No more than two members shall be less than eighteen years of age."
+   },
+   "2013-A2448-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"members of such boards or commissions may be under the age of eighteen years, but must have attained the age of sixteen\" (new: \"{{or community boards in the city of new york}}\") is an age-eligibility exemption for members (criterion 1: exemption/qualification), not a power of the borough president.",
+    "quote": "recreation commissions, or community boards in the city of new york only, members of such boards or commissions may be under the age of eighteen years, but must have attained the age of sixteen years on or before appointment"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-08-11",
+   "computed": "2014-08-11",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-A7668": {
+  "records": {
+   "2011-A7668-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "paragraph (b) of subdivision 1 of section 97-a of the alcoholic beverage control law as added by section two of this act shall expire and be deemed repealed October 12, 2012"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-08-17",
+   "computed": "2011-08-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}

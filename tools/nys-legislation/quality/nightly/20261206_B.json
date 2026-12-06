@@ -1,0 +1,1216 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261206",
+  "laws": 11,
+  "stored_records": 103,
+  "correct": 87,
+  "wrong_fields": 7,
+  "not_real": 9,
+  "missed": 2,
+  "precision_strict": "87/103 = 84.5% (Wilson 95% 76.2-90.2)",
+  "precision_real": "94/103 = 91.3% (Wilson 95% 84.2-95.3)",
+  "recall": "94/96 = 97.9% (Wilson 95% 92.7-99.4)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2023-A7380": {
+    "records": {
+     "2023-A7380-01": "correct",
+     "2023-A7380-05": "correct",
+     "2023-A7380-06": "correct",
+     "2023-A7380-10": "correct",
+     "2023-A7380-11": "correct",
+     "2023-A7380-15": "correct",
+     "2023-A7380-16": "correct",
+     "2023-A7380-17": "correct",
+     "2023-A7380-18": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2011-S7014": {
+    "records": {
+     "2011-S7014-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Sunset extensions dropped as no-actor or private-holder",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A8658 (dropped -01)",
+    "2025-S10545 (dropped -01)"
+   ],
+   "rule": "dropped/*.json where rule in {designation_no_actor, sunset_private_holder} and quote matches r'(until|through|only until|expire\\w*|deemed repealed)[^.]{0,60}(two thousand [a-z-]+|20\\d\\d)'",
+   "db_matches": 170,
+   "db_examples": [
+    "2015-A10110-01",
+    "2015-A10112-01",
+    "2015-A10115-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Evidence-use/receipt clauses stored as powers (Unspecified or court actor)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S10196-16",
+    "2025-S9528-17",
+    "2025-S9758-01",
+    "2025-S9758-02"
+   ],
+   "rule": "powers where quote matches r'may,? (if lawfully obtained[^.]*)?be (used|received) in such'",
+   "db_matches": 7,
+   "db_examples": [
+    "2025-S10058-17",
+    "2025-S10196-16",
+    "2025-S10564-16"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "on_effective_date on duties that only arise if a locality opts into an authorized demonstration program",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S9528-05",
+    "2025-S9528-19"
+   ],
+   "rule": "duties with deadline_kind on_effective_date whose matter_id has a power quoting r'authorized (and empowered )?to (establish|adopt)[^.]{0,80}demonstration program'",
+   "db_matches": 52,
+   "db_examples": [
+    "2023-A7043-05",
+    "2023-A7043-18",
+    "2023-S6632-18"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Penalty or appropriation caps stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9863-07",
+    "2025-S9002-04"
+   ],
+   "rule": "duties where quote matches r'(liability of the owner[^.]{0,40}shall not exceed|amount to be expended from this appropriation shall be limited)'",
+   "db_matches": 5,
+   "db_examples": [
+    "2025-S10058-21",
+    "2025-S9002-04",
+    "2025-S9863-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Private vehicle lessee/owner liability stored as a government duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S9863-15"
+   ],
+   "rule": "duties where actor_raw matches r'^(the )?(lessee|owner|operator)\\b'",
+   "db_matches": 3,
+   "db_examples": [
+    "2023-S8607-27",
+    "2025-S9863-15",
+    "2025-S9864-15"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Study/survey/report contents stored as separate records (Dec 1 ruling 5, not yet built)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-S7855-02",
+    "2025-S9863-18"
+   ],
+   "rule": "records where quote matches r'(survey|study|report|evaluation) shall (include|examine|focus|address|contain)'",
+   "db_matches": 45,
+   "db_examples": [
+    "2015-A7419-09",
+    "2015-A7419-10",
+    "2015-A7419-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Passive subject / Unspecified agency (known class, recurrence count)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S9758-01",
+    "2025-S9758-02",
+    "2025-S9758-03",
+    "2025-S9528-17"
+   ],
+   "rule": "records where agency == 'Unspecified'",
+   "db_matches": 1178,
+   "db_examples": [
+    "2015-A10255-13",
+    "2015-A10255-15",
+    "2015-A10255-16"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Split sentences or items of one provision stored twice",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2025-S7855-14",
+    "2025-S9863-12",
+    "2025-S9863-18"
+   ],
+   "rule": "none mechanical",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S7855",
+    "2025-S9863"
+   ]
+  },
+  {
+   "name": "extends_existing true on shall-to-may conversions (Dec 1 ruling 4, not yet built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S792-01",
+    "2025-S792-02"
+   ],
+   "rule": "none mechanical (needs the bracket/brace diff around the modal)",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S792"
+   ]
+  }
+ ],
+ "2025-S9002": {
+  "records": {
+   "2025-S9002-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount to be expended from this appropriation shall be limited to the amount, as determined by the comptroller, to be necessary to maintain the exemption from federal taxation of the interest paid to the holders of state obligations",
+    "note": "Cap on an appropriation, not a duty: 'the amount to be expended from this appropriation shall be limited to the amount, as determined by the comptroller'."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "null (text_truncated)",
+   "computed": "not computable: the packet text has no act clause",
+   "verdict": "wrong",
+   "note": "Appropriation bill; no 'This act shall take effect' sentence in the packet text, so no date is stored for a signed law (signed 2026-06-09)."
+  }
+ },
+ "2025-A8658": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "f. alewife (Alosa pseudoharengus) until December thirty-first, two thousand twenty-eight,",
+    "kind": "power",
+    "agency": "DEC",
+    "dropped_by": "designation_no_actor",
+    "note": "Sunset extension of DEC's authority to manage alewife ([twenty-five] {{twenty-eight}}); holder named in the title 'Extends the authority of the department of environmental conservation to manage alewife' (Oct 19 decision), extends_existing true."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-07-29",
+   "computed": "2025-07-29",
+   "verdict": "correct",
+   "note": "'This act shall take effect immediately.' signed 2025-07-29"
+  }
+ },
+ "2025-S9157": {
+  "records": {
+   "2025-S9157-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Batavia, Genesee county, is hereby authorized and empowered to adopt and amend local laws imposing in such city a tax",
+    "note": ""
+   },
+   "2025-S9157-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the city of Batavia by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": ""
+   },
+   "2025-S9157-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": ""
+   },
+   "2025-S9157-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": ""
+   },
+   "2025-S9157-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the city of Batavia and shall be credited to and deposited in the general fund of the city.",
+    "note": ""
+   },
+   "2025-S9157-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall be authorized to retain the necessary revenue, in an amount not to exceed four percent of the total revenue, to defer the expense of the city in administering such tax",
+    "note": ""
+   },
+   "2025-S9157-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the balance of such revenues shall be allocated to community and economic development, planning and tourism.",
+    "note": ""
+   },
+   "2025-S9157-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each enactment of such local law may provide for the imposition of a hotel or motel tax for a period of time no longer than three years from the effective date of its enactment.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "immediately; expires 2029-12-31 stored"
+  }
+ },
+ "2025-S7855": {
+  "records": {
+   "2025-S7855-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education is authorized and directed to conduct a survey regarding instruction on Asian American, Native Hawaiians and Pacific Islander (AANHPI) history within the state.",
+    "note": ""
+   },
+   "2025-S7855-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such survey shall include as appropriate, questions on how the district is providing such instruction, including, but not limited to, the following:",
+    "note": "Survey contents, part of S7855-01 (Dec 1 ruling 5, not yet built): 'Such survey shall include as appropriate, questions on how the district is providing such instruction'."
+   },
+   "2025-S7855-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A report of the findings of such survey shall be delivered to the governor, the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly",
+    "note": ""
+   },
+   "2025-S7855-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall establish an Asian American, Native Hawaiians and Pacific Islander (AANHPI) history advisory committee.",
+    "note": ""
+   },
+   "2025-S7855-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The committee shall be comprised of four members, to be appointed as follows: (i) one member appointed by the governor;",
+    "note": ""
+   },
+   "2025-S7855-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(i) one member appointed by the governor; (ii) one member appointed by the temporary president of the senate;",
+    "note": ""
+   },
+   "2025-S7855-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(ii) one member appointed by the temporary president of the senate; (iii) one member appointed by the speaker of the assembly; and",
+    "note": ""
+   },
+   "2025-S7855-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(iii) one member appointed by the speaker of the assembly; and (iv) one member appointed by the commissioner.",
+    "note": ""
+   },
+   "2025-S7855-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Vacancies in the membership of the committee shall be filled in the same manner provided for original appointments.",
+    "note": ""
+   },
+   "2025-S7855-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Vacancies in the membership of the committee shall be filled in the same manner provided for original appointments.",
+    "note": ""
+   },
+   "2025-S7855-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Vacancies in the membership of the committee shall be filled in the same manner provided for original appointments.",
+    "note": ""
+   },
+   "2025-S7855-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Vacancies in the membership of the committee shall be filled in the same manner provided for original appointments.",
+    "note": ""
+   },
+   "2025-S7855-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The committee shall meet no less than four times per year.",
+    "note": ""
+   },
+   "2025-S7855-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The committee shall provide recommendations on the following: (a) high-quality K-12 curricular and instructional resources on AANHPI history; and",
+    "note": "Same recommendations duty as S7855-15 ('The committee shall submit their recommendations to the commissioner no later than two years'); if kept, deadline on_effective_date is wrong (two years after effective date)."
+   },
+   "2025-S7855-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The committee shall submit their recommendations to the commissioner no later than two years after the effective date of this section and be disbanded thereafter.",
+    "note": ""
+   },
+   "2025-S7855-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the committee may request from any department, board, bureau, commission or other agency of the state, and the same are authorized to provide, such cooperation and assistance, services and data as will enable the committee to properly carry out its functions pursuant to this section.",
+    "note": ""
+   },
+   "2025-S7855-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the same are authorized to provide, such cooperation and assistance, services and data as will enable the committee to properly carry out its functions pursuant to this section.",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-12",
+   "computed": "2025-12-12",
+   "verdict": "correct",
+   "note": "immediately; expires 3 years after"
+  }
+ },
+ "2025-S799": {
+  "records": {
+   "2025-S799-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state board shall promulgate rules and regulations relating to the circumstances that may permit a board of elections to authorize an employee who is also a candidate for an office who has an election overseen by the board at which they are employed to remain employed",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-21",
+   "computed": "2025-12-21",
+   "verdict": "correct",
+   "note": "same as ch. 639 of 2024 (S612-D), signed 2024-12-21, effective 2025-12-21 per chapter_index; S799 signed 2025-03-07 before that date"
+  }
+ },
+ "2025-S10545": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "This act shall take effect immediately and shall remain in full force and effect only until September 1, 2028.",
+    "kind": "power",
+    "agency": "New York City (NYC Water Board)",
+    "dropped_by": "sunset_private_holder",
+    "note": "Earlier chapter's (ch. 890 of 1982) sunset quoted inside the amendment, [2026] {{2028}}: an extension record (Oct 16/19 decisions). Holder is the City's water-charge setter, not a private party; title 'water charges for hospitals and charities in New York city'. Holder agency unverified."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-08-28",
+   "computed": "2026-08-28",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9758": {
+  "records": {
+   "2025-S9758-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "7"
+    ],
+    "fields": {
+     "agency": "Unified Court System (grand jury)",
+     "extends_existing": true
+    },
+    "quote": "Any writing or record, whether in the form of an entry in a book or otherwise, made as a memorandum or record of any act, transaction, occurrence or event, may be received in such grand jury proceedings as evidence of proof that such act, transaction, occurrence or event",
+    "note": "'may be received in such grand jury proceedings' replaces '[A business record may be received ... evidence of the following facts]' with any business record: the receiving body is the grand jury, not Unspecified, and the class is widened."
+   },
+   "2025-S9758-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "7"
+    ],
+    "fields": {
+     "agency": "Unified Court System (grand jury)",
+     "extends_existing": true
+    },
+    "quote": "An electronic record, as defined in section three hundred two of the state technology law, used or stored as such a memorandum or record, may be received in such grand jury proceedings as evidence in a tangible exhibit that is a true and accurate representation of such electronic record.",
+    "note": "'An electronic record ... may be received in such grand jury proceedings': same widening of the record class; actor is the grand jury, not Unspecified."
+   },
+   "2025-S9758-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "District attorneys (the prosecutor offering the record)",
+     "actor_raw": "the party offering the record"
+    },
+    "quote": "Any business record offered to a grand jury pursuant to paragraph (a) of this subdivision that includes material outside the scope of the business record as regularly generated shall be redacted to exclude such additional material, or received subject to a limiting instruction that the grand jury shall not consider such additional material in support of any criminal charge.",
+    "note": "Passive subject stored as actor: 'Any business record offered to a grand jury ... shall be redacted'; the record is not the actor (known passive-subject class)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-11-20",
+   "computed": "2026-11-20",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S792": {
+  "records": {
+   "2025-S792-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "the governmental body may require that the call center contract with such entity includes the obligation pursuant to this article to retain call center employees of the former call center contractor.",
+    "note": "'[shall ensure] {{may require}}' turns an existing duty into discretion; it widens no authority by class, place, amount or date (Dec 1 ruling 4, not yet built)."
+   },
+   "2025-S792-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "may require any entity seeking to enter into such contract to demonstrate that it will establish the worksite for its performance in a location which is reasonably accessible to the employees who have been performing such services prior to the solicitation of bids for a successor call center contract.",
+    "note": "'[shall] {{may}} require any entity seeking to enter into such contract to demonstrate' converts a duty into a power; nothing widened (Dec 1 ruling 4, not yet built)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-21",
+   "computed": "2024-12-21",
+   "verdict": "correct",
+   "note": "same as ch. 628 of 2024 (A8939-B), effective immediately 2024-12-21; amendment signed later leaves that date standing (criterion 8)"
+  }
+ },
+ "2025-S10196": {
+  "records": {
+   "2025-S10196-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Amsterdam is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": ""
+   },
+   "2025-S10196-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of Amsterdam to install photo speed violation monitoring systems within no more than five school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": ""
+   },
+   "2025-S10196-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": ""
+   },
+   "2025-S10196-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": ""
+   },
+   "2025-S10196-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": ""
+   },
+   "2025-S10196-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that such operator operates that (i) states the date and time when, and the location where, the system was set up that day, and (ii) states that such operator successfully performed, and the system passed, the self-tests of such system",
+    "note": ""
+   },
+   "2025-S10196-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": ""
+   },
+   "2025-S10196-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": ""
+   },
+   "2025-S10196-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": ""
+   },
+   "2025-S10196-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": ""
+   },
+   "2025-S10196-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": ""
+   },
+   "2025-S10196-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information",
+    "note": ""
+   },
+   "2025-S10196-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": ""
+   },
+   "2025-S10196-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": ""
+   },
+   "2025-S10196-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": ""
+   },
+   "2025-S10196-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "may, if lawfully obtained pursuant to this clause and clause (A) of this subparagraph and otherwise admissible, be used in such criminal action or proceeding.",
+    "note": "Exception clause of the disclosure ban, not a power of a government actor: 'may, if lawfully obtained pursuant to this clause ... be used in such criminal action or proceeding'."
+   },
+   "2025-S10196-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle",
+    "note": ""
+   },
+   "2025-S10196-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a schedule of fines and penalties to be set forth in such local law or ordinance, except that if the city of Amsterdam, by local law, has authorized the adjudication of such owner liability by a parking violations bureau, such schedule shall be promulgated by such bureau.",
+    "note": ""
+   },
+   "2025-S10196-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period",
+    "note": ""
+   },
+   "2025-S10196-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law where the violation occurred or, if there be none, by the court having jurisdiction over traffic infractions where the violation occurred",
+    "note": ""
+   },
+   "2025-S10196-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the city of Amsterdam has established an administrative tribunal to hear and determine complaints of traffic infractions constituting parking, standing or stopping violations such city may, by local law, authorize such adjudication by such tribunal.",
+    "note": ""
+   },
+   "2025-S10196-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by the bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": ""
+   },
+   "2025-S10196-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section",
+    "note": ""
+   },
+   "2025-S10196-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation,",
+    "note": ""
+   },
+   "2025-S10196-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": ""
+   },
+   "2025-S10196-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of Amsterdam, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": ""
+   },
+   "2025-S10196-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14"
+  }
+ },
+ "2025-S9528": {
+  "records": {
+   "2025-S9528-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Ithaca is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone",
+    "note": ""
+   },
+   "2025-S9528-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of Ithaca to install photo speed violation monitoring systems within no more than twelve school speed zones within such city at any one time",
+    "note": ""
+   },
+   "2025-S9528-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone",
+    "note": ""
+   },
+   "2025-S9528-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "recurrence": "ongoing"
+    },
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "Signs are required only once the optional program runs ('the city of Ithaca is hereby authorized to establish a demonstration program'); Amsterdam's identical S10196-04 has none."
+   },
+   "2025-S9528-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": ""
+   },
+   "2025-S9528-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that the operator operates that (i) states the date and time when, and the location where, the system was set up that day",
+    "note": ""
+   },
+   "2025-S9528-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": ""
+   },
+   "2025-S9528-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": ""
+   },
+   "2025-S9528-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": ""
+   },
+   "2025-S9528-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": ""
+   },
+   "2025-S9528-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": ""
+   },
+   "2025-S9528-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems",
+    "note": ""
+   },
+   "2025-S9528-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": ""
+   },
+   "2025-S9528-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": ""
+   },
+   "2025-S9528-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law",
+    "note": ""
+   },
+   "2025-S9528-17": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "may, if lawfully obtained pursuant to this clause and clause (A) of this subparagraph and otherwise admissible, be used in such criminal action or proceeding.",
+    "note": "Same exception clause as S10196-16, stored with agency Unspecified: 'may, if lawfully obtained ... be used in such criminal action or proceeding'."
+   },
+   "2025-S9528-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding",
+    "note": ""
+   },
+   "2025-S9528-19": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of Ithaca",
+    "note": "Fine schedule is due only if the city opts into the program; not a setup duty on the effective date ('to be promulgated by the parking violations bureau of the city of Ithaca')."
+   },
+   "2025-S9528-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period",
+    "note": ""
+   },
+   "2025-S9528-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "note": ""
+   },
+   "2025-S9528-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": ""
+   },
+   "2025-S9528-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which the person may contest the liability alleged in the notice.",
+    "note": ""
+   },
+   "2025-S9528-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of Ithaca parking violations bureau, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": ""
+   },
+   "2025-S9528-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of Ithaca parking violations bureau.",
+    "note": ""
+   },
+   "2025-S9528-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose",
+    "note": ""
+   },
+   "2025-S9528-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section and on the same date in each succeeding year",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14"
+  }
+ },
+ "2025-S9863": {
+  "records": {
+   "2025-S9863-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Woodbury is hereby authorized and empowered to adopt and amend a local law or ordinance establishing a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with traffic-control indications in such town in accordance with the provisions of this section.",
+    "note": ""
+   },
+   "2025-S9863-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower such town to install and operate traffic-control signal photo violation-monitoring devices at the intersection located at the intersection of state route thirty-two and Woodbury outlets boulevard north, upon approval in writing obtained by such town from the department of transportation",
+    "note": ""
+   },
+   "2025-S9863-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that the department of transportation may at any time rescind or modify such approval.",
+    "note": ""
+   },
+   "2025-S9863-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs produced by such traffic-control signal photo violation-monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": ""
+   },
+   "2025-S9863-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall be available for inspection in any proceeding to adjudicate the liability for such violation pursuant to a local law or ordinance adopted pursuant to this section.",
+    "note": ""
+   },
+   "2025-S9863-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be set forth in such local law or ordinance.",
+    "note": ""
+   },
+   "2025-S9863-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The liability of the owner pursuant to this section shall not exceed fifty dollars for each violation",
+    "note": "Cap on owner liability, not a duty: 'The liability of the owner pursuant to this section shall not exceed fifty dollars for each violation'."
+   },
+   "2025-S9863-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": ""
+   },
+   "2025-S9863-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section.",
+    "note": ""
+   },
+   "2025-S9863-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": ""
+   },
+   "2025-S9863-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": ""
+   },
+   "2025-S9863-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such notice of liability shall also contain a warning to advise the persons charged that failure to contest in the manner and time provided shall be deemed an admission of liability and that a default judgment may be entered thereon.",
+    "note": "Second sentence of (g)3, same notice-content provision as S9863-11: 'Such notice of liability shall also contain a warning'."
+   },
+   "2025-S9863-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the town of Woodbury or by any other entity authorized by such town to prepare and mail such notification of violation.",
+    "note": ""
+   },
+   "2025-S9863-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court having jurisdiction over traffic infractions.",
+    "note": ""
+   },
+   "2025-S9863-15": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "shall be subject to liability for the violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section and shall be sent a notice of liability pursuant to subdivision (g) of this section.",
+    "note": "Lessee's liability is a private party's: 'the lessee ... shall be subject to liability ... and shall be sent a notice of liability'; the mailing duty is already S9863-09/13."
+   },
+   "2025-S9863-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any town that adopts a demonstration program pursuant to subdivision (a) of this section shall submit an annual report detailing the results of the use of such traffic-control signal photo violation-monitoring system to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": ""
+   },
+   "2025-S9863-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the number and percentage of violations adjudicated and results of such adjudications including breakdowns of dispositions made for violations recorded by such systems which shall be provided at least annually to such town by the respective courts and bureaus conducting such adjudications;",
+    "note": ""
+   },
+   "2025-S9863-18": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "quality of the adjudication process and its results which shall be provided at least annually to such town by the respective courts and bureaus conducting such adjudications.",
+    "note": "Same courts-and-bureaus annual data duty as S9863-17 (items 7 and 10 of one report list, Dec 1 ruling 5 analogue): 'which shall be provided at least annually to such town by the respective courts and bureaus'."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14"
+  }
+ },
+ "2023-A7380": {
+  "records": {
+   "2023-A7380-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand eighteen through December thirty-first, two thousand twenty-six, the number of resident commercial food fish licenses and the number of non-resident commercial food fish licenses shall not exceed the following annual limits:",
+    "note": ""
+   },
+   "2023-A7380-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand twenty-three through December thirty-first, two thousand twenty-six, the department shall issue commercial food fish licenses to persons who were not issued such license in the previous year provided that the total number of such licenses issued to such persons does not exceed the difference",
+    "note": ""
+   },
+   "2023-A7380-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand eighteen through December thirty-first, two thousand twenty-six, the number of resident commercial crab permits and the number of non-resident commercial crab permits shall not exceed the following annual limits:",
+    "note": ""
+   },
+   "2023-A7380-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand twenty-three through December thirty-first, two thousand twenty-six, the department shall issue commercial crab permits to persons who were not issued such permit in the previous year provided that the total number of such permits issued to such persons does not exceed the difference",
+    "note": ""
+   },
+   "2023-A7380-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand eighteen through December thirty-first, two thousand twenty-six, the number of resident commercial whelk or conch licenses and the number of non-resident commercial whelk or conch licenses shall not exceed the following annual limits:",
+    "note": ""
+   },
+   "2023-A7380-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand twenty-three through December thirty-first, two thousand twenty-six, persons who were not issued a commercial whelk or conch license in the previous year shall be eligible to be issued such license provided that the total number of such licenses issued to such persons shall not exceed the difference",
+    "note": ""
+   },
+   "2023-A7380-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period beginning January first, two thousand twenty-three, through December thirty-first, two thousand twenty-six, only persons who were issued a commercial lobster permit in the previous year shall be eligible to be issued such permit.",
+    "note": ""
+   },
+   "2023-A7380-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the years two thousand twenty-three through two thousand twenty-six, the annual number of marine and coastal district party and charter boat licenses issued shall not exceed five hundred seventeen.",
+    "note": ""
+   },
+   "2023-A7380-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the years two thousand twenty-three through two thousand twenty-six, the department shall issue marine and coastal district party and charter boat licenses to persons who were not issued such license in the previous year, provided that the total number of licenses issued does not exceed five hundred seventeen, subject to the following:",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-08-23",
+   "computed": "2023-08-23",
+   "verdict": "correct",
+   "note": "immediately; proviso section date for 1.c(iv) same as ch.56 of 2022 Part PP s53"
+  }
+ },
+ "2011-S7014": {
+  "records": {
+   "2011-S7014-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To enter into contracts with the United States of America, the State of New York, any school district, community college, public institution of higher education, independent institution of higher education eligible for aid under section sixty-four hundred one of this chapter, public libraries, or public agency in relation to the program of the board of cooperative educational services",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2012-08-17",
+   "computed": "2012-08-17",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}
