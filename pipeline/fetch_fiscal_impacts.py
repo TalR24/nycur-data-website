@@ -668,6 +668,14 @@ STATUS_BY_MATTER: dict[str, str | None] = {}
 SUMMARY_BY_MATTER: dict[str, str | None] = {}
 
 
+def fallback_filename_is_council_statement(content_disposition: str) -> bool:
+    """A file name that reads as a fiscal impact statement and is not OMB's."""
+    cd = (content_disposition or "").lower()
+    if re.search(r"(^|[^a-z])omb([^a-z]|$)", cd):
+        return False
+    return "fiscal" in cd or "impact" in cd
+
+
 def get_fiscal_attachment(
     session: requests.Session, matter_id: str, guid: str
 ) -> tuple[str | None, str | None]:
@@ -704,15 +712,23 @@ def get_fiscal_attachment(
         r"View\.ashx\?M=F&ID=(\d+)&(?:amp;)?GUID=([A-F0-9\-]+)", r.text
     )
 
+    # Fallback when no link label says "fiscal impact": go by file name. Same
+    # two rules as above (Dec 6 2026): never OMB's statement, and the newest
+    # Council statement wins. Before, the first file named "fiscal" or
+    # "impact" was taken, OMB's included.
+    named = []
     for att_id, att_guid in views:
         att_url = f"{BASE_URL}/View.ashx?M=F&ID={att_id}&GUID={att_guid}"
         try:
             head = session.head(att_url, timeout=10, allow_redirects=True)
             cd = head.headers.get("Content-Disposition", "")
-            if "fiscal" in cd.lower() or "impact" in cd.lower():
-                return att_id, att_guid
+            if fallback_filename_is_council_statement(cd):
+                named.append((int(att_id), att_id, att_guid))
         except Exception:
             continue
+    if named:
+        _, att_id, att_guid = max(named)
+        return att_id, att_guid
 
     return None, None
 

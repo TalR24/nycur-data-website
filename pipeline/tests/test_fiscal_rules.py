@@ -559,6 +559,14 @@ check("Int 0846-2026 (7984667) stores $8M capital, no expenditure, and its overr
       _i846["total_capital"] == 8000000 and not _i846["total_expenditure"] and _i846["net_fiscal_impact"] == -8000000
       and "capital budget" in (_i846.get("figure_note") or ""), str({k: _i846.get(k) for k in ("total_capital", "total_expenditure")}))
 
+from fetch_fiscal_impacts import fallback_filename_is_council_statement as _fb, normalize_legislation_type as _nlt  # noqa: E402
+check("attachment fallback: a Council statement file name is taken", _fb('attachment; filename="Int 0123-A Fiscal Impact Statement.docx"'))
+check("attachment fallback: OMB's statement is never taken", not _fb('attachment; filename="Fiscal Impact Statement - OMB.pdf"'))
+check("attachment fallback: an unrelated file is not taken", not _fb('attachment; filename="Committee Report 4-12.docx"'))
+check("legislation type: an Int file is an Introduction", _nlt({"legistar_file": "Int 0123-2024", "legislation_type": "Other"}) == "Introduction")
+check("legislation type: preconsidered spelling is normalised", _nlt({"legistar_file": "Int 0123-2024", "legislation_type": "Preconsidered Introduction"}) == "Pre-Considered Introduction")
+check("legislation type: a resolution file is a State legislation resolution", _nlt({"legistar_file": "SLR 0004-2019", "legislation_type": "Pre-Considered Resolution"}) == "State Legislation Resolution")
+
 print(f"\n{PASSED} passed, {FAILED} failed")
 if FAILED:
     sys.exit(1)

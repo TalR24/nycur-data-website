@@ -388,7 +388,7 @@
     @media (max-width: 560px) { header h1 { white-space: normal; } }
     @media (max-width: 520px) { header h1 { display: none; } }
   </style>
-  <script defer src="/assets/site.js?v=20261119"></script>
+  <script defer src="/assets/site.js?v=20261206"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
   <script defer src="/tools/legislation/assets/tracker-switch.js?v=9"></script>
 </head>
@@ -538,7 +538,7 @@
       <p>A validation script runs against the data on every refresh and in a monthly quality report. It checks internal consistency (net impact equals revenue minus expenditure minus capital, no duplicate records, every Legistar link carrying the bill's own ID) and compares the table against the enacted-law list so a coverage gap shows up as a count.</p>
 
       <h3>Finding the right attachment</h3>
-      <p>A single bill may have many attachments, including committee reports, hearing transcripts, and legal memos. The tracker picks the attachment Legistar labels as the Council's fiscal impact statement. An amended bill carries one statement per version, so the tracker takes the newest, which is the statement for the version that passed. OMB's separate statement is not read.</p>
+      <p>A single bill may have many attachments, including committee reports, hearing transcripts, and legal memos. The tracker picks the attachment Legistar labels as the Council's fiscal impact statement. An amended bill carries one statement per version, so the tracker takes the newest, which is the statement for the version that passed. OMB's separate statement is not read. When no attachment carries that label, the tracker goes by file name under the same two rules, the newest statement and never OMB's.</p>
     </div>
 
     <!-- 4. EXTRACTION -->
@@ -559,7 +559,8 @@
       <p>When a statement gives an "at least" figure ("at least an additional $750,000"), the tracker records that figure. When it gives a range or several scenarios without one, the tracker records the midpoint: "$6.3 million to $11.6 million" is recorded as $8.95 million. The same rule applies to table cells and to figures stated in prose.</p>
 
       <h3>Pre-check before extraction</h3>
-      <p>Before calling the AI, the tracker scans the raw document text for any non-zero dollar amounts. If every dollar figure in the document is literally <code>$0</code> and there's no "See below" language indicating a cost described elsewhere, the document is skipped without an AI call. This avoids spending resources on bills that clearly have no fiscal impact.</p>
+      <p>Before calling the AI, the tracker scans the raw document text for any non-zero dollar amounts. If every dollar figure in the document is literally <code>$0</code> and there's no "See below" language indicating a cost described elsewhere, the document is skipped without an AI call. This avoids spending resources on bills that clearly have no fiscal impact. A document with no dollar figure at all is skipped the same way, and a statement saying the cost cannot be estimated always goes to the model, which decides.</p>
+      <p>A bill already in the table is never dropped because a later reading of its statement comes back empty. The stored figures stay until an audit or the already-budgeted rule removes them.</p>
 
       <h3>Sponsor name normalization</h3>
       <p>Fiscal impact statements list sponsors inconsistently, sometimes as "Council Member Smith," sometimes as "By Council Members Smith and Jones," sometimes with "(s):" prefixes. The extraction prompt instructs the model to strip all prefixes and return last names only. "The Speaker (Council Member X)" is returned as "X (Speaker)".</p>
@@ -583,7 +584,7 @@
         <li><strong>The recurring yearly cost</strong>, when the statement separates one-time start-up costs from the ongoing cost and the full-impact figure includes both. A start-up cost is paid once, so the tracker records the cost that repeats each year.</li>
         <li><strong>The sum of the columns</strong>, when the full-impact figure is zero: a one-time cost paid in the first year would otherwise disappear.</li>
         <li><strong>The figure stated in prose</strong>, when the table carries no figures at all, or when a cell reads "See below" and the narrative gives the amount.</li>
-        <li><strong>Pilots and other time-limited programs</strong> have no steady year. When the statement prices every year the program runs, the figure is that whole run: the sum of its years, counting a year that appears twice (once as "FY Succeeding" and again as "Full Fiscal Impact") only once. When the program runs past the years the statement prices, the figure is the annual cost at full implementation, as for every other bill, and the bill's detail panel gives the end year and quotes the statement's sunset sentence. The unpriced years are never estimated. A bill counts as time-limited only when the statement quotes an end date for the program that carries the cost, and a sunset on one reporting clause does not qualify.</li>
+        <li><strong>Pilots and other time-limited programs</strong> have no steady year. When the statement prices every year the program runs, the figure is that whole run: the sum of its years, counting a year that appears twice (once as "FY Succeeding" and again as "Full Fiscal Impact") only once. When the program runs past the years the statement prices, the figure is the annual cost at full implementation, as for every other bill, and the bill's detail panel gives the end year and quotes the statement's sunset sentence. The unpriced years are never estimated. A bill counts as time-limited only when the statement quotes an end date for the program that carries the cost, and a sunset on one reporting clause does not qualify. Three bills that fund a multi-year plan with no end date (Int 0198-2014, Int 1557-2019 and Int 0697-2024) carry the plan's total the same way, each set after an audit of its statement.</li>
         <li><strong>Multi-year plans</strong> carry their own total. When a statement prices a multi-year plan and its full-impact column is only the first year of a ramp-up, the tracker stores the statement's total for the whole plan and says so on the bill.</li>
       </ul>
       <p>The overview's annual figures count operating costs and revenue only, while capital, a one-time outlay, and bills priced over a whole program or plan are listed separately below them.</p>
