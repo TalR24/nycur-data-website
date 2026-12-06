@@ -32,7 +32,9 @@ check("criteria has method, criteria and pilot rules headings", all(h in c for h
 check("criteria has Oct 16 and Oct 19 decisions", "Decided Oct 16 2026" in c and "Decided Oct 19 2026" in c)
 if brief.exists():
     b = brief.read_text()
-    check("criteria 4 verbatim from the brief", b[b.index("1. Real record"):b.index("9. Duplicate")] in c)
+    _blk = b[b.index("1. Real record"):b.index("9. Duplicate")]
+    _amended = ("8. ",)          # criteria amended by Tal's rulings (criterion 8, Dec 6 2026); every other criterion stays verbatim
+    check("criteria verbatim from the brief (except criteria amended by Tal's rulings)", all(l in c for l in _blk.splitlines() if l.strip() and not l.startswith(_amended)))
 
 # Q2 draw_sample on a synthetic tree
 pk = os.path.join(tmp, "packets"); dd = os.path.join(tmp, "data"); nd = os.path.join(tmp, "nightly")

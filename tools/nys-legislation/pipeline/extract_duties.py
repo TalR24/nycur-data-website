@@ -321,6 +321,61 @@ def load_todo(sessions=None, packets_root=None):
     return todo, deferred
 
 
+APPLY_B202 = True         # Dec 6 2026 (Tal ruling, criteria.md criterion 8): 'same date as chapter N' follows chapter N's AMENDED effective-date clause when this act amends it, even when this act is signed after N's original effective date (overrides D1 for this one case)
+
+
+def b202_resolver(text, base=None):
+    """B202: wrap a chapter resolver so a referenced chapter whose own act clause THIS act rewrites ('Section 4 of a chapter of the laws of 2024 ... is
+    amended to read as follows: § 4. This act shall take effect [immediately] {{on the one hundred twentieth day after it shall have become a law}}')
+    comes back with the amended clause computed from that chapter's signing date (effective_source amended_in_this_law)."""
+    import effective_date as ed
+    base = base or chapter_lookup.resolve
+
+    def resolver(bills=None, chapter=None, year=None):
+        ref = base(bills=bills, chapter=chapter, year=year)
+        if not APPLY_B202 or not ref or not ref.get("effective_date") or not ref.get("signed_date") or ref.get("unresolved"):
+            return ref
+        for m in ed.AMENDS_CLAUSE.finditer(text or ""):
+            if m.group(1):
+                if int(m.group(1)) != ref.get("chapter") or int(m.group(2)) != ref.get("year"):
+                    continue
+            elif int(m.group(3)) != ref.get("year"):
+                continue
+            sent = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", m.group(4)).replace("{{", "").replace("}}", "")).strip()
+            eff, rule, _ = ed._single(sent, ed._d(ref["signed_date"]), None)
+            if not eff or rule in ("same_as_chapter", "same_as_chapter_unresolved", "unparsed"):
+                continue
+            if eff.isoformat() == ref["effective_date"]:
+                return ref
+            return {**ref, "effective_date": eff.isoformat(), "original_effective_date": ref["effective_date"], "effective_source": "amended_in_this_law"}
+        return ref
+    return resolver
+
+
+B202_PARTIAL = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immediately\s*[,;]?\s*provided(?:,?\s+however,?)?(?:\s+that)?,?\s+(sections?\s+.*?\s+of this act)\s+shall take effect on the same date", re.I | re.S)
+
+
+B202_RETRO = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immediately\s*,?\s+and\s+shall\s+be\s+deemed\s+to\s+have\s+been\s+in\s+full\s+force\s+and\s+effect\s+on\s+the\s+same\s+date", re.I)
+
+
+def b202_parse(text, signed_date, base=None):
+    """parse_effective with B202. When the act's own clause is 'immediately; provided that section(s) X shall take effect on the same date as chapter N' and
+    the amended chapter date was applied, the act keeps its own date (signing date) at the top and only section X carries the chapter's date."""
+    e = parse_effective(text, signed_date, resolver=b202_resolver(text, base) if APPLY_B202 else (base or chapter_lookup.resolve))
+    ref = e.get("reference") or {}
+    m = B202_PARTIAL.match(e.get("raw_clause") or "")
+    if (APPLY_B202 and B202_RETRO.match(e.get("raw_clause") or "") and e.get("rule") == "same_as_chapter" and ref.get("effective_source") == "amended_in_this_law"
+            and e.get("effective_date") and str(e["effective_date"]) <= str(signed_date)):          # Dec 6 2026: a chapter date after signing is a future start, not a retroactive one (2013-A8397)
+        e["retroactive_to"], e["effective_date"], e["rule"] = e["effective_date"], signed_date, "immediately"      # retroactive clause: the chapter's date is only how far back it reaches
+        return e
+    if APPLY_B202 and m and e.get("rule") == "same_as_chapter" and ref.get("effective_source") == "amended_in_this_law":
+        entry = {"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": e["effective_date"], "rule": "same_as_chapter", "effective_source": "amended_in_this_law"}
+        e["effective_date"], e["rule"] = signed_date, "immediately"
+        e["section_dates"] = [entry] + [x for x in e["section_dates"] if x.get("applies_to") != entry["applies_to"]]
+        e["other_dates"] = [entry] + [x for x in e["other_dates"] if x.get("applies_to") != entry["applies_to"]]
+    return e
+
+
 def effective_table(laws):
     tab = {}
     for law in laws:
@@ -329,7 +384,7 @@ def effective_table(laws):
             full = (HERE / "cache" / "text" / (law["key"] + ".txt")).read_text()
             if "take effect" in full:
                 text = full
-        tab[law["key"]] = parse_effective(text, law["signed_date"], resolver=chapter_lookup.resolve)
+        tab[law["key"]] = b202_parse(text, law["signed_date"])
     return tab
 
 
