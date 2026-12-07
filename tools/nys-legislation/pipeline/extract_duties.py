@@ -352,6 +352,7 @@ def b202_resolver(text, base=None):
     return resolver
 
 
+APPLY_B208 = True          # Dec 7 2026 (B208, Tal ruling): a referenced chapter already in force at signing gives the signing date + retroactive_to
 APPLY_B203 = True          # Dec 7 2026 (B203): audit 20261207 A (2025-S759); 17 laws
 
 
@@ -377,6 +378,15 @@ def b202_parse(text, signed_date, base=None):
         e["effective_date"], e["rule"] = signed_date, "immediately"
         e["section_dates"] = [entry] + [x for x in e["section_dates"] if x.get("applies_to") != entry["applies_to"]]
         e["other_dates"] = [entry] + [x for x in e["other_dates"] if x.get("applies_to") != entry["applies_to"]]
+    if APPLY_B208 and signed_date:
+        # B208 (Tal ruling, Dec 7 2026): "same as chapter N" where chapter N was already in force at signing takes the signing date;
+        # chapter N's earlier date is kept as retroactive_to (how far back the law reaches). 464 laws.
+        if e.get("rule") == "same_as_chapter" and e.get("effective_date") and str(e["effective_date"]) < str(signed_date) and not e.get("retroactive_to"):
+            e["retroactive_to"], e["effective_date"] = e["effective_date"], signed_date
+        for lst in ("section_dates", "other_dates"):
+            for x in e.get(lst) or []:
+                if x.get("rule") == "same_as_chapter" and x.get("effective_date") and str(x["effective_date"]) < str(signed_date) and not x.get("retroactive_to"):
+                    x["retroactive_to"], x["effective_date"] = x["effective_date"], signed_date
     return e
 
 

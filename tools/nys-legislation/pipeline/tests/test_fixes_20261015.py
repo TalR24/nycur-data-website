@@ -116,7 +116,7 @@ check("M40 an amendment of another chapter is ignored", efd._amended_fixed_refer
 c6 = cl.resolve(chapter=6, year=2015)
 check("M40 chapter 6 of 2015 resolves through chapter 550 of 2014 to 2015-01-01 (D1)", bool(c6) and c6["effective_date"] == "2015-01-01")
 e = json.load(open(DATA / "effective_dates" / "2015.json")).get("2015-S4182")
-check("M40 stored 2015-S4182 is same_as_chapter, 2015-01-01", bool(e) and e["rule"] == "same_as_chapter" and e["effective_date"] == "2015-01-01")
+check("M40 stored 2015-S4182 is same_as_chapter, reaching back to 2015-01-01 (B208, Dec 7 2026: signing date at top)", bool(e) and e["rule"] == "same_as_chapter" and (e["effective_date"] == "2015-01-01" or e.get("retroactive_to") == "2015-01-01"))
 
 # M41. parallel appropriation directives
 a = "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of repaying the city of New York for advances made for the State share of operating expenses of city university of New York senior colleges"

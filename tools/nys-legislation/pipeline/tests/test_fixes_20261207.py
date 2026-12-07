@@ -49,7 +49,7 @@ t = ("Section 1. Text.\n\n§ 2. Section 4 of a chapter of the laws of 2024 amend
      "amending the tax law, as proposed in legislative bills numbers S. 3604-A and A. 7813-A, takes effect.")
 e = ed.b202_parse(t, "2025-02-14", base)
 check("partial: top level keeps the signing date", e["effective_date"] == "2025-02-14" and e["rule"] == "immediately")
-check("partial: only section one carries the amended date", sec_date(e) == {"section one of this act": "2025-01-25"})
+check("partial: only section one carries the amended date (B208: earlier than signing, so signing date + retroactive_to)", sec_date(e) == {"section one of this act": "2025-02-14"} and e["section_dates"][0].get("retroactive_to") == "2025-01-25")
 
 t2 = t.replace("This act shall take effect immediately, provided that section one of this act shall take effect on the same date and in the same manner as",
                "This act shall take effect immediately and shall be deemed to have been in full force and effect on the same date and in the same manner as")
@@ -61,7 +61,7 @@ t3 = ("Section 1. Text.\n\n§ 3. This act shall take effect immediately, provide
       "a chapter of the laws of 2024 amending the tax law, as proposed in legislative bills numbers S. 3604-A and A. 7813-A, takes effect.")
 e = ed.b202_parse(t3, "2025-02-14", base)
 check("B203 partial without amendment: signing date at top, section one on the chapter's date",
-      e["effective_date"] == "2025-02-14" and e["rule"] == "immediately" and sec_date(e) == {"section one of this act": "2024-09-27"})
+      e["effective_date"] == "2025-02-14" and e["rule"] == "immediately" and sec_date(e) == {"section one of this act": "2025-02-14"} and e["section_dates"][0].get("retroactive_to") == "2024-09-27")
 
 # the two known laws (skipped when the cache is absent)
 import chapter_lookup  # noqa: E402
@@ -78,5 +78,10 @@ check("B204 stipend amount is an entitlement", ed.benefit_entitlement({"actor_ra
 check("B204 leaves an agency's pay duty alone", not ed.B204_PAY.search("the comptroller shall pay the salary of each member"))
 _dd = ed.dated_deadline("by April 15, 2011", "2010-08-03")
 check("B205 helper parses a stated deadline", bool(_dd) and _dd[0] == "2011-04-15")
+# B208: chapter already in force at signing -> signing date, earlier date in retroactive_to
+t4 = ("Section 1. Text.\n\n§ 2. This act shall take effect on the same date and in the same manner as a chapter of the laws of 2024 "
+      "amending the tax law, as proposed in legislative bills numbers S. 3604-A and A. 7813-A, takes effect.")
+e = ed.b202_parse(t4, "2025-02-14", base)
+check("B208 chapter in force at signing: signing date, chapter date in retroactive_to", e["effective_date"] == "2025-02-14" and e.get("retroactive_to") == "2024-09-27")
 print(f"{P} passed, {F} failed")
 sys.exit(1 if F else 0)
