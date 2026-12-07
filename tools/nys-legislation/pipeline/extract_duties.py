@@ -352,6 +352,9 @@ def b202_resolver(text, base=None):
     return resolver
 
 
+APPLY_B203 = True          # Dec 7 2026 (B203): audit 20261207 A (2025-S759); 17 laws
+
+
 B202_PARTIAL = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immediately\s*[,;]?\s*provided(?:,?\s+however,?)?(?:\s+that)?,?\s+(sections?\s+.*?\s+of this act)\s+shall take effect on the same date", re.I | re.S)
 
 
@@ -368,8 +371,9 @@ def b202_parse(text, signed_date, base=None):
             and e.get("effective_date") and str(e["effective_date"]) <= str(signed_date)):          # Dec 6 2026: a chapter date after signing is a future start, not a retroactive one (2013-A8397)
         e["retroactive_to"], e["effective_date"], e["rule"] = e["effective_date"], signed_date, "immediately"      # retroactive clause: the chapter's date is only how far back it reaches
         return e
-    if APPLY_B202 and m and e.get("rule") == "same_as_chapter" and ref.get("effective_source") == "amended_in_this_law":
-        entry = {"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": e["effective_date"], "rule": "same_as_chapter", "effective_source": "amended_in_this_law"}
+    if APPLY_B202 and m and e.get("rule") == "same_as_chapter" and (APPLY_B203 or ref.get("effective_source") == "amended_in_this_law"):
+        # B203 (Dec 7 2026): the act's own "immediately" governs the rest of the act whether or not chapter N's date was amended (2025-S759, 17 laws)
+        entry = {"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": e["effective_date"], "rule": "same_as_chapter", "effective_source": ref.get("effective_source") or "chapter_reference"}
         e["effective_date"], e["rule"] = signed_date, "immediately"
         e["section_dates"] = [entry] + [x for x in e["section_dates"] if x.get("applies_to") != entry["applies_to"]]
         e["other_dates"] = [entry] + [x for x in e["other_dates"] if x.get("applies_to") != entry["applies_to"]]
@@ -1425,10 +1429,17 @@ def b104_employee_pay(q):
 APPLY_B195 = True          # Dec 5 2026 (B195): audit 20261205 A (2025-S10102-09..-11); 6 drops
 
 
+APPLY_B205 = True          # Dec 7 2026 (B205): audit 20261207 B (2009-A41011); 12 dates filled, 69 left for a ruling
+APPLY_B204 = True          # Dec 7 2026 (B204): audits 20261207 A and B (2025-S8383-04..-08); 5 records
+B204_PAY = re.compile(r"(?i)^\W*(?:effective\s+[A-Z][a-z]+\s+\d{1,2},\s+\d{4},\s+)?(?:the\s+)?(?:minimum\s+)?(?:annual\s+|basic\s+annual\s+)?(?:stipends?|salar(?:y|ies)|wages?|hourly\s+rates?|compensation)\b[^.;]{0,120}?\bshall\s+(?:be\s+increased|increase|be\s+(?:\$|at\s+least\s+\$)|be\s+raised)")
+
+
 def benefit_entitlement(o, q):
     """M13 (Oct 11 2026). 'Eligible dwelling units ... shall receive a partial abatement', 'such property shall be exempt', 'the owner shall be
     entitled to': the grammatical subject is the beneficiary. Dropped when no government noun precedes the modal and the record's
     actor_raw does not appear in the quote."""
+    if APPLY_B204 and B204_PAY.search(q or ""):
+        return True           # B204 (Dec 7 2026, Tal ruling 6): 'the minimum stipend ... shall increase by three percent to $11,102' sets pay; no government actor
     if APPLY_B195 and re.search(r"(?i)\baudit\s+and\s+warrant\b|\bwarrant\s+of\s+the\s+(?:state\s+)?comptroller\b", q or ""):
         return False          # B195 (Dec 5 2026, Tal ruling 3): a payout on the comptroller's audit and warrant is a payout rule, a record
     if salary_entitlement(q) or paid_entitlement(o, q):
@@ -5300,6 +5311,10 @@ def build_records(laws):
                 bump("b159_official_actor")
         for o in res["obligations"]:
             o["deadline_date"] = eo.sanitize_deadline(o.get("deadline_date"), law["enactment_date"])
+            if APPLY_B205 and o.get("deadline_kind") == "fixed_date" and not o["deadline_date"] and o.get("deadline_text"):
+                _dd = dated_deadline(o["deadline_text"], law["enactment_date"])      # B205 (Dec 7 2026): 'by April 15, 2011' was kept as fixed_date with no date
+                if _dd and _dd[0] >= law["enactment_date"]:
+                    o["deadline_date"] = _dd[0]; bump("b205_fixed_date_filled")
             cal = calendar_deadline(o, [res.get("effective_date"), eff.get("effective_date"), law["enactment_date"]])
             if cal:
                 o["deadline_date"] = cal; bump("m7_calendar_month_deadline")

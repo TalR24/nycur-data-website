@@ -69,6 +69,15 @@ ru = draw_sample.main(["--night", "20261101", "--source", "unaudited", "--out", 
 check("unaudited drops audited laws", ru["pool"] == 37 and laws[2] not in ru["A"] + ru["B"])
 rg = draw_sample.main(["--night", "20261101", "--source", "gold", "--out", out, "--packets", pk, "--data-dir", dd, "--nightly-dir", nd, "--gold", gp])
 check("gold source draws gold laws", rg["pool"] == 29 and all(l.startswith("2013-S") for l in rg["A"]))
+# Dec 7 2026: a short night (12 laws) keeps all of tonight's laws and tops up from unaudited laws of earlier batches
+small = [f"2019-S{n}" for n in range(1, 13)]
+os.makedirs(pk + "/batches/20261102-0247"); os.makedirs(pk + "/2019/results")
+open(pk + "/batches/20261102-0247/000.lst", "w").write("\n".join(f"{pk}/2019/{l}.txt" for l in small) + "\n")
+for l in small: open(f"{pk}/2019/results/{l}.json", "w").write("{}")
+rs = draw_sample.main(["--night", "20261102", "--out", out, "--packets", pk, "--data-dir", dd, "--nightly-dir", nd, "--gold", gp])
+_all = set(rs["A"]) | set(rs["B"])
+check("short night: every tonight law in, 8 topped up from earlier unaudited laws", rs["pool"] == 12 and set(small) <= _all and len(_all) == 20
+      and len(rs["topped_up"]) == 8 and not ({laws[0], laws[1], laws[2]} & _all))
 
 # Q3 gold_history
 hist = os.path.join(tmp, "h.jsonl")

@@ -96,13 +96,31 @@ def draw(night, source, packets, data_dir, nightly_dir, gold_path, size=20, shar
         if source == "unaudited":
             pool -= audited_laws(nightly_dir)
         pool = sorted(pool)
-    if len(pool) < size:
-        raise SystemExit(f"pool has {len(pool)} laws, need {size}")
-    d = random.Random(seed).sample(pool, size)
+    fill = []
+    if source != "gold" and len(pool) < size:
+        # Dec 7 2026: once the re-ask queue drains, a night can answer fewer than 20 laws. Every one of tonight's laws goes in and the
+        # rest are topped up from unaudited answered laws of earlier batches, newest batch first (seeded within each batch).
+        have, aud, dfr = set(pool), audited_laws(nightly_dir), deferred(data_dir)
+        for b in reversed(sorted(d for d in glob.glob(os.path.join(packets, "batches", "*")) if os.path.isdir(d))):
+            extra = sorted(answered(packets, batch_laws(b)) - have - aud - dfr)
+            random.Random(f"{seed}-{os.path.basename(b)}").shuffle(extra)
+            for l in extra:
+                if len(pool) + len(fill) >= size:
+                    break
+                fill.append(l); have.add(l)
+            if len(pool) + len(fill) >= size:
+                break
+    if len(pool) + len(fill) < size:
+        raise SystemExit(f"pool has {len(pool) + len(fill)} laws, need {size}")
+    if fill:
+        d = random.Random(seed).sample(pool, len(pool)) + fill
+        d = [d[i] for i in random.Random(seed).sample(range(size), size)]
+    else:
+        d = random.Random(seed).sample(pool, size)
     per = (size + shared) // 2
     A, B = d[:per], d[:shared] + d[per:]
     cal = calibration(gold, seed, set(d))
-    return {"seed": seed, "pool": len(pool), "source": source, "A": A, "B": B, "shared": d[:shared],
+    return {"seed": seed, "pool": len(pool), "topped_up": fill, "source": source, "A": A, "B": B, "shared": d[:shared],
             "reask_laws_in_sample": [l for l in d if os.path.exists(os.path.join(packets, l[:4], "results_reask", l + ".json"))] if source != "gold" else [],
             "calibration": cal}
 

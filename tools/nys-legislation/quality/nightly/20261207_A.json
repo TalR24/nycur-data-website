@@ -1,0 +1,1643 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261207",
+  "laws": 11,
+  "stored_records": 88,
+  "correct": 70,
+  "wrong_fields": 5,
+  "not_real": 13,
+  "missed": 3,
+  "precision_strict": "70/88 = 79.5% (Wilson 95% 70.0-86.7)",
+  "precision_real": "75/88 = 85.2% (Wilson 95% 76.3-91.2)",
+  "recall": "75/78 = 96.2% (Wilson 95% 89.3-98.7) [blind items 56, matched 54, stored real records outside the blind list 21 counted as found; misses 3; literal formula 54/77 = 70.1%]",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2019-S7168": {
+    "records": {
+     "2019-S7168-01": {
+      "verdict": "correct",
+      "fields": {}
+     }
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2013-A6567": {
+    "records": {
+     "2013-A6567-01": {
+      "verdict": "correct",
+      "fields": {}
+     },
+     "2013-A6567-02": {
+      "verdict": "wrong",
+      "fields": {
+       "deadline_kind": "on_effective_date"
+      }
+     }
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Entitlements (stipend/minimum-pay amounts and date-of-entitlement) stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8383-01",
+    "2025-S8383-04",
+    "2025-S8383-05",
+    "2025-S8383-06",
+    "2025-S8383-07",
+    "2025-S8383-08",
+    "2025-S8383-25"
+   ],
+   "rule": "kind=='duty' and re.search(r'\\b(stipend|salary|salaries|compensation)\\b[^.;]{0,200}\\bshall (be )?(increase|increased|be \\$|added to)|\\bminimum (annual )?stipend shall\\b|shall be added to the (stipend|salary)', quote, re.I) (known class; rule under-counts: misses S8383-01 whose subject is 200+ chars before the modal)",
+   "db_matches": 8,
+   "db_examples": [
+    "2013-S7857-21",
+    "2023-A1003-01",
+    "2025-S8383-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Cap on a local tax law's duration stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S4887-08"
+   ],
+   "rule": "kind=='power' and re.search(r'for a period of time no longer than', quote, re.I)",
+   "db_matches": 33,
+   "db_examples": [
+    "2009-A4718-11",
+    "2009-A4768-11",
+    "2009-A7143-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Applicability / evidence-admissibility clauses stored as records with a borrowed or passive actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S819-03",
+    "2025-S5646-16"
+   ],
+   "rule": "re.search(r'shall apply retroactively|otherwise admissible, be used|if lawfully obtained', quote, re.I)",
+   "db_matches": 4,
+   "db_examples": [
+    "2025-S819-03",
+    "2025-S10058-17",
+    "2025-S10196-16"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Appropriation availability stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8383-29"
+   ],
+   "rule": "re.search(r'\\b(appropriations?|funds|monies)\\b[^.]{0,160}\\bshall be available for( the)? payment', quote, re.I)",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S8383-29"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Quote opens with a stated date ('Effective October 1, 2025, ...') but deadline_kind on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S8383-09"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and re.match(r'(Effective|Commencing|Beginning) [A-Z][a-z]+ \\w+,? \\d{4}', quote) (matches also -07/-08, which are not_real entitlements)",
+   "db_matches": 3,
+   "db_examples": [
+    "2025-S8383-07",
+    "2025-S8383-08",
+    "2025-S8383-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Rulemaking duty with no stated deadline left at none instead of on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2013-A6567-02"
+   ],
+   "rule": "kind=='duty' and deliverable_type=='rulemaking' and deadline_kind=='none' and not re.search(r'from time to time|as (it|he|she) deems|each|annual', quote, re.I) (broad; includes event-triggered rulemaking, sample before fixing)",
+   "db_matches": 306,
+   "db_examples": [
+    "2009-A10664-02",
+    "2009-A40012-12",
+    "2009-A4092-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Per-installation sign duties given on_effective_date (camera programs)",
+   "criteria": [
+    "5",
+    "6"
+   ],
+   "instances": [
+    "2025-S9528-05"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and re.search(r'shall install signs|signs giving notice', quote, re.I)",
+   "db_matches": 8,
+   "db_examples": [
+    "2021-S2740-21",
+    "2023-A7043-05",
+    "2025-S10058-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Joint State-union committees stored as their own agency with no parent",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S8383-21",
+    "2025-S8383-23"
+   ],
+   "rule": "re.search(r'joint labor management|professional development committee|labor[- ]management committee', agency+' '+actor_raw, re.I) and not agency_unit",
+   "db_matches": 21,
+   "db_examples": [
+    "2011-S5846-20",
+    "2011-S7614-08",
+    "2011-S7747-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Reprinted duty whose only new matter is a qualifier (', at a minimum') stored as a record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S819-01"
+   ],
+   "rule": "re.search(r'shall, at a minimum:?$', quote.strip(), re.I)",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S5331-10",
+    "2025-S819-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Real extension of an agency's authority in a list entry dropped by designation_no_actor (dropped file)",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A8658-01 (dropped)"
+   ],
+   "rule": "dropped rule=='designation_no_actor' and re.search(r'until [^.]{0,40}(two thousand [a-z-]+|20\\d\\d)', quote, re.I)",
+   "db_matches": 58,
+   "db_examples": [
+    "2009-S2312-02",
+    "2011-A6954-01",
+    "2011-A6955-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Parallel discretion sentences for different funds collapsed by duplicate_provision (dropped file)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-S8383-15 (dropped)"
+   ],
+   "rule": "dropped rule=='duplicate_provision' and quote not equal to / substring of any stored quote of the same law and re.search(r'shall be at the discretion of|the (specific|following)', quote, re.I)",
+   "db_matches": 3,
+   "db_examples": [
+    "2013-S7857-14",
+    "2017-S6819-09",
+    "2025-S8383-15"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Sunset extension whose holder is the government body setting a rate for private beneficiaries dropped as sunset_private_holder",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S10545-01 (dropped)"
+   ],
+   "rule": "dropped rule=='sunset_private_holder' (all such drops; which are wrong needs the extended chapter's text)",
+   "db_matches": 147,
+   "db_examples": [
+    "2009-A10118-01",
+    "2009-A8382-01",
+    "2009-A8660-01"
+   ],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S10545"
+   ]
+  },
+  {
+   "name": "extends_existing true on a new duty added inside an existing section (Dec 1 ruling 4, not yet built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S8762-01"
+   ],
+   "rule": "no mechanical rule: needs the braced span to be a new action vs a new class/amount/place",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S8762"
+   ]
+  }
+ ],
+ "2025-S4887": {
+  "records": {
+   "2025-S4887-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Herkimer, is hereby authorized and empowered to adopt and amend local laws imposing in such county a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying any room for hire in any hotel.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the county of Herkimer by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel, or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the county of Herkimer and shall be credited to and deposited in the general fund of the county.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and shall be credited to and deposited in the general fund of the county. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment.",
+    "note": "A cap on the tax power, not a grant: 'Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years' limits record -01 (criterion 1: cap / condition of another record)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "Immediately 2026-08-21, expires 2029-12-31."
+  }
+ },
+ "2025-S8383": {
+  "records": {
+   "2025-S8383-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "in the collective negotiating unit designated as the state university graduate student negotiating unit in the state university of New York established pursuant to article 14 of the civil service law, on September 30, 2023, shall be increased by three percent adjusted to the nearest whole dollar",
+    "note": "Entitlement: subject is the stipend ('The stipend ... shall be increased by three percent'), Dec 1 ruling 6 / known entitlement class."
+   },
+   "2025-S8383-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The minimum stipend for academic year 2023-2024 shall increase by three percent to $11,102 annually for employees on full assistantships at University Centers and Health Science Centers",
+    "note": "Entitlement: 'The minimum stipend for academic year 2023-2024 shall increase by three percent to $11,102' (subject is the amount)."
+   },
+   "2025-S8383-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The minimum stipend for academic year 2024-2025 shall increase by three percent to $11,435 annually for employees on full assistantships at University Centers and Health Science Centers",
+    "note": "Entitlement: 'The minimum stipend for academic year 2024-2025 shall increase by three percent to $11,435'."
+   },
+   "2025-S8383-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The minimum stipend for academic year 2025-2026 shall increase by three percent to be $11,778 annually for employees on full assistantships at University Centers and Health Science Centers",
+    "note": "Entitlement: 'The minimum stipend for academic year 2025-2026 shall increase by three percent to be $11,778'."
+   },
+   "2025-S8383-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Effective July 1, 2026, the minimum annual stipend shall be $18,000 for employees on full assistantships at university center campuses and health science centers.",
+    "note": "Entitlement: 'Effective July 1, 2026, the minimum annual stipend shall be $18,000' (subject is the amount)."
+   },
+   "2025-S8383-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Effective July 1, 2026, the minimum annual stipend shall be $7,500 for employees on full assistantships at comprehensive college campuses.",
+    "note": "Entitlement: 'the minimum annual stipend shall be $7,500 for employees on full assistantships at comprehensive college campuses'."
+   },
+   "2025-S8383-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2025-10-01"
+    },
+    "quote": "Effective October 1, 2025, the state shall pay those with full-time assistantships a total of a lump sum, non-recurring, not on base payment of $1,500. Individuals on less than full-time assistantships shall be paid $750.",
+    "note": "Stated date: 'Effective October 1, 2025, the state shall pay those with full-time assistantships a total of a lump sum' is fixed_date 2025-10-01, not on_effective_date."
+   },
+   "2025-S8383-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be withheld in whole or in part from any employee to whom the provisions of this section are applicable when, in the opinion of the chancellor of the state university of New York, the director of the budget, and the director of the office of employee relations, such increase is not warranted or is not appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be withheld in whole or in part from any employee to whom the provisions of this section are applicable when, in the opinion of the chancellor of the state university of New York, the director of the budget, and the director of the office of employee relations, such increase is not warranted or is not appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be withheld in whole or in part from any employee to whom the provisions of this section are applicable when, in the opinion of the chancellor of the state university of New York, the director of the budget, and the director of the office of employee relations, such increase is not warranted or is not appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a doctoral program recruitment and retention enhancement fund from the amounts appropriated herein. Such fund shall be used to enhance employee compensation for the purpose of recruitment and retention of new and existing doctoral students in selected programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a comprehensive college graduate program recruitment and retention fund from the amounts appropriated herein. Such fund shall be used to enhance employee compensation for the purpose of recruitment and retention of new and existing graduate students in selected degree programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The specific graduate degree programs eligible for enhanced compensation pursuant to this section shall be at the discretion of the state university of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a fee mitigation fund from the amounts appropriated herein. Such fund shall be used for the purpose of funding the cost of various fees, including but not limited to technology fees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a downstate location fund from the amounts appropriated herein. Such fund shall be used for the purpose of funding location adjustments in the downstate area",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The specific location adjustments funded pursuant to this section shall be at the discretion of the state university of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies (State of New York) or GOER",
+     "agency_unit": "joint labor management advisory board"
+    },
+    "quote": "there shall be continued a joint labor management advisory board to study and make recommendations concerning issues of work-life services programs and implement agreements that may be entered into between the state and such employee organization concerning such issues",
+    "note": "'Pursuant to the terms of an agreement negotiated between the state and the employee organization ... there shall be continued a joint labor management advisory board': a joint State-union body, not a named public authority; agency should be the convening State body with the board as unit."
+   },
+   "2025-S8383-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall be continued work-life services and pre-tax programs to be administered in accordance with such agreement within the appropriations made available therefor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2025-S8383-23": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies (State of New York) or GOER",
+     "agency_unit": "professional development committee"
+    },
+    "quote": "there shall be continued a professional development committee to review, make recommendations and implement programs for professional development",
+    "note": "'Pursuant to the terms of an agreement negotiated between the state and the employee organization ... there shall be continued a professional development committee': same as -21."
+   },
+   "2025-S8383-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall continue to be a death benefit in the amount of fifty thousand dollars, in the event an employee dies on or after July 2, 2007 as the result of an accidental on-the-job injury and a death benefit is paid pursuant to the workers' compensation law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2025-S8383-25": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall be added to the stipend of such incumbent at the beginning of the payroll period the first day of which is nearest to the effective date of such increase as provided in this act",
+    "note": "Date-of-entitlement rule: 'the stipend increase of any incumbent ... shall be added to the stipend of such incumbent at the beginning of the payroll period' (subject is the increase; Dec 1 ruling 6)."
+   },
+   "2025-S8383-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state comptroller is authorized to pay any amounts required by the foregoing provisions of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director of the budget is authorized to allocate to the various departments and agencies, from any appropriations available in any fund, the amounts necessary to make such payments",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-29": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Any appropriations or other funds available to any state department or agency for personal service or for other related employee benefits during the fiscal year commencing April 1, 2025 shall be available for the payment of any liabilities or obligations incurred pursuant to the foregoing provisions of this act",
+    "note": "Appropriation availability, not a power: 'Any appropriations or other funds available to any state department or agency ... shall be available for the payment of any liabilities' (criterion 1: appropriation)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "m1",
+    "quote": "The specific doctoral programs eligible for enhanced compensation pursuant to this section shall be at the discretion of the state university of New York.",
+    "kind": "power",
+    "agency": "SUNY",
+    "dropped_by": "duplicate_provision",
+    "note": "Parallel to stored -17 (comprehensive college programs) and -20 (location adjustments) for a different fund (\u00a7 2 doctoral fund); collapsed by the overlap gate, a parallel-provision collapse."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-06-26",
+   "computed": "2025-06-26",
+   "verdict": "correct",
+   "note": "Immediately 2025-06-26, retroactive to 2023-07-02."
+  }
+ },
+ "2025-S8762": {
+  "records": {
+   "2025-S8762-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "for mental health court transfers, the receiving court shall coordinate with the local governmental unit, as the term is defined in section 41.03 of the mental hygiene law, of the defendant's county of residence for the planning and delivery of treatment services",
+    "note": "New duty added to an existing subdivision: '{{; and provided further that, for mental health court transfers, the receiving court shall coordinate with the local governmental unit}}' adds a new action, not a new class/amount/place (Dec 1 ruling 4, not yet built)."
+   },
+   "2025-S8762-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event the defendant fails to comply with or complete the mental health court program, jurisdiction and responsibility for further proceedings shall revert to the original court of record.",
+    "note": "Duty moved to the original court on non-completion ('jurisdiction and responsibility for further proceedings shall revert to the original court of record'), Dec 1 ruling 2.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-05",
+   "computed": "2025-12-05",
+   "verdict": "correct",
+   "note": "Same as chapter 587 of 2025 (S8312/A7563), signed 2025-12-05, immediately."
+  }
+ },
+ "2025-S819": {
+  "records": {
+   "2025-S819-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "in a manner that ensures the safety and health of gamete providers and persons serving as surrogates. Such regulations shall, at a minimum:",
+    "note": "Reprinted rulemaking duty; the only new matter is '{{, at a minimum}}' in 'Such regulations shall{{, at a minimum}}:' which neither creates nor widens the DOH duty (criterion 1: reprinted unchanged text)."
+   },
+   "2025-S819-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "(7) if the judgment of parentage is issued prior to the birth of the child, ordering the petitioner or petitioners, within fourteen days of such birth, to provide the court with notification thereof, together with such other facts as may assist in identifying the birth record of the child whose parentage was in issue.",
+    "note": "The changed matter '[seven] {{fourteen}} days' is the petitioners' notice deadline ('ordering the petitioner or petitioners, within [seven] {{fourteen}} days of such birth, to provide the court with notification'); the court's duty to issue the judgment is reprinted (criterion 1: private party's obligation / reprinted text)."
+   },
+   "2025-S819-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "This article shall apply retroactively to uncompensated surrogacy agreements entered into prior to February fifteenth, two thousand twenty-one, with regard to a court adjudication the parentage of a child.",
+    "note": "'This article shall apply retroactively to uncompensated surrogacy agreements ...' is an applicability rule that binds no actor; actor_raw 'a court adjudicating the parentage of a child' is borrowed from reprinted subdivision (a)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-28",
+   "computed": "2025-02-28",
+   "verdict": "correct",
+   "note": "Immediately 2025-02-28; sections 1-12 follow the 2024 chapter (section_dates) per Dec 6 amendment."
+  }
+ },
+ "2025-S9528": {
+  "records": {
+   "2025-S9528-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Ithaca is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of Ithaca to install photo speed violation monitoring systems within no more than twelve school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "6"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "recurrence": "as-needed"
+    },
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "'The city shall install signs giving notice that a photo speed violation monitoring system is in use' is tied to each system installed under an optional program ('If the city of Ithaca establishes a demonstration program'); not a one-time setup duty. The parallel Mt. Vernon record 2025-S5646-04 has none/ongoing."
+   },
+   "2025-S9528-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that the operator operates that (i) states the date and time when, and the location where, the system was set up that day, and (ii) states that such operator successfully performed, and the system passed, the self-tests of such system",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of Ithaca",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state and within forty-five business days",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which the person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of Ithaca parking violations bureau, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca Parking Violations Bureau"
+    }
+   },
+   "2025-S9528-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of Ithaca parking violations bureau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca Parking Violations Bureau"
+    }
+   },
+   "2025-S9528-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   },
+   "2025-S9528-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of Ithaca"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14 = 2026-09-13, expires 2031-12-31."
+  }
+ },
+ "2025-S7798": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-05-23",
+   "computed": "2025-05-23",
+   "verdict": "correct",
+   "note": "Immediately 2025-05-23, deemed in effect from 2025-04-01 (stored retroactive_to matches)."
+  }
+ },
+ "2025-S759": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-12",
+   "computed": "2025-02-14",
+   "verdict": "wrong",
+   "note": "Act clause: 'This act shall take effect immediately, provided, however section one of this act shall take effect on the same date ... as a chapter of the laws of 2024'. Under criterion 8 (Dec 6) only section one follows chapter 552 of 2024 (itself amended by \u00a7 2 of this act, '[2026] {{2027}}' for its section two); the act date is signing 2025-02-14, stored 2024-12-12."
+  }
+ },
+ "2025-A8597": {
+  "records": {
+   "2025-A8597-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "nothing contained in this act shall be construed so as to extend the provisions of this act beyond October 1, 2027, when upon such date this act shall expire and the provisions contained herein shall be deemed repealed.",
+    "note": "Earlier chapter's sunset sentence '[2025] {{2027}}' quoted inside the amendment; holder from title (county of Onondaga), power, extends_existing true (Oct 19 rule).",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Onondaga"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-08-07",
+   "computed": "2025-08-07",
+   "verdict": "correct",
+   "note": "Act clause 'This act shall take effect immediately' applied to the signing date."
+  }
+ },
+ "2025-A8658": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "f. alewife (Alosa pseudoharengus) until December thirty-first, two thousand twenty-eight,",
+    "kind": "power",
+    "agency": "DEC",
+    "dropped_by": "designation_no_actor",
+    "note": "Extension of DEC's management authority for alewife ('until December thirty-first, two thousand [twenty-five] {{twenty-eight}}'), title 'Extends the authority of the department of environmental conservation to manage alewife'; holder named by the title and by ECL 13-0339-a, so a power with extends_existing true; the gate dropped it as a list entry with no lead-in."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-07-29",
+   "computed": "2025-07-29",
+   "verdict": "correct",
+   "note": "Act clause 'This act shall take effect immediately' applied to the signing date."
+  }
+ },
+ "2025-S5646": {
+  "records": {
+   "2025-S5646-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Mt. Vernon is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of Mt. Vernon to install photo speed violation monitoring systems within no more than twenty school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that such operator operates that (i) states the date and time when, and the location where, the system was set up that day, and (ii) states that such operator successfully performed, and the system passed, the self-tests of such system",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "may, if lawfully obtained pursuant to this clause and clause (A) of this subparagraph and otherwise admissible, be used in such criminal action or proceeding.",
+    "note": "Evidence-admissibility rule, no actor: '(3) may, if lawfully obtained pursuant to this clause and clause (A) of this subparagraph and otherwise admissible, be used in such criminal action or proceeding.' actor_raw 'lawfully obtained images' is the passive subject; stored under Unified Court System."
+   },
+   "2025-S5646-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of Mt. Vernon",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of Mt. Vernon, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by the city of Mt. Vernon parking violations bureau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon Parking Violations Bureau"
+    }
+   },
+   "2025-S5646-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   },
+   "2025-S5646-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of Mt. Vernon"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-26",
+   "computed": "2025-11-26",
+   "verdict": "correct",
+   "note": "30th day after 2025-10-27 = 2025-11-26, expires 2031-12-01."
+  }
+ },
+ "2025-S10545": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "This act shall take effect immediately and shall remain in full force and effect only until September 1, 2028.",
+    "kind": "power",
+    "agency": "New York City Water Board (unverified; title says 'establishment of certain water charges for hospitals and charities in New York city')",
+    "dropped_by": "sunset_private_holder",
+    "note": "Earlier chapter's sunset '[2026] {{2028}}' quoted inside the amendment is an extension record (Oct 16/19 rules). The extended chapter governs water charges set by a government body for hospitals and charities; the beneficiary is private but the charge-setter is the NYC water board. Holder not verified against chapter 890 of 1982 text (not in packet): needs_judgment."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-08-28",
+   "computed": "2026-08-28",
+   "verdict": "correct",
+   "note": "Act clause 'This act shall take effect immediately' applied to the signing date."
+  }
+ },
+ "2019-S7168": {
+  "records": {
+   "2019-S7168-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office may, without regard to the financial difficulty of the claimant, make an award for the unreimbursed counseling expenses of the eligible spouse, domestic partner, parents, brothers, sisters or children of such victim, and/or the reasonable burial expenses incurred by the claimant.",
+    "note": "'the office may ... make an award for the unreimbursed counseling expenses of the eligible spouse, {{domestic partner,}}': new class added to an existing power, extends_existing true.",
+    "fields_at_audit": {
+     "agency": "OVS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-06-17",
+   "computed": "2020-06-17",
+   "verdict": "correct",
+   "note": "Same as chapter 690 of 2019 (signed 2019-12-20): 180th day = 2020-06-17; this act's amendment of that chapter's \u00a7 4 keeps the 180 days."
+  }
+ },
+ "2013-A6567": {
+  "records": {
+   "2013-A6567-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every order of the commission shall be served upon every person or corporation to be affected thereby by electronic Service in a manner and format provided for in regulations established by the commission",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A6567-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "by electronic Service in a manner and format provided for in regulations established by the commission or alternatively, if non-electronic Service is requested by such person or corporation,",
+    "note": "Setup rulemaking with no stated deadline: 'by electronic Service in a manner and format provided for in regulations established by the commission' keeps on_effective_date (criterion 5)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-07-22",
+   "computed": "2014-07-22",
+   "verdict": "correct",
+   "note": "Act clause 'This act shall take effect immediately' applied to the signing date."
+  }
+ }
+}

@@ -1,0 +1,2248 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261207",
+  "laws": 11,
+  "stored_records": 122,
+  "correct": 97,
+  "wrong_fields": 9,
+  "not_real": 16,
+  "missed": 3,
+  "precision_strict": "97/122 = 79.5% (Wilson 95% 71.5-85.7)",
+  "precision_real": "106/122 = 86.9% (Wilson 95% 79.8-91.8)",
+  "recall": "106/109 = 97.2% (Wilson 95% 92.2-99.1) (real stored records, all matched to blind items or accepted, over those plus missed)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2023-A5369": {
+    "records": {
+     "stored": 2,
+     "correct": 2,
+     "wrong": 0,
+     "not_real": 0,
+     "missed": 2
+    }
+   },
+   "2009-A41011": {
+    "records": {
+     "stored": 11,
+     "correct": 7,
+     "wrong": 4,
+     "not_real": 0,
+     "missed": 2
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "fixed_date deadline stored with null deadline_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2009-A41011-01",
+    "2009-A41011-08",
+    "2009-A41011-09",
+    "2009-A41011-12"
+   ],
+   "rule": "deadline_kind=='fixed_date' and not deadline_date",
+   "db_matches": 81,
+   "db_examples": [
+    "2009-A151-03",
+    "2009-A40023-06",
+    "2009-A40023-10"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Passive-subject actor left Unspecified (known class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S741-01",
+    "2009-A41011-09",
+    "2009-A41011-12"
+   ],
+   "rule": "agency in ('Unspecified',) or agency_full=='Unspecified'",
+   "db_matches": 1174,
+   "db_examples": [
+    "2009-A10448-01",
+    "2009-A10468-19",
+    "2009-A10681-22"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Unresolved literal agency name (TVB/court phrase kept as agency)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S9864-13",
+    "2025-S9864-23"
+   ],
+   "rule": "re.search(r'(?i)traffic violations bureau or court|court having jurisdiction', agency_full)",
+   "db_matches": 5,
+   "db_examples": [
+    "2023-S9305-09",
+    "2025-A11180-20",
+    "2025-S9864-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Caps/duration limits stored as records",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S821-08",
+    "2025-S4887-08",
+    "2025-S9864-06"
+   ],
+   "rule": "re.search(r'(?i)\\bshall not exceed\\b|no longer than .{0,20}(years?|months?) from|shall not specify .{0,40} above', quote) and not 'may provide for an additional penalty' in quote",
+   "db_matches": 267,
+   "db_examples": [
+    "2009-A11310-31",
+    "2009-A4768-02",
+    "2009-A6687-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Entitlements stored as duties (known class, recurrence)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8383-01",
+    "2025-S8383-04",
+    "2025-S8383-05",
+    "2025-S8383-06",
+    "2025-S8383-07",
+    "2025-S8383-08",
+    "2025-S8383-25",
+    "2025-S821-10"
+   ],
+   "rule": "kind=='duty' and re.search(r'(?i)shall (be )?increased? by|minimum (annual )?stipend shall|shall be added to the (stipend|salary)|relief shall be granted', quote)",
+   "db_matches": 27,
+   "db_examples": [
+    "2009-A8888-02",
+    "2011-A8445-01",
+    "2011-S50002-114"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'shall be authorized to' stored as duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S821-12"
+   ],
+   "rule": "kind=='duty' and re.search(r'(?i)\\b(shall be|is hereby|is) authorized (and empowered )?to\\b', quote) and not re.search(r'(?i)authorized and directed|directed and authorized|empowered and directed', quote)",
+   "db_matches": 15,
+   "db_examples": [
+    "2009-A7350-04",
+    "2013-A7904-01",
+    "2013-A7904-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Statutory dedication/designation stored as an agency duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S8864-01"
+   ],
+   "rule": "re.search(r'(?i)shall be (dedicated|designated|named) (to|as|the)', quote) and re.search(r'(?i)shall be', actor_raw)",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8861-01",
+    "2025-S8864-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Local agency_unit holds a sub-body instead of the locality",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S10564-24"
+   ],
+   "rule": "agency_group set and re.search(r'(Bureau|Board|Department|Office|Commission)$', agency_unit)",
+   "db_matches": 22,
+   "db_examples": [
+    "2009-A7864-01",
+    "2009-A7864-02",
+    "2009-A7864-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Appropriation availability stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8383-29"
+   ],
+   "rule": "re.search(r'(?i)shall (remain|be) available for (the )?payment', quote)",
+   "db_matches": 7,
+   "db_examples": [
+    "2009-A11308-01",
+    "2009-A11514-13",
+    "2011-S5782-21"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "New period/amount on an existing payment duty flagged extends_existing false (Dec 1 ruling 4, not built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2009-S4096-02",
+    "2009-S4096-04"
+   ],
+   "rule": "extends_existing false and re.search(r'(?i)during the period beginning .{0,80}ending|shall annually pay or cause to be paid', quote) (candidate list; judgment needed for wholly new periods)",
+   "db_matches": 4,
+   "db_examples": [
+    "2009-S4096-02",
+    "2011-A6585-02",
+    "2013-A6243-02"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "duplicate_provision gate drops a parallel provision (different sentence or payee)",
+   "criteria": [
+    "9",
+    "1"
+   ],
+   "instances": [
+    "2025-S8383-15",
+    "2009-S4096-03"
+   ],
+   "rule": "dropped rule=='duplicate_provision' and dropped quote != kept quote and neither contains the other (kept id from reason 'overlaps X'); S4096-03 has an identical quote, so the identical-quote half needs judgment (per-payee)",
+   "db_matches": 168,
+   "db_examples": [
+    "2009-A11310-04",
+    "2009-A11310-05",
+    "2009-A11310-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Courts' annual data duty stored once per report item (duplicate)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2025-S9864-24",
+    "2025-S7791-14"
+   ],
+   "rule": "group by (matter_id, agency) records whose quote matches r'shall be provided at least annually to such \\w+ by the respective courts'; every record after the first in a group is a duplicate",
+   "db_matches": 5,
+   "db_examples": [
+    "2021-S415-58",
+    "2021-S415-60",
+    "2025-S7791-14"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Wrong local group for school-tax statement (Counties for RPTL 1338)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S741-03"
+   ],
+   "rule": "needs judgment: statute-specific issuer",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S741"
+   ]
+  }
+ ],
+ "2025-S4887": {
+  "records": {
+   "2025-S4887-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the county of Herkimer and shall be credited to and deposited in the general fund of the county.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Herkimer, is hereby authorized and empowered to adopt and amend local laws imposing in such county a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying any room for hire in any hotel.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the county of Herkimer by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel, or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and shall be credited to and deposited in the general fund of the county. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Herkimer"
+    }
+   },
+   "2025-S4887-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment.",
+    "note": "Duration cap on the tax power: 'for a period of time no longer than two years from the date of its enactment'."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21 (immediately); expires 2029-12-31",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "immediately; expires 2029-12-31"
+  }
+ },
+ "2025-S8383": {
+  "records": {
+   "2025-S8383-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "in the collective negotiating unit designated as the state university graduate student negotiating unit in the state university of New York established pursuant to article 14 of the civil service law, on September 30, 2023, shall be increased by three percent adjusted to the nearest whole dollar",
+    "note": "Entitlement: 'shall be increased by three percent' (subject is the stipend)."
+   },
+   "2025-S8383-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The minimum stipend for academic year 2023-2024 shall increase by three percent to $11,102 annually for employees on full assistantships at University Centers and Health Science Centers",
+    "note": "Entitlement: 'The minimum stipend ... shall increase by three percent'."
+   },
+   "2025-S8383-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The minimum stipend for academic year 2024-2025 shall increase by three percent to $11,435 annually for employees on full assistantships at University Centers and Health Science Centers",
+    "note": "Entitlement: minimum stipend 'shall increase by three percent to $11,435'."
+   },
+   "2025-S8383-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The minimum stipend for academic year 2025-2026 shall increase by three percent to be $11,778 annually for employees on full assistantships at University Centers and Health Science Centers",
+    "note": "Entitlement: minimum stipend 'shall increase by three percent to be $11,778'."
+   },
+   "2025-S8383-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Effective July 1, 2026, the minimum annual stipend shall be $18,000 for employees on full assistantships at university center campuses and health science centers.",
+    "note": "Entitlement: 'the minimum annual stipend shall be $18,000'."
+   },
+   "2025-S8383-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Effective July 1, 2026, the minimum annual stipend shall be $7,500 for employees on full assistantships at comprehensive college campuses.",
+    "note": "Entitlement: 'the minimum annual stipend shall be $7,500'."
+   },
+   "2025-S8383-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2025-10-01"
+    },
+    "quote": "Effective October 1, 2025, the state shall pay those with full-time assistantships a total of a lump sum, non-recurring, not on base payment of $1,500. Individuals on less than full-time assistantships shall be paid $750.",
+    "note": "Stated date: 'Effective October 1, 2025, the state shall pay ... $1,500'."
+   },
+   "2025-S8383-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a doctoral program recruitment and retention enhancement fund from the amounts appropriated herein. Such fund shall be used to enhance employee compensation for the purpose of recruitment and retention of new and existing doctoral students in selected programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a comprehensive college graduate program recruitment and retention fund from the amounts appropriated herein. Such fund shall be used to enhance employee compensation for the purpose of recruitment and retention of new and existing graduate students in selected degree programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a fee mitigation fund from the amounts appropriated herein. Such fund shall be used for the purpose of funding the cost of various fees, including but not limited to technology fees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby continued, within the state university of New York, a downstate location fund from the amounts appropriated herein. Such fund shall be used for the purpose of funding location adjustments in the downstate area",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall be continued a joint labor management advisory board to study and make recommendations concerning issues of work-life services programs and implement agreements that may be entered into between the state and such employee organization concerning such issues",
+    "note": ""
+   },
+   "2025-S8383-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall be continued work-life services and pre-tax programs to be administered in accordance with such agreement within the appropriations made available therefor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2025-S8383-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall be continued a professional development committee to review, make recommendations and implement programs for professional development",
+    "note": ""
+   },
+   "2025-S8383-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall continue to be a death benefit in the amount of fifty thousand dollars, in the event an employee dies on or after July 2, 2007 as the result of an accidental on-the-job injury and a death benefit is paid pursuant to the workers' compensation law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2025-S8383-25": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall be added to the stipend of such incumbent at the beginning of the payroll period the first day of which is nearest to the effective date of such increase as provided in this act",
+    "note": "Entitlement timing (sec 12 'Date of entitlement'): 'shall be added to the stipend of such incumbent'."
+   },
+   "2025-S8383-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be withheld in whole or in part from any employee to whom the provisions of this section are applicable when, in the opinion of the chancellor of the state university of New York, the director of the budget, and the director of the office of employee relations, such increase is not warranted or is not appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be withheld in whole or in part from any employee to whom the provisions of this section are applicable when, in the opinion of the chancellor of the state university of New York, the director of the budget, and the director of the office of employee relations, such increase is not warranted or is not appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be withheld in whole or in part from any employee to whom the provisions of this section are applicable when, in the opinion of the chancellor of the state university of New York, the director of the budget, and the director of the office of employee relations, such increase is not warranted or is not appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The specific graduate degree programs eligible for enhanced compensation pursuant to this section shall be at the discretion of the state university of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The specific location adjustments funded pursuant to this section shall be at the discretion of the state university of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state comptroller is authorized to pay any amounts required by the foregoing provisions of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director of the budget is authorized to allocate to the various departments and agencies, from any appropriations available in any fund, the amounts necessary to make such payments",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8383-29": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Any appropriations or other funds available to any state department or agency for personal service or for other related employee benefits during the fiscal year commencing April 1, 2025 shall be available for the payment of any liabilities or obligations incurred pursuant to the foregoing provisions of this act",
+    "note": "Appropriation availability, not a power: 'Any appropriations or other funds ... shall be available for the payment of any liabilities'."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "The specific doctoral programs eligible for enhanced compensation pursuant to this section shall be at the discretion of the state university of New York.",
+    "kind": "power",
+    "agency": "State University of New York",
+    "dropped_by": "duplicate_provision",
+    "note": "Sec 2 (doctoral fund) is a separate provision from sec 3's -17 ('specific graduate degree programs'); the 70% overlap gate dropped a parallel provision."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-06-26 (immediately)",
+   "computed": "2025-06-26",
+   "verdict": "correct",
+   "note": "immediately, retroactive to 2023-07-02"
+  }
+ },
+ "2025-S799": {
+  "records": {
+   "2025-S799-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state board shall promulgate rules and regulations relating to the circumstances that may permit a board of elections to authorize an employee who is also a candidate for an office who has an election overseen by the board at which they are employed to remain employed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "No board of elections employee shall remain on the board of elections payroll while also a candidate for an office who has an election overseen by the board at which they are employed, without prior authorization by a majority vote of the board of elections commissioners",
+    "kind": "power",
+    "agency": "Boards of elections (local)",
+    "dropped_by": "ethics_rule_individual",
+    "note": "New matter grants each board the power to authorize a candidate-employee by majority vote; Dec 1 ruling 7 covers rules on individual employees, not the board's authorization."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-12-21 (same_as_chapter)",
+   "computed": "2025-12-21",
+   "verdict": "correct",
+   "note": "same as ch. 639 of 2024 (2023-S612, signed 2024-12-21, 'one year after it shall have become a law')"
+  }
+ },
+ "2025-S9864": {
+  "records": {
+   "2025-S9864-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs produced by such traffic-control signal photo violation-monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be set forth in such local law or ordinance.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The liability of the owner pursuant to this section shall not exceed fifty dollars for each violation",
+    "note": "Cap: 'The liability of the owner pursuant to this section shall not exceed fifty dollars for each violation'."
+   },
+   "2025-S9864-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such notice of liability shall also contain a warning to advise the persons charged that failure to contest in the manner and time provided shall be deemed an admission of liability and that a default judgment may be entered thereon.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the town of Palm Tree or by any other entity authorized by such town to prepare and mail such notification of violation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Towns",
+     "agency_unit": "Town of Palm Tree"
+    },
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court having jurisdiction over traffic infractions.",
+    "note": "Agency left as the literal phrase 'Traffic Violations Bureau Or Court Having Jurisdiction ...'; a GML 370 bureau is the town's (S7791-11 resolved the same text to Villages)."
+   },
+   "2025-S9864-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any town that adopts a demonstration program pursuant to subdivision (a) of this section shall submit an annual report detailing the results of the use of such traffic-control signal photo violation-monitoring system to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-23": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unified Court System / Office of Court Administration"
+    },
+    "quote": "the number and percentage of violations adjudicated and results of such adjudications including breakdowns of dispositions made for violations recorded by such systems which shall be provided at least annually to such town by the respective courts and bureaus conducting such adjudications",
+    "note": "Literal unresolved agency; 'the respective courts and bureaus conducting such adjudications' (S7791-13 resolved identical text to UCS)."
+   },
+   "2025-S9864-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "3"
+    ],
+    "fields": {},
+    "quote": "quality of the adjudication process and its results which shall be provided at least annually to such town by the respective courts and bureaus conducting such adjudications",
+    "note": "Duplicate of -23: both quote the same duty, 'shall be provided at least annually to such town by the respective courts and bureaus conducting such adjudications' (items 7 and 10 of one report list; Dec 1 2026 ruling 5, not yet built). Agency also unresolved as in -23."
+   },
+   "2025-S9864-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Palm Tree is hereby authorized and empowered to adopt and amend a local law or ordinance establishing a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with traffic-control indications in such town",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower such town to install and operate traffic-control signal photo violation-monitoring devices at two intersections, one located at the intersection of Forest road and Van Buren drive and another located at the intersection of Bakerstown road, Dinev road and Israel Zupnik drive",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   },
+   "2025-S9864-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that the department of transportation may at any time rescind or modify such approval.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9864-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Palm Tree"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13 (nth_day_after_law); expires 2030-12-31",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14"
+  }
+ },
+ "2025-S8313": {
+  "records": {
+   "2025-S8313-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The office of general services shall not transfer or convey the aforesaid lands unless application is made to the office of general services by The Arc Westchester New York within one year after the effective date of this act.",
+    "note": "Condition of the transfer power, not a separate duty: 'shall not transfer or convey the aforesaid lands unless application is made ... within one year'."
+   },
+   "2025-S8313-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The reverter interest, specifying that title to the lands so transferred shall revert to the state of New York upon termination of such use, shall be included in any conveyance instrument used to transfer such lands pursuant to this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8313-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of general services is hereby authorized to transfer and convey The Arc Westchester New York, in consideration of one dollar and upon such other consideration as the commissioner may deem proper, the state land located at 39 Sullivan Road, in the Town of North Salem and the County of Westchester,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21 (immediately); expires 2027-11-21",
+   "computed": "2025-11-21",
+   "verdict": "correct",
+   "note": "immediately; expires 2 years after -> 2027-11-21"
+  }
+ },
+ "2025-S741": {
+  "records": {
+   "2025-S741-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all) (collecting officer of the tax-levying municipality, RPTL 922)"
+    },
+    "quote": "notwithstanding any general, special or local law to the contrary, if the taxes set forth in the state-ment are payable in installments such statement shall clearly disclose the due dates for payment of such installments without interest or penalties.",
+    "note": "Passive subject 'such statement' left Unspecified; the statement under RPTL 922 is issued by the municipality's collecting officer."
+   },
+   "2025-S741-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In addition, such statement shall clearly disclose the due dates for payment of such installments without interest and penalties",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S741-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "School districts"
+    },
+    "quote": "In addition, such statement shall clearly disclose the due dates for payment of such installments without interest and penalties",
+    "note": "RPTL 1338 is the school tax statement ('section thirteen hundred forty of this article'); the issuer is the school district's collector, not Counties."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14 (immediately); sections one, two and three of this act: 2025-01-25",
+   "computed": "2025-02-14; sections 1-3 2025-01-25",
+   "verdict": "correct",
+   "note": "ch. 373 of 2024 signed 2024-09-27, its clause amended by sec 4 to 120th day -> 2025-01-25 (criterion 8, Dec 6 amendment: only sections 1-3 move)"
+  }
+ },
+ "2025-S821": {
+  "records": {
+   "2025-S821-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law, ordinance or resolution shall identify the major or local disaster or disasters to which it pertains, provided that no such local law, ordinance or resolution shall apply to a major or local disaster that occurred prior to January first, two thousand twenty.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law, ordinance or resolution shall include a deadline by which applications for relief pursuant to this section must be submitted in order to be considered.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law, ordinance or resolution shall also specify how many prospective tax years, if any, beyond the impacted tax roll that the exemption shall apply for; provided however, that the exemption may be provided for a maximum of four prospective tax years following the impacted tax roll",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law, ordinance or resolution shall also provide an address to which assessors shall mail written notice pursuant to paragraph (d) of subdivision three of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A participating municipality shall not specify a minimum damage floor above fifty percent.",
+    "note": "Cap on the local option: 'A participating municipality shall not specify a minimum damage floor above fifty percent.'"
+   },
+   "2025-S821-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "where real property is impacted by a major or local disaster, and such property is located within a participating municipality, assessment relief shall be granted as follows:",
+    "note": "Entitlement lead-in: 'assessment relief shall be granted as follows' (subject is the relief); the acting duties are the assessor/collector/refund records -21 to -23."
+   },
+   "2025-S821-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The percentage loss in improved value for this purpose shall be determined by the assessor in the manner provided by this section, subject to review by the board of assessment review.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Assessors (local)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "4",
+     "3"
+    ],
+    "fields": {
+     "kind": "power",
+     "agency": "Towns and Counties (one record each)"
+    },
+    "quote": "the town or county within which such district is established shall be authorized to pass a local law, ordinance or resolution providing an exemption for the ad valorem levies established by such district",
+    "note": "'shall be authorized to pass a local law' is a power; the sentence names 'the town or county', so a Counties record is also due (joint actors stored for one body)."
+   },
+   "2025-S821-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a property owner in a participating municipality shall submit a written request to the assessor on a form prescribed by the commissioner on or before the deadline for applying for the exemption",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon receiving such a request, the assessor shall make a finding, after considering the totality of the evidence and documentation submitted by a homeowner, as to whether the property lost at least fifty percent of its improved value",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Assessors (local)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The assessor shall thereafter adopt or classify the percentage loss of improved value within one of the following ranges:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Assessors (local)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before the thirtieth day after the deadline for filing of applications for exemption pursuant to this section, the assessor shall mail written notice of such findings to the property owner and the address for receipt of findings pursuant to the local law, ordinance or resolution passed by a participating municipality.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Assessors (local)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such board shall reconvene upon ten days written notice to the property owner and assessor to hear and determine the complaint, and shall mail written notice of its determination to the assessor and property owner within fifteen days of such hearing.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The assessor shall thereupon be authorized and directed to correct the assessment roll accordingly or, if another person has custody or control of the assessment roll, to direct such person to make the appropriate corrections.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Assessors (local)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the collecting officer shall be authorized and directed to correct the applicant's tax bill accordingly",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authorities of each participating municipal corporation shall be authorized and directed to issue a refund in the amount of the excess taxes paid with regard to such participating municipal corporation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each school district that is wholly or partially contained within an eligible county shall be held harmless by the state for any reduction in state aid that would have been paid as tax savings pursuant to section thirteen hundred six-a of this chapter incurred due to the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2025-S821-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the governing body of an eligible municipality may authorize assessment relief for eligible properties after conducting a public hearing, by adopting a local law, ordinance or, in the case of a school district, a resolution adopting the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local law, ordinance or resolution may also specify a minimum damage floor and a maximum benefit ceiling.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law, ordinance or resolution may provide for a distinct number of years the exemption shall be provided applicable to each damage bracket.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "participating municipalities may provide, via local law, ordinance or resolution, additional qualifications that a small business must satisfy to receive the exemption provided for by this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for a non-town or a non-county special district, such special district shall retain the authority to opt into this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Special districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that the local assessor may take the necessary steps to confirm the validity of such documentation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Assessors (local)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S821-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law, ordinance, or resolution passed pursuant to this section may specify that any or all document categories shall be notarized",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14 (immediately); section one of this act: 2024-12-21",
+   "computed": "2025-02-14; section 1 2024-12-21",
+   "verdict": "correct",
+   "note": "sec 1 same as ch. 673 of 2024 (2023-S7515, signed 2024-12-21, immediately); sec 2 amends only that clause's scope, not its date"
+  }
+ },
+ "2025-S7791": {
+  "records": {
+   "2025-S7791-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs produced by such traffic-control signal photo violation-monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall be available for inspection in any proceeding to adjudicate the liability for such violation pursuant to a local law or ordinance adopted pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be set forth in such local law or ordinance.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section, the registration number of the vehicle involved in such violation,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the village of Croton-on-Hudson or by any other entity authorized by such village to prepare and mail such notification of violation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court having jurisdiction over traffic infractions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any village that adopts a demonstration program pursuant to subdivision (a) of this section shall submit an annual report detailing the results of the use of such traffic-control signal photo violation-monitoring system to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the number and percentage of violations adjudicated and results of such adjudications including breakdowns of dispositions made for violations recorded by such systems which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7791-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "quality of the adjudication process and its results which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications.",
+    "note": "Duplicate of -13: same duty 'shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications' from report items 7 and 10 (Dec 1 2026 ruling 5, not yet built)."
+   },
+   "2025-S7791-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Croton-on- Hudson is hereby authorized and empowered to adopt and amend a local law or ordinance establishing a demonstration program imposing monetary liability on the owner of a vehicle",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower such village to install and operate traffic-control signal photo violation-monitoring devices at no more than three intersections within and under the jurisdiction of such village at any one time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-26 (nth_day_after_law); expires 2030-12-31",
+   "computed": "2025-11-26",
+   "verdict": "correct",
+   "note": "30th day after 2025-10-27"
+  }
+ },
+ "2009-S4096": {
+  "records": {
+   "2009-S4096-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "the county of Steuben shall annually pay or cause to be paid to the city of Hornell the sum of seven hundred ten thousand dollars, to the city of Corning the sum of seven hundred ten thousand dollars",
+    "note": "New 2009-2011 period and amounts added to the existing payment duty in RPTL/Tax Law 1262-h (Dec 1 2026 ruling 4, not yet built): 'during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven'."
+   },
+   "2009-S4096-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "to the city of Corning the sum of seven hundred ten thousand dollars, and the sum of seven hundred fifty thousand dollars to the towns and villages of the county of Steuben, on the basis of the ratio which the full valuation of real property in each town or village bears to the aggregate full valuation",
+    "note": "Same as -02 (Dec 1 2026 ruling 4, not yet built); quote also overlaps -02 on the Corning payee."
+   },
+   "2009-S4096-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Steuben is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, nineteen hundred ninety-two and ending November thirtieth, two thousand eleven;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Steuben"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "the county of Steuben shall annually pay or cause to be paid to the city of Hornell the sum of seven hundred ten thousand dollars, to the city of Corning the sum of seven hundred ten thousand dollars",
+    "kind": "duty",
+    "agency": "Counties (County of Steuben), payee City of Corning",
+    "dropped_by": "duplicate_provision",
+    "note": "Per-payee record for Corning ($710,000) dropped as duplicate of -02; parallel per-amount provisions are separate records."
+   }
+  ],
+  "effective_date": {
+   "stored": "2009-07-28 (immediately)",
+   "computed": "2009-07-28",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8864": {
+  "records": {
+   "2025-S8864-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The bridge over the eastbound and westbound lanes of the Southern State Parkway on state route two hundred thirty-one in the town of Babylon, county of Suffolk, shall be dedicated to Detective Thomas M. Inman.",
+    "note": "The act itself dedicates ('shall be dedicated to Detective Thomas M. Inman'); no government actor acts. The DOT action is the signing duty (-02)."
+   },
+   "2025-S8864-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Detective Thomas M Inman\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31 (immediately)",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S10564": {
+  "records": {
+   "2025-S10564-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that such operator operates that (i) states the date and time when, and the location where, the system was set up that day, and (ii) states that such operator successfully performed, and the system passed, the self-tests of such system",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of Yonkers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state and within forty-five business days",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of Yonkers, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-24": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "City of Yonkers"
+    },
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of Yonkers parking violations bureau.",
+    "note": "agency_unit holds the sub-body 'City of Yonkers Parking Violations Bureau'; criterion 3 puts the named locality in agency_unit (siblings -18, -19, -25 use City of Yonkers)."
+   },
+   "2025-S10564-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Yonkers is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of Yonkers to install photo speed violation monitoring systems within no more than twenty-five school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   },
+   "2025-S10564-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Yonkers"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13 (nth_day_after_law); expires 2031-12-31",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14"
+  }
+ },
+ "2023-A5369": {
+  "records": {
+   "2023-A5369-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the certified copy of such local law, ordinance or resolution which must be mailed by certified or registered mail to the commissioner of taxation and finance at the commissioner's office in Albany must be so mailed at least twenty-one days prior to the date on which such local law, ordinance or resolution is to take effect",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is: (i) one-half of one percent additional to the three percent rate authorized above in this paragraph for such city for the period beginning September first, nineteen hundred ninety-three and ending August thirty-first, two thousand twenty-five",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1b",
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning March first, two thousand eight and ending August thirty-first, two thousand twenty-five",
+    "kind": "power",
+    "agency": "Cities (City of White Plains)",
+    "dropped_by": null,
+    "note": "Second rate's sunset extension collapsed into -01 (parallel per-amount)."
+   },
+   {
+    "blind": "b1c",
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning June first, two thousand ten and ending August thirty-first, two thousand twenty-five",
+    "kind": "power",
+    "agency": "Cities (City of White Plains)",
+    "dropped_by": null,
+    "note": "Third rate's sunset extension collapsed into -01 (parallel per-amount)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-05-11 (immediately)",
+   "computed": "2023-05-11",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2009-A41011": {
+  "records": {
+   "2009-A41011-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2010-09-16"
+    },
+    "quote": "the individual payments from all undisbursed general fund and state special revenue fund aid to localities appropriations, commencing on September 16, 2010, shall be uniformly reduced by the percentage set forth in the written allocation plan required by this section",
+    "note": "deadline_kind fixed_date with null date; text: 'commencing on September 16, 2010'."
+   },
+   "2009-A41011-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Reductions under this section shall commence on September 16, 2010 and be made in accordance with a written allocation plan prepared by the director of the budget, which shall be filed with the state comptroller, the chairman of the senate finance committee and the chairman of the assembly ways and means committee.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A41011-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director of the budget shall prepare appropriately reduced certificates, which shall be filed with the state comptroller, the chairman of the senate finance committee and the chairman of the assembly ways and means committee.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A41011-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon request of the director of the budget, the comptroller shall transfer the cash equal to the uniform appropriation reduction to the fmap contingency fund established pursuant to section 99-r of the state finance law to the extent such cash is available.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A41011-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If an extension of enhanced fmap is not enacted by November 15, 2010, the governor, temporary president of the senate, and the speaker of the assembly shall cause their respective appropriate personnel to meet to review the impact of the uniform reductions and discuss potential alternative reductions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A41011-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If an extension of enhanced fmap is not enacted by November 15, 2010, the governor, temporary president of the senate, and the speaker of the assembly shall cause their respective appropriate personnel to meet to review the impact of the uniform reductions and discuss potential alternative reductions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A41011-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If an extension of enhanced fmap is not enacted by November 15, 2010, the governor, temporary president of the senate, and the speaker of the assembly shall cause their respective appropriate personnel to meet to review the impact of the uniform reductions and discuss potential alternative reductions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A41011-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2011-03-31"
+    },
+    "quote": "On March 31, 2011, the director of the budget shall calculate the difference, if any, between the actual closing balance in the general fund on March 31, 2011 and the closing balance projected by the division of the budget in the 2010-11 enacted budget financial plan.",
+    "note": "fixed_date with null date; text: 'On March 31, 2011, the director of the budget shall calculate'."
+   },
+   "2009-A41011-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency": "Division of the Budget",
+     "deadline_date": "2011-04-15"
+    },
+    "quote": "the amount of the difference shall be disbursed by April 15, 2011 or, in the case of Medicaid, as soon as practicable following the receipt of all necessary federal approvals, to uniformly mitigate the uniform reductions made pursuant to section one of this act",
+    "note": "Passive subject 'the amount of the difference' left Unspecified; fixed_date with null date: 'shall be disbursed by April 15, 2011'."
+   },
+   "2009-A41011-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency": "State Education Department",
+     "deadline_date": "2010-09-30"
+    },
+    "quote": "for the 2010-11 school year shall be due and payable on or before September 30, 2010.",
+    "note": "Passive subject 'any payment otherwise due' left Unspecified (Education Law 3609-a/b/d/f school aid); fixed_date with null date: 'on or before September 30, 2010'."
+   },
+   "2009-A41011-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "monies in the fund on such date not required to be paid pursuant to the provisions of Section two of the chapter of the laws of two thousand ten which added this Section may be transferred to the general fund",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "all payment amounts withheld pursuant to this section shall be paid to the recipients from which they were withheld by March 31, 2011",
+    "kind": "duty",
+    "agency": "Division of the Budget / Office of the State Comptroller",
+    "dropped_by": null,
+    "note": "Repayment duty if fmap extension enacted; fixed_date 2011-03-31."
+   },
+   {
+    "blind": "b9",
+    "quote": "Monies in the fund shall be disbursed, when allocated, for the purpose of making payments that had previously been subject to reduction",
+    "kind": "duty",
+    "agency": "Office of the State Comptroller",
+    "dropped_by": "no_actor",
+    "note": "Payout rule of the new fund (Dec 1 ruling 3: payout rules stay records); passive, payer is the comptroller."
+   }
+  ],
+  "effective_date": {
+   "stored": "2010-08-04 (immediately); Part A of this act: 2010-08-04; Part B of this act: 2010-08-04",
+   "computed": "2010-08-04",
+   "verdict": "correct",
+   "note": "immediately (Parts A and B)"
+  }
+ }
+}
