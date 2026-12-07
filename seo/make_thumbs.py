@@ -8,6 +8,8 @@ tool it links to, never an abstract icon. This script renders each target at a f
 Files (the HTML uses exactly this naming, see card_thumb_name):
   assets/thumbs/<hub>.jpg             lead chart of a post hub, or the tool page for a tool card
   assets/thumbs/<hub>--<chart>.jpg    every other chart card inside a hub
+<hub> is the hub folder's slug with hyphens turned into underscores (croton-aqueduct -> croton_aqueduct);
+<chart> keeps the chart folder's hyphens.
 A card whose target has no chart to show gets no file; the HTML then renders a flat
 palette block instead.
 
@@ -88,10 +90,25 @@ def hub_charts(slug):
     return out
 
 
+# Hub cards that point at a tool whose folder was renamed in the restructure keep the
+# thumbnail name their pages already reference.
+MOVED_CHART_KEYS = {
+    '/tools/legislation/implementation/': 'legislation_implementation_tracker',
+}
+
+
 def card_thumb_name(slug, chart_url, lead):
+    # Hub folders became kebab-case in the Nov 19 2026 restructure (posts/urban-tech-summit-2026/),
+    # but every page still references the thumbnail by the hub's underscore key
+    # (assets/thumbs/urban_tech_summit_2026--curb-sign-rules.jpg). Until Dec 7 2026 this function
+    # wrote the kebab form, so regenerated files landed beside the ones the pages load and the
+    # cards kept showing stale images. The hub part is written with underscores; the chart part
+    # keeps its hyphens.
+    key = slug.replace('-', '_')
     if lead:
-        return slug + '.jpg'
-    return slug + '--' + chart_url.rstrip('/').split('/')[-1] + '.jpg'
+        return key + '.jpg'
+    chart = MOVED_CHART_KEYS.get(chart_url, chart_url.rstrip('/').split('/')[-1])
+    return key + '--' + chart + '.jpg'
 
 
 def serve():
