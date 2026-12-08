@@ -404,11 +404,6 @@
       background: var(--surface); color: var(--text);
     }
     .posts-search:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-light); }
-    .posts-sort {
-      font-family: var(--b-sans); font-size: 0.8rem;
-      padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--b-radius-sm);
-      background: var(--surface); color: var(--text-mid);
-    }
     .show-more {
       display: block; margin: 24px auto 0;
       font-family: var(--b-sans); font-size: 0.82rem; font-weight: 600;
@@ -418,6 +413,28 @@
     }
     .show-more:hover { border-color: var(--blue); background: var(--blue-light); }
     .card.hide-topic, .card.hide-search, .card.hide-collapsed, .card-featured.hide-topic { display: none; }
+
+    /* ── POST CARD KICKER, CLAMP, COUNT, SORT (Dec 2026) ─── */
+    .card-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b-space-2); margin-bottom: var(--b-space-2); }
+    .card-kicker .card-category { margin-bottom: 0; }
+    .card-date { font-family: var(--b-mono); font-size: 0.72rem; font-weight: 500; color: var(--b-ink-3); }
+    [data-topic="transit"] { --tc: var(--b-topic-transit); --tci: var(--b-topic-transit-ink); }
+    [data-topic="cb"]      { --tc: var(--b-topic-cb);      --tci: var(--b-topic-cb-ink); }
+    [data-topic="budget"]  { --tc: var(--b-topic-budget);  --tci: var(--b-topic-budget-ink); }
+    [data-topic="govtech"] { --tc: var(--b-topic-govtech); --tci: var(--b-topic-govtech-ink); }
+    #posts-grid .card .card-category[data-topic] { color: var(--tci); }
+    #posts-grid .card-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; flex: 0 1 auto; }
+    #posts-grid .card-meta { margin-top: auto; }
+    .ctl-label { font-family: var(--b-sans); font-size: 0.78rem; font-weight: 600; color: var(--b-ink-3); margin-right: var(--b-space-1); }
+    .sort-pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--b-space-2); margin-left: auto; }
+    .posts-count { font-family: var(--b-sans); font-size: 0.82rem; color: var(--b-ink-3); margin-bottom: var(--b-space-4); }
+    .posts-count b { font-family: var(--b-mono); font-weight: 600; color: var(--b-ink-2); }
+    .posts-controls { margin-bottom: var(--b-space-3); }
+    @media (max-width: 620px) { .sort-pills { margin-left: 0; } }
+
+    .posts-filters { display: flex; flex-direction: column; gap: var(--b-space-3); margin-bottom: var(--b-space-3); }
+    .posts-filters .topic-filter { margin-top: 0; }
+    .posts-filters .posts-controls { margin-bottom: 0; }
 
     /* ── SUITE CARD SUB-LINKS ────────────────────────────── */
     .card-main { display: flex; flex-direction: column; flex: 1; text-decoration: none; color: inherit; }
@@ -566,13 +583,6 @@
     <h1>Charts behind every post, <span>tools that track the city</span></h1>
     <p id="hero-desc" class="hero-desc">The charts behind every NYCuriosity post on transit, streets, and the City budget, plus the civic tools I keep up to date on what Council laws cost and require, who leads all 59 community boards and what each City agency spends.</p>
     <p class="hero-members">Members get email alerts, a brief for every council district, Ask the Trackers, and the data behind every post's charts. <a href="/members/">See memberships</a></p>
-    <div class="topic-filter" id="topic-filter" aria-label="Filter by topic">
-      <button class="tf-pill active" data-topic="all">All</button>
-      <button class="tf-pill" data-topic="transit">Transit &amp; Streets</button>
-      <button class="tf-pill" data-topic="cb">Community Boards</button>
-      <button class="tf-pill" data-topic="budget">Budget &amp; Policy</button>
-      <button class="tf-pill" data-topic="govtech">Government &amp; Technology</button>
-    </div>
   </div>
 </div>
 
@@ -692,21 +702,33 @@
       <span class="section-kicker">Substack Posts</span>
       <h2 class="section-heading">Every data-driven post leaves its charts here</h2>
     </div>
-    <div class="posts-controls">
-      <input type="search" class="posts-search" id="posts-search" placeholder="Search post hubs…" aria-label="Search post hubs">
-      <select class="posts-sort" id="posts-sort" aria-label="Sort post hubs">
-        <option value="newest">Newest first</option>
-        <option value="oldest">Oldest first</option>
-        <option value="title">Title A–Z</option>
-      </select>
+    <div class="posts-filters">
+      <div class="topic-filter" id="topic-filter" role="group" aria-label="Filter post hubs by topic">
+        <span class="ctl-label">Topic</span>
+        <button class="tf-pill active" data-topic="all">All</button>
+        <button class="tf-pill" data-topic="transit">Transit &amp; Streets</button>
+        <button class="tf-pill" data-topic="cb">Community Boards</button>
+        <button class="tf-pill" data-topic="budget">Budget &amp; Policy</button>
+        <button class="tf-pill" data-topic="govtech">Government &amp; Technology</button>
+      </div>
+      <div class="posts-controls">
+        <input type="search" class="posts-search" id="posts-search" placeholder="Search post hubs…" aria-label="Search post hubs">
+        <div class="sort-pills" id="posts-sort" role="group" aria-label="Sort post hubs">
+          <span class="ctl-label">Sort</span>
+          <button class="tf-pill sort-pill active" type="button" data-sort="newest" aria-pressed="true">Newest</button>
+          <button class="tf-pill sort-pill" type="button" data-sort="oldest" aria-pressed="false">Oldest</button>
+          <button class="tf-pill sort-pill" type="button" data-sort="title" aria-pressed="false">Title A–Z</button>
+        </div>
+      </div>
     </div>
+    <p class="posts-count" id="posts-count" aria-live="polite"></p>
     <div class="grid" id="posts-grid">
 
       <!-- Urban Tech Summit card — newest -->
       <a class="card" href="/posts/urban-tech-summit-2026/" data-topics="govtech">
         <div class="card-preview"><img src="/assets/thumbs/urban_tech_summit_2026.jpg" width="640" height="320" loading="lazy" decoding="async" alt="A city has to publish its rules as data before AI can help run it"></div>
         <div class="card-body">
-          <div class="card-category">Government &amp; Technology</div>
+          <div class="card-kicker"><span class="card-category" data-topic="govtech">Government &amp; Technology</span><span class="card-date">Nov 2026</span></div>
           <div class="card-title">A city has to publish its rules as data before AI can help run it</div>
           <div class="card-desc">New York City's curb rules sit in 3,788 different sign texts, and half its open datasets have had no data update in three years.</div>
           <div class="card-meta">
@@ -720,7 +742,7 @@
       <a class="card" href="/posts/croton-aqueduct/" data-topics="transit budget">
         <div class="card-preview"><img src="/assets/thumbs/croton_aqueduct.jpg" width="640" height="320" loading="lazy" decoding="async" alt="The Croton Aqueduct carried New York's 19th-century growth"></div>
         <div class="card-body">
-          <div class="card-category">Infrastructure</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Nov 2026</span></div>
           <div class="card-title">The Croton Aqueduct carried New York's 19th-century growth</div>
           <div class="card-desc">Charts behind a post on the Croton Aqueduct: population, water use, cost overruns, death rates, and how long New York takes to build today.</div>
           <div class="card-meta">
@@ -734,7 +756,7 @@
       <a class="card" href="/posts/political-starlight/" data-topics="govtech cb">
         <div class="card-preview"><img src="/assets/thumbs/political_starlight.jpg" width="640" height="320" loading="lazy" decoding="async" alt="By the time the City Council votes, the decision is already made"></div>
         <div class="card-body">
-          <div class="card-category">Government &amp; Technology</div>
+          <div class="card-kicker"><span class="card-category" data-topic="govtech">Government &amp; Technology</span><span class="card-date">Nov 2026</span></div>
           <div class="card-title">By the time the City Council votes, the decision is already made</div>
           <div class="card-desc">Council bill timelines since 2014 and community board vote margins behind a post on when public decisions actually get made.</div>
           <div class="card-meta">
@@ -748,7 +770,7 @@
       <a class="card" href="/posts/robust-opposition/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/robust_opposition.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Most New York City elections are settled before November"></div>
         <div class="card-body">
-          <div class="card-category">Budget &amp; Policy</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Nov 2026</span></div>
           <div class="card-title">Most New York City elections are settled before November</div>
           <div class="card-desc">Charts on party competition in New York City: 2025 City Council winning margins and the Democrat-to-Republican enrollment ratio in every Assembly district.</div>
           <div class="card-meta">
@@ -762,7 +784,7 @@
       <a class="card" href="/posts/block-party-updates-2026/" data-topics="cb govtech">
         <div class="card-preview"><img src="/assets/thumbs/block_party_updates_2026.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Block Party&#x27;s 52-board database shows where community boards split, from dispensaries to daylighting"></div>
         <div class="card-body">
-          <div class="card-category">Community Boards</div>
+          <div class="card-kicker"><span class="card-category" data-topic="cb">Community Boards</span><span class="card-date">Nov 2026</span></div>
           <div class="card-title">Block Party's 52-board database shows where community boards split, from dispensaries to daylighting</div>
           <div class="card-desc">Ten charts from Block Party's resolutions database: its growth to all five boroughs, the closest votes since 2020, cannabis, outdoor dining, street issues, licensing, and City of Yes.</div>
           <div class="card-meta">
@@ -776,7 +798,7 @@
       <a class="card" href="/posts/fair-housing-growth-strategy/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/fair_housing_growth_strategy.jpg" width="640" height="320" loading="lazy" decoding="async" alt="35 of New York&#x27;s 59 community districts must at least double their homebuilding to hit the 2030 targets"></div>
         <div class="card-body">
-          <div class="card-category">Budget &amp; Policy</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Oct 2026</span></div>
           <div class="card-title">35 of New York's 59 community districts must at least double their homebuilding to hit the 2030 targets</div>
           <div class="card-desc">Charts on NYC's Fair Housing Growth Strategy: the 700,000-home need, each community district's 2030 target, the Fast Track districts, and NYCHA's repair bill.</div>
           <div class="card-meta">
@@ -790,7 +812,7 @@
       <a class="card" href="/posts/public-restrooms/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/public_restrooms.jpg" width="640" height="320" loading="lazy" decoding="async" alt="What a NYC park restroom costs to build and to fix"></div>
         <div class="card-body">
-          <div class="card-category">Budget &amp; Policy</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Oct 2026</span></div>
           <div class="card-title">What a NYC park restroom costs to build and to fix</div>
           <div class="card-desc">Planned capital line items for 52 Parks restroom projects and every repair hour and part booked to 696 restroom buildings since 2010.</div>
           <div class="card-meta">
@@ -804,7 +826,7 @@
       <a class="card" href="/posts/vital-city-community-data/" data-topics="govtech cb">
         <div class="card-preview"><img src="/assets/thumbs/vital_city_community_data.jpg" width="640" height="320" loading="lazy" decoding="async" alt="NYC has no pipeline for acting on what residents tell it"></div>
         <div class="card-body">
-          <div class="card-category">Government &amp; Technology</div>
+          <div class="card-kicker"><span class="card-category" data-topic="govtech">Government &amp; Technology</span><span class="card-date">Oct 2026</span></div>
           <div class="card-title">NYC has no pipeline for acting on what residents tell it</div>
           <div class="card-desc">How agencies answer community board budget requests, how often boards ask again, NYC Open Data's release pace, and 311's intake channels.</div>
           <div class="card-meta">
@@ -818,7 +840,7 @@
       <a class="card" href="/posts/livable-streets-cuf/" data-topics="transit cb">
         <div class="card-preview"><img src="/assets/thumbs/livable_streets_cuf.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Livable streets beyond Manhattan"></div>
         <div class="card-body">
-          <div class="card-category">Transit</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Oct 2026</span></div>
           <div class="card-title">Livable streets beyond Manhattan</div>
           <div class="card-desc">Data behind NYCuriosity's recap of the Center for an Urban Future's Oct 7 2026 livable streets forum.</div>
           <div class="card-meta">
@@ -832,7 +854,7 @@
       <a class="card" href="/posts/legislation-trackers-update/" data-topics="govtech">
         <div class="card-preview"><img src="/assets/thumbs/legislation_trackers_update.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Duties, powers and staffing in the Legislation Trackers update"></div>
         <div class="card-body">
-          <div class="card-category">Government &amp; Technology</div>
+          <div class="card-kicker"><span class="card-category" data-topic="govtech">Government &amp; Technology</span><span class="card-date">Sep 2026</span></div>
           <div class="card-title">Duties, powers and staffing in the Legislation Trackers update</div>
           <div class="card-desc">Which agencies get powers with their duties, what kinds of powers they get, and whether staffing kept pace.</div>
           <div class="card-meta">
@@ -846,7 +868,7 @@
       <a class="card" href="/posts/public-sector-unions-2026/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/public_sector_unions_2026.jpg" width="640" height="320" loading="lazy" decoding="async" alt="NYC&#x27;s Next Union Contracts Meet a Budget That Funds 1.25% Raises"></div>
         <div class="card-body">
-          <div class="card-category">Budget</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Sep 2026</span></div>
           <div class="card-title">NYC's Next Union Contracts Meet a Budget That Funds 1.25% Raises</div>
           <div class="card-desc">Six charts on labor's share of the City budget, the labor reserve, overtime, pensions, and union density ahead of Mayor Mamdani's first bargaining round.</div>
           <div class="card-meta">
@@ -860,7 +882,7 @@
       <a class="card" href="/posts/g-train-weekend-shutdowns/" data-topics="transit">
         <div class="card-preview"><img src="/assets/thumbs/g_train_weekend_shutdowns.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Two Years of G Train Weekend Shutdowns"></div>
         <div class="card-body">
-          <div class="card-category">Transit</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Aug 2026</span></div>
           <div class="card-title">Two Years of G Train Weekend Shutdowns</div>
           <div class="card-desc">Every weekend the G was shut since 2023, read from turnstile data: 15 of the first 34 weekends of 2026. Plus who rides the G on a Saturday, what CBTC did for the 7's on-time performance, how the Crosstown signal project's schedule compares with the subway's other CBTC lines, weekend bus speeds on the corridor, and the minutes a shutdown weekend costs riders.</div>
           <div class="card-meta">
@@ -874,7 +896,7 @@
       <a class="card" href="/posts/coge-report/" data-topics="govtech budget">
         <div class="card-preview"><img src="/assets/thumbs/coge_report.jpg" width="640" height="320" loading="lazy" decoding="async" alt="What Mamdani&#x27;s Efficiency Commission Put on the Ballot"></div>
         <div class="card-body">
-          <div class="card-category">Government Efficiency</div>
+          <div class="card-kicker"><span class="card-category" data-topic="govtech">Government &amp; Technology</span><span class="card-date">Aug 2026</span></div>
           <div class="card-title">What Mamdani's Efficiency Commission Put on the Ballot</div>
           <div class="card-desc">COGE studied twelve areas of the City Charter and sent five questions to voters this November. Where each area landed, plus the procurement numbers behind it: a 387-day median RFP, 39% of contracts registered on time, and $105M lent to nonprofits the City had not paid.</div>
           <div class="card-meta">
@@ -888,7 +910,7 @@
       <a class="card" href="/posts/council-obligations/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/council_obligations.jpg" width="640" height="320" loading="lazy" decoding="async" alt="What the Council Asks of NYC Agencies"></div>
         <div class="card-body">
-          <div class="card-category">City Council</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Aug 2026</span></div>
           <div class="card-title">What the Council Asks of NYC Agencies</div>
           <div class="card-desc">Every local law hands agencies work. The standing stack of recurring obligations, up 45-fold since 2014, the 850 reports due at least once a year, and the tracker that extracts all 8,200+ obligations from the law text.</div>
           <div class="card-meta">
@@ -902,7 +924,7 @@
       <a class="card" href="/posts/community-board-suggestions/" data-topics="cb">
         <div class="card-preview"><img src="/assets/thumbs/community_board_suggestions.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Suggestions to Improve NYC Community Boards"></div>
         <div class="card-body">
-          <div class="card-category">Governance</div>
+          <div class="card-kicker"><span class="card-category" data-topic="cb">Community Boards</span><span class="card-date">Jul 2026</span></div>
           <div class="card-title">Suggestions to Improve NYC Community Boards</div>
           <div class="card-desc">The data behind fixing community boards: all 59 board budgets ranked, a decade of underfunding versus City Hall, and a 14-point reform table for the CEC's Better Public Meetings study.</div>
           <div class="card-meta">
@@ -916,7 +938,7 @@
       <a class="card" href="/posts/west-4th-st-station/" data-topics="transit">
         <div class="card-preview"><img src="/assets/thumbs/west_4th_st_station.jpg" width="640" height="320" loading="lazy" decoding="async" alt="West 4th St Station Deep Dive"></div>
         <div class="card-body">
-          <div class="card-category">Transit</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Jul 2026</span></div>
           <div class="card-title">West 4th St Station Deep Dive</div>
           <div class="card-desc">The only station where the IND's two Manhattan trunk lines meet: 94 years of history, the ridership recovery, the station's late-night rhythm, and what subway construction cost then versus now.</div>
           <div class="card-meta">
@@ -930,7 +952,7 @@
       <a class="card" href="/posts/medicaid-provider-spending/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/medicaid_provider_spending.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Medicaid&#x27;s Check Register Is Public"></div>
         <div class="card-body">
-          <div class="card-category">Health &amp; Budget</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Jul 2026</span></div>
           <div class="card-title">Medicaid's Check Register Is Public</div>
           <div class="card-desc">238 million federal claim records for NY, TX, and CA, a searchable provider payment lookup, and a replication of the billing behind New York's $9M EyePic fraud indictment.</div>
           <div class="card-meta">
@@ -944,7 +966,7 @@
       <a class="card" href="/posts/state-capacity-ai/" data-topics="govtech">
         <div class="card-preview"><img src="/assets/thumbs/state_capacity_ai.jpg" width="640" height="320" loading="lazy" decoding="async" alt="State Capacity Has a New Toolkit"></div>
         <div class="card-body">
-          <div class="card-category">Government &amp; Technology</div>
+          <div class="card-kicker"><span class="card-category" data-topic="govtech">Government &amp; Technology</span><span class="card-date">Jun 2026</span></div>
           <div class="card-title">State Capacity Has a New Toolkit</div>
           <div class="card-desc">How AI is already changing what government can do, with the data behind public service delivery, procurement, and federal regulation, each paired with real examples.</div>
           <div class="card-meta">
@@ -958,7 +980,7 @@
       <a class="card" href="/posts/nyc-building-strategies/" data-topics="transit">
         <div class="card-preview"><img src="/assets/thumbs/nyc_building_strategies.jpg" width="640" height="320" loading="lazy" decoding="async" alt="New York Needs to Grow"></div>
         <div class="card-body">
-          <div class="card-category">Transit &amp; Housing</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Jun 2026</span></div>
           <div class="card-title">New York Needs to Grow</div>
           <div class="card-desc">Why NYC builds so little and pays so much: subway costs vs. the world, the MTA's expansion wishlist ranked, and the rezonings that could change it.</div>
           <div class="card-meta">
@@ -972,7 +994,7 @@
       <a class="card" href="/posts/queensway-vs-queenslink/" data-topics="transit">
         <div class="card-preview"><img src="/assets/thumbs/queensway_vs_queenslink.jpg" width="640" height="320" loading="lazy" decoding="async" alt="QueensWay vs QueensLink"></div>
         <div class="card-body">
-          <div class="card-category">Transit</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Apr 2026</span></div>
           <div class="card-title">QueensWay vs QueensLink</div>
           <div class="card-desc">Side-by-side comparison of the QueensLink M-train extension proposal and the MTA's 2018 Rockaway Beach Branch feasibility study, capital cost, ridership projections, service design, and economic impact across 22 metrics.</div>
           <div class="card-meta">
@@ -986,7 +1008,7 @@
       <a class="card" href="/posts/mamdani-100-days/" data-topics="budget transit">
         <div class="card-preview"><img src="/assets/thumbs/mamdani_100_days.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Lessons from Mamdani&#x27;s First 100 Days"></div>
         <div class="card-body">
-          <div class="card-category">Mamdani Administration</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Apr 2026</span></div>
           <div class="card-title">Lessons from Mamdani's First 100 Days</div>
           <div class="card-desc">Federal funding changes, AI driving uncertainty, and cultural shifts creating opportunities, data from the April 2026 transition team panel covering Rikers, subway expansion, school funding, and DOT.</div>
           <div class="card-meta">
@@ -1000,7 +1022,7 @@
       <a class="card" href="/posts/mcb3-history-analysis/" data-topics="cb">
         <div class="card-preview"><img src="/assets/thumbs/mcb3_history_analysis.jpg" width="640" height="320" loading="lazy" decoding="async" alt="What Has MCB3 Focused On Over Time?"></div>
         <div class="card-body">
-          <div class="card-category">MCB3 History Analysis</div>
+          <div class="card-kicker"><span class="card-category" data-topic="cb">Community Boards</span><span class="card-date">Mar 2026</span></div>
           <div class="card-title">What Has MCB3 Focused On Over Time?</div>
           <div class="card-desc">Annual breakdown of 7,134 MCB3 resolutions across 10 topic categories from 2004 to 2025, plus a comparison to 377,536 CB3 311 complaints revealing where board attention diverges from resident concerns.</div>
           <div class="card-meta">
@@ -1014,7 +1036,7 @@
       <a class="card" href="/posts/cso-reports-2026/" data-topics="budget">
         <div class="card-preview"><img src="/assets/thumbs/cso_reports_2026.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Chief Savings Officer Reports"></div>
         <div class="card-body">
-          <div class="card-category">CSO Reports 2026</div>
+          <div class="card-kicker"><span class="card-category" data-topic="budget">Budget &amp; Policy</span><span class="card-date">Mar 2026</span></div>
           <div class="card-title">Chief Savings Officer Reports</div>
           <div class="card-desc">Agency-by-agency breakdown of NYC's Chief Savings Officer savings plans for FY26 and FY27, with FY25 budget context and sortable table.</div>
           <div class="card-meta">
@@ -1028,7 +1050,7 @@
       <a class="card" href="/posts/streets-plan-2026/" data-topics="transit">
         <div class="card-preview"><img src="/assets/thumbs/streets_plan_2026.jpg" width="640" height="320" loading="lazy" decoding="async" alt="Local Law 195 Data"></div>
         <div class="card-body">
-          <div class="card-category">Streets Plan 2026</div>
+          <div class="card-kicker"><span class="card-category" data-topic="transit">Transit &amp; Streets</span><span class="card-date">Mar 2026</span></div>
           <div class="card-title">Local Law 195 Data</div>
           <div class="card-desc">Fiscal impact, compliance tracking, and program-level cost breakdowns from NYC's 10-year streets plan. Includes CSV downloads and methodology.</div>
           <div class="card-meta">
@@ -1084,13 +1106,15 @@
 
 <script>
 (function () {
-  var pills = document.querySelectorAll('.tf-pill');
-  var allCards = Array.prototype.slice.call(document.querySelectorAll('[data-topics]'));
+  var pills = document.querySelectorAll('.tf-pill[data-topic]');
   var postsGrid = document.getElementById('posts-grid');
   var postCards = postsGrid ? Array.prototype.slice.call(postsGrid.querySelectorAll('.card')) : [];
+  var allCards = postCards; /* the topic pills sit above the post grid and filter only it */
   var originalOrder = postCards.slice();
   var searchBox = document.getElementById('posts-search');
-  var sortSel = document.getElementById('posts-sort');
+  var sortPills = Array.prototype.slice.call(document.querySelectorAll('.sort-pill'));
+  var sortValue = 'newest';
+  var countEl = document.getElementById('posts-count');
   var moreBtn = document.getElementById('posts-more');
   var sceBand = document.getElementById('sce-band');
   var expanded = false;
@@ -1103,7 +1127,7 @@
   function controlsActive() {
     return activeTopic !== 'all' ||
       (searchBox && searchBox.value.trim() !== '') ||
-      (sortSel && sortSel.value !== 'newest');
+      sortValue !== 'newest';
   }
   function columnCount() {
     if (!postsGrid) return 1;
@@ -1123,10 +1147,10 @@
       card.classList.toggle('hide-search', q !== '' && card.textContent.toLowerCase().indexOf(q) === -1);
     });
 
-    if (sortSel && postsGrid) {
+    if (postsGrid) {
       var order = originalOrder.slice();
-      if (sortSel.value === 'oldest') order.reverse();
-      if (sortSel.value === 'title') order.sort(function (a, b) { return titleOf(a).localeCompare(titleOf(b)); });
+      if (sortValue === 'oldest') order.reverse();
+      if (sortValue === 'title') order.sort(function (a, b) { return titleOf(a).localeCompare(titleOf(b)); });
       order.forEach(function (card) { postsGrid.appendChild(card); });
     }
 
@@ -1140,6 +1164,13 @@
         card.classList.toggle('hide-collapsed', shown >= limit);
         if (shown < limit) shown++;
       });
+    }
+
+    if (countEl) {
+      var total = postCards.length;
+      if (matching === 0) countEl.textContent = 'No post hubs match.';
+      else if (shown === total) countEl.innerHTML = 'Showing all <b>' + total + '</b> post hubs';
+      else countEl.innerHTML = 'Showing <b>' + shown + '</b> of <b>' + total + '</b> post hubs';
     }
 
     if (moreBtn) {
@@ -1178,7 +1209,14 @@
     });
   });
   if (searchBox) searchBox.addEventListener('input', apply);
-  if (sortSel) sortSel.addEventListener('change', apply);
+  sortPills.forEach(function (sp) {
+    sp.addEventListener('click', function () {
+      sortPills.forEach(function (q) { q.classList.remove('active'); q.setAttribute('aria-pressed', 'false'); });
+      sp.classList.add('active'); sp.setAttribute('aria-pressed', 'true');
+      sortValue = sp.getAttribute('data-sort');
+      apply();
+    });
+  });
   if (moreBtn) moreBtn.addEventListener('click', function () { expanded = !expanded; apply(); });
 
   var resizeTimer = null;
