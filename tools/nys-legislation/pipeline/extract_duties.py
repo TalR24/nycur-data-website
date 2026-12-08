@@ -1439,6 +1439,7 @@ def b104_employee_pay(q):
 APPLY_B195 = True          # Dec 5 2026 (B195): audit 20261205 A (2025-S10102-09..-11); 6 drops
 
 
+APPLY_B209 = True          # Dec 8 2026 (B209): audit 20261208 A (2025-S811-05); 4 records
 APPLY_B205 = True          # Dec 7 2026 (B205): audit 20261207 B (2009-A41011); 12 dates filled, 69 left for a ruling
 APPLY_B204 = True          # Dec 7 2026 (B204): audits 20261207 A and B (2025-S8383-04..-08); 5 records
 B204_PAY = re.compile(r"(?i)^\W*(?:effective\s+[A-Z][a-z]+\s+\d{1,2},\s+\d{4},\s+)?(?:the\s+)?(?:minimum\s+)?(?:annual\s+|basic\s+annual\s+)?(?:stipends?|salar(?:y|ies)|wages?|hourly\s+rates?|compensation)\b[^.;]{0,120}?\bshall\s+(?:be\s+increased|increase|be\s+(?:\$|at\s+least\s+\$)|be\s+raised)")
@@ -5321,6 +5322,8 @@ def build_records(laws):
                 bump("b159_official_actor")
         for o in res["obligations"]:
             o["deadline_date"] = eo.sanitize_deadline(o.get("deadline_date"), law["enactment_date"])
+            if APPLY_B209 and o.get("deadline_kind") == "fixed_date" and re.match(r"(?i)\s*(?:on\s+or\s+)?after\b", o.get("deadline_text") or ""):
+                o["deadline_kind"], o["deadline_date"] = "none", None; bump("b209_on_or_after_start")   # B209 (Dec 8 2026): 'on or after <date>' is a start, not a deadline (criterion 5)
             if APPLY_B205 and o.get("deadline_kind") == "fixed_date" and not o["deadline_date"] and o.get("deadline_text"):
                 _dd = dated_deadline(o["deadline_text"], law["enactment_date"])      # B205 (Dec 7 2026): 'by April 15, 2011' was kept as fixed_date with no date
                 if _dd and _dd[0] >= law["enactment_date"]:

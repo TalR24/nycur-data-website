@@ -1,0 +1,1391 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261208",
+  "laws": 11,
+  "stored_records": 71,
+  "correct": 46,
+  "wrong_fields": 15,
+  "not_real": 10,
+  "missed": 1,
+  "precision_strict": "46/71 = 64.8% (Wilson 95% 53.2-74.9)",
+  "precision_real": "61/71 = 85.9% (Wilson 95% 76.0-92.2)",
+  "recall": "43/51 = 84.3% (Wilson 95% 72.0-91.8); literal brief formula, numerator excludes the 7 stored correct records the blind pass missed (2023-S9849-02,-17; 2025-S7791-04,-07,-08; 2025-S782-04; 2015-S2001-04); counting them found: 50/51 = 98.0% (Wilson 95% 89.7-99.7)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2015-A7862": {
+    "records": {
+     "2015-A7862-01": "correct"
+    }
+   },
+   "2025-S8830": {
+    "records": {
+     "2025-S8830-01": "correct",
+     "2025-S8830-02": "correct",
+     "2025-S8830-03": "correct",
+     "2025-S8830-04": "correct",
+     "2025-S8830-05": "correct",
+     "2025-S8830-06": "wrong"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "passive-subject actor_raw (known class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S9849-14",
+    "2025-S782-05",
+    "2025-S782-06",
+    "2023-A5369-04"
+   ],
+   "rule": "actor_raw matches \\b(local law|ordinance|request for proposals|certified copy|application|notice of liability|such report|the report|the data|payments?|such exemption|the contract)\\b and not (governing body|city of|town of|village of|county of|department|commissioner)",
+   "needs_judgment": false,
+   "db_matches": 330,
+   "db_examples": [
+    "2009-A1003-01",
+    "2009-A10468-20",
+    "2009-A10468-21"
+   ]
+  },
+  {
+   "name": "precondition-triggered duty given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S782-02",
+    "2025-S782-03",
+    "2025-S811-07"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and (deadline_text non-null without effective/become a law/enact, or quote matches such governing body|cannot comply|that adopts|which has adopted|offering such exemption)",
+   "needs_judgment": false,
+   "db_matches": 27,
+   "db_examples": [
+    "2009-S4658-01",
+    "2013-S4499-01",
+    "2013-S4809-09"
+   ]
+  },
+  {
+   "name": "'on or after' applicability cutoff stored as fixed_date deadline",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S811-05"
+   ],
+   "rule": "deadline_kind=='fixed_date' and deadline_text matches 'on or after'",
+   "needs_judgment": false,
+   "db_matches": 4,
+   "db_examples": [
+    "2011-S7727-19",
+    "2023-S6584-03",
+    "2025-A10007-110"
+   ]
+  },
+  {
+   "name": "unresolved compound agency string (TVB or court)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S7791-10",
+    "2025-S7791-18",
+    "2025-S7791-21"
+   ],
+   "rule": "agency matches ' Or ' or 'Having Jurisdiction'",
+   "needs_judgment": false,
+   "db_matches": 91,
+   "db_examples": [
+    "2009-A11100-06",
+    "2009-A11100-10",
+    "2009-A3661-03"
+   ]
+  },
+  {
+   "name": "county sheriff resolved to a non-county group",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S8834-02"
+   ],
+   "rule": "actor_raw matches /sheriff/i and agency not in (Counties, Sheriffs)",
+   "needs_judgment": false,
+   "db_matches": 9,
+   "db_examples": [
+    "2023-A1029-19",
+    "2023-A1029-20",
+    "2023-A1029-21"
+   ]
+  },
+  {
+   "name": "one sentence or one list split into several records with overlapping quotes (same actor)",
+   "criteria": [
+    "9",
+    "1"
+   ],
+   "instances": [
+    "2009-S4096-03"
+   ],
+   "rule": "two records of one matter_id with equal actor_raw/agency/agency_unit, different quotes sharing a 10-word shingle (overbroad as written: also catches legitimate shared-lead records; treat 4662 as an upper bound, needs a tighter same-sentence test)",
+   "needs_judgment": false,
+   "db_matches": 4662,
+   "db_examples": [
+    "2009-A10355-07",
+    "2009-A10355-08",
+    "2009-A10355-08"
+   ]
+  },
+  {
+   "name": "list items stored beside their colon lead-in record",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-S811-02",
+    "2025-S811-03",
+    "2025-S811-04"
+   ],
+   "rule": "matter has a record whose quote ends with ':'; other records of the same agency whose quote starts with a list marker or 'Each'",
+   "needs_judgment": false,
+   "db_matches": 317,
+   "db_examples": [
+    "2009-A11144-40",
+    "2009-A11144-41",
+    "2009-A11308-09"
+   ]
+  },
+  {
+   "name": "reprinted text whose only new matter is a 1-2 word terminology swap ('[assistance] {{subsidy}}')",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S784-01",
+    "2025-S784-03",
+    "2025-S784-05",
+    "2025-S784-06"
+   ],
+   "rule": "locate quote in packet text with deleted [..] removed; braced words inside the quote span number 1-2 and none is a number, month or date word",
+   "needs_judgment": false,
+   "db_matches": 898,
+   "db_examples": [
+    "2009-A10468-01",
+    "2009-A10556-02",
+    "2009-A10681-54"
+   ]
+  },
+  {
+   "name": "fixed_date deadline with null deadline_date (reprinted prior-year directive)",
+   "criteria": [
+    "1",
+    "5"
+   ],
+   "instances": [
+    "2015-S2001-05"
+   ],
+   "rule": "deadline_kind=='fixed_date' and deadline_date is null",
+   "needs_judgment": false,
+   "db_matches": 68,
+   "db_examples": [
+    "2009-A151-03",
+    "2009-A4905-01",
+    "2009-A4905-02"
+   ]
+  },
+  {
+   "name": "extends_existing set the wrong way (new period added true; may-to-shall or new clause false)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2009-S4096-02",
+    "2025-S784-02",
+    "2025-S8830-06"
+   ],
+   "rule": "none mechanical (Dec 1 ruling 4)",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2009-S4096",
+    "2025-S784",
+    "2025-S8830"
+   ]
+  },
+  {
+   "name": "unbraced reprinted act-clause duty quoted from an earlier chapter's effective section",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S784-07"
+   ],
+   "rule": "none mechanical without the brace mask; needs_judgment",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S784"
+   ]
+  }
+ ],
+ "2023-S9849": {
+  "records": {
+   "2023-S9849-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any contract for a public work undertaken pursuant to a project labor agreement in accordance with section 222 of the labor law may be an alternative project delivery contract in accordance with this act.",
+    "note": "sec 3: 'may be [a design-build] {{an alternative project delivery}} contract'; class widened, extends true",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Employees of authorized entities using alternative project delivery contracts serving in positions in newly created titles shall be assigned to the appropriate bargaining unit.",
+    "note": "9(c) 'using [design-build] {{alternative project delivery}} contracts' widens class; borderline labour clause, accepted",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "public employees of authorized entities shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable alternative project delivery contracts",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a contractor selected by the department to enter into a construction manager build contract pursuant to this section shall be selected through the two-step method described in subdivision (a) of section four of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may use the types of contracts identified in subdivision (b) of section four of this act for contracts procured using the construction manager build delivery method.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall release, evaluate and score a request for proposals pursuant to the procedure set forth in subdivision (e) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall consider, when soliciting proposals and awarding any contract pursuant to this section, the participation of (i) entities that are certified as minority- or women-owned business enterprises pursuant to article fifteen-A of the executive law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the department",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "separate sentence from -08 ('shall also specify the criteria'), not a duplicate",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A contract awarded pursuant to this section shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value, as determined by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may engage in negotiations or other discussions with all qualified proposers that have expressed interest in response to the request for proposals released pursuant to subdivision (d) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if such department determines for a particular contract or for a particular type of contract that it is in the best interest of the public to negotiate or enter into discussions with fewer proposers, it shall make such a determination in writing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If such department enters into such negotiations, such department shall allow all proposers to revise their proposals upon conclusion of negotiations, and shall evaluate any such revised proposals using the criteria included in the request for proposals.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the department"
+    },
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "passive subject as actor_raw: 'The request for proposals shall include a statement'; the department issues the RFP (13-a(d)-(e))"
+   },
+   "2023-S9849-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DDC"
+    },
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the authorized entity's website after registration of such contract",
+    "note": "13-a only governs contracts 'solicited by the department' (\"Department\" shall mean the New York city department of design and construction); the authorized entity here is DDC, not New York City generally"
+   },
+   "2023-S9849-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such report shall include a description of the scope of work for each project, whether the project used the design-build or construction manager build method as described in subdivision (b) of this section",
+    "note": "13-a(f) report contents; recurrence annual comes from section 13 of ch. 749/2019, not in the packet: unverified"
+   },
+   "2023-S9849-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed eight years after such date, provided that, public works with requests for qualifications or requests for proposals issued prior to such repeal shall be permitted to continue under this act notwithstanding such repeal.",
+    "note": "earlier chapter's act clause amended: '{{or requests for proposals}} issued prior to such repeal shall be permitted to continue'; Oct 16 decision makes an amended earlier-chapter clause a record",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "Any contract entered into pursuant to this act shall include a clause requiring the selected design builder or construction manager builder to obligate every tier of contractor working on the public work to comply with the project labor agreement",
+    "kind": "duty",
+    "agency": "New York City (authorized entities)",
+    "dropped_by": null,
+    "note": "sec 6 new matter '{{or construction manager builder}}' widens the contract-clause duty to CM build (extends_existing true); not stored, not in dropped"
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "\u00a7 6 'shall take effect immediately'; signed 2024-11-22"
+  }
+ },
+ "2025-S7791": {
+  "records": {
+   "2025-S7791-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Croton-on- Hudson is hereby authorized and empowered to adopt and amend a local law or ordinance establishing a demonstration program imposing monetary liability on the owner of a vehicle",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower such village to install and operate traffic-control signal photo violation-monitoring devices at no more than three intersections within and under the jurisdiction of such village at any one time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs produced by such traffic-control signal photo violation-monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall be available for inspection in any proceeding to adjudicate the liability for such violation pursuant to a local law or ordinance adopted pursuant to this section.",
+    "note": "'shall be available for inspection in any proceeding'; village holds the images; accepted",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local law or ordinance may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section.",
+    "note": "g1 mailing; -09 is g4 'prepared and mailed by the village', separate subdivision",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (d) of section eleven hundred eleven of this article pursuant to this section, the registration number of the vehicle involved in such violation,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which such person may contest the liability alleged in the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the village of Croton-on-Hudson or by any other entity authorized by such village to prepare and mail such notification of violation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Villages",
+     "agency_unit": "Village of Croton-on-Hudson"
+    },
+    "quote": "Adjudication of the liability imposed upon owners by this section shall be by a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law or, if there be none, by the court having jurisdiction over traffic infractions.",
+    "note": "'a traffic violations bureau established pursuant to section three hundred seventy of the general municipal law' is the village's own bureau (court alternative = Unified Court System); stored agency is an unresolved compound string"
+   },
+   "2025-S7791-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any village that adopts a demonstration program pursuant to subdivision (a) of this section shall submit an annual report detailing the results of the use of such traffic-control signal photo violation-monitoring system to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": "first June 1 after effective 2025-11-26 = 2026-06-01",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Village of Croton-on-Hudson"
+    }
+   },
+   "2025-S7791-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unified Court System"
+    },
+    "quote": "7. the number and percentage of violations adjudicated and results of such adjudications including breakdowns of dispositions made for violations recorded by such systems which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications;",
+    "note": "'shall be provided at least annually to such village by the respective courts and bureaus'; compound unresolved agency string"
+   },
+   "2025-S7791-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unified Court System"
+    },
+    "quote": "10. quality of the adjudication process and its results which shall be provided at least annually to such village by the respective courts and bureaus conducting such adjudications.",
+    "note": "same compound unresolved agency string as -18"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-26",
+   "computed": "2025-11-26",
+   "verdict": "correct",
+   "note": "'on the thirtieth day after it shall have become a law'; signed 2025-10-27"
+  }
+ },
+ "2009-S4096": {
+  "records": {
+   "2009-S4096-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Steuben is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, nineteen hundred ninety-two and ending November thirtieth, two thousand eleven;",
+    "note": "'ending November thirtieth, two thousand [nine] {{eleven;}}' extends true",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Steuben"
+    }
+   },
+   "2009-S4096-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "the county of Steuben shall annually pay or cause to be paid to the city of Hornell the sum of seven hundred ten thousand dollars, to the city of Corning the sum of seven hundred ten thousand dollars",
+    "note": "'{{And during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven, the county of Steuben shall annually pay}}' adds a new period and amounts to the existing distribution duty; Dec 1 ruling 4 (not yet built): a new amount added to an existing action is extends_existing true"
+   },
+   "2009-S4096-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "to the city of Corning the sum of seven hundred ten thousand dollars, and the sum of seven hundred fifty thousand dollars to the towns and villages of the county of Steuben",
+    "note": "same sentence as -02, split by payee with overlapping quotes ('to the city of Corning the sum of seven hundred ten thousand dollars' in both); one duty"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-07-28",
+   "computed": "2009-07-28",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8453": {
+  "records": {
+   "2025-S8453-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"William Cornell memorial trail\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9611": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-06-26",
+   "computed": "2026-06-26",
+   "verdict": "correct",
+   "note": "immediately; the only new matter is the earlier chapter's sunset '[2026] {{2028}}', title names no government body, so Oct 19 rule sends it to re-ask; dropped as sunset_private_holder, not counted as a miss (needs_judgment)"
+  }
+ },
+ "2025-S8834": {
+  "records": {
+   "2025-S8834-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the superintendent of state police, a sheriff of a county that includes lands of the Seneca nation, or the chief of police of the city of Salamanca, may enter into an agreement with the Seneca nation detailing the activities that such law enforcement entity will undertake within the nation's federally-recognized Indian Country lands",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8834-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties",
+     "agency_unit": null
+    },
+    "quote": "the superintendent of state police, a sheriff of a county that includes lands of the Seneca nation, or the chief of police of the city of Salamanca, may enter into an agreement with the Seneca nation detailing the activities that such law enforcement entity will undertake within the nation's federally-recognized Indian Country lands",
+    "note": "'a sheriff of a county that includes lands of the Seneca nation' is a county officer; stored Cities / City of Salamanca (the Salamanca police chief's unit) and inconsistent with -05 (Sheriffs)"
+   },
+   "2025-S8834-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the superintendent of state police, a sheriff of a county that includes lands of the Seneca nation, or the chief of police of the city of Salamanca, may enter into an agreement with the Seneca nation detailing the activities that such law enforcement entity will undertake within the nation's federally-recognized Indian Country lands",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8834-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agreements authorized in subdivision one of this section may include provisions related to the appointment of tribal members or nation employees as police officers pursuant to paragraphs (c) and (d) of subdivision thirty-four of section 1.20 of the criminal procedure law, extradition, and other related provisions that may be agreed upon by the parties",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8834-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agreements authorized in subdivision one of this section may include provisions related to the appointment of tribal members or nation employees as police officers pursuant to paragraphs (c) and (d) of subdivision thirty-four of section 1.20 of the criminal procedure law, extradition, and other related provisions that may be agreed upon by the parties",
+    "note": "agency Sheriffs accepted (group used elsewhere); see -02",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8834-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agreements authorized in subdivision one of this section may include provisions related to the appointment of tribal members or nation employees as police officers pursuant to paragraphs (c) and (d) of subdivision thirty-four of section 1.20 of the criminal procedure law, extradition, and other related provisions that may be agreed upon by the parties",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13",
+   "verdict": "correct",
+   "note": "same as ch. 665 of 2025 (A8289), in force 2025-12-19 before signing 2026-02-13: criterion 8 (Dec 7) gives signing date, retroactive_to 2025-12-19 stored correctly"
+  }
+ },
+ "2025-S784": {
+  "records": {
+   "2025-S784-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "based on a review of the available information, the social services official determines that the adoptive parents are no longer legally responsible for the support of the child or that the child is no longer receiving any support from the adoptive parents, the social services official shall terminate the subsidy provided to the adoptive parents pursuant to this section.",
+    "note": "(iii) new matter is only '[assistance] {{subsidy}}'; 'the social services official shall terminate the' duty is reprinted unchanged"
+   },
+   "2025-S784-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "If the child is in foster care and the social services official determines that the child is no longer receiving any support from the adoptive parents, the social services official shall terminate the subsidy provided to the adoptive parents pursuant to this section.",
+    "note": "'[may reduce, suspend, or] {{shall}} terminate' turns a discretionary power into a narrower mandatory duty; it widens nothing, so extends_existing false (Dec 1 ruling 4, not yet built)"
+   },
+   "2025-S784-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "If a subsidy is terminated pursuant to this paragraph and the child is returned from foster care to the care of the adoptive parents, the social services official shall resume such subsidy effective from the date when the child was returned to the adoptive parent's care.",
+    "note": "(v) new matter is only the label '{{(v)}}' and '[assistance] {{a subsidy}}'/'{{such subsidy}}'; 'shall resume' is reprinted"
+   },
+   "2025-S784-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such payments shall be made retroactive from the termination of subsidy to the adoptive parents pursuant to paragraph (c-2) of this subdivision and shall be made until the child's twenty-first birthday.",
+    "note": "(c-3) 'Such payments shall be made retroactive' reprinted; only '[assistance] {{subsidy}}' braced"
+   },
+   "2025-S784-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "after the eighteenth birthday and before the twenty-first birthday of the adopted child, and no person other than the adoptive parents has legal custody or guardianship of the child, the social services official shall make payments to the child",
+    "note": "(c-4) 'the social services official shall make payments to the child' reprinted; only '[assistance] {{subsidy}}' braced"
+   },
+   "2025-S784-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "the office of children and family services shall submit to the United States Department of Health and Human Services, Administration for Children, Youth and Families, an amendment to the state title IV-E state plan regarding the provisions of this act;",
+    "note": "'(a) the office of children and family services shall submit ... an amendment to the state title IV-E state plan' is unbraced reprinted text inside the 2024 chapter's own effective clause (\u00a7 4), not new matter"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-01-27",
+   "computed": "2025-01-27",
+   "verdict": "correct",
+   "note": "'shall take effect immediately; provided, however, that section one ... same date ... as a chapter of the laws of 2024': criterion 8 gives the act the signing date; section 1 date 2025-03-21 stored separately"
+  }
+ },
+ "2025-S782": {
+  "records": {
+   "2025-S782-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the governing body of a city, village, town, school district, fire district or county, after a public hearing, adopts a local law, ordinance or resolution providing therefor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "such governing body shall establish a minimum service requirement for each applicant between two years of service and five years of service",
+    "note": "'provided, however, that such governing body shall establish a minimum service requirement' binds only a body that has adopted the optional exemption: a precondition, so no deadline"
+   },
+   "2025-S782-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "It shall be the duty and responsibility of the governing body of each municipality to determine the procedure for certification.",
+    "note": "'It shall be the duty and responsibility of the governing body of each municipality to determine the procedure for certification' applies only to municipalities offering the optional exemption: precondition, no deadline"
+   },
+   "2025-S782-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be granted the ten percent exemption as authorized by this section for the remainder of their life as long as their primary residence is located within such applicable town provided that the governing body of each municipality after a public hearing, adopts a local law, ordinance or resolution providing therefor.",
+    "note": "\u00a73 lifetime 10% exemption for 20-year members is its own local option: power",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the governing body of each municipality"
+    },
+    "quote": "a local law, ordinance or resolution may be separately adopted to continue an exemption or reinstate a pre-existing exemption claimed under such statutes by an enrolled member of an ocean rescue squad, to such deceased enrolled member's un-remarried spouse if such member is killed in the line of duty",
+    "note": "actor_raw 'local law or ordinance adopted pursuant to this section' is the passive subject of '... may be separately adopted'"
+   },
+   "2025-S782-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the governing body of each municipality"
+    },
+    "quote": "Any local law or ordinance adopted pursuant to this section may be separately amended, or a local law, ordinance or resolution may be separately adopted to continue an exemption or reinstate a pre-existing exemption to an un-remarried spouse of a deceased enrolled member of an ocean rescue squad",
+    "note": "same passive-subject actor_raw as -05"
+   },
+   "2025-S782-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Application for such exemption shall be filed with the assessor or other agency, department or office designated by the municipality, school district and/or fire district offering such exemption on or before the taxable status date on a form as prescribed by the commissioner.",
+    "note": "designation of the filing office; borderline, accepted",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "on or before the taxable status date on a form as prescribed by the commissioner",
+    "note": "'on a form as prescribed by the commissioner': DTF setup duty",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14",
+   "computed": "2025-02-14",
+   "verdict": "correct",
+   "note": "same as ch. 607 of 2024 (A1640), effective 2025-01-01, already in force at signing 2025-02-14: criterion 8 (Dec 7) signing date, retroactive_to 2025-01-01 stored"
+  }
+ },
+ "2023-A5369": {
+  "records": {
+   "2023-A5369-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is: (i) one-half of one percent additional to the three percent rate authorized above in this paragraph for such city for the period beginning September first, nineteen hundred ninety-three and ending August thirty-first, two thousand twenty-five",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning March first, two thousand eight and ending August thirty-first, two thousand twenty-five",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning June first, two thousand ten and ending August thirty-first, two thousand twenty-five",
+    "note": "three rates are parallel amounts: separate records per packet rule",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the city of White Plains"
+    },
+    "quote": "the certified copy of such local law, ordinance or resolution which must be mailed by certified or registered mail to the commissioner of taxation and finance at the commissioner's office in Albany must be so mailed at least twenty-one days prior to the date on which such local law, ordinance or resolution is to take effect",
+    "note": "actor_raw 'the certified copy of such local law' is the passive subject of 'must be so mailed'; the city mails it"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-05-11",
+   "computed": "2023-05-11",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S811": {
+  "records": {
+   "2025-S811-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall use separate collection categories and tabulations for the following Middle Eastern and North African groups in New York state:",
+    "note": "'for the [White group] {{following Middle Eastern and North African groups}}'; class changed, extends true",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S811-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Each major North African (NA) group shall include Egyptian, Moroccan, Algerian, Sudanese, Tunisian, and Libyan; and",
+    "note": "item (a) 'Each major North African (NA) group {{shall include}} ...' is the content of the -01 duty's list ('for the following ... groups ... :'); one record for the categories (Dec 1 ruling 5 by analogy, not yet built)"
+   },
+   "2025-S811-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Each major Middle Eastern (ME) group shall include Yemeni, Iranian, Palestinian, Iraqi, Lebanese, Israeli, Jordanian, Syrian, Armenian, and Saudi; and",
+    "note": "item (b) of the same list as -02"
+   },
+   "2025-S811-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Collection categories shall include a category for other Middle Eastern or North African groups.",
+    "note": "item (c) '{{Collection categories shall include a category for other Middle Eastern or North African groups}}' is the third list item of the same duty"
+   },
+   "2025-S811-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "shall be included in every demographic report on ancestry or ethnic origins of residents of the state of New York by the state agency, board, department, or commission published or released on or after January first, two thousand twenty-seven",
+    "note": "'published or released on or after [December] {{January}} first, two thousand ... {{twenty-seven}}' is an applicability cutoff, not a deadline"
+   },
+   "2025-S811-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The data shall be made available to the public in accordance with state and federal law, except for personal identifying information, which shall be deemed confidential, by posting the data on the internet web site of the agency, board, department, or commission on or before January first, two thousand twenty-seven, and annually thereafter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S811-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "shall, at least sixty days before the applicable deadline, post publicly on its web site a written progress report that describes with specificity the steps the agency, board, or commission has taken to comply with this section",
+    "note": "'A state agency ... that cannot comply ... shall, at least sixty days before the applicable deadline, post' is triggered by a precondition; on_effective_date 2026-07-01 contradicts its own deadline_text"
+   },
+   "2025-S811-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The written report shall be updated every six months from the date of the original posting.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14",
+   "computed": "2025-02-14",
+   "verdict": "correct",
+   "note": "act immediate; section 1 follows the 2024 chapter's amended clause '{{July 1, 2026}}' (stored 2026-07-01)"
+  }
+ },
+ "2015-S2001": {
+  "records": {
+   "2015-S2001-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "schedule may be increased or decreased in any amount by interchange with any other program in any other major purpose, or with any appropriation in section three of this act, with the approval of the chief administrator of the courts.",
+    "note": "interchange authority with the chief administrator's approval; Judiciary's own budget, accepted as UCS power",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S2001-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state comptroller is hereby authorized and directed to transfer, upon the request of the chief administrator of the courts, up to $3,750,000 from the Special Revenue Funds - Other/State Operations Attorney Licensing Fund to the Lawyers' Fund for Client Protection of the State of New York on or before March 31, 2016.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S2001-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state comptroller is hereby authorized and directed to transfer, upon the request of the chief administrator of the courts, sufficient monies to meet such vouchers or to permit such transfers, not exceeding $55,000,000 from the General Fund to the Court Facilities Incentive Aid Fund on or before March 31, 2016.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S2001-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided, however, such direction shall be given not later than thirty days after this act shall become law.",
+    "note": "'such direction shall be given not later than thirty days after this act shall become law'; 2015-04-13 + 30 = 2015-05-13",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "days_after_enactment",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S2001-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "the state comptroller is hereby authorized and directed to transfer, upon the request of the chief administrator of the courts, sufficient monies to meet such vouchers or to permit such transfers, not exceeding $55,000,000 from the General Fund to the Court Facilities Incentive Aid Fund on or before March 31, 2015.",
+    "note": "\u00a73 reappropriation reprints the prior year's directive '... on or before March 31, 2015.', a date before signing (2015-04-13); duplicate of -03, and deadline_date is null under kind fixed_date"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-04-13",
+   "computed": "2015-04-13",
+   "verdict": "correct",
+   "note": "'immediately and shall be deemed to have been in full force and effect on and after April 1, 2015'; retroactive_to 2015-04-01 stored"
+  }
+ },
+ "2015-A7862": {
+  "records": {
+   "2015-A7862-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may, until December thirty-first, two thousand eighteen, adopt by regulation measures for the management of scallops (Family Pectinidae)",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-08-13",
+   "computed": "2015-08-13",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8830": {
+  "records": {
+   "2025-S8830-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an application may be made by the attorney general in the name of the people of the state of New York to a court or justice having jurisdiction to issue an injunction, and upon notice to the defendant of not less than fifteen days, to enjoin and restrain the continuance of such violations",
+    "note": "relocated from struck 604-cc(10) into {{604-ff}}; the 2025 chapter takes effect 2026-06-17, after signing, so the power was never in force: false accepted",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8830-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general is authorized to take proof and make a determination of the relevant facts and to issue subpoenas in accordance with the civil practice law and rules",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8830-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an injunction may be issued by such court or justice, enjoining or restraining any violation, without requiring proof that any person has, in fact, been injured or damaged thereby",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8830-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court may make allowances to the attorney general as provided in section eighty-three hundred three of the civil practice law and rules, and may make direct restitution",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8830-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "unless the creditor has provided information that would otherwise show the violation was the result of bona fide error, the court may impose a civil penalty for each violation up to five thousand dollars.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8830-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "provided that under no circumstance shall the creditor disclose the contact information of the debtor unless directed by a court and such court shall only direct the disclosure of such information in a manner reasonably calculated to protect the safety of the debtor",
+    "note": "'{{... such court shall only direct the disclosure of such information in a manner reasonably calculated to protect the safety of the debtor}}' is a wholly new limit on the court, widening nothing"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-18",
+   "computed": "2026-03-18",
+   "verdict": "correct",
+   "note": "act immediate; section 1 same as ch. of 2025 (S1353-B) as amended to the 180th day, 2026-06-17 stored as section date"
+  }
+ }
+}
