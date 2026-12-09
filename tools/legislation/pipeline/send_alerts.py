@@ -250,6 +250,12 @@ def load_nys_upcoming(today: date, cutoff: date) -> tuple[list, dict[str, str]]:
     for f in sorted(NYS_SITE.glob("records_*.json")):
         for r in json.loads(f.read_text()):
             dd = parse_ymd(r.get("dd"))
+            if dd is None and r.get("dk") == "on_effective_date" and r.get("ef"):
+                # Dec 9 2026: a setup duty due on its section's effective date with no stored deadline date
+                # takes that effective date, so it is never silently left out of the email
+                dd = parse_ymd(r.get("ef"))
+                if dd is not None:
+                    r = {**r, "dd": r["ef"]}
             if r.get("k") == "d" and dd is not None and today <= dd <= cutoff:
                 out.append(r)
     return out, full

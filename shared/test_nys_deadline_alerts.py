@@ -131,6 +131,19 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# Dec 9 2026: an on_effective_date duty with no deadline date falls back to its effective date
+tmp3 = Path(tempfile.mkdtemp())
+try:
+    _soon = (date.today() + timedelta(days=10)).isoformat()
+    write(tmp3 / "records_2025.json", [
+        {"i": "2025-S2-01", "l": "2025-S2", "k": "d", "a": "DOH", "s": "Set up a registry.", "dk": "on_effective_date", "ef": _soon},
+        {"i": "2025-S2-02", "l": "2025-S2", "k": "d", "a": "DOH", "s": "No deadline at all.", "ef": _soon}])
+    mod.NYS_SITE = tmp3
+    _up, _ = mod.load_nys_upcoming(date.today(), date.today() + timedelta(days=45))
+    results.append(("on_effective_date duty without dd uses its effective date", [(r["i"], r["dd"]) for r in _up], [("2025-S2-01", _soon)]))
+finally:
+    shutil.rmtree(tmp3, ignore_errors=True)
+
 passed = failed = 0
 for name, got, want in results:
     if got == want: passed += 1
