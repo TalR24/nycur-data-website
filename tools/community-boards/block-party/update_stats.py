@@ -6,7 +6,9 @@ writes tools/community-boards/block-party/data/stats.json and rewrites every mar
 
     <!--bp:resolutions-->39,568<!--/bp:resolutions-->     <!--bp:boards-->27<!--/bp:boards-->
 
-Run locally (it never runs in CI; the engine repo is private):
+Runs automatically: the engine repo's `public-count.yml` (after every successful Sunday extract, plus a Tuesday
+backstop) fetches the export, runs this script with BP_ENGINE_DIR pointing at its checkout, and pushes the changes.
+Run locally:
 
     python3 tools/community-boards/block-party/update_stats.py                      # from the engine's committed weekly export
     python3 tools/community-boards/block-party/update_stats.py --from-json FILE     # from a live database count (bp_count.py output)
@@ -30,7 +32,7 @@ import subprocess
 import sys
 
 SITE = str(next(p for p in __import__("pathlib").Path(__file__).resolve().parents if (p / "CNAME").is_file()))
-ENGINE = os.path.join(os.path.dirname(SITE), "block_party", "resolution_engine")
+ENGINE = os.environ.get("BP_ENGINE_DIR") or os.path.join(os.path.dirname(SITE), "block_party", "resolution_engine")
 STATS = os.path.join(SITE, "tools/community-boards/block-party/data/stats.json")
 PAGES = [
     "index.html",
@@ -136,12 +138,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from-json")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--max-drop", type=float, default=0.02,
+                    help="refuse to publish a count more than this share below the current stats.json (default 2%%)")
     a = ap.parse_args()
     if a.check:
         bad = render(json.load(open(STATS)), write=False)
         print("\n".join(bad) or "pages match stats.json")
         return 1 if bad else 0
     stats = build(a)
+    if os.path.exists(STATS):
+        old = json.load(open(STATS)).get("resolutions") or 0
+        if old and stats["resolutions"] < old * (1 - a.max_drop):
+            print(f"refusing: new count {stats['resolutions']:,} is more than {a.max_drop:.0%} below the published "
+                  f"{old:,}; check the export, then rerun with --max-drop 1 to publish anyway", file=sys.stderr)
+            return 3
     os.makedirs(os.path.dirname(STATS), exist_ok=True)
     json.dump(stats, open(STATS, "w"), indent=1)
     open(STATS, "a").write("\n")
