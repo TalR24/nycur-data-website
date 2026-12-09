@@ -356,7 +356,8 @@ APPLY_B208 = True          # Dec 7 2026 (B208, Tal ruling): a referenced chapter
 APPLY_B203 = True          # Dec 7 2026 (B203): audit 20261207 A (2025-S759); 17 laws
 
 
-B202_PARTIAL = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immediately\s*[,;]?\s*provided(?:,?\s+however,?)?(?:\s+that)?,?\s+(sections?\s+.*?\s+of this act)\s+shall take effect on the same date", re.I | re.S)
+B202_PARTIAL = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immediately\s*[,;]?\s*(?:provided(?:,?\s+however,?)?(?:\s+that)?:?|except\s+that|and)\s*,?\s*(?:\(a\)\s*)?"
+                          r"((?:the\s+amendments?\s+.*?\s+made\s+by\s+)?sections?\s+.*?\s+of this act)\s+shall take effect on the same date", re.I | re.S)   # Dec 9 2026: 'except that', 'and', '(a)', 'the amendments ... made by section X' (2025-S8827)
 
 
 B202_RETRO = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immediately\s*,?\s+and\s+shall\s+be\s+deemed\s+to\s+have\s+been\s+in\s+full\s+force\s+and\s+effect\s+on\s+the\s+same\s+date", re.I)
@@ -650,19 +651,33 @@ def locate(quote, text):
     return offs[i] if i >= 0 else None
 
 
+APPLY_B216 = False         # Dec 9 2026 (B216): OFF, blind judge 10/15 (act sections like "seven-a" and chapter-amended dates); rework on the backlog
+
+
 def act_section_of(quote, text):
     pos = locate(quote, text)
     if pos is None:
         return None
     last = None
+    seq = 0
     for m in re.finditer(r"(?m)^(?:§|Section)\s*(\d+)\.", text):
+        n = int(m.group(1))
+        if APPLY_B216:
+            # B216 (Dec 9 2026): act sections run 1, 2, 3 ...; a new article's own '§ 1524.' headings are code sections (2025-S8827)
+            if n != seq + 1:
+                continue
+            seq = n
         if m.start() <= pos:
-            last = int(m.group(1))
+            last = n
     return last
 
 
+APPLY_B215 = True          # Dec 9 2026 (B215): audits 20261209 A and B (2025-S8828)
+
+
 def _section_set(applies_to):
-    m = re.match(r"\s*sections?\s+(.*?)\s+of this act", applies_to, re.I)
+    m = (re.match(r"\s*(?:the\s+provisions\s+of\s+)?sections?\s+(.*?)\s+of this act", applies_to, re.I | re.S) if APPLY_B215   # v2: whole act sections only; 'the amendments to X made by section N' dates one provision (judge 8/15 on v1)
+         else re.match(r"\s*sections?\s+(.*?)\s+of this act", applies_to, re.I))   # B215 (Dec 9 2026): 'the provisions of sections one, two and four of this act' (2025-S8828)
     if not m:
         return set()
     out = set()

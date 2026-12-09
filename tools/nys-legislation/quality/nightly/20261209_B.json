@@ -1,0 +1,1462 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261209",
+  "laws": 11,
+  "stored_records": 83,
+  "correct": 59,
+  "wrong_fields": 10,
+  "not_real": 14,
+  "missed": 4,
+  "precision_strict": "59/83 = 71.1% (Wilson 95% 60.6-79.7)",
+  "precision_real": "69/83 = 83.1% (Wilson 95% 73.7-89.7)",
+  "recall": "69/73 = 94.5% (Wilson 95% 86.7-97.8)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2019-S4159": {
+    "records": {
+     "2019-S4159-01": "correct"
+    }
+   },
+   "2019-S2403": {
+    "records": {
+     "2019-S2403-01": "correct"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "on_effective_date deadline_date takes the act date when the law's section_dates give the operative sections a later date",
+   "criteria": [
+    "5",
+    "8"
+   ],
+   "instances": [
+    "2025-S8828-01",
+    "2025-S8828-02",
+    "2025-S8828-15",
+    "2025-S8828-18"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and effective_dates[law].section_dates non-empty with a date != effective_date and deadline_date==effective_date (candidate list; confirm the record sits in the late-dated section)",
+   "db_matches": 407,
+   "db_examples": [
+    "2009-A10984-29",
+    "2009-A11171-06",
+    "2009-A11310-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "local assessor resolved to 'Assessors (local)' instead of the locality group",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S7515-11",
+    "2023-S7515-12",
+    "2023-S7515-13",
+    "2023-S7515-14"
+   ],
+   "rule": "agency == 'Assessors (local)'",
+   "db_matches": 143,
+   "db_examples": [
+    "2009-A1808-01",
+    "2009-A2089-13",
+    "2009-A2089-14"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contents/list items of a local law, report or notice stored as separate records (Dec 1 ruling 5, not yet built)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2023-S7515-03",
+    "2023-S7515-04",
+    "2023-S7515-05",
+    "2025-S7678-21",
+    "2025-S7678-22",
+    "2025-S7678-23",
+    "2025-S8828-10"
+   ],
+   "rule": "actor_raw ~ /^(such |the |a |an )?(local law|notice of liability|report|disclosure statement)/i OR quote ~ /^(a specification of|an expiration date|the date by which)/ OR quote ~ /shall not include information in a report/",
+   "db_matches": 359,
+   "db_examples": [
+    "2009-A11144-12",
+    "2009-A11308-17",
+    "2009-A7329-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "abatement entitlement stored as duty (known class, recurrence)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S7515-07",
+    "2023-S7515-09"
+   ],
+   "rule": "quote ~ /abatement[^.]{0,60}shall be granted|excess abatement shall carry over/i",
+   "db_matches": 3,
+   "db_examples": [
+    "2013-A9744-01",
+    "2023-S7515-07",
+    "2023-S7515-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "board composition / term-of-office sentences stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8273-04",
+    "2025-S8273-05"
+   ],
+   "rule": "quote ~ /shall be (comprised|composed) of|shall consist of|shall serve (for )?(a )?terms? of/i (appointment clauses that name a government appointer stay records per Nov 24 ruling; review matches)",
+   "db_matches": 138,
+   "db_examples": [
+    "2009-A4687-01",
+    "2009-A7432-02",
+    "2009-A8011-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted duty whose only braced matter is a renamed term or minor qualifier",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S740-01",
+    "2025-S8827-02"
+   ],
+   "rule": "no mechanical rule: braced share of the quote is a single short token or phrase that does not touch the modal or object",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S740",
+    "2025-S8827"
+   ]
+  },
+  {
+   "name": "'immediately and sections X same as chapter N' parsed to the chapter date for the whole act",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2025-S8827"
+   ],
+   "rule": "effective_dates rule=='same_as_chapter' and raw_clause ~ /take effect immediately/i and section_dates empty",
+   "db_matches": 12,
+   "db_examples": [
+    "2015-A7725",
+    "2019-S5779",
+    "2023-S8373"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "new class added to an existing power marked extends_existing false (Dec 1 ruling 4, not yet built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S8416-02"
+   ],
+   "rule": "needs judgment",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S8416"
+   ]
+  }
+ ],
+ "2025-S740": {
+  "records": {
+   "2025-S740-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "note": "Operative 'shall produce a model workplace violence prevention training program' is reprinted; only '{{by the department}}' is new matter, a qualifier that neither creates nor widens the duty.",
+    "quote": "The department, in consultation with relevant groups as deemed necessary by the department, shall produce a model workplace violence prevention training program."
+   },
+   "2025-S740-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner shall determine, in their discretion, which languages to provide in addition to English, based on the twelve most common non-English languages spoken by limited-English proficient individuals in the state",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S740-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner may adopt rules and regulations necessary to implement the provisions of this section.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14 (section one 2025-06-02)",
+   "computed": "2025-02-14; section one 2025-06-02 (2024 chapter S8358-C, 270th day as amended by s2)",
+   "verdict": "correct",
+   "note": "crit 8: act immediately; s1 follows chapter's amended '{{two hundred seventieth}} day'; chapter not in force at signing. 2023-S8358 is null in chapter_index, chapter signing date not independently verified."
+  }
+ },
+ "2025-S7760": {
+  "records": {
+   "2025-S7760-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9376": {
+  "records": {
+   "2025-S9376-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such town",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Lancaster by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Lancaster and shall be credited to and deposited in the general fund of the town.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b8",
+    "quote": "Such revenues may be used for any lawful purpose.",
+    "kind": "power",
+    "agency": "Towns (Town of Lancaster)",
+    "dropped_by": null,
+    "note": "use-of-revenue power in new s1202-rr(9); low-weight miss"
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-08-21, expires 2029-12-31",
+   "computed": "2026-08-21, expires 2029-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S8416": {
+  "records": {
+   "2025-S8416-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the attorney general may bring an action or proceeding in the name and on behalf of the people of the state of New York to enjoin such unlawful acts or practices and to obtain restitution of any moneys or property obtained directly or indirectly by any such unlawful acts or practices",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the attorney general shall be required to give the person against whom such action or proceeding is contemplated notice by certified mail and an opportunity to show in writing within five business days after receipt of notice why an action or proceeding should not be instituted against such person",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "In connection with any proposed action or proceeding under this section, the attorney general is authorized to take proof and make a determination of the relevant facts, and to issue subpoenas in accordance with the civil practice law and rules.",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "note": "Dec 1 ruling 4 (not yet built): '{{(2) The attorney general may bring such an action or proceeding against any person ... whether or not the person is without the state}}' adds a new class of defendant to the existing s349(b) action power.",
+    "quote": "The attorney general may bring such an action or proceeding against any person conducting any business, trade or commerce or furnishing a service in this state, whether or not the person is without the state."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "An act or practice made unlawful by this section is actionable by the attorney general regardless of whether or not that act or practice is consumer-oriented.",
+    "kind": "power",
+    "agency": "Attorney General",
+    "dropped_by": "designation_no_actor",
+    "note": "names the AG and widens the action power (removes the consumer-oriented limit); actor is named, so the drop rule misfired"
+   },
+   {
+    "blind": "b2b",
+    "quote": "The attorney general may also bring such an action or proceeding against any person within the state conducting any business, trade, or commerce or furnishing a service, whether or not the business, trade, commerce, or service is conducted or furnished without the state.",
+    "kind": "power",
+    "agency": "Attorney General",
+    "dropped_by": null,
+    "note": "second 'may' sentence of new (b)(2), distinct class (out-of-state business); no record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-02-17",
+   "computed": "2026-02-17",
+   "verdict": "correct",
+   "note": "60th day after 2025-12-19"
+  }
+ },
+ "2025-S8828": {
+  "records": {
+   "2025-S8828-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall take all reasonable precautions to limit access to any reports related to internal use of frontier models to only personnel authorized to know the information and to protect the reports from unauthorized access.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall review critical safety incident reports submitted by frontier developers and may review reports submitted by members of the public.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall review critical safety incident reports submitted by frontier developers and may review reports submitted by members of the public.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office may transmit reports of critical safety incidents or summaries of any assessments of catastrophic risk from internal use of frontier models to other governmental entities at their discretion, considering for example and without limitation the following: the severity of any such incident",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall consider transmitting such reports or summaries to the office of the attorney general, as appropriate.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Beginning January first, two thousand twenty-eight, and annually thereafter, the office shall produce a report, that includes the following:",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall transmit a report pursuant to this subdivision to the governor, the temporary president and minority leader of the senate, the speaker and minority leader of the assembly, the chair and ranking member of the senate committee on internet and technology, and the chair and ranking member of the assembly committee on science and technology.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office may adopt regulations designating one or more federal laws, regulations, or guidance documents that meet all of the following conditions for the purposes of subdivision nine of this section:",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall revoke a regulation adopted under subdivision eight of this section if the requirements of subdivision eight of this section are no longer met.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The attorney general may bring a civil action to recover a civil penalty in an amount not to exceed one million dollars for a first violation and in an amount not to exceed three million dollars per subsequent violation",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8828-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Large frontier developers shall be assessed in pro rata shares by the department to defray the operating expenses, including all direct and indirect costs, of administering the obligations imposed by this article.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8828-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "submits false information in its disclosure or fails to timely pay any assessment required by this article, in addition to any other penalty or liability that may be imposed under this article, the office may, after notice and hearing, levy civil penalties, fees, and costs as follows:",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office is hereby authorized to adopt rules and regulations to implement the provisions of this article as needed.",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "To the extent the office determines that doing so will facilitate safety and transparency consistent with the underlying purpose of this article, the office may consider additional reporting or publication requirements for information to facilitate safety and transparency",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "note": "Setup duty in new art. 44-B (s2), which takes effect 'on the same date ... as a chapter of the laws of 2025' amended by s3 to '{{January 1, 2027}}'; deadline_date carries the act date 2026-03-27 instead.",
+    "quote": "The office shall establish a mechanism to be used by a frontier developer or a member of the public to report a critical safety incident that includes all of the following:"
+   },
+   "2025-S8828-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "note": "Setup duty in new art. 44-B (s2), which takes effect 'on the same date ... as a chapter of the laws of 2025' amended by s3 to '{{January 1, 2027}}'; deadline_date carries the act date 2026-03-27 instead.",
+    "quote": "The office shall establish a mechanism to be used by a large frontier developer to confidentially submit summaries of any assessments of the potential for catastrophic risk resulting from internal use of its frontier models."
+   },
+   "2025-S8828-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "note": "Setup duty in new art. 44-B (s2), which takes effect 'on the same date ... as a chapter of the laws of 2025' amended by s3 to '{{January 1, 2027}}'; deadline_date carries the act date 2026-03-27 instead.",
+    "quote": "The disclosure statement shall be filed in the form and the manner prescribed by the office and shall contain all the information required by the office."
+   },
+   "2025-S8828-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "note": "Setup duty in new art. 44-B (s2), which takes effect 'on the same date ... as a chapter of the laws of 2025' amended by s3 to '{{January 1, 2027}}'; deadline_date carries the act date 2026-03-27 instead.",
+    "quote": "The office shall maintain and publish a list of large frontier developers who have filed disclosure statements, however such publication shall not include the contact information set forth in paragraph (d) of subdivision three of this section."
+   },
+   "2025-S8828-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "'The office may consider, at its discretion, any risks ... when transmitting reports' is a condition of the transmit power (record 06), not a separate power.",
+    "quote": "The office may consider, at its discretion, any risks related to trade secrets, public safety, cybersecurity of a frontier developer, or national security when transmitting reports."
+   },
+   "2025-S8828-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "'The office shall not include information in a report pursuant to this subdivision that would compromise...' is a content limit of the annual report (record 09); Dec 1 ruling 5 (not yet built): report contents are one record.",
+    "quote": "The office shall not include information in a report pursuant to this subdivision that would compromise the trade secrets or cybersecurity of a frontier developer, public safety, or the national security of the United States or that would be prohibited by any federal or state law."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-27; ss1,2,4 2027-01-01",
+   "computed": "2026-03-27; ss1,2,4 2027-01-01",
+   "verdict": "correct",
+   "note": "crit 8 amended Dec 6: s3 amends ch.699/2025 clause to January 1, 2027; that chapter (90th day, 2026-03-19) would have been in force at signing under its original clause, but the amended clause governs and is after signing, so no retroactive_to."
+  }
+ },
+ "2025-S7678": {
+  "records": {
+   "2025-S7678-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Notwithstanding any other provision of law, the city of White Plains is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such demonstration program shall empower the city of White Plains to install photo speed violation monitoring systems within no more than three school speed zones within such city at any one time and to operate such systems within such zones",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that he or she operates that (i) states the date and time when, and the location where, the system was set up that day",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems:",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law,",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law,",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation pursuant to this section.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of White Plains.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The notice of liability shall be prepared and mailed by the city of White Plains, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of White Plains parking violations bureau.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains Parking Violations Bureau"
+    }
+   },
+   "2025-S7678-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section and on the same date in each succeeding year",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-21": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "Contents of the notice of liability ('A notice of liability shall contain ...'), a condition of the mailing duty (records 20/24); Dec 1 ruling 5 (not yet built) by analogy: contents are one record; actor_raw is the passive subject.",
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation, the location where such violation took place"
+   },
+   "2025-S7678-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "Contents of the notice of liability ('A notice of liability shall contain ...'), a condition of the mailing duty (records 20/24); Dec 1 ruling 5 (not yet built) by analogy: contents are one record; actor_raw is the passive subject.",
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which he or she may contest the liability alleged in the notice."
+   },
+   "2025-S7678-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "Contents of the notice of liability ('A notice of liability shall contain ...'), a condition of the mailing duty (records 20/24); Dec 1 ruling 5 (not yet built) by analogy: contents are one record; actor_raw is the passive subject.",
+    "quote": "Such notice of liability shall also contain a prominent warning to advise the person charged that failure to contest in the manner and time provided shall be deemed an admission of liability and that a default judgment may be entered thereon."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-26, expires 2030-12-31",
+   "computed": "2025-11-26, expires 2030-12-31",
+   "verdict": "correct",
+   "note": "30th day after 2025-10-27"
+  }
+ },
+ "2023-A5369": {
+  "records": {
+   "2023-A5369-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is: (i) one-half of one percent additional to the three percent rate authorized above in this paragraph for such city for the period beginning September first, nineteen hundred ninety-three and ending August thirty-first, two thousand twenty-five",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning March first, two thousand eight and ending August thirty-first, two thousand twenty-five",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning June first, two thousand ten and ending August thirty-first, two thousand twenty-five",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the certified copy of such local law, ordinance or resolution which must be mailed by certified or registered mail to the commissioner of taxation and finance at the commissioner's office in Albany must be so mailed at least twenty-one days prior to the date on which such local law, ordinance or resolution is to take effect",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-05-11",
+   "computed": "2023-05-11",
+   "verdict": "correct",
+   "note": "04 agency correct; actor_raw is the passive subject (count only)"
+  }
+ },
+ "2025-S8273": {
+  "records": {
+   "2025-S8273-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall continue to constitute a separate union free school district during the 2024-2025 school year and thereafter and shall continue to have and enjoy all the powers and privileges of a union free school district under the provisions of the education law.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the use of the property located at 623 Blooming Grove Turnpike, in the town of New Windsor, county of Orange, shall be discontinued on or about June 30, 2025",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 created by this chapter shall be authorized to affiliate with Rising Ground, Inc., a child care institution as defined in section 4001 of the education law",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "'shall be comprised of between five and nine members, with members to be elected by the board of directors of Rising Ground, Inc.': composition, electors are a private board; no government appointing actor named (Nov 24 ruling not met).",
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 as created by this chapter shall be comprised of between five and nine members, with members to be elected by the board of directors of Rising Ground, Inc."
+   },
+   "2025-S8273-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "'The board members shall serve for terms of up to four years.' is a term rule, not a duty of a government actor.",
+    "quote": "The board members shall serve for terms of up to four years."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "as well as properties leased and/or owned by Rising Ground, Inc. in Westchester, Bronx or Dutchess counties at which a residential treatment center affiliated with Greenburgh North Castle Union Free School District number 12 is operated",
+    "kind": "power",
+    "agency": "School districts (Greenburgh North Castle UFSD 12)",
+    "dropped_by": null,
+    "note": "new places added to the district territory for instruction: place extension, extends_existing true"
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-07-01",
+   "computed": "2025-07-01",
+   "verdict": "correct",
+   "note": "July 1 2025 or lease expiry, whichever first; lease expiry date not in text, unverified (proviso says use discontinued 'on or about June 30, 2025')"
+  }
+ },
+ "2023-S7515": {
+  "records": {
+   "2023-S7515-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "An eligible municipality may exercise the provisions of this section if, after a public hearing, its governing body shall pass a local law or, in the case of a school district, a resolution adopting the provisions of this section.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7515-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "an expiration date after which applications received pursuant to this section shall be invalid. If no expiration date is specified, the abatement established in this section shall remain in effect until repealed;",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7515-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "an eligible municipality may provide for an exception to the minimum damage floor in the event that the disaster rendered the improvements on the residential real property uninhabitable as determined by the local building inspector.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S7515-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "Item of 'Such local law or resolution shall include, but not be limited to:' list, a condition of the adopt power (01); Dec 1 ruling 5 (not yet built): contents are one record (02 kept as that record).",
+    "quote": "a specification of the number of days after the occurrence of a major disaster, local disaster, or both after which applications received pursuant to this section are invalid;"
+   },
+   "2023-S7515-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "Item of 'Such local law or resolution shall include, but not be limited to:' list, a condition of the adopt power (01); Dec 1 ruling 5 (not yet built): contents are one record (02 kept as that record).",
+    "quote": "the date by which if a local disaster, major disaster, or both occurred prior to, applications received pursuant to this section are invalid, provided however, that such date may be prior to the effective date of such local law or resolution"
+   },
+   "2023-S7515-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "note": "Item of 'Such local law or resolution shall include, but not be limited to:' list, a condition of the adopt power (01); Dec 1 ruling 5 (not yet built): contents are one record (02 kept as that record).",
+    "quote": "a specification of a minimum damage floor and a maximum benefit ceiling."
+   },
+   "2023-S7515-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "'an abatement of real property taxes shall be granted equal to the damages': entitlement (abatement), known class.",
+    "quote": "where an eligible property that has sustained damages is located within an eligible municipality, an abatement of real property taxes shall be granted equal to the damages to such eligible property, subject to the following:"
+   },
+   "2023-S7515-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "'the excess abatement shall carry over to the next tax year': entitlement, known class.",
+    "quote": "if the abatement granted pursuant to this section exceeds the amount of real property taxes owed on an eligible property, the excess abatement shall carry over to the next tax year, until the cumulative sum of abated real property taxes equals the damages"
+   },
+   "2023-S7515-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "note": "'on a form prescribed by the commissioner': one-time setup duty of DTF with no stated deadline keeps on_effective_date.",
+    "quote": "To receive an abatement from real property taxes pursuant to this section, the owner shall submit an application to the local assessor, on a form prescribed by the commissioner, prior to the deadline established pursuant to subparagraph (iii) of paragraph (b) of subdivision two of this section."
+   },
+   "2023-S7515-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all)"
+    },
+    "note": "'the local assessor' of an eligible municipality: crit 3, a locality's assessor is the locality, so the group is the municipality group, not 'Assessors (local)'.",
+    "quote": "A homeowner may provide evidence of damage to the local assessor as part of the application with the following, provided that the local assessor may take the necessary steps to confirm the validity of such documentation:"
+   },
+   "2023-S7515-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all)"
+    },
+    "note": "'the local assessor' of an eligible municipality: crit 3, a locality's assessor is the locality, so the group is the municipality group, not 'Assessors (local)'.",
+    "quote": "The local assessor shall take the necessary steps to determine the damages to the applicable eligible property."
+   },
+   "2023-S7515-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all)"
+    },
+    "note": "'the local assessor' of an eligible municipality: crit 3, a locality's assessor is the locality, so the group is the municipality group, not 'Assessors (local)'.",
+    "quote": "If satisfied that the applicant is entitled to an abatement pursuant to this section, the local assessor shall approve the application and apply such abatement as herein provided commencing with the assessment roll prepared on the basis of the taxable status date immediately following the date the application was submitted."
+   },
+   "2023-S7515-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all)"
+    },
+    "note": "'the local assessor' of an eligible municipality: crit 3, a locality's assessor is the locality, so the group is the municipality group, not 'Assessors (local)'.",
+    "quote": "The abatement granted pursuant to this section shall be entered by the local assessor on the applicable assessment, with the amount of the abatement shown in a separate column."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-21, retroactive_to 2020-01-01",
+   "computed": "2024-12-21, retroactive_to 2020-01-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S9977": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-10-23",
+   "computed": "2026-10-23",
+   "verdict": "correct",
+   "note": "no records: benevolent association is a private membership corporation; new matter is gender words and citation renumbering"
+  }
+ },
+ "2025-S8827": {
+  "records": {
+   "2025-S8827-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The attorney general is authorized to promulgate such rules and regulations as are necessary to effectuate and enforce the provisions of this article.",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8827-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "'The attorney general shall maintain a website ...' is reprinted; only the renamed term '{{feature}}' is braced (the platform class was redefined and narrowed), so no new or widened duty.",
+    "quote": "The attorney general shall maintain a website to receive complaints, information, or referrals from members of the public concerning a covered operator's or addictive feature platform's alleged compliance or noncompliance with the provisions of this article."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-01 (rule same_as_chapter, no section_dates)",
+   "computed": "2026-02-13; sections one and two 2027-01-01",
+   "verdict": "wrong",
+   "note": "crit 8: 'This act shall take effect immediately and sections one and two ... on the same date ... as' ch.689/2025, whose clause s5 amends to '{{January 1, 2027}}'. Act takes signing date; ss3 (repeal of MHL 7.48) and 5 are immediate. Known same-as-chapter parser gap."
+  }
+ },
+ "2019-S4159": {
+  "records": {
+   "2019-S4159-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "To facilitate the marketing of any issue of serial bonds or notes of the county of Erie issued on or before June thirtieth, two thousand twenty such county may, notwithstanding any limitations on private sales of bonds provided by law",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Erie"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-07-03",
+   "computed": "2019-07-03",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-S2403": {
+  "records": {
+   "2019-S2403-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The office shall periodically review suicide prevention programs established, licensed, certified, or funded by the office to ensure that the needs of individuals at risk of suicide are being met and make recommendations to improve such programs",
+    "fields_at_audit": {
+     "agency": "OMH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-12-12",
+   "computed": "2019-12-12",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}

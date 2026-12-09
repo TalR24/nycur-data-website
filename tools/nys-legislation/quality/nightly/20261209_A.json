@@ -1,0 +1,1336 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261209",
+  "laws": 11,
+  "stored_records": 71,
+  "correct": 47,
+  "wrong_fields": 13,
+  "not_real": 11,
+  "missed": 4,
+  "precision_strict": "47/71 = 66.2% (Wilson 95% 54.6-76.1)",
+  "precision_real": "60/71 = 84.5% (Wilson 95% 74.3-91.1)",
+  "recall": "60/64 = 93.8% (Wilson 95% 85.0-97.5)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2021-A7240": {
+    "records": {
+     "2021-A7240-01": "correct",
+     "2021-A7240-02": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2015-S4128": {
+    "records": {
+     "2015-S4128-01": "wrong"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  },
+  "notes": "Dec 1 rulings 1,2,4,5 scored though not built: ruling 4 applied to 2009-S4096-02/-03 (extends_existing); rulings 1,2,5 had no instance in this sample. Recall = real stored (correct+wrong) / (real stored + missed); stored real records the blind pass missed (e.g. 2023-S9849-03) are counted as matched."
+ },
+ "_classes": [
+  {
+   "name": "section-scoped effective date not applied to on_effective_date deadlines",
+   "criteria": [
+    "5",
+    "8"
+   ],
+   "instances": [
+    "2025-S8828-01",
+    "2025-S8828-02",
+    "2025-S8828-15",
+    "2025-S8828-18"
+   ],
+   "rule": "effective_dates[law].section_dates non-empty AND record.deadline_kind==on_effective_date AND record.deadline_date==law effective_date AND deadline_date not in {section_dates.effective_date} (over-matches records from sections that keep the act date; review needed)",
+   "db_matches": 417,
+   "db_examples": [
+    "2009-A10984-29",
+    "2009-A11171-06",
+    "2009-A11310-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "abatement amount caps stored as duties (known entitlement class, recurrence)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S7685-02",
+    "2025-S7685-03",
+    "2025-S7685-04",
+    "2025-S7685-05"
+   ],
+   "rule": "re.search(r'amount of (such |a |the )?(enhanced )?(tax )?abatement[^.]{0,80}shall not exceed', quote, re.I)",
+   "db_matches": 4,
+   "db_examples": [
+    "2025-S7685-02",
+    "2025-S7685-03",
+    "2025-S7685-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "aid-formula computation sentences stored as SED duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8218-02",
+    "2025-S8218-03",
+    "2025-S8218-04"
+   ],
+   "rule": "re.search(r'shall be the interest rate established|shall be expressed as a decimal|shall be tentatively established as', quote, re.I)",
+   "db_matches": 7,
+   "db_examples": [
+    "2015-A9516-02",
+    "2015-A9516-04",
+    "2015-A9932-81"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "agency Unspecified when the actor is resolvable (defined group, passive subject, title-scoped)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S9849-01",
+    "2023-S9849-03",
+    "2023-S9849-04",
+    "2023-S9849-17",
+    "2025-S8218-06",
+    "2015-S4128-01"
+   ],
+   "rule": "agency=='Unspecified' AND actor_raw not matching r'designat|unspecified|such agency as|any agency|appropriate' (broad; many matches will be true unknowns)",
+   "db_matches": 1131,
+   "db_examples": [
+    "2009-A10448-01",
+    "2009-A10468-19",
+    "2009-A10681-22"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "ingest gates drop braced new matter (reprinted_existing_text / instrument_term / passive excluded_private)",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2009-S4096-04",
+    "2023-S9849-02",
+    "2023-S9849-05"
+   ],
+   "rule": "dropped rule in {reprinted_existing_text, instrument_term, excluded_private(quote with 'selected by'/'by the department...')} AND quote[:80] found inside a {{...}} span of the packet law text; by rule: reprinted_existing_text 34, instrument_term 13, excluded_private 1",
+   "db_matches": 48,
+   "db_examples": [
+    "2015-A7645-29",
+    "2015-A7645-63",
+    "2015-A9878-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "tax-revenue use power missing in local tax laws",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9376 (missed b6)"
+   ],
+   "rule": "law has a record quoting 'paid into the treasury' AND packet has braced 'revenues may be used' AND no record quote contains 'may be used' (count is LAWS)",
+   "db_matches": 22,
+   "db_examples": [
+    "2009-A227",
+    "2009-A289",
+    "2009-A3123"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "period-extension payment duties flagged extends_existing false",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2009-S4096-02",
+    "2009-S4096-03"
+   ],
+   "rule": "duty AND extends_existing false AND quote matches r'shall annually pay|the sum of' AND another record of the same law has extends_existing true",
+   "db_matches": 31,
+   "db_examples": [
+    "2009-A10984-04",
+    "2009-S4096-02",
+    "2009-S4096-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "setup duty (maintain/establish a website, mechanism, list) with deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S9051-02"
+   ],
+   "rule": "duties with deadline_kind=='none' AND quote matches r'shall (establish|maintain|create|develop)( and (publish|maintain|operate))? (a|an) [\\w -]{0,30}(website|mechanism|list|portal|hotline|registry|database)'",
+   "db_matches": 27,
+   "db_examples": [
+    "2009-A11034-03",
+    "2009-S8314-53",
+    "2011-A9380-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "conditions or duplicates of another record stored (discretion qualifier, report-content limit, restated list item, credited-with entitlement)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-S8828-08",
+    "2025-S8828-10",
+    "2025-S7932-01",
+    "2025-S7848-02"
+   ],
+   "rule": "no mechanical rule",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S8828",
+    "2025-S7932",
+    "2025-S7848"
+   ]
+  }
+ ],
+ "2025-S9376": {
+  "records": {
+   "2025-S9376-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such town",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Lancaster by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Lancaster and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "Such revenues may be used for any lawful purpose.",
+    "kind": "power",
+    "agency": "Towns (Town of Lancaster)",
+    "dropped_by": null,
+    "note": "Braced 1202-rr(9); no stored or dropped record. Sibling law 2025-S7820 stores the same power (-07)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "immediately; signed 2026-08-21; expires 2029-12-31 stored correctly"
+  }
+ },
+ "2025-S7820": {
+  "records": {
+   "2025-S7820-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Gardiner, in the county of Ulster, is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Gardiner"
+    }
+   },
+   "2025-S7820-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Gardiner by such means and in such manner as other taxes which are now collected and administered by such officer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Gardiner"
+    }
+   },
+   "2025-S7820-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Gardiner"
+    }
+   },
+   "2025-S7820-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Gardiner"
+    }
+   },
+   "2025-S7820-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Gardiner and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Gardiner"
+    }
+   },
+   "2025-S7820-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such revenues may be used to support municipal services, infrastructure, and other essential expenditures as determined by the town board.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Gardiner"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "immediately; expires 3 years after = 2029-08-21 stored correctly"
+  }
+ },
+ "2025-S8828": {
+  "records": {
+   "2025-S8828-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "quote": "The office shall establish a mechanism to be used by a frontier developer or a member of the public to report a critical safety incident that includes all of the following:",
+    "note": "Record comes from section 2, which \"shall take effect on the same date ... as a chapter ... S. 6953-B\" (amended by sec 3 to \"{{January 1, 2027}}\"); on_effective_date deadline uses act date 2026-03-27."
+   },
+   "2025-S8828-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "quote": "The office shall establish a mechanism to be used by a large frontier developer to confidentially submit summaries of any assessments of the potential for catastrophic risk resulting from internal use of its frontier models.",
+    "note": "Same as -01: section 2 record, section date 2027-01-01 per sec 5 and sec 3 \"{{January 1, 2027}}\"."
+   },
+   "2025-S8828-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall take all reasonable precautions to limit access to any reports related to internal use of frontier models to only personnel authorized to know the information and to protect the reports from unauthorized access.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall review critical safety incident reports submitted by frontier developers and may review reports submitted by members of the public.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall review critical safety incident reports submitted by frontier developers and may review reports submitted by members of the public.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office may transmit reports of critical safety incidents or summaries of any assessments of catastrophic risk from internal use of frontier models to other governmental entities at their discretion, considering for example and without limitation the following: the severity of any such incident",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall consider transmitting such reports or summaries to the office of the attorney general, as appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The office may consider, at its discretion, any risks related to trade secrets, public safety, cybersecurity of a frontier developer, or national security when transmitting reports.",
+    "note": "\"may consider, at its discretion, any risks ... when transmitting reports\" is a condition of the transmit power (-06), not a separate power."
+   },
+   "2025-S8828-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Beginning January first, two thousand twenty-eight, and annually thereafter, the office shall produce a report, that includes the following:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The office shall not include information in a report pursuant to this subdivision that would compromise the trade secrets or cybersecurity of a frontier developer, public safety, or the national security of the United States or that would be prohibited by any federal or state law.",
+    "note": "\"shall not include information in a report pursuant to this subdivision that would compromise...\" is a content condition of the annual report record (-09)."
+   },
+   "2025-S8828-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall transmit a report pursuant to this subdivision to the governor, the temporary president and minority leader of the senate, the speaker and minority leader of the assembly, the chair and ranking member of the senate committee on internet and technology, and the chair and ranking member of the assembly committee on science and technology.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office may adopt regulations designating one or more federal laws, regulations, or guidance documents that meet all of the following conditions for the purposes of subdivision nine of this section:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall revoke a regulation adopted under subdivision eight of this section if the requirements of subdivision eight of this section are no longer met.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The attorney general may bring a civil action to recover a civil penalty in an amount not to exceed one million dollars for a first violation and in an amount not to exceed three million dollars per subsequent violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8828-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "quote": "The disclosure statement shall be filed in the form and the manner prescribed by the office and shall contain all the information required by the office.",
+    "note": "Section 2 record; \"filed in the form and the manner prescribed by the office\" setup duty dates from 2027-01-01, not act date."
+   },
+   "2025-S8828-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Large frontier developers shall be assessed in pro rata shares by the department to defray the operating expenses, including all direct and indirect costs, of administering the obligations imposed by this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8828-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "submits false information in its disclosure or fails to timely pay any assessment required by this article, in addition to any other penalty or liability that may be imposed under this article, the office may, after notice and hearing, levy civil penalties, fees, and costs as follows:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2027-01-01"
+    },
+    "quote": "The office shall maintain and publish a list of large frontier developers who have filed disclosure statements, however such publication shall not include the contact information set forth in paragraph (d) of subdivision three of this section.",
+    "note": "Section 2 record; \"The office shall maintain and publish a list\" setup date is section date 2027-01-01."
+   },
+   "2025-S8828-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office is hereby authorized to adopt rules and regulations to implement the provisions of this article as needed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   },
+   "2025-S8828-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent the office determines that doing so will facilitate safety and transparency consistent with the underlying purpose of this article, the office may consider additional reporting or publication requirements for information to facilitate safety and transparency",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-27 (secs 1,2,4: 2027-01-01)",
+   "computed": "2026-03-27; secs 1,2,4 2027-01-01",
+   "verdict": "correct",
+   "note": "crit 8 last sentence: act takes signing date, sections take chapter S6953-B date as amended by sec 3 to January 1, 2027"
+  }
+ },
+ "2025-S8218": {
+  "records": {
+   "2025-S8218-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the chief fiscal officer of such city shall provide to the commissioner an analysis, as prescribed by the commissioner, of the actual average interest rate applied to all capital debt incurred to finance or refund debt related to school renovation, rehabilitation or reconstruction",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of Rochester"
+    }
+   },
+   "2025-S8218-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "shall be the interest rate established for such city applicable for purposes of calculating the assumed amortization for such approved project costs pursuant to clause (b) of subparagraph three of this paragraph.",
+    "note": "\"shall be the interest rate established for such city applicable for purposes of calculating the assumed amortization\" defines the aid-formula rate; no actor acts. Holder of the real action is the recalculation record -05."
+   },
+   "2025-S8218-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such interest rates shall be expressed as a decimal to five places rounded to the nearest eighth of one-one hundredth.",
+    "note": "\"Such interest rates shall be expressed as a decimal to five places\" is a formatting condition of the analysis (-01)."
+   },
+   "2025-S8218-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The interest rate established for such city applicable to projects first approved in such year shall be tentatively established as the interest rate computed pursuant to this clause for the current year",
+    "note": "\"shall be tentatively established as the interest rate computed pursuant to this clause\" is the aid formula, a condition of the recalculation duty (-05). needs_judgment."
+   },
+   "2025-S8218-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all apportionments of aid payable during the current year based on such estimated average interest rate shall be recalculated in the following year and adjusted as appropriate based on the appropriate actual average interest rate then established pursuant to this clause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8218-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Cities",
+     "agency_unit": "City of Rochester"
+    },
+    "quote": "In the event that refunding bonds are issued to refund bonds issued to finance a project funded pursuant to this section, the refunding savings amount shall be used only for funding of projects that are eligible for an apportionment pursuant to subdivision 6 of section 3602 of the education law.",
+    "note": "\"the refunding savings amount shall be used only for funding of projects\" sits in ch 416 of 2007 (Rochester school facilities modernization act); the user of savings is the city/school district, not an unspecified issuer. Holder unverified beyond the act title."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21",
+   "computed": "2025-11-21",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9051": {
+  "records": {
+   "2025-S9051-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general may bring an action or special proceeding in the name and on behalf of the people of the state of New York to enjoin any violation of this article, to obtain injunctive relief, restitution of any moneys or property obtained directly or indirectly by any such violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9051-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "The attorney general shall maintain a website to receive complaints, information or referrals from members of the public concerning a person's alleged compliance or non-compliance with the provisions of this article.",
+    "note": "\"The attorney general shall maintain a website to receive complaints\" is a setup duty with no stated deadline: on_effective_date (2027-01-01), as stored for S8828-18."
+   },
+   "2025-S9051-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a court shall impose joint and several liability on affiliated entities for purposes of effecting the intent of this article to the maximum extent allowed by law if the court concludes the following are true",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9051-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The attorney general may promulgate rules and regulations as necessary to effectuate and enforce the provisions of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-01",
+   "computed": "2027-01-01",
+   "verdict": "correct",
+   "note": "\"shall take effect January 1, 2027\""
+  }
+ },
+ "2025-S7685": {
+  "records": {
+   "2025-S7685-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City",
+     "agency_unit": "City of New York"
+    },
+    "quote": "No tax abatements shall be authorized pursuant to this section for any tax year commencing on or after July first, two thousand thirty-two.",
+    "note": "RPTL 499-bbbbb abatement is the New York City childcare abatement (applications to \"a designated agency\"); NYC actors resolve through the Council crosswalk, not the generic Cities group with no unit. Kind duty kept under the Nov 12 issuance-cutoff ruling."
+   },
+   "2025-S7685-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount of such abatement shall not exceed thirty-five dollars for each square foot of the premises, nor exceed three hundred fifty thousand dollars, for a tax abatement initially taken in a tax year commencing on or after July first, two thousand twenty-five",
+    "note": "\"the amount of such abatement shall not exceed ... three hundred fifty thousand dollars\" is an abatement (entitlement) cap, not a government duty."
+   },
+   "2025-S7685-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount of a tax abatement in any tax year shall not exceed the lesser of (I) seventy thousand dollars, or (II) the real property tax liability for the eligible building in the tax year in which such tax abatement is taken",
+    "note": "\"the amount of a tax abatement in any tax year shall not exceed the lesser of (I) seventy thousand dollars\" is an entitlement cap."
+   },
+   "2025-S7685-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount of such abatement shall not exceed seventy-five dollars for each square foot of the premises nor exceed seven hundred fifty thousand dollars, for a tax abatement initially taken in a tax year commencing on or after July first, two thousand twenty-five",
+    "note": "\"shall not exceed ... seven hundred fifty thousand dollars\" is an enhanced-abatement entitlement cap."
+   },
+   "2025-S7685-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount of such enhanced tax abatement in any tax year shall not exceed the lesser of (I) one hundred fifty thousand dollars, or (II) the real property tax liability for the eligible building in the tax year in which such tax abatement is taken",
+    "note": "\"shall not exceed the lesser of (I) one hundred fifty thousand dollars\" is an entitlement cap."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-05 retroactive_to 2025-03-15",
+   "computed": "2025-12-05 retroactive_to 2025-03-15",
+   "verdict": "correct",
+   "note": "immediately, deemed in effect on and after March 15, 2025"
+  }
+ },
+ "2025-S7932": {
+  "records": {
+   "2025-S7932-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The election of no less than five and no more than fifteen trustees as hereinafter provided.",
+    "note": "\"The election of no less than five and no more than fifteen trustees\" restates the same board-size change recorded in -02 (\"board of trustees consisting of no less than five and no more than fifteen members\")."
+   },
+   "2025-S7932-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Mamaroneck public library district shall be managed, operated and controlled by a board of trustees consisting of no less than five and no more than fifteen members as prescribed by section 260 of the education law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Library districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Mamaroneck Public Library District"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21",
+   "computed": "2025-11-21",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S9849": {
+  "records": {
+   "2023-S9849-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City"
+    },
+    "quote": "Any contract for a public work undertaken pursuant to a project labor agreement in accordance with section 222 of the labor law may be an alternative project delivery contract in accordance with this act.",
+    "note": "\"may be {{an alternative project delivery}} contract\": authorized entities under the New York city public works investment act are NYC bodies; agency Unspecified when resolvable (definition in ch 749 of 2019 sec 2, not in packet)."
+   },
+   "2023-S9849-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City"
+    },
+    "quote": "Employees of authorized entities using alternative project delivery contracts serving in positions in newly created titles shall be assigned to the appropriate bargaining unit.",
+    "note": "\"Employees of authorized entities using {{alternative project delivery}} contracts ... shall be assigned\": authorized entities are NYC bodies, not Unspecified."
+   },
+   "2023-S9849-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City"
+    },
+    "quote": "public employees of authorized entities shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable alternative project delivery contracts",
+    "note": "\"public employees of authorized entities shall review and determine\": NYC authorized entities, not Unspecified."
+   },
+   "2023-S9849-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may use the types of contracts identified in subdivision (b) of section four of this act for contracts procured using the construction manager build delivery method.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall release, evaluate and score a request for proposals pursuant to the procedure set forth in subdivision (e) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall consider, when soliciting proposals and awarding any contract pursuant to this section, the participation of (i) entities that are certified as minority- or women-owned business enterprises pursuant to article fifteen-A of the executive law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the department",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A contract awarded pursuant to this section shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value, as determined by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may engage in negotiations or other discussions with all qualified proposers that have expressed interest in response to the request for proposals released pursuant to subdivision (d) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that such department maintains a written record of the conduct of negotiations or discussions and the basis for every determination to continue or suspend negotiations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if such department determines for a particular contract or for a particular type of contract that it is in the best interest of the public to negotiate or enter into discussions with fewer proposers, it shall make such a determination in writing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If such department enters into such negotiations, such department shall allow all proposers to revise their proposals upon conclusion of negotiations, and shall evaluate any such revised proposals using the criteria included in the request for proposals.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DDC"
+    },
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the authorized entity's website after registration of such contract",
+    "note": "Within sec 13-a the soliciting entity is \"the department\" (= \"the New York city department of design and construction\"); \"published on the authorized entity's website\" is DDC, not Unspecified."
+   },
+   "2023-S9849-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such report shall include a description of the scope of work for each project, whether the project used the design-build or construction manager build method as described in subdivision (b) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed eight years after such date, provided that, public works with requests for qualifications or requests for proposals issued prior to such repeal shall be permitted to continue under this act notwithstanding such repeal.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "Any contract entered into pursuant to this act shall include a clause requiring the selected design builder {{or construction manager builder}} to obligate every tier of contractor working on the public work to comply with the project labor agreement",
+    "kind": "duty",
+    "agency": "New York City (authorized entities)",
+    "dropped_by": "instrument_term",
+    "note": "New class (CM builders) added to an existing contract-clause duty; extends_existing true. Gate dropped real record."
+   },
+   {
+    "blind": "b4",
+    "quote": "a contractor selected by the department to enter into a construction manager build contract pursuant to this section shall be selected through the two-step method described in subdivision (a) of section four of this act",
+    "kind": "duty",
+    "agency": "DDC",
+    "dropped_by": "excluded_private",
+    "note": "Passive sentence: the selecting body is \"the department\" (DDC); not a private duty."
+   }
+  ],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "immediately; deemed repealed with ch 749 of 2019 (expires_rule with_referenced_section)"
+  }
+ },
+ "2009-S4096": {
+  "records": {
+   "2009-S4096-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Steuben is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, nineteen hundred ninety-two and ending November thirtieth, two thousand eleven;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Steuben"
+    }
+   },
+   "2009-S4096-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "the county of Steuben shall annually pay or cause to be paid to the city of Hornell the sum of seven hundred ten thousand dollars",
+    "note": "\"{{And during the period beginning December first, two thousand nine and ending November thirtieth, two thousand eleven, the county of Steuben shall annually pay}}\" extends the existing distribution to a new period and amount (Dec 1 ruling 4)."
+   },
+   "2009-S4096-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "to the city of Corning the sum of seven hundred ten thousand dollars",
+    "note": "Same braced 2009-2011 extension, Corning share \"seven hundred ten thousand dollars\" (was six hundred fifty thousand)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2c",
+    "quote": "and the sum of seven hundred fifty thousand dollars to the towns and villages of the county of Steuben, on the basis of the ratio which the full valuation of real property in each town or village bears",
+    "kind": "duty",
+    "agency": "Counties (County of Steuben)",
+    "dropped_by": "reprinted_existing_text",
+    "note": "Text is inside the braced 2009-2011 sentence \"{{And during the period beginning December first, two thousand nine ...}}\"; same words exist in the earlier period, so the gate misread new matter as reprinted. extends_existing true."
+   }
+  ],
+  "effective_date": {
+   "stored": "2009-07-28",
+   "computed": "2009-07-28",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S7848": {
+  "records": {
+   "2025-S7848-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county of Tompkins may so elect within one year of the effective date of this act, by filing with the state comptroller a resolution of its local legislative body together with certification that such member did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Tompkins"
+    }
+   },
+   "2025-S7848-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "shall be given full credit in the sections 552 and 553 twenty year retirement plan for such service as a deputy sheriff upon the election of the county of Tompkins to assume the additional cost of such service and his election to participate in such plan",
+    "note": "\"shall be given full credit in the sections 552 and 553 twenty year retirement plan\" is a \"credited with\" entitlement of the member; the comptroller is not named as acting."
+   },
+   "2025-S7848-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All employer past service costs associated with the implementation of this act shall be borne by Tompkins county, and may be amortized over a period of five years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Tompkins"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21",
+   "computed": "2025-11-21",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8795": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-01",
+   "computed": "2027-01-01",
+   "verdict": "correct",
+   "note": "same as ch 651 of 2025 (S50/A4727), whose clause this act amends (sec 4) to \"{{January 1, 2027}}\"; follows amended clause (crit 8, Dec 6); later than signing 2026-02-13, so no retroactive_to"
+  }
+ },
+ "2021-A7240": {
+  "records": {
+   "2021-A7240-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health shall review the rates of reimbursement made through the Medicaid program for ambulette transportation for rate adequacy.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7240-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of health shall report such findings of the rate adequacy review to the temporary president of the senate and the speaker of the assembly within one year after this section shall have become a law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "days_after_enactment",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-11-22",
+   "computed": "2021-11-22",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2015-S4128": {
+  "records": {
+   "2015-S4128-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "holder of the 1973 conveyance authority (State or City of New York under ch 759 of 1973; unverified, not in packet)"
+    },
+    "quote": "All such lands shall be ceded, granted and conveyed to the United States on or before May 1, 2017.",
+    "note": "\"All such lands shall be ceded, granted and conveyed to the United States on or before May 1, {{2017}}\": passive subject \"All such lands\" kept as actor, agency Unspecified; title names no holder, so per Oct 19 decision this law should go to re-ask (sunset_extension_unnamed_holder), not store Unspecified."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-06-30",
+   "computed": "2015-06-30",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}
