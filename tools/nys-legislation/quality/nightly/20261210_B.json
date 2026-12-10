@@ -1,0 +1,1108 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261210",
+  "laws": 11,
+  "stored_records": 57,
+  "correct": 40,
+  "wrong_fields": 11,
+  "not_real": 6,
+  "missed": 3,
+  "precision_strict": "40/57 = 70.2% (Wilson 95% 57.3-80.5)",
+  "precision_real": "51/57 = 89.5% (Wilson 95% 78.9-95.1)",
+  "recall": "50/54 = 92.6% (Wilson 95% 82.4-97.1)",
+  "effective_dates": "11/11 correct",
+  "withdrawn_blind_items": "2025-S8944 b6 (sentence imposition is the condition of (j)(i)); 2025-S9376/S7836 b5 three-year assessment limit (dropped by condition_of_tax_power, accepted)",
+  "calibration": {
+   "2011-A7668": {
+    "records": {
+     "2011-A7668-01": {
+      "verdict": "correct",
+      "quote": "paragraph (b) of subdivision 1 of section 97-a of the alcoholic beverage control law as added by section two of this act shall expire and be deemed repealed October 12, 2012"
+     }
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2015-A7823": {
+    "records": {
+     "2015-A7823-01": {
+      "verdict": "correct",
+      "quote": "This act shall take effect immediately, provided that section two of this act shall expire and be deemed repealed December 31, 2017."
+     }
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Defined body left Unspecified (the board, authorized entities, the people)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S7944-02",
+    "2025-S7944-03",
+    "2023-S9849-01",
+    "2023-S9849-02",
+    "2023-S9849-03",
+    "2023-S9849-04",
+    "2023-S9849-17",
+    "2025-S8944-06"
+   ],
+   "rule": "agency=='Unspecified' and re.search(r'\\b(the board|authori[sz]ed entit|the people)', actor_raw, re.I)",
+   "db_matches": 48,
+   "db_examples": [
+    "2009-A10681-43",
+    "2009-A3563-01",
+    "2011-A373-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Private party option stored as a power of the approver (court permission)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S8944-01",
+    "2025-S8944-03"
+   ],
+   "rule": "kind=='power' and quote starts with '(A|An|The|Any|Such) (defendant|applicant|person|owner|petitioner|...)' and contains '(permission|consent|approval) of the'",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8944-01",
+    "2025-S8944-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Ceremonial dedication sentence stored as an agency duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9878-01"
+   ],
+   "rule": "re.search(r'(bridge|highway|route|parkway|interchange|portion of the state highway system).{0,250}shall be dedicated to', quote, re.I) and no 'signing|signage|signs' in quote",
+   "db_matches": 8,
+   "db_examples": [
+    "2025-A10523-01",
+    "2025-S10598-02",
+    "2025-S7607-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Proviso condition of a power stored as a duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S9849-13"
+   ],
+   "rule": "kind=='duty' and re.match(r'^\\W*provided,?( however,?)? that\\b', quote, re.I) (upper bound: some provisos are real duties)",
+   "db_matches": 112,
+   "db_examples": [
+    "2009-A11101-02",
+    "2009-A11311-01",
+    "2009-A42008-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Holder swap \"[X] {{Y}} shall/may\" dropped as reprinted_gender_neutral (Dec 1 ruling 2, not yet built)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S7944-04 (dropped)",
+    "2025-S7944-05 (dropped)"
+   ],
+   "rule": "dropped rule=='reprinted_gender_neutral' and the packet text has r'\\[(?:the )?([^\\[\\]{}]{2,60})\\] \\{\\{(?:the )?([^{}]{2,60})\\}\\} (shall|may|is authorized|is empowered)' with a non-pronoun swap whose 'Y modal' appears in the dropped quote (run over data/dropped/*.json, not the stored files)",
+   "db_matches": 72,
+   "db_examples": [
+    "2009-A11352-13",
+    "2009-A11352-21",
+    "2009-A11352-31"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "extends_existing false when a new class or place is added to an existing action (Dec 1 ruling 4, not yet built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S8416-03",
+    "2023-S9849-18"
+   ],
+   "rule": "needs packet comparison against the pre-existing action",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S8416",
+    "2023-S9849"
+   ]
+  },
+  {
+   "name": "Reprinted operative clause whose only new matter is a narrowing qualifier stored as a record",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S757-02",
+    "2025-S757-03"
+   ],
+   "rule": "needs the braced share of the quote from the packet; not in the stored fields",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S757"
+   ]
+  }
+ ],
+ "2025-S9302": {
+  "records": {
+   "2025-S9302-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "nothing contained in this act shall be construed so as to extend the provisions of this act beyond October 1, 2028, when upon such date this act shall expire and the provisions contained herein shall be deemed repealed.",
+    "note": "earlier chapter sunset \"October 1, [2026] {{2028}}\" extended; title names no acting body (\"in the county of Niagara\" is a place), DEC as hunting regulator accepted; actor_raw text is odd but not scored",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-28",
+   "computed": "2026-08-28",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8944": {
+  "records": {
+   "2025-S8944-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "A defendant, with both the permission of the court and the consent of the people, may enter a plea of guilty as authorized by this section, notwithstanding the provisions of paragraphs (a), (b), (c), (d), (f) and (h) of this subdivision",
+    "note": "\"A defendant, with both the permission of the court and the consent of the people, may enter a plea\": the modal is the defendant's; the court's permission is an approval condition, not granted in operative words"
+   },
+   "2025-S8944-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The factors warranting the plea shall be placed on the record; provided, however, the failure to do so shall not entitle the defendant to have the plea of guilty set aside.",
+    "note": "CPL 220.10(5)(i)",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8944-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "A defendant, with both the permission of the court and the consent of the people, may enter a plea of guilty as authorized by this section, notwithstanding the provisions of subparagraphs (i), (ii), (iii), (iv), (v), (vi), (vii), and (ix) of this paragraph",
+    "note": "same as -01 for CPL 220.30(3)(b)(x): defendant's option with court permission as a condition"
+   },
+   "2025-S8944-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The factors warranting the plea shall be placed on the record; provided, however, the failure to do so shall not entitle the defendant to have the plea of guilty set aside.",
+    "note": "CPL 220.30(3)(b)(x), separate provision from -02, not a duplicate",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8944-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall treat any such promise in the same manner it would any other lawful sentence promise in connection with a plea of guilty.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8944-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties (district attorneys; \"the people\" acting through the prosecutor)"
+    },
+    "quote": "The people may require, as a condition of any such plea, that the defendant be adjudicated as a second felony offender, second felony drug offender, second violent felony offender or persistent violent felony offender, as the case may be, or may waive any such adjudication",
+    "note": "\"The people may require ... or may waive any such adjudication\": the people act through the district attorney, not Unspecified"
+   },
+   "2025-S8944-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The factors supporting such opinion shall be placed on the record; provided, however, the failure to do so shall not entitle the defendant to have the plea of guilty or the sentence set aside.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-11-20",
+   "computed": "2026-11-20",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9376": {
+  "records": {
+   "2025-S9376-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such town",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Lancaster by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Lancaster and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be credited to and deposited in the general fund of the town. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "immediately; expires 2029-12-31 stored"
+  }
+ },
+ "2025-S7366": {
+  "records": {
+   "2025-S7366-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Detective Thomas Inman\"",
+    "note": "recurrence one-time is tolerable; \"installation and maintenance\" would also support ongoing",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S757": {
+  "records": {
+   "2025-S757-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "A local social services district may, upon notification to the office, utilize a presumptive eligibility standard to provide child care assistance, in accordance with this subdivision.",
+    "note": "\"[shall] {{may, upon notification to the office,}} utilize\": a duty turned into an option; no sunset, amount, place or class widened, so not an extension"
+   },
+   "2025-S757-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "A local social services district opting to utilize a presumptive eligibility standard, shall, upon receipt of an application for child care assistance, including all completed documentation required by the district, complete a preliminary eligibility determination.",
+    "note": "operative \"shall, upon receipt of an application ... complete a preliminary eligibility determination\" is reprinted; only the qualifier \"{{opting to utilize a presumptive eligibility standard,}}\" is new and it narrows the duty"
+   },
+   "2025-S757-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "A local social services district may utilize child care block grant funds for the presumptive eligibility period to the extent permitted by federal law.",
+    "note": "\"may utilize child care block grant funds for the presumptive eligibility period\" is reprinted; new matter is only the limit \"{{to the extent permitted by federal law}}\""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-01-27",
+   "computed": "2025-01-27",
+   "verdict": "correct",
+   "note": "act immediately at signing; section one 2025-06-09 (same as the 2024 chapter as amended by section 2 to 180 days) stored as a section date"
+  }
+ },
+ "2025-S7836": {
+  "records": {
+   "2025-S7836-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Highlands, in the county of Orange, is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Highlands"
+    }
+   },
+   "2025-S7836-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Highlands by such means and in such manner as other taxes which are now collected and administered by such officer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Highlands"
+    }
+   },
+   "2025-S7836-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Highlands"
+    }
+   },
+   "2025-S7836-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Highlands"
+    }
+   },
+   "2025-S7836-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Highlands and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Highlands"
+    }
+   },
+   "2025-S7836-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be credited to and deposited in the general fund of the town. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Highlands"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-10-16",
+   "computed": "2025-10-16",
+   "verdict": "correct",
+   "note": "immediately; expires 2 years after, 2027-10-16 stored"
+  }
+ },
+ "2025-S9878": {
+  "records": {
+   "2025-S9878-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "All that portion of the state highway system constituting the bridge on Cleveland Drive crossing interstate route 90 in the town of Cheektowaga, county of Erie, shall be dedicated to PFC Travis C. Krege.",
+    "note": "\"shall be dedicated to PFC Travis C. Krege\": the act itself makes the ceremonial dedication; the Thruway duty is the signage in section 2 (record -02)"
+   },
+   "2025-S9878-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to PFC Travis C Krege\"",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Thruway Authority",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S9849": {
+  "records": {
+   "2023-S9849-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (authorized entities under the NYC public works investment act)"
+    },
+    "quote": "Any contract for a public work undertaken pursuant to a project labor agreement in accordance with section 222 of the labor law may be an alternative project delivery contract in accordance with this act.",
+    "note": "\"may be [a design-build] {{an alternative project delivery}} contract\": holder is the act's authorized entities, NYC agencies, not Unspecified"
+   },
+   "2023-S9849-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (authorized entities)"
+    },
+    "quote": "shall include a clause requiring the selected design builder or construction manager builder to obligate every tier of contractor working on the public work to comply with the project labor agreement referenced in section three of this act",
+    "note": "\"Any contract entered into pursuant to this act shall include a clause ... {{or construction manager builder}}\""
+   },
+   "2023-S9849-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (authorized entities)"
+    },
+    "quote": "Employees of authorized entities using alternative project delivery contracts serving in positions in newly created titles shall be assigned to the appropriate bargaining unit.",
+    "note": "\"Employees of authorized entities using {{alternative project delivery}} contracts ... shall be assigned\""
+   },
+   "2023-S9849-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (authorized entities)"
+    },
+    "quote": "public employees of authorized entities shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable alternative project delivery contracts",
+    "note": "\"public employees of authorized entities shall review and determine\""
+   },
+   "2023-S9849-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a contractor selected by the department to enter into a construction manager build contract pursuant to this section shall be selected through the two-step method described in subdivision (a) of section four of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may use the types of contracts identified in subdivision (b) of section four of this act for contracts procured using the construction manager build delivery method.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall release, evaluate and score a request for proposals pursuant to the procedure set forth in subdivision (e) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall consider, when soliciting proposals and awarding any contract pursuant to this section, the participation of (i) entities that are certified as minority- or women-owned business enterprises pursuant to article fifteen-A of the executive law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the department",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "separate sentence from -09; not counted as a duplicate",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A contract awarded pursuant to this section shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value, as determined by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may engage in negotiations or other discussions with all qualified proposers that have expressed interest in response to the request for proposals released pursuant to subdivision (d) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "provided that such department maintains a written record of the conduct of negotiations or discussions and the basis for every determination to continue or suspend negotiations",
+    "note": "\"provided that such department maintains a written record of the conduct of negotiations\" is a condition of the negotiation power (record -12)"
+   },
+   "2023-S9849-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if such department determines for a particular contract or for a particular type of contract that it is in the best interest of the public to negotiate or enter into discussions with fewer proposers, it shall make such a determination in writing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If such department enters into such negotiations, such department shall allow all proposers to revise their proposals upon conclusion of negotiations, and shall evaluate any such revised proposals using the criteria included in the request for proposals.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DDC"
+    },
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the authorized entity's website after registration of such contract",
+    "note": "in section 13-a the soliciting body is \"the department\" = \"the New York city department of design and construction\"; \"the authorized entity's website\" is DDC's"
+   },
+   "2023-S9849-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "The reporting requirement set forth in section thirteen of this act shall apply to contracts procured pursuant to this section, provided that the requirement that such report include a list of responding entities shall not apply to any contract where no such list was generated.",
+    "note": "\"The reporting requirement set forth in section thirteen of this act shall apply to contracts procured pursuant to this section\": a new class added to an existing report (Dec 1 ruling 4, not yet built)"
+   },
+   "2023-S9849-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "public works with requests for qualifications or requests for proposals issued prior to such repeal shall be permitted to continue under this act notwithstanding such repeal.",
+    "note": "\"requests for qualifications {{or requests for proposals}}\" widens the carve-out, extends_existing true",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "immediately; repeal with chapter 749 of 2019"
+  }
+ },
+ "2025-S7675": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "immediately; the Jan 1 2026 proviso is an applicability date"
+  }
+ },
+ "2025-S8416": {
+  "records": {
+   "2025-S8416-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general may bring an action or proceeding in the name and on behalf of the people of the state of New York to enjoin such unlawful acts or practices and to obtain restitution of any moneys or property obtained directly or indirectly by any such unlawful acts or practices",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "The attorney general may also bring such an action or proceeding against any person within the state conducting any business, trade, or commerce or furnishing a service, whether or not the business, trade, commerce, or service is conducted or furnished without the state.",
+    "note": "\"may also bring such an action or proceeding against any person within the state ... whether or not ... conducted or furnished without the state\": a new place added to the existing action power (Dec 1 ruling 4, not yet built)"
+   },
+   "2025-S8416-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general shall be required to give the person against whom such action or proceeding is contemplated notice by certified mail and an opportunity to show in writing within five business days after receipt of notice why an action or proceeding should not be instituted against such person",
+    "note": "deadline kind none correct; the five business days are the respondent's",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In connection with any proposed action or proceeding under this section, the attorney general is authorized to take proof and make a determination of the relevant facts, and to issue subpoenas in accordance with the civil practice law and rules.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "An act or practice made unlawful by this section is actionable by the attorney general regardless of whether or not that act or practice is consumer-oriented.",
+    "kind": "power",
+    "agency": "Attorney General",
+    "dropped_by": "designation_no_actor (2025-S8416-04)",
+    "note": "a new class added to the AG action power, extends_existing true (Dec 1 ruling 4); names its holder, so the drop rule misfired"
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-02-17",
+   "computed": "2026-02-17",
+   "verdict": "correct",
+   "note": "sixtieth day after 2025-12-19"
+  }
+ },
+ "2025-S7944": {
+  "records": {
+   "2025-S7944-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an elevator contractor may request that the department issue a temporary elevator mechanic license to an elevator apprentice who can provide documentation demonstrating that such apprentice is currently enrolled in an elevator apprenticeship program and has a minimum of four thousand hours of elevator industry experience.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOL",
+     "agency_unit": "the board (Labor Law art. 32 board)"
+    },
+    "quote": "A verifiable shortage can be declared by a majority vote of the board, and may be extended at each subsequent meeting of the board.",
+    "note": "\"A verifiable shortage can be declared by a majority vote of the board\": the article's board, left Unspecified"
+   },
+   "2025-S7944-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DOL",
+     "agency_unit": "the board (Labor Law art. 32 board)"
+    },
+    "quote": "and shall be renewable so long as the shortage of license holders exists. Fees shall be determined by the board.",
+    "note": "\"Fees shall be determined by the board\": same board, left Unspecified"
+   },
+   "2025-S7944-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the commissioner finds, after notice and hearing, that an individual has violated any provision of this article, such commissioner may impose a civil penalty not to exceed ten thousand dollars for each such violation.",
+    "note": "\"[one] {{ten}} thousand dollars\"",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In cases where a contractor employed or relied on unlicensed mechanics, the commissioner shall impose civil penalties on the contractor or other party responsible for each person found to be working without a license by such contractor or party.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon a second or subsequent violation within three years of the determination of a prior violation, the commissioner may impose a civil penalty not to exceed twenty thousand dollars per violation.",
+    "note": "\"[two] {{twenty}} thousand dollars {{per violation}}\"",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such inspections shall be conducted by a licensed elevator inspector who is employed by the state and who shall be physically present during the tests to witness such tests to ensure they are properly administered and to verify test results.",
+    "note": "\"a licensed elevator inspector who is employed by the state\": DOL accepted",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "It shall be the responsibility of the department to verify compliance with the requirements of this chapter and applicable code requirements, as adopted or required by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "The [commissioner] {{board}} shall establish requirements for continuing education and training programs, and shall approve such programs and providers, as well as maintain a list of approved programs",
+    "kind": "duty",
+    "agency": "DOL (the board)",
+    "dropped_by": "reprinted_gender_neutral (2025-S7944-04)",
+    "note": "duty moved from the commissioner to the board is a record for the new holder (Dec 1 ruling 2, not yet built)"
+   },
+   {
+    "blind": "b5",
+    "quote": "The [commissioner] {{board}} may promulgate rules and regulations setting forth the criteria for approval of such programs, the procedures to be followed in applying for such approval",
+    "kind": "power",
+    "agency": "DOL (the board)",
+    "dropped_by": "reprinted_gender_neutral (2025-S7944-05)",
+    "note": "power moved to the board (Dec 1 ruling 2, not yet built)"
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-12-12",
+   "computed": "2025-12-12",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-A7668": {
+  "records": {
+   "2011-A7668-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "paragraph (b) of subdivision 1 of section 97-a of the alcoholic beverage control law as added by section two of this act shall expire and be deemed repealed October 12, 2012",
+    "note": "earlier chapter sunset \"[one year after such effective date] {{October 12}}, 2012\" extension; SLA holder of temporary retail permits",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-08-17",
+   "computed": "2011-08-17",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2015-A7823": {
+  "records": {
+   "2015-A7823-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately, provided that section two of this act shall expire and be deemed repealed December 31, 2017.",
+    "note": "earlier chapter sunset \"December 31, [2015] {{2017}}\" quoted inside the amendment is an extension record (Oct 16); commission named in title",
+    "fields_at_audit": {
+     "agency": "Michigan Street African American Heritage Corridor Commission",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-10-26",
+   "computed": "2015-10-26",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}

@@ -250,6 +250,7 @@ def long_writer(mid, res):
     write_cache(mid, res)
 
 
+APPLY_B220 = False         # Dec 10 2026 (B220): OFF. Gold A/B better (strict 75.2->75.5) but a blind judge found 7 of 15 dropped window records real and not in the whole answer, and empty whole answers count as usable; rework as a merge
 APPLY_LONG_KEEP_WHOLE = True          # Nov 20 2026: 2011-A55's five windows answered 15 obligations against 99 in its whole-law re-ask and replaced it
 LONG_KEPT_WHOLE = []
 
@@ -260,6 +261,17 @@ def long_window_thinner(key, text, root=None):
         return False
     yd = Path(root or PACKETS_ROOT) / key.split("-")[0]
     rp = yd / "results_reask" / (key + ".json")
+    if APPLY_B220:
+        # B220 (Dec 10 2026): windows lack the act's context; a law short enough for one read keeps its whole-law answer
+        # (re-ask, else first answer) whenever one exists (gold: 2013-A4327 strict 97% -> 57%, 2013-A8113 real 100% -> 81% when windows replaced it)
+        for cand in (rp, yd / "results" / (key + ".json")):
+            if cand.exists():
+                try:
+                    if json.loads(cand.read_text()).get("obligations") is not None:
+                        return True
+                except (json.JSONDecodeError, AttributeError):
+                    pass
+        return False
     if not rp.exists():
         return False
     try:

@@ -1,0 +1,1516 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261210",
+  "laws": 11,
+  "stored_records": 87,
+  "correct": 59,
+  "wrong_fields": 9,
+  "not_real": 19,
+  "missed": 2,
+  "precision_strict": "59/87 = 67.8% (Wilson 95% 57.4-76.7)",
+  "precision_real": "68/87 = 78.2% (Wilson 95% 68.4-85.5)",
+  "recall": "68/70 = 97.1% (Wilson 95% 90.2-99.2)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2019-S4141": {
+    "records": {
+     "2019-S4141-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "the assessor of the county of Nassau is hereby authorized to accept from Shelter Rock Islamic Center, Inc. an application for exemption from real property taxes pursuant to section 420-a of the real property tax law",
+      "note": ""
+     },
+     "2019-S4141-03": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "the assessor, upon approval of the Nassau county legislature, may grant exemption from all taxation and make appropriate corrections to the subject rolls.",
+      "note": "Approver 'upon approval of the Nassau county legislature' correctly not the actor."
+     },
+     "2019-S4141-04": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "the governing body or tax department may, in its sole discretion, provide for the refund of those taxes paid and cancel any taxes, fines, penalties, interest or tax liens remaining unpaid.",
+      "note": ""
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2019-10-04",
+     "computed": "2019-10-04",
+     "verdict": "correct",
+     "note": "act clause applied to signing date"
+    }
+   },
+   "2011-S7014": {
+    "records": {
+     "2011-S7014-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "To enter into contracts with the United States of America, the State of New York, any school district, community college, public institution of higher education, independent institution of higher education eligible for aid under section sixty-four hundred one of this chapter, public libraries, or public agency in relation to the program of the board of cooperative educational services",
+      "note": "'{{public libraries,}}' adds a class, extends true; the reprinted 'is hereby authorized and empowered' clause correctly not recorded."
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2012-08-17",
+     "computed": "2012-08-17",
+     "verdict": "correct",
+     "note": "act clause applied to signing date"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Approver stored as actor of a private party's 'may' (permission/consent of the court)",
+   "criteria": [
+    "1",
+    "3",
+    "4"
+   ],
+   "instances": [
+    "2025-S8944-01",
+    "2025-S8944-03"
+   ],
+   "rule": "kind=power and re.search(r'with (both )?the (permission|consent|approval) of the court', quote, I) and re.match(r'^(a|an|the|any) (defendant|person|applicant|owner)', quote, I)",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8944-01",
+    "2025-S8944-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'The people' (prosecutor) left Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S8944-06"
+   ],
+   "rule": "re.match(r'^the people$', actor_raw, I) and agency=='Unspecified'",
+   "db_matches": 4,
+   "db_examples": [
+    "2009-A9017-14",
+    "2009-A9017-15",
+    "2011-A698-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Cumulative re-quote of one list lead-in (quote is a prefix of a longer quote of the same law and agency)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2025-S7672-22",
+    "2025-S7672-23",
+    "2025-S7672-24",
+    "2025-S7672-25"
+   ],
+   "rule": "same matter_id+agency+kind, another record's quote (>=40 chars) is a strict prefix of this quote",
+   "db_matches": 69,
+   "db_examples": [
+    "2009-A10681-46",
+    "2009-A8501-88",
+    "2009-A8501-92"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Content/'shall include|contain' sentences and lead-in topic items split from the duty they describe (Dec 1 ruling 5)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2025-S8777-03",
+    "2025-S8777-05",
+    "2025-S7672-03",
+    "2025-S7672-04",
+    "2025-S7672-26",
+    "2025-S7672-31",
+    "2025-S7678-22",
+    "2025-S7678-23"
+   ],
+   "rule": "re.match(r'^(such|the|any) [\\w ,-]{0,60}(report|plan|notice[\\w ]*|study|statement) shall (also )?(include|contain)', quote, I) OR (kind_list_item and lead_in and another record of the law+agency quotes the lead-in)",
+   "db_matches": 578,
+   "db_examples": [
+    "2009-A10984-17",
+    "2009-A10984-18",
+    "2009-A10984-19"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'authorized and directed' list item stored as power (quote carries no permissive modal)",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S8823-03"
+   ],
+   "rule": "kind=='power', quote has no 'may', and the packet law text within 400 chars before/through the quote contains '(authorized|empowered) and directed' or 'directed and (authorized|empowered)' (braces stripped)",
+   "db_matches": 11,
+   "db_examples": [
+    "2009-A8901-04",
+    "2009-A8901-05",
+    "2009-A8901-24"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'Public authorities' (defined as state or local) resolved to State authorities only",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S7672-02",
+    "2025-S7672-06",
+    "2025-S7672-08",
+    "2025-S7672-10"
+   ],
+   "rule": "re.search(r'public authorit', actor_raw, I) and agency=='State authorities'",
+   "db_matches": 45,
+   "db_examples": [
+    "2009-A2209-84",
+    "2009-A2209-85",
+    "2009-A2209-95"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "FOIL confidentiality clause stored as a duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S7672-29",
+    "2025-S7672-34"
+   ],
+   "rule": "re.search(r'kept confidential|not be made available for disclosure|exempt from disclosure|shall not be open to the public', quote, I) and not re.search(r'\\b(shall (destroy|maintain|establish)|may)\\b', quote)",
+   "db_matches": 18,
+   "db_examples": [
+    "2011-A9380-02",
+    "2015-A8298-63",
+    "2015-S7410-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Board composition or member terms stored as a duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8273-05",
+    "2025-S8273-06"
+   ],
+   "rule": "kind=='duty' and re.search(r'shall be comprised of|shall consist of|shall serve for (a )?terms? of', quote, I) and not re.search(r'appoint', quote, I)",
+   "db_matches": 46,
+   "db_examples": [
+    "2009-A7432-02",
+    "2009-A8011-04",
+    "2009-S3351-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Year-scoped item ('in 2027') given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S8823-04",
+    "2025-S8823-05"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and re.search(r'^\\(?\\w{1,3}\\)? ?in (19|20)\\d\\d,', quote)",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8823-04",
+    "2025-S8823-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Deletion-widened record quoting a gender-word-only sentence instead of the sentence carrying the deletion",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2025-S7314-01"
+   ],
+   "rule": "no mechanical rule (needs the marked text to see where the deletion sits)",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S7314"
+   ]
+  },
+  {
+   "name": "Duplicate mailing duty (passive 'shall be sent' and 'shall be prepared and mailed by') plus courts' 'shall only issue' limits missed and a camera-use prohibition dropped as a condition of an unrelated record",
+   "criteria": [
+    "9",
+    "1"
+   ],
+   "instances": [
+    "2025-S7678-24"
+   ],
+   "rule": "dropped rule condition_of_other_record where the dropped quote starts 'No ' and shares no noun with the named record: needs judgment; dropped records with rule condition_of_other_record and quote starting 'No ': 60",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S7678"
+   ]
+  }
+ ],
+ "2025-S9302": {
+  "records": {
+   "2025-S9302-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "nothing contained in this act shall be construed so as to extend the provisions of this act beyond October 1, 2028, when upon such date this act shall expire and the provisions contained herein shall be deemed repealed.",
+    "note": "Sunset extension 'beyond October 1, [2026] {{2028}}' of ch 389/2024 is a record (Oct 19 rule); holder DEC is not named in the text ('hunting big game by rifle in the county of Niagara' names a place), accepted, needs judgment on title holder.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-28",
+   "computed": "2026-08-28",
+   "verdict": "correct",
+   "note": "act clause applied to signing date"
+  }
+ },
+ "2025-S8944": {
+  "records": {
+   "2025-S8944-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3",
+     "4"
+    ],
+    "fields": {},
+    "quote": "A defendant, with both the permission of the court and the consent of the people, may enter a plea of guilty as authorized by this section, notwithstanding the provisions of paragraphs (a), (b), (c), (d), (f) and (h) of this subdivision",
+    "note": "'A defendant, with both the permission of the court and the consent of the people, may enter a plea of guilty': the 'may' is the defendant's; the court is an approver (prompt: the approver is never the actor; known class approvers as actors)."
+   },
+   "2025-S8944-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The factors warranting the plea shall be placed on the record; provided, however, the failure to do so shall not entitle the defendant to have the plea of guilty set aside.",
+    "note": "CPL 220.10(5)(i): 'The factors warranting the plea shall be placed on the record'.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8944-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3",
+     "4"
+    ],
+    "fields": {},
+    "quote": "A defendant, with both the permission of the court and the consent of the people, may enter a plea of guilty as authorized by this section, notwithstanding the provisions of subparagraphs (i), (ii), (iii), (iv), (v), (vi), (vii), and (ix) of this paragraph",
+    "note": "Same as -01 for CPL 220.30(3)(b)(x): 'with both the permission of the court ... may enter a plea of guilty' is the defendant's option; court is approver."
+   },
+   "2025-S8944-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The factors warranting the plea shall be placed on the record; provided, however, the failure to do so shall not entitle the defendant to have the plea of guilty set aside.",
+    "note": "CPL 220.30(3)(b)(x), separate provision with the same sentence.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8944-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall treat any such promise in the same manner it would any other lawful sentence promise in connection with a plea of guilty.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8944-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "District attorneys (the prosecutor; 'the people' in the CPL)",
+     "actor_unresolved": false
+    },
+    "quote": "The people may require, as a condition of any such plea, that the defendant be adjudicated as a second felony offender, second felony drug offender, second violent felony offender or persistent violent felony offender, as the case may be, or may waive any such adjudication",
+    "note": "'The people may require ... or may waive any such adjudication': the people act through the prosecutor ('the prosecutor and the court are of the opinion'), not Unspecified."
+   },
+   "2025-S8944-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The factors supporting such opinion shall be placed on the record; provided, however, the failure to do so shall not entitle the defendant to have the plea of guilty or the sentence set aside.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-11-20",
+   "computed": "2026-11-20",
+   "verdict": "correct",
+   "note": "act clause applied to signing date"
+  }
+ },
+ "2025-S4043": {
+  "records": {
+   "2025-S4043-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor of the town of Bedford, county of Westchester, is hereby authorized to accept from the Bedford Hills Fire District, an application for exemption from school taxes and real property taxes pursuant to section 464 of the real property tax law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Bedford"
+    }
+   },
+   "2025-S4043-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor, upon approval by the town of Bedford governing board, may grant exemption from all taxation and make appropriate corrections to the subject roll.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Bedford"
+    }
+   },
+   "2025-S4043-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the applicable governing body or tax department may, in its sole discretion, provide for the refund of the taxes paid, along with any fines or penalties paid, and cancel any taxes, fines, penalties, interest, or tax liens remaining unpaid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Bedford"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-19",
+   "computed": "2025-12-19",
+   "verdict": "correct",
+   "note": "act clause applied to signing date"
+  }
+ },
+ "2025-S7672": {
+  "records": {
+   "2025-S7672-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all municipal corporations and public authorities shall report cybersecurity incidents and when applicable, the demand of a ransom payment, to the commissioner of the division of homeland security and emergency services in the form and method prescribed by such commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State authorities AND Local authorities (one record each)"
+    },
+    "quote": "all municipal corporations and public authorities shall report cybersecurity incidents and when applicable, the demand of a ransom payment, to the commissioner of the division of homeland security and emergency services in the form and method prescribed by such commissioner",
+    "note": "s.995-a(7): '\"Public authority\" means any state authority or local authority'; stored only as State authorities."
+   },
+   "2025-S7672-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such report shall include whether the reporting municipal corporation or public authority is requesting or declining advice and/or technical assistance from the division of homeland security and emergency services with respect to the reported cybersecurity incident or demand for a ransom payment.",
+    "note": "'Such report shall include whether the reporting municipal corporation ... is requesting or declining advice': content of the -01 report, not a separate duty (Dec 1 ruling 5, not yet built)."
+   },
+   "2025-S7672-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such report shall include whether the reporting municipal corporation or public authority is requesting or declining advice and/or technical assistance from the division of homeland security and emergency services with respect to the reported cybersecurity incident or demand for a ransom payment.",
+    "note": "Report content, as -03, for public authorities (Dec 1 ruling 5)."
+   },
+   "2025-S7672-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All municipal corporations and public authorities shall report cybersecurity incidents, including demands for ransom payment, no later than seventy-two hours after the municipal corporation or public authority reasonably believes the cybersecurity incident has occurred.",
+    "note": "Separate subdivision 2 with the 72-hour clock; event-triggered, deadline none.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State authorities AND Local authorities (one record each)"
+    },
+    "quote": "All municipal corporations and public authorities shall report cybersecurity incidents, including demands for ransom payment, no later than seventy-two hours after the municipal corporation or public authority reasonably believes the cybersecurity incident has occurred.",
+    "note": "Public authority = 'any state authority or local authority' (995-a(7))."
+   },
+   "2025-S7672-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provide the commissioner of the division of homeland security and emergency services through means prescribed by such commissioner with the following: 1. within twenty-four hours of the ransom payment, notice of the payment",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State authorities AND Local authorities (one record each)"
+    },
+    "quote": "provide the commissioner of the division of homeland security and emergency services through means prescribed by such commissioner with the following: 1. within twenty-four hours of the ransom payment, notice of the payment",
+    "note": "Public authority = 'any state authority or local authority' (995-a(7))."
+   },
+   "2025-S7672-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "within thirty days of the ransom payment, a written description of the reasons payment was necessary, the amount of the ransom payment, the means by which the ransom payment was made",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State authorities AND Local authorities (one record each)"
+    },
+    "quote": "within thirty days of the ransom payment, a written description of the reasons payment was necessary, the amount of the ransom payment, the means by which the ransom payment was made",
+    "note": "Public authority = 'any state authority or local authority' (995-a(7))."
+   },
+   "2025-S7672-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, or their designees, shall review each cybersecurity incident report and notice and explanation of ransom payment submitted pursuant to sections nine hundred ninety-five-b and nine hundred ninety-five-c of the general municipal law to assess potential impacts of cybersecurity incidents and ransom payments on the health, safety, welfare or security of the state, or its residents.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, or their designees, may work with appropriate state agencies, federal law enforcement, and federal homeland security agencies to provide municipal corporations and public authorities with reports of cybersecurity incidents and trends",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may coordinate and share such reported information with municipal corporations, public authorities, state agencies, and federal law enforcement and homeland security agencies to respond to and mitigate cybersecurity threats.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner or the commissioner's designees shall acknowledge receipt of such request.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall provide advice to the requesting municipal corporation or public authority and, to the extent practicable, provide technical assistance.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Employees of the state who use technology as a part of their official job duties shall take annual cybersecurity awareness training beginning January first, two thousand twenty-six.",
+    "note": "Training mandate on State employees held by State agencies, fixed_date 2026-01-01 annual.",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Employees of a county, a city, a town, a village, or a district as defined in section one hundred nineteen-n of the general municipal law, who use technology as a part of their official job duties shall take annual cybersecurity awareness training beginning January first, two thousand twenty-six.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall make a cybersecurity training available for use by a county, a city, a town, a village, or a district as defined in section one hundred nineteen-n of the general municipal law, at no charge",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director shall issue policies and standards for: (a) protection against breaches of the security of the information systems and for personal information used by such information systems;",
+    "note": "One record for 'The director shall issue policies and standards for: (a)...(f)'.",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The director shall issue policies and standards for: (a) protection against breaches of the security of the information systems and for personal information used by such information systems; (b) data backup;",
+    "note": "Cumulative re-quote of the same lead-in 'The director shall issue policies and standards for: (a) ... (b) data backup;' (duplicate of -21; Dec 1 ruling 5, not yet built)."
+   },
+   "2025-S7672-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The director shall issue policies and standards for: (a) protection against breaches of the security of the information systems and for personal information used by such information systems; (b) data backup; (c) information system recovery;",
+    "note": "Cumulative re-quote '(a) ... (b) ... (c) information system recovery;' of -21."
+   },
+   "2025-S7672-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The director shall issue policies and standards for: (a) protection against breaches of the security of the information systems and for personal information used by such information systems; (b) data backup; (c) information system recovery; (d) secure sanitization and deletion of data;",
+    "note": "Cumulative re-quote through '(d) secure sanitization and deletion of data;' of -21."
+   },
+   "2025-S7672-25": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The director shall issue policies and standards for: (a) protection against breaches of the security of the information systems and for personal information used by such information systems; (b) data backup; (c) information system recovery; (d) secure sanitization and deletion of data; (e) vulnerability management and assessment; and",
+    "note": "Cumulative re-quote through '(e) vulnerability management and assessment' of -21."
+   },
+   "2025-S7672-26": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "annual workforce training regarding protection against breaches of the security of the system, as well as processes and procedures that should be followed in the event of a breach of the security of the system.",
+    "note": "Item '(f) annual workforce training regarding protection against breaches' is a topic of the -21 policies duty (Dec 1 ruling 5)."
+   },
+   "2025-S7672-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than two years after the effective date of this section, each state agency shall create, then maintain, an inventory of its information systems.",
+    "note": "'No later than two years after the effective date of this section' = 2027-06-26.",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon written request from the office, a state agency shall provide the office with the state agency-maintained information systems inventories required to be created or updated pursuant to this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-29": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the state agency-maintained information systems inventories required to be created or updated pursuant to this subdivision shall be kept confidential, as disclosure of such information would jeopardize the security of a state agency's information systems and information technology assets",
+    "note": "'shall be kept confidential ... shall not be made available for disclosure or inspection under the state freedom of information law': a FOIL exemption for the inventories (judgment)."
+   },
+   "2025-S7672-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each state agency shall have created an incident response plan for incidents involving a breach of the security of the system that render an information system or its data unavailable, and incidents involving a breach of the security of the system that result in the alteration or deletion of or unauthorized access to, personal information.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-31": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Such incident response plan shall include, but not be limited to, a procedure for situations where information systems have been adversely affected by a breach of the security of the system, as well as a procedure for the recovery of personal information and information systems.",
+    "note": "'Such incident response plan shall include ... a procedure': content of the -30 plan, passive subject (Dec 1 ruling 5)."
+   },
+   "2025-S7672-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Beginning January first, two thousand twenty-eight and on an annual basis thereafter, each state agency shall complete at least one exercise of its incident response plan.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon completion of such exercise, the state agency shall document the incident response plan's successes and shortcomings in an incident response plan exercise report.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7672-34": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The incident response plan and any incident response plan exercise reports shall be kept confidential, as disclosure of such information would jeopardize the security of a state agency's information systems and information technology assets",
+    "note": "'The incident response plan and any incident response plan exercise reports shall be kept confidential ... shall not be made available ... under the state freedom of information law': FOIL exemption (judgment)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-06-26",
+   "computed": "2025-06-26",
+   "verdict": "correct",
+   "note": "Immediately; ss.1-2 on the 30th day = 2025-07-26."
+  }
+ },
+ "2025-S8777": {
+  "records": {
+   "2025-S8777-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall provide to any municipality, upon request, technical assistance in the event of a college or university closing in such municipality, on topics including but not limited to: 1. workforce transition and development;",
+    "note": "One record for the technical-assistance duty 'upon request' (deadline none).",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8777-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "2. attracting new employers and economic opportunities; 3. developing plans for the land and buildings formerly occupied by such college or university; and",
+    "note": "Topic items '2. attracting new employers ... 3. developing plans' of the same duty 'technical assistance ... on topics including': one record (Dec 1 ruling 5 by analogy, not yet built)."
+   },
+   "2025-S8777-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "recommendations and planning assistance for dealing with creditors and other entities having a financial interest in such college or university's assets located in such municipality, provided, however, that the state shall not become a party to any legal proceedings pursuant to this section.",
+    "note": "Topic item 4 'recommendations and planning assistance for dealing with creditors' of the same duty; one record (Dec 1 ruling 5, not yet built). The proviso 'the state shall not become a party' is a limit, not a separate duty."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-27",
+   "computed": "2026-03-27",
+   "verdict": "correct",
+   "note": "same_as_chapter ch 631/2025 (S1525) effective 2025-12-12, in force at signing 2026-03-27: signing date with retroactive_to 2025-12-12 (criterion 8, Dec 7 ruling)."
+  }
+ },
+ "2025-S8373": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-01-20",
+   "computed": "2026-01-20",
+   "verdict": "correct",
+   "note": "60th day after 2025-11-21 = 2026-01-20."
+  }
+ },
+ "2025-S8273": {
+  "records": {
+   "2025-S8273-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall continue to constitute a separate union free school district during the 2024-2025 school year and thereafter and shall continue to have and enjoy all the powers and privileges of a union free school district under the provisions of the education law.",
+    "note": "'during the 2024-2025 school year {{and thereafter}}' widens the period, extends true.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "as well as properties leased and/or owned by Rising Ground, Inc. in Westchester, Bronx or Dutchess counties at which a residential treatment center affiliated with Greenburgh North Castle Union Free School District number 12 is operated",
+    "note": "New place 'properties leased and/or owned by Rising Ground, Inc.' added to territory, extends true; actor_raw is the passive subject but agency/unit are right.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the use of the property located at 623 Blooming Grove Turnpike, in the town of New Windsor, county of Orange, shall be discontinued on or about June 30, 2025",
+    "note": "'shall be discontinued on or about June 30, 2025' fixed_date.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 created by this chapter shall be authorized to affiliate with Rising Ground, Inc., a child care institution as defined in section 4001 of the education law",
+    "note": "New subdivision c: 'shall be authorized to affiliate with Rising Ground, Inc.'",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 as created by this chapter shall be comprised of between five and nine members, with members to be elected by the board of directors of Rising Ground, Inc.",
+    "note": "'shall be comprised of between five and nine members, with members to be elected by the board of directors of Rising Ground, Inc.': board composition; electors are a private board, public members 'appointed pursuant to chapters 628 and 629' name no appointer (Nov 24 ruling: only appointing actors)."
+   },
+   "2025-S8273-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board members shall serve for terms of up to four years.",
+    "note": "'The board members shall serve for terms of up to four years.': term of office, not a duty of the district (Nov 24 ruling: appointee terms/qualifications do not count)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-07-01",
+   "computed": "2025-07-01",
+   "verdict": "correct",
+   "note": "July 1, 2025 or lease expiry, whichever first."
+  }
+ },
+ "2025-S8823": {
+  "records": {
+   "2025-S8823-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may, until December thirty-first, two thousand twenty-nine, fix by regulation measures for the management of crabs of any kind including horseshoe crabs (Limulus sp.), including minimum and maximum size limits, catch and possession limits, open and closed seasons including lunar closures",
+    "note": "'[twenty-seven] {{twenty-nine}}' extension; the s.2 version (excluding horseshoe crabs) dropped as duplicate_provision is the same subdivision 7 authority, accepted.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8823-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "4",
+     "5"
+    ],
+    "fields": {
+     "kind": "duty",
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "any quota limiting the taking of horseshoe crabs (Limulus sp.) pursuant to section 13-0331 of the environmental conservation law shall: (1) in 2026, not exceed seventy-five percent of the annual commercial horseshoe crab quota established by the department of environmental conservation",
+    "note": "Lead-in 'The department of environmental conservation is hereby authorized and directed to take any actions necessary to ensure that any quota ... shall: (1) in 2026, not exceed seventy-five percent': authorized and directed is a duty; siblings -04/-05 are duties."
+   },
+   "2025-S8823-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2027-01-01"
+    },
+    "quote": "(2) in 2027, not exceed fifty percent of the annual commercial horseshoe crab quota established by the department of environmental conservation in the 2025 Horseshoe Crab Quota Distribution Plan",
+    "note": "'(2) in 2027, not exceed fifty percent': the duty is scoped to the 2027 quota, a stated year, not the effective date (judgment)."
+   },
+   "2025-S8823-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2028-01-01"
+    },
+    "quote": "(3) in 2028, not exceed twenty-five percent of the annual commercial horseshoe crab quota established by the department of environmental conservation in the 2025 Horseshoe Crab Quota Distribution Plan",
+    "note": "'(3) in 2028, not exceed twenty-five percent': stated year 2028, not on_effective_date (judgment)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13",
+   "verdict": "correct",
+   "note": "Act date 2026-02-13 correct. Note: s.2 of this act amends the s.2 version of ch-of-2025 whose effective clause this same act amends to 'January 1, [2026] {{2029}}'; under criterion 8 (Dec 6) s.2's section date should follow the amended clause (2029-01-01), but section_dates give s.1 and s.2 2026-02-13 retroactive_to 2025-12-19."
+  }
+ },
+ "2023-A5369": {
+  "records": {
+   "2023-A5369-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of White Plains is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is: (i) one-half of one percent additional to the three percent rate authorized above in this paragraph for such city for the period beginning September first, nineteen hundred ninety-three and ending August thirty-first, two thousand twenty-five",
+    "note": "'[twenty-three] {{twenty-five}}' extension, extends true.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning March first, two thousand eight and ending August thirty-first, two thousand twenty-five",
+    "note": "Separate rate (ii); per-amount items kept separate (prompt rule).",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an additional one-quarter of one percent in addition to the other rates authorized in this paragraph for such city for the period beginning June first, two thousand ten and ending August thirty-first, two thousand twenty-five",
+    "note": "Separate rate (iii).",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2023-A5369-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the certified copy of such local law, ordinance or resolution which must be mailed by certified or registered mail to the commissioner of taxation and finance at the commissioner's office in Albany must be so mailed at least twenty-one days prior to the date on which such local law, ordinance or resolution is to take effect",
+    "note": "Section 2 is new law: 'must be so mailed at least twenty-one days prior'.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-05-11",
+   "computed": "2023-05-11",
+   "verdict": "correct",
+   "note": "act clause applied to signing date"
+  }
+ },
+ "2025-S7314": {
+  "records": {
+   "2025-S7314-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "The annual pension to the representative or representatives of such member, however, shall be six hundred dollars, and no part of such sum shall be paid to any child after it shall have reached the age of eighteen years."
+    },
+    "quote": "shall pay a pension out of such fund to the spouse, child or children or dependent parent or parents of any deceased member of the police force in such department, if the death of such member occur during their service in such police force, or after such member was retired from service in such force.",
+    "note": "Real record (deletion '[such spouse who shall remarry, after such remarriage, or to any]' widens the payment duty, extends true) but the stored quote holds only gender words '{{their}}' / '{{such member}}'; quote the sentence that carries the deletion."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-18",
+   "computed": "2025-12-18",
+   "verdict": "correct",
+   "note": "act clause applied to signing date"
+  }
+ },
+ "2025-S7678": {
+  "records": {
+   "2025-S7678-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding any other provision of law, the city of White Plains is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of White Plains to install photo speed violation monitoring systems within no more than three school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that he or she operates that (i) states the date and time when, and the location where, the system was set up that day",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability issued based on photographs, microphotographs, videotape or other recorded images produced by such system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year which were based on photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle and shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of White Plains.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation, the location where such violation took place",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which he or she may contest the liability alleged in the notice.",
+    "note": "'The notice of liability shall contain information advising the person charged of the manner and the time': content of the notice already recorded in -21 (Dec 1 ruling 5 by analogy)."
+   },
+   "2025-S7678-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such notice of liability shall also contain a prominent warning to advise the person charged that failure to contest in the manner and time provided shall be deemed an admission of liability and that a default judgment may be entered thereon.",
+    "note": "'Such notice of liability shall also contain a prominent warning': notice content, same as -21/-22."
+   },
+   "2025-S7678-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of White Plains, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "'The notice of liability shall be prepared and mailed by the city of White Plains' is the same mailing duty as -20 ('shall be sent by first class mail ... within fourteen business days')."
+   },
+   "2025-S7678-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of White Plains parking violations bureau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains Parking Violations Bureau"
+    }
+   },
+   "2025-S7678-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2025-S7678-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section and on the same date in each succeeding year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "No photo speed violation monitoring system shall be used in a school speed zone unless (i) on the day it is to be used it has successfully passed a self-test of its functions",
+    "kind": "duty",
+    "agency": "Cities (City of White Plains)",
+    "dropped_by": "condition_of_other_record",
+    "note": "Prohibition on the city's use of a camera, a duty; the gate called it a condition of -03 ('consider criteria'), which is unrelated."
+   },
+   {
+    "blind": "b19",
+    "quote": "provided, however, that if such offense was against the laws of another state, the court shall only issue a warrant if the conduct comprising such offense would, if occurring in this state, constitute a misdemeanor or felony against the laws of this state",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": null,
+    "note": "Limit on State courts in new matter (and the parallel 'such judge or magistrate shall only issue such subpoena'); judgment."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-11-26",
+   "computed": "2025-11-26",
+   "verdict": "correct",
+   "note": "30th day after 2025-10-27 = 2025-11-26; expires 2030-12-31."
+  }
+ }
+}
