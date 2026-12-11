@@ -61,7 +61,7 @@ SCRIPT_DIR   = Path(__file__).parent
 REPO_ROOT    = SCRIPT_DIR.parent   # data_website/ root (this repo)
 CACHE_DIR    = SCRIPT_DIR / "cache" / "docx"
 OUTPUT_PATH  = REPO_ROOT / "tools/legislation/fiscal/data/fiscal_impacts.json"
-BASE_URL     = "https://legistar.council.nyc.gov"
+BASE_URL     = "https://nyc.legistar.com"
 # Matters already downloaded and found to have no storable fiscal impact
 # (all-zero, unestimable, budget modification, proposed). Committed by the
 # monthly Action so they are not re-downloaded and re-extracted every run.
@@ -688,7 +688,9 @@ def get_fiscal_attachment(
         f"{BASE_URL}/LegislationDetail.aspx"
         f"?ID={matter_id}&GUID={guid}&Options=Attachments|&Search=Fiscal+Impact+Statement"
     )
-    r = session.get(url, timeout=20)
+    # 60s like the other detail-page fetches: 20s timed out on 5 of 751
+    # matters in the Dec 11 2026 test run against nyc.legistar.com
+    r = session.get(url, timeout=60)
     r.raise_for_status()
     LEGISTAR_FILE_BY_MATTER[matter_id] = parse_legistar_page(r.text)[0]
     STATUS_BY_MATTER[matter_id] = parse_legistar_status(r.text)
@@ -1290,7 +1292,7 @@ def save_output(path: Path, records: list) -> None:
         "metadata": {
             "last_updated": datetime.utcnow().isoformat() + "Z",
             "total_records": len(records),
-            "source": "NYC Legistar (legistar.council.nyc.gov)",
+            "source": "NYC Legistar (nyc.legistar.com)",
         },
         "records": records,
     }
@@ -2196,7 +2198,7 @@ def main() -> int:
                 "matter_id":    matter_id,
                 "legistar_guid": guid,
                 "legistar_url": (
-                    f"https://legistar.council.nyc.gov/LegislationDetail.aspx"
+                    f"https://nyc.legistar.com/LegislationDetail.aspx"
                     f"?ID={matter_id}&GUID={guid}"
                 ),
                 "attachment_id": att_id,

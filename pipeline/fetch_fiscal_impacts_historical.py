@@ -632,7 +632,7 @@ def ingest_rest_packets(cp: dict, in_dir: Path) -> None:
         fiscal = reconcile_totals(normalize_agency_attribution(fiscal))
         if law:
             ident = {"matter_id": str(law["matter_id"]), "legistar_guid": law["legistar_guid"],
-                     "legistar_url": (f"https://legistar.council.nyc.gov/LegislationDetail.aspx"
+                     "legistar_url": (f"https://nyc.legistar.com/LegislationDetail.aspx"
                                       f"?ID={law['matter_id']}&GUID={law['legistar_guid']}"),
                      "rest_matter_id": rid}
         else:
@@ -893,7 +893,7 @@ def main() -> int:
                     ident = {
                         "matter_id":      str(law["matter_id"]),
                         "legistar_guid":  law["legistar_guid"],
-                        "legistar_url":   (f"https://legistar.council.nyc.gov/LegislationDetail.aspx"
+                        "legistar_url":   (f"https://nyc.legistar.com/LegislationDetail.aspx"
                                            f"?ID={law['matter_id']}&GUID={law['legistar_guid']}"),
                         "rest_matter_id": matter_id,
                     }
@@ -902,7 +902,7 @@ def main() -> int:
                              "legistar_url": None, "rest_matter_id": matter_id}
                 else:  # web-scraped enumeration: matter_id IS the web id
                     ident = {"matter_id": matter_id, "legistar_guid": guid,
-                             "legistar_url": (f"https://legistar.council.nyc.gov/LegislationDetail.aspx"
+                             "legistar_url": (f"https://nyc.legistar.com/LegislationDetail.aspx"
                                               f"?ID={matter_id}&GUID={guid}")}
                 record = {
                     **ident,

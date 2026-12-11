@@ -109,7 +109,7 @@ def attachment_text(html: str) -> str | None:
         return 2
 
     for url, name in sorted(pairs, key=lambda p: rank(p[1])):
-        full = "https://legistar.council.nyc.gov/" + url.replace("&amp;", "&")
+        full = "https://nyc.legistar.com/" + url.replace("&amp;", "&")
         for attempt in range(2):
             try:
                 r = requests.get(full, headers={"User-Agent": UA}, timeout=600)

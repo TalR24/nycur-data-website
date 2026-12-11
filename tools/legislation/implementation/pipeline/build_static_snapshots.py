@@ -232,7 +232,7 @@ def build_workload(obl):
     put(p, "aw-recurring", num(recurring))
     put(p, "aw-lapsed", (lapsed_text(lapsed) + ' <a href="../deadline-timeline/#lapsed">See them</a>') if lapsed else "")
     put(p, "aw-foot", "<span>Created by Tal Roded \u00b7 NYCuriosity \u00b7 Source: Author's analysis of enacted local law text from "
-        '<a href="https://legistar.council.nyc.gov" target="_blank" rel="noopener">NYC Legistar</a>'
+        '<a href="https://nyc.legistar.com" target="_blank" rel="noopener">NYC Legistar</a>'
         + (". %s duties name no identifiable agency and are not in the bars." % num(unmatched) if unmatched else "") + "</span>")
     put(p, "aw-legend", "".join(
         '<li class="c-legend-item"><span class="sw" style="background:%s"></span>%s</li>' % (c, esc(l))
@@ -507,7 +507,7 @@ def build_agency_powers(pw):
                                 % (c, esc(l)) for _k, l, c in POWER_TYPES))
     put(p, "ap-chart", stacked_bars(ag, POWER_TYPES))
     put(p, "ap-foot", '<span>Created by Tal Roded \u00b7 NYCuriosity \u00b7 Source: Author\'s analysis of enacted local law text from '
-        '<a href="https://legistar.council.nyc.gov" target="_blank" rel="noopener">NYC Legistar</a>'
+        '<a href="https://nyc.legistar.com" target="_blank" rel="noopener">NYC Legistar</a>'
         + ("." + " %s powers name no identifiable agency and are not in the bars." % num(unmatched)
            if unmatched else "") + "</span>")
 

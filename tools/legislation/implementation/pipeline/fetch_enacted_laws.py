@@ -43,7 +43,7 @@ TEXT_CACHE = CACHE / "text"
 LAW_CACHE = CACHE / "laws"
 LAWS_JSON = DATA / "laws.json"
 
-BASE_URL = "https://legistar.council.nyc.gov"
+BASE_URL = "https://nyc.legistar.com"
 # Full tracker coverage. The Jul 2026 expansion to 2014 was run with an explicit
 # --years list while this default still said 2024-2026; the Aug 2026 monthly Action
 # then regenerated laws.json from the stale default and truncated the dataset.
