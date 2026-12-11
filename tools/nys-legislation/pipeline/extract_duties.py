@@ -2806,6 +2806,18 @@ B191_COND = re.compile(r"(?i)\bretired\b|\bdies\b|\bdied\b|\bserved\b|\bmember\b
 APPLY_B151 = True          # Dec 1 2026 (B151): both auditors, 2023-S7372 x20; 54 rows in four NYC pension laws (2013-A2296, 2021-S7159, 2009-A8933)
 B151_RATE_ROW = re.compile(r"(?i)\b(?:nycers|nyctrs|trs|ppf|fpf|bers)\b\s+\d[\d /]*%\s+July\s+1,\s+\d{4}\s+to\s+June\s+30,\s+\d{4}")
 B151_VERB = re.compile(r"(?i)\b(?:shall|must|may|will|is|are|be|authorized|directed|required)\b")
+APPLY_B225 = True          # Dec 11 2026 (B225): audit 20261211 B calibration (2011-A6856-01); a sunset extension stored as a duty; 42 records
+B225_SUNSET = re.compile(r"(?i)\bshall\s+(?:remain|continue)\s+in\s+(?:full\s+)?force\s+and\s+effect\b")
+
+
+def b225_sunset_only(q):
+    """The quote is a sunset sentence whose only modal verbs keep a law in force, expire it or repeal it."""
+    if not B225_SUNSET.search(q):
+        return False
+    verbs = re.findall(r"(?i)\bshall\s+(?:not\s+)?(?:thereafter\s+)?(\w+)", q)
+    return bool(verbs) and all(v.lower() in ("remain", "continue", "expire", "be", "take") for v in verbs) and not re.search(r"(?i)\bshall\s+be\s+(?!deemed\s+repealed|repealed)\w+ed\b", q)
+
+
 APPLY_B152 = True          # Dec 1 2026 (B152): 'the following shall have appointments to the board' is an appointment duty (Tal, Nov 24 2026); 2023-S7598-01/-02
 B152_APPOINTMENTS = re.compile(r"(?i)\bshall\s+have\s+(?:\w+\s+){0,2}appointments?\b")
 
@@ -5637,6 +5649,8 @@ def build_records(laws):
                 o["deadline_date"] = sec_date
             elif o.get("deadline_kind") in (None, "none") and o.get("deadline_date") and o["deadline_date"] == res.get("effective_date"):
                 o["deadline_date"] = None
+            if APPLY_B225 and kind == "duty" and o.get("extends_existing") and b225_sunset_only(quote or o.get("quote") or ""):
+                kind = "power"; o["kind_adjusted"] = "b225_sunset_extension_power"; o["deadline_kind"], o["deadline_date"] = "none", None; bump("b225_sunset_extension_power")   # Oct 19 / Nov 5 decisions: a sunset extension is a power
             rec = {**o, "kind": kind, "kind_rule": kind, "chapter": law["chapter_number"], "chapter_year": law["chapter_year"],
                    "session": law["session"], "print_no": law["print_no"], "law_number_display": law["law_number_display"],
                    "law_title": law["title"], "prime_sponsor": law["sponsor"], "enactment_date": law["enactment_date"],

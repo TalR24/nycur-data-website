@@ -1,0 +1,1362 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261211",
+  "laws": 11,
+  "stored_records": 74,
+  "correct": 57,
+  "wrong_fields": 12,
+  "not_real": 5,
+  "missed": 4,
+  "precision_strict": "57/74 = 77.0% (Wilson 95% 66.3-85.1)",
+  "precision_real": "69/74 = 93.2% (Wilson 95% 85.1-97.1)",
+  "recall": "55/62 = 88.7% (Wilson 95% 78.5-94.4)",
+  "effective_dates": "11/11 correct",
+  "recall_method": "55 blind items matched / (59 blind items + 3 stored correct records the blind pass missed: 2025-S9238-17, 2025-S9238-25, 2023-S9849-03)",
+  "calibration": {
+   "2015-A7631": {
+    "records": {
+     "2015-A7631-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2011-A6856": {
+    "records": {
+     "2011-A6856-01": "wrong"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "actor_raw drops \"office of\"",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S8800-01",
+    "2025-S8800-02",
+    "2025-S8800-03",
+    "2025-S8800-04",
+    "2025-S8800-05",
+    "2025-S8800-06"
+   ],
+   "rule": "actor_raw =~ ^the (X) where X does not start with office/division/department/board/commission/council/bureau and quote.lower() contains \"office of \"+X",
+   "db_matches": 7,
+   "db_examples": [
+    "2015-A7754-01",
+    "2025-S8800-01",
+    "2025-S8800-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Composition, term or saving-clause sentences stored as records",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2025-S8273-01",
+    "2025-S8273-05",
+    "2025-S8273-06",
+    "2025-S793-01"
+   ],
+   "rule": "quote =~ /shall (be comprised of|serve for terms|retain its full powers|continue to constitute)/i",
+   "db_matches": 14,
+   "db_examples": [
+    "2013-A9217-34",
+    "2015-S6503-05",
+    "2015-S6503-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Prohibition/procurement duties on the actor dropped as condition_of_other_record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9238 b4",
+    "2025-S9238 b19"
+   ],
+   "rule": "dropped.rule==condition_of_other_record and quote =~ /^No .{0,120}shall .{0,80}unless/ or \"shall be subject to the provisions of section 103 of the general municipal law\"",
+   "db_matches": 51,
+   "db_examples": [
+    "2009-A10681-55",
+    "2009-A2209-86",
+    "2009-A4296-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Sibling list item with its own verb dropped as sub_item_of_parent",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S801 b5 (dropped 2025-S801-08)"
+   ],
+   "rule": "dropped.rule==sub_item_of_parent and quote =~ ^(include|provide|require|establish|maintain|publish|submit|develop|adopt|issue)\\b",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S801-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Sentence naming its actor dropped as designation_no_actor",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8416 b3"
+   ],
+   "rule": "dropped.rule==designation_no_actor and quote =~ /\\bby the (attorney general|commissioner|comptroller|governor|superintendent|department)/i",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A10847-05",
+    "2009-A11514-10",
+    "2009-A11514-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Sunset extension of an earlier chapter stored as duty (Oct 19: power)",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2011-A6856-01"
+   ],
+   "rule": "kind==duty and extends_existing and quote =~ /(shall remain in full force and effect|shall expire|deemed repealed)/i (superset: includes some true cutoff duties)",
+   "db_matches": 179,
+   "db_examples": [
+    "2009-A10741-01",
+    "2009-A6825-01",
+    "2009-A6914-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Local agency_unit carries a sub-unit instead of the locality",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S9238-24"
+   ],
+   "rule": "agency in local groups and agency_unit =~ /\\b(Bureau|Department|Board|Office|Commission)\\b/",
+   "db_matches": 22,
+   "db_examples": [
+    "2009-A7864-01",
+    "2009-A7864-02",
+    "2009-A7864-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "extends_existing wrong per Dec 1 ruling 4 (not yet built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S8765-03",
+    "2025-S793-02",
+    "2025-S8416-03"
+   ],
+   "rule": "no mechanical rule",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Reprinted duty with only a terminology swap stored as record",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S8765-02"
+   ],
+   "rule": "needs judgment (laws: 2025-S8765)",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Content list split into extra records (Dec 1 ruling 5, not yet built)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2023-S9849-11"
+   ],
+   "rule": "needs judgment (laws: 2023-S9849)",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2025-S9238": {
+  "records": {
+   "2025-S9238-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of New Rochelle is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of New Rochelle to install photo speed violation monitoring systems within no more than three school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that he or she operates",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle",
+    "note": "Accepted; (d) image-content requirement on city images.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of New Rochelle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": ""
+   },
+   "2025-S9238-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which he or she may contest the liability alleged in the notice.",
+    "note": ""
+   },
+   "2025-S9238-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of New Rochelle, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "Accepted; overlaps -20 (mailing) but carries who prepares and mails."
+   },
+   "2025-S9238-24": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "City of New Rochelle"
+    },
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of New Rochelle parking violations bureau.",
+    "note": "Locality goes in agency_unit; the bureau is part of the city: \"Adjudication ... shall be by the city of New Rochelle parking violations bureau.\" Same law stores -18/-19 (same bureau) with unit City of New Rochelle."
+   },
+   "2025-S9238-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the city adopts a demonstration program pursuant to subdivision (a) of this section it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "No photo speed violation monitoring system shall be used in a school speed zone unless (i) on the day it is to be used it has successfully passed a self-test of its functions; and (ii) it has undergone an annual calibration check",
+    "kind": "duty",
+    "agency": "Cities / City of New Rochelle",
+    "dropped_by": "condition_of_other_record",
+    "note": "A prohibition on the government actor is a duty (packet rules); it binds the city each day of use, not merely a condition."
+   },
+   {
+    "blind": "b19",
+    "quote": "The purchase or lease of equipment for a demonstration program established pursuant to section 1180-i of the vehicle and traffic law, as added by section one of this act, shall be subject to the provisions of section 103 of the general municipal law.",
+    "kind": "duty",
+    "agency": "Cities / City of New Rochelle",
+    "dropped_by": "condition_of_other_record",
+    "note": "Competitive-bidding duty on the city's procurement; new uncodified section 3."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14"
+  }
+ },
+ "2025-S8273": {
+  "records": {
+   "2025-S8273-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "shall continue to constitute a separate union free school district during the 2024-2025 school year and thereafter and shall continue to have and enjoy all the powers and privileges of a union free school district under the provisions of the education law.",
+    "note": "Status/sunset-type extension of the district's existence and powers: \"shall continue to have and enjoy all the powers and privileges of a union free school district\" ... \"and thereafter\"; Oct 19 rule: extension is a power, extends_existing true."
+   },
+   "2025-S8273-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "as well as properties leased and/or owned by Rising Ground, Inc. in Westchester, Bronx or Dutchess counties at which a residential treatment center affiliated with Greenburgh North Castle Union Free School District number 12 is operated",
+    "note": "actor_raw \"the territory\" passive (count only); place widened, extends true right.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the use of the property located at 623 Blooming Grove Turnpike, in the town of New Windsor, county of Orange, shall be discontinued on or about June 30, 2025",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 created by this chapter shall be authorized to affiliate with Rising Ground, Inc., a child care institution as defined in section 4001 of the education law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 as created by this chapter shall be comprised of between five and nine members, with members to be elected by the board of directors of Rising Ground, Inc.",
+    "note": "Board composition, members \"to be elected by the board of directors of Rising Ground, Inc.\" (a private body); no government duty (Nov 24 ruling covers government appointers only)."
+   },
+   "2025-S8273-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board members shall serve for terms of up to four years.",
+    "note": "Term length of board members, \"The board members shall serve for terms of up to four years.\" binds no body; qualification/term rule, not a duty."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-07-01",
+   "computed": "2025-07-01",
+   "verdict": "correct",
+   "note": "July 1 2025 or lease expiry, whichever first; expiry undated"
+  }
+ },
+ "2025-S801": {
+  "records": {
+   "2025-S801-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When adopting a new code after December thirty-first, two thousand twenty-six, such code shall include provisions that require any new building where new off-street parking is associated with such new building to have electric vehicle ready infrastructure and electric vehicle charging stations in accordance with paragraph (d) of this subdivision.",
+    "note": "actor_raw \"such code\" passive (count only); agency right; event-triggered, deadline none right.",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may, for detached one- and two-family dwellings, provide for electric vehicle ready infrastructure",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall, for occupancies other than detached one- and two-family dwellings, require a minimum number of parking spaces with electric vehicle ready infrastructure and a minimum number of parking spaces with electric vehicle charging stations, with minimum charging capacity standards established by the council.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When establishing minimum standards, the council shall consider: A. the goals of section 19-0306-b of the environmental conservation law;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provide exemptions to such code provisions for: A. projects with local, state, or federal approval subject to an actual or anticipated agreement with a local, state, or federal governmental entity for the purposes of providing affordable housing in a given locality or region",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "B. additional exemptions due to technical infeasibility, geographic location, or building type, as the code council deems appropriate.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "include requirements for clear and prominent signage denoting the availability and location of electric vehicle ready infrastructure and electric vehicle charging stations; and",
+    "kind": "duty",
+    "agency": "Fire Prevention and Building Code Council",
+    "dropped_by": "sub_item_of_parent",
+    "note": "Item (iii) is a sibling of (ii) and (iv) under \"Code provisions promulgated ... pursuant to this subdivision:\", not a sub-item of the (ii) \"shall consider\" list; (iv) is stored as -09/-10."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-04-01",
+   "computed": "2025-04-01",
+   "verdict": "correct",
+   "note": "same as ch 643/2024 (2023-S1736) effective 2025-04-01, after signing 2025-03-20"
+  }
+ },
+ "2025-S9197": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-10-23",
+   "computed": "2026-10-23",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S7882": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-15",
+   "computed": "2025-12-15",
+   "verdict": "correct",
+   "note": "60th day after 2025-10-16"
+  }
+ },
+ "2023-S9849": {
+  "records": {
+   "2023-S9849-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any contract for a public work undertaken pursuant to a project labor agreement in accordance with section 222 of the labor law may be an alternative project delivery contract in accordance with this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall include a clause requiring the selected design builder or construction manager builder to obligate every tier of contractor working on the public work to comply with the project labor agreement referenced in section three of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Employees of authorized entities using alternative project delivery contracts serving in positions in newly created titles shall be assigned to the appropriate bargaining unit.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "public employees of authorized entities shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable alternative project delivery contracts",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a contractor selected by the department to enter into a construction manager build contract pursuant to this section shall be selected through the two-step method described in subdivision (a) of section four of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may use the types of contracts identified in subdivision (b) of section four of this act for contracts procured using the construction manager build delivery method.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall release, evaluate and score a request for proposals pursuant to the procedure set forth in subdivision (e) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall consider, when soliciting proposals and awarding any contract pursuant to this section, the participation of (i) entities that are certified as minority- or women-owned business enterprises pursuant to article fifteen-A of the executive law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the department",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such criteria shall include the proposal's cost, the quality of the proposal's solution, the qualifications and experience of the proposer, and other factors deemed pertinent by the department",
+    "note": "Contents of the criteria already required by -10 (\"shall also specify the criteria to be used\"); \"Such criteria shall include the proposal's cost...\" is a content list of the same RFP duty (Dec 1 ruling 5 by analogy; ruling 5 not yet built)."
+   },
+   "2023-S9849-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A contract awarded pursuant to this section shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value, as determined by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may engage in negotiations or other discussions with all qualified proposers that have expressed interest in response to the request for proposals released pursuant to subdivision (d) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that such department maintains a written record of the conduct of negotiations or discussions and the basis for every determination to continue or suspend negotiations",
+    "note": "Proviso to the negotiate power but a concrete record-keeping duty; accepted.",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if such department determines for a particular contract or for a particular type of contract that it is in the best interest of the public to negotiate or enter into discussions with fewer proposers, it shall make such a determination in writing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If such department enters into such negotiations, such department shall allow all proposers to revise their proposals upon conclusion of negotiations, and shall evaluate any such revised proposals using the criteria included in the request for proposals.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "actor_raw is the RFP (passive subject class, count only); agency DDC right.",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DDC"
+    },
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the authorized entity's website after registration of such contract",
+    "note": "Section 13-a applies only to contracts \"solicited by the department\" (DDC); \"the authorized entity's website\" here is DDC's, so agency DDC, not the New York City group."
+   },
+   "2023-S9849-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The reporting requirement set forth in section thirteen of this act shall apply to contracts procured pursuant to this section, provided that the requirement that such report include a list of responding entities shall not apply to any contract where no such list was generated.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S9849-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "public works with requests for qualifications or requests for proposals issued prior to such repeal shall be permitted to continue under this act notwithstanding such repeal.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-11-22",
+   "computed": "2024-11-22",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8800": {
+  "records": {
+   "2025-S8800-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "The office of addiction services and supports"
+    },
+    "quote": "The office of addiction services and supports shall publish information adequate to calculate the rates that would be paid for such treatment pursuant to the medical assistance program under title eleven of article five of the social services law.",
+    "note": "actor_raw drops \"office of\": law reads \"The office of addiction services and supports shall publish ...\"; agency code is right."
+   },
+   "2025-S8800-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "The office of mental health"
+    },
+    "quote": "The office of mental health shall publish information adequate to calculate the rates that would be paid for such treatment pursuant to the medical assistance program under title eleven of article five of the social services law.",
+    "note": "actor_raw drops \"office of\": law reads \"The office of mental health shall publish information adequa...\"; agency code is right."
+   },
+   "2025-S8800-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "The office of mental health"
+    },
+    "quote": "The office of mental health shall publish information adequate to calculate the rates that would be paid for such treatment pursuant to the medical assistance program under title eleven of article five of the social services law.",
+    "note": "actor_raw drops \"office of\": law reads \"The office of mental health shall publish information adequa...\"; agency code is right."
+   },
+   "2025-S8800-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "The office of addiction services and supports"
+    },
+    "quote": "The office of addiction services and supports shall publish information adequate to calculate the rates that would be paid for such treatment pursuant to the medical assistance program under title eleven of article five of the social services law.",
+    "note": "actor_raw drops \"office of\": law reads \"The office of addiction services and supports shall publish ...\"; agency code is right."
+   },
+   "2025-S8800-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "The office of mental health"
+    },
+    "quote": "The office of mental health shall publish information adequate to calculate the rates that would be paid for such treatment pursuant to the medical assistance program under title eleven of article five of the social services law.",
+    "note": "actor_raw drops \"office of\": law reads \"The office of mental health shall publish information adequa...\"; agency code is right."
+   },
+   "2025-S8800-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "The office of addiction services and supports"
+    },
+    "quote": "The office of addiction services and supports shall publish information adequate to calculate the rates that would be paid for such treatment pursuant to the medical assistance program under title eleven of article five of the social services law.",
+    "note": "actor_raw drops \"office of\": law reads \"The office of addiction services and supports shall publish ...\"; agency code is right."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13",
+   "verdict": "correct",
+   "note": "immediately; ss1-6 same as ch 660/2025 (in force 2025-12-19 before signing) -> signing date, retroactive_to 2025-12-19 (criterion 8, Dec 7)"
+  }
+ },
+ "2025-S793": {
+  "records": {
+   "2025-S793-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall retain its full powers enumerated in section 3.05 of this article",
+    "note": "Saving clause: the council \"shall retain its full powers enumerated in section 3.05 of this article\" grants no new power; it preserves existing ones during a vacancy."
+   },
+   "2025-S793-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "7"
+    ],
+    "fields": {
+     "actor_raw": "(appointing authority; text names none)",
+     "agency": "Governor (council members are governor appointees under ACAL 3.03; not stated in packet text, unverified)",
+     "extends_existing": false
+    },
+    "quote": "such vacancy is filled within a reasonable time and the appointment made for such new vacancy shall move the composition of the council closer to the requirement that each of the ten regions of the state as defined by the empire state development corporation be represented by at least one member of the council to the extent practicable",
+    "note": "Passive subject \"such vacancy is filled within a reasonable time\" stored as actor_raw; the fill-within-a-reasonable-time requirement is new matter replacing \"[, to the extent practicable, as each new successive vacancy occurs,]\", a new duty (Dec 1 ruling 4, not yet built), so extends_existing false."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14",
+   "computed": "2025-02-14",
+   "verdict": "correct",
+   "note": "same as ch 629/2024 in force 2024-12-21 before signing -> 2025-02-14 retroactive_to 2024-12-21 (Dec 7)"
+  }
+ },
+ "2025-S8765": {
+  "records": {
+   "2025-S8765-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "law enforcement must retrieve the evidence within ten days of such notice and report such evidence in the statewide electronic tracking system pursuant to subdivision eight of this section",
+    "note": "\"law enforcement\" left Unspecified; generic actor, accepted. ten for seven days: extends true right.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8765-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "The division of criminal justice services shall promulgate rules and guidelines to ensure that sexual offense evidence collection kits are trackable on a statewide electronic tracking system developed pursuant to this subdivision, and that survivors are given notice of how they may track their own reported evidence collection kit.",
+    "note": "Reprinted pre-existing DCJS rulemaking duty; the only new matter is the word swap \"sexual [assault] {{offense}}\"; kits were already \"a sexual assault or other sex offense\" kits in (a), so nothing widens."
+   },
+   "2025-S8765-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "law enforcement shall transfer sexual offense evidence that is reported to law enforcement but for which consent is later withdrawn to the office of victim services for long-term storage",
+    "note": "Wholly new duty added in new matter: \"{{provided, however, that law enforcement shall transfer sexual offense evidence ... to the office of victim services for long-term storage}}\" (Dec 1 ruling 4, not yet built)."
+   },
+   "2025-S8765-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Storage of reported kits transferred to the office of victim services or retained by law enforcement shall comport with the provisions of this subdivision",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OVS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8765-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Storage of reported kits transferred to the office of victim services or retained by law enforcement shall comport with the provisions of this subdivision",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OVS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13",
+   "verdict": "correct",
+   "note": "immediately; ss1-3 follow ch 646/2025 as amended by s4 to six months after 2025-12-19 = 2026-06-19 (Dec 6)"
+  }
+ },
+ "2025-S9947": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-10-23",
+   "computed": "2026-10-23",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8416": {
+  "records": {
+   "2025-S8416-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general may bring an action or proceeding in the name and on behalf of the people of the state of New York to enjoin such unlawful acts or practices and to obtain restitution of any moneys or property obtained directly or indirectly by any such unlawful acts or practices",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "The attorney general may also bring such an action or proceeding against any person within the state conducting any business, trade, or commerce or furnishing a service, whether or not the business, trade, commerce, or service is conducted or furnished without the state.",
+    "note": "New place/class added to the existing action power: \"may also bring such an action or proceeding against any person within the state ... whether or not the business ... is conducted or furnished without the state\" (Dec 1 ruling 4, not yet built: new class/place on an existing action is true)."
+   },
+   "2025-S8416-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general shall be required to give the person against whom such action or proceeding is contemplated notice by certified mail and an opportunity to show in writing within five business days after receipt of notice why an action or proceeding should not be instituted against such person",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In connection with any proposed action or proceeding under this section, the attorney general is authorized to take proof and make a determination of the relevant facts, and to issue subpoenas in accordance with the civil practice law and rules.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "An act or practice made unlawful by this section is actionable by the attorney general regardless of whether or not that act or practice is consumer-oriented.",
+    "kind": "power",
+    "agency": "Attorney General",
+    "dropped_by": "designation_no_actor",
+    "note": "Names its actor (the attorney general) and widens the action power by removing the consumer-oriented limit (extends_existing true)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-02-17",
+   "computed": "2026-02-17",
+   "verdict": "correct",
+   "note": "60th day after 2025-12-19"
+  }
+ },
+ "2015-A7631": {
+  "records": {
+   "2015-A7631-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Section seventeen of this act shall take effect July 1, 2000, and shall expire on June 30, 2020; provided, however, that any lease entered into for a term greater than ten years during the effective period of this section shall continue in full force and effect, and provided that upon the expiration of such section the commissioner of general services",
+    "note": "Earlier chapter sunset extension \"[2015] {{2020}}\"; OGS lease power, extends true.",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-06-30",
+   "computed": "2015-06-30",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-A6856": {
+  "records": {
+   "2011-A6856-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "and shall remain in full force and effect only until and including May 14, 2012 when such act shall be repealed and when, notwithstanding any other provision of law, the provisions of article 25 of title G of the arts and cultural affairs law, repealed by such act, shall be reinstituted",
+    "note": "Sunset extension of an earlier chapter, \"[15, 2011] {{14, 2012}}\"; Oct 19 decision: extension records are kind power, extends_existing true."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-05-13",
+   "computed": "2011-05-13",
+   "verdict": "correct",
+   "note": "immediately (s3)"
+  }
+ }
+}
