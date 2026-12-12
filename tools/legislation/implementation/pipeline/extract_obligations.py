@@ -135,7 +135,8 @@ def emit_packets(d: Path, todo: list[tuple[dict, str]],
             (d / f"{name}.txt").write_text(
                 fixed_prompt + variable_prompt +
                 f"\n\nANSWER FORMAT: write ONLY a JSON object matching this "
-                f"schema to results/{name}.json:\n" + json.dumps(schema))
+                f"schema to the exact path {Path(d).resolve() / 'results' / (name + '.json')} (never any other folder):\n"
+                + json.dumps(schema))
     (d / "manifest.json").write_text(json.dumps(manifest, indent=1))
     (d / "schema.json").write_text(json.dumps(schema, indent=1))
     log.info(f"wrote {len(todo)} packets ({sum(m['windows'] for m in manifest.values())} "

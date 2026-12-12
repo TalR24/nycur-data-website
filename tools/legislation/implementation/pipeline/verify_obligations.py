@@ -330,7 +330,8 @@ def main() -> None:
                 prompt, label_key = build_prompt(mid, get_law_text(mid, laws_by_id.get(mid)), items)
                 (d / f"{mid}.txt").write_text(
                     prompt + "\n\nANSWER FORMAT: write ONLY a JSON object matching this schema to "
-                    f"results/{mid}.json:\n" + json.dumps(RESULT_SCHEMA))
+                    f"the exact path {d.resolve() / 'results' / (mid + '.json')} (never any other folder):\n"
+                    + json.dumps(RESULT_SCHEMA))
                 keys[mid] = label_key
             keys_path.write_text(json.dumps(keys))
             (d / "schema.json").write_text(json.dumps(RESULT_SCHEMA, indent=1))
