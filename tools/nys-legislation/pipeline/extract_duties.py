@@ -2868,6 +2868,12 @@ def b162_adjust(quote, text, cur):
     return None
 
 
+APPLY_B231 = True          # Dec 12 2026 (Tal ruling): AI-use labor protections and similar savings clauses are not records; audit 20261211 A (2025-S7599); 19 records
+B231_SAVINGS = re.compile(r"(?i)^\W*(?:provided,?\s+(?:however,?\s+)?(?:that\s+)?)?(?:nothing\s+(?:contained\s+)?in\s+this\s+(?:act|section|article|chapter|subdivision)|this\s+(?:act|section|article|chapter|subdivision)|the\s+provisions\s+of\s+this\s+(?:act|section|article)|the\s+use\s+of\s+(?:such\s+|an?\s+)?artificial\s+intelligence[^.;]{0,80}?)\b[^.;]{0,80}?\bshall\s+(?:not\s+)?(?:be\s+(?:construed|deemed)\s+to\s+)?(?:affect|alter|impair|diminish|abrogate|limit|supersede|result\s+in\s+the|modify)\b|\bshall\s+not\s+alter\s+the\s+rights\s+or\s+benefits\b")
+B231_LABOR = re.compile(r"(?i)\bemploy|\bbargaining\b|\bcivil\s+service\b|\bworkers?\b")
+B231_PRESERVED = re.compile(r"(?i)\bshall\s+(?:continue\s+to\s+)?be\s+preserved\s+and\s+protected\b|\ball\s+rights\s+or\s+benefits,\s+including\s+terms\s+and\s+conditions\s+of\s+employment\b")
+
+
 def gate_record(o, text, has_markers):
     """Returns (rule, reason) when the record must be dropped, else None. Rules 1-3 of phase 3b."""
     if not o.get("quote_verified"):
@@ -2882,6 +2888,8 @@ def gate_record(o, text, has_markers):
         return "eligibility_condition", "an eligibility condition for a benefit or license ('who served on active duty', 'dies from a qualifying condition'), binding no government body (Tal ruling 6, Dec 1 2026)"
     if APPLY_B151 and B151_RATE_ROW.search(q) and not B151_VERB.search(q):          # B151: a pension interest-rate table row binds no actor
         return "rate_table_row", "a row of a retirement-system rate table (system, rate, period) with no verb; the actuary's duty is recorded elsewhere"
+    if APPLY_B231 and (B231_SAVINGS.search(q) or B231_PRESERVED.search(q)) and B231_LABOR.search(q):          # B231, Tal ruling Dec 12 2026
+        return "savings_clause_labor", "a savings clause protecting existing employees' rights, benefits or status ('shall not alter the rights or benefits'), binding no government body to act (Tal, Dec 12 2026)"
     if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):
         return "savings_clause", "a savings clause ('nothing in this section shall be construed to ...'): it limits the reach of the law and binds no actor"
     if APPLY_AE2 and consultee_only(o, text):

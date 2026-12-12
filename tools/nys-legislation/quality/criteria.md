@@ -46,6 +46,11 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 7. Ethics rules on individual employees ("no authority employee shall have any interest ...") are not records of the body [X-04].
 8. "May appoint" is a power; only "shall appoint", "appointed by" and "shall have appointments" clauses are appointment duties.
 
+## Ruling (Tal, Dec 12 2026; apply under criterion 1)
+- Savings clauses that protect existing employees, such as "the use of an artificial intelligence system shall not alter the rights or
+  benefits ... of existing employees", "shall not affect the existing rights of employees pursuant to an existing collective bargaining
+  agreement" or "shall be preserved and protected", are not records: they keep rights in place and direct no government body to act.
+
 ## Pilot rules (orchestrator decisions, Oct 7 2026; reversible, each a field or filter)
 - Local governments: `agency` = the group (Counties, Cities, Towns, Villages, School districts, Fire districts, Special
   districts...), `agency_unit` = the named locality, normalised. A locality's assessor, tax office or governing body is the
