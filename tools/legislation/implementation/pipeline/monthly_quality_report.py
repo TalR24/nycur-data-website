@@ -95,6 +95,8 @@ CACHE_DEPENDENT = {   # validator count -> the cache it needs to be meaningful
     "kind_not_rederived_no_text": HERE / "cache" / "text",
     "override_already_absent": HERE / "cache" / "extracted",
     "override_working_remove": HERE / "cache" / "extracted",
+    "override_dead_remove": HERE / "cache" / "extracted",
+    "ex_officio_seat_without_record": HERE / "cache" / "text",
 }
 LEDGER = REPO / "tools/legislation/quality/cross_tracker.md"
 LEDGER_TEST = REPO / "tools/legislation/pipeline/tests/test_cross_tracker.py"
@@ -258,7 +260,7 @@ def main(argv=None) -> int:
     # absent (always on a runner): a None is neither better nor worse, so they
     # never read as regressions (Dec 11 2026: +25 and +24 were cache artefacts).
     for k, cache in CACHE_DEPENDENT.items():
-        if not (cache.is_dir() and any(cache.iterdir())) and f"soft:{k}" in metrics:
+        if not (cache.is_dir() and any(cache.iterdir())):   # absent key = not measured, never 0
             metrics[f"soft:{k}"] = None
             metrics["_skipped"].append(k)
     cross_lines, n_open = cross_tracker_section()
@@ -340,8 +342,9 @@ def main(argv=None) -> int:
         lines += [f"- {lab}: {', '.join(chk)}" for lab, chk in sorted(new_flags.items())]
         lines += [""]
     lines += cross_lines
-    if metrics["_skipped"]:
-        lines += [f"Not measured here (needs a local cache or text): {', '.join(metrics['_skipped'])}.", ""]
+    cache_skips = [k for k in metrics["_skipped"] if k != "nys_validate_duties"]   # the NYS skip has its own line
+    if cache_skips:
+        lines += [f"Not measured here (needs a local cache or text): {', '.join(cache_skips)}.", ""]
     lines += ["## validate_obligations.py", "```", out_v.strip()[:12000], "```",
               "", "## validate_against_doris.py", "```",
               out_d.strip()[:8000], "```",

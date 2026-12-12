@@ -103,6 +103,24 @@ def squash(s: str | None) -> str:
     return re.sub(r"[^a-z0-9]", "", norm(s))
 
 
+_OFFICIAL = r"(?:commissioner|director|executive director|chair(?:person)?|chancellor|president|administrator|deputy mayor|comptroller|public advocate|corporation counsel)"
+_SEAT = re.compile(r"\b(?:the )?" + _OFFICIAL + r"\b[^;:.\n]{0,110}?,?\s*or (?:his or her|their|such [a-z’' ]{3,40}?|the respective) designees?\b", re.I)
+_SEAT_CONTEXT = re.compile(r"shall (?:consist|be composed|be comprised) of|(?:shall include|include) the following|members? (?:shall be |as follows)|shall (?:be|serve as) (?:an? )?(?:ex officio |voting |non-voting )?members?|ex officio", re.I)
+
+
+def ex_officio_seats(text: str) -> list[str]:
+    """Officials a law seats on a board in new matter: an official "or designee"
+    inside a membership passage, with deleted [bracketed] text removed and
+    appointment phrases excluded (Dec 11 2026, ruling X-01)."""
+    t = re.sub(r"\[[^\]]*\]", " ", text)
+    out = []
+    for m in _SEAT.finditer(t):
+        win = t[max(0, m.start() - 1500): m.end() + 200]
+        if _SEAT_CONTEXT.search(win) and not re.search(r"appointed by|shall appoint|in consultation with", m.group(0), re.I):
+            out.append(m.group(0).strip())
+    return out
+
+
 def load_texts(matter_ids) -> dict[str, str]:
     """Raw cached text per matter; callers squash or strip markup as needed."""
     out = {}
@@ -667,6 +685,22 @@ def main() -> None:
                         soft["duplicate_within_law"].append(
                             f"{a['obligation_id']} ~ {b['obligation_id']} "
                             f"({laws[mid]['law_number_display']})")
+
+    # --- SOFT: an official seated on a board with no record (Dec 11 2026) -----
+    # Tal's ruling X-01 (cross-tracker ledger): a clause seating a named
+    # official ("the commissioner of buildings, or such commissioner's
+    # designee" in a membership list, "shall serve as an ex officio member")
+    # is that official's duty. Laws whose text seats an official while no
+    # record quotes a seat are the backfill list; counted only with law text.
+    soft["ex_officio_seat_without_record"]
+    for mid, group in by_matter.items():
+        t = texts.get(mid)
+        if not t or not ex_officio_seats(t):
+            continue
+        if not any(re.search(r"\bmembers?\b|chair", o.get("quote") or "", re.I)
+                   and re.search(r"designee|ex officio|shall (?:serve as|be) (?:the )?chair", o.get("quote") or "", re.I)
+                   for o in group):
+            soft["ex_officio_seat_without_record"].append(laws[mid]["law_number_display"] if mid in laws else mid)
 
     # --- SOFT: setup duties in one law disagree on the deadline convention ---
     # (Dec 11 2026, ported from the NYS validator, cross-tracker ledger L-05):

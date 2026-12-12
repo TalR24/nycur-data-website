@@ -45,7 +45,8 @@ for line, c in rows:
         check(f"{c[0]} has 5 cells", False, f"({len(c)})")
         continue
     for side, cell in (("NYC", c[3]), ("NYS", c[4])):
-        check(f"{c[0]} {side} status starts with a status word", cell.lower().startswith(STATUS), f"({cell[:40]!r})")
+        word = "gate off" if cell.lower().startswith("gate off") else re.split(r"[\s:(]", cell.lower(), 1)[0]
+        check(f"{c[0]} {side} status starts with a status word", word in STATUS, f"({cell[:40]!r})")
 
 texts = {k: p.read_text() for k, p in CRITERIA.items()}
 for k, t in texts.items():

@@ -12,10 +12,10 @@ How to use it (read before adding):
 
 | ID | Rule | Scope | NYC | NYS |
 |---|---|---|---|---|
-| X-01 | A clause making a named official a board member is that official's duty | both | live (5 records, Dec 11 2026) | gate off (B159, Dec 1 2026) |
+| X-01 | A clause making a named official a board member is that official's duty | both | open: 30 laws seat officials with no record (SOFT `ex_officio_seat_without_record`), 5 records added; the Duties methodology states the rule once backfilled | gate off (B159, Dec 1 2026) |
 | X-02 | Study and report contents are one record, not one per topic | both | criteria (no stored record affected, Dec 11 2026) | gate off (B163) |
 | X-03 | Pay entitlements ("shall receive", "entitled to") are not records | both | criteria (0 records) | live |
-| X-04 | Ethics rules on individual employees are not records of the body | both | criteria (0 records) | live (B158) |
+| X-04 | Ethics rules on individual employees are not records of the body | both | criteria (2 borderline records for the next audit: 2781715-04, 6555126-03) | live (B158) |
 | X-05 | Appointment clauses are a duty of each appointing actor | both | live (Dec 3 2026) | live (Nov 24 2026) |
 | X-06 | Deadline convention, option a: setup duties keep the effective date; triggered duties get none; a period is not a deadline | both | live | live |
 | X-07 | Reprinted unchanged text: NYC keeps it flagged existing_code, NYS drops it | differs | live | live |
@@ -27,7 +27,7 @@ How to use it (read before adding):
 | ID | Lesson or check | From | NYC | NYS |
 |---|---|---|---|---|
 | L-01 | Packet footers name the absolute results path | NYS | live (shared writer, Dec 11 2026) | live |
-| L-02 | Gold grows by appending entries; the newest entry per record and field is the one scored | NYS | open for duties gold (fiscal gold live in `score_gold.py`, Dec 11 2026) | live |
+| L-02 | Gold grows by appending entries; the newest entry per record and field is the one scored | NYS | live (duties and fiscal gold, `score_gold.py`, Dec 11 2026) | live |
 | L-03 | Log every exclusion an ingest makes | NYS | open | live |
 | L-04 | Records built by overrides pass the same validator gates as extracted ones | NYS | open | live |
 | L-05 | `setup_deadline_inconsistent`: one-time setup duties in one law split between a dated and a blank deadline | NYS | live (SOFT, 43 laws as audit leads, Dec 11 2026) | live |

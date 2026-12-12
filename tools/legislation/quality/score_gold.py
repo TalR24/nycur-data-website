@@ -90,8 +90,15 @@ def override_gold_conflicts(overrides: dict | None = None, gold: list | None = N
     overrides = overrides if overrides is not None else load(RECORD_OVERRIDES, {})
     gold = gold if gold is not None else load(GOLD_OBL, [])
     out = []
+    newest = {}   # a later gold entry for the same quote supersedes this one (Dec 11 2026)
+    for g in gold:
+        k = (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower())[:80])
+        newest[k] = max(newest.get(k, ""), str(g.get("date") or ""))
     for g in gold:
         if g.get("verdict") != "correct":
+            continue
+        k = (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower())[:80])
+        if str(g.get("date") or "") < newest[k]:
             continue
         mid = str(g.get("matter_id"))
         gq = normalize_quote(g.get("quote") or "")
@@ -155,10 +162,20 @@ def score_obligations() -> dict:
     regressions: list[dict] = []
     unmatched: list[dict] = []
 
+    # A later entry for the same law and quote supersedes an earlier one (a
+    # ruling appends instead of editing, Dec 11 2026, cross-tracker L-02).
+    def _qkey(g):
+        return (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower())[:80])
+    newest_q: dict = {}
+    for g in gold:
+        newest_q[_qkey(g)] = max(newest_q.get(_qkey(g), ""), str(g.get("date") or ""))
+
     for g in gold:
         mid = str(g.get("matter_id"))
         records_for_law = by_law.get(mid, [])
         verdict = g.get("verdict")
+        if str(g.get("date") or "") < newest_q[_qkey(g)]:
+            continue
 
         if verdict == "missed":
             # an audited miss is fixed once the data holds it (the Sep 27 2026
