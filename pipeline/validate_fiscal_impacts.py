@@ -260,6 +260,27 @@ def narrative_range_endpoint_stored(r: dict, overrides: dict | None = None) -> s
     return None
 
 
+def totals_differ_from_basis_column(r: dict, overrides: dict | None = None) -> str | None:
+    """SOFT rule (Dec 12 2026): with totals_basis full_impact_column or
+    last_year_column, the stored totals are that column's figures, after the
+    one conversion the prompt makes (a revenue loss is stored as spending).
+    Any other difference needs an override saying why (Int 1649-2017, Int
+    0597-2014). Returns "stored vs column", or None."""
+    b, cols = r.get("totals_basis"), r.get("fiscal_table_columns") or []
+    if b not in ("full_impact_column", "last_year_column") or not cols or _pins_figures(r, overrides):
+        return None
+    col = cols[-1] if b == "last_year_column" else next((c for c in cols if re.match(r"full", c.get("label") or "", re.I)), None)
+    if not col:
+        return None
+    st = tuple(r.get(k) or 0 for k in ("total_revenue", "total_expenditure", "total_capital"))
+    co = tuple(col.get(k) or 0 for k in ("revenue", "expenditure", "capital"))
+    if co[0] < 0:                                   # revenue loss counted as a cost
+        co = (0, co[1] - co[0], co[2])
+    if st != co:
+        return f"stored {st} vs column {co}"
+    return None
+
+
 def _col_year(label_text: str) -> int | None:
     m = re.search(r"FY\s?(\d{2,4})\b", label_text or "")
     return int(m.group(1)) % 100 if m else None
@@ -319,6 +340,7 @@ def main() -> None:
     soft["narrative_cost_by_choice"]  # Dec 11 2026
     soft["narrative_partly_in_plan"]  # Dec 11 2026
     soft["narrative_range_endpoint_stored"]  # Dec 11 2026
+    soft["totals_differ_from_basis_column"]  # Dec 12 2026
 
     # --- HARD: identity ------------------------------------------------------
     seen: Counter = Counter(str(r.get("matter_id")) for r in records)
@@ -411,6 +433,9 @@ def main() -> None:
             soft["narrative_partly_in_plan"].append(label(r))
         if narrative_range_endpoint_stored(r, OVERRIDES_BY_MATTER):
             soft["narrative_range_endpoint_stored"].append(label(r))
+        _d = totals_differ_from_basis_column(r, OVERRIDES_BY_MATTER)
+        if _d:
+            soft["totals_differ_from_basis_column"].append(f"{label(r)}: {_d}")
         fy_first = r.get("fy_first_effective")
         end_fy = r.get("program_end_fy")
         if fy_first and end_fy is not None:

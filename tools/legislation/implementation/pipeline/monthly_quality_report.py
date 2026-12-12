@@ -93,6 +93,7 @@ FISCAL_FLAG_CHECKS = ("later_column_dwarfs_total", "narrative_multi_year_total",
 
 CACHE_DEPENDENT = {   # validator count -> the cache it needs to be meaningful
     "kind_not_rederived_no_text": HERE / "cache" / "text",
+    "effective_date_second_reader": HERE / "cache" / "text",
     "override_already_absent": HERE / "cache" / "extracted",
     "override_working_remove": HERE / "cache" / "extracted",
     "override_dead_remove": HERE / "cache" / "extracted",

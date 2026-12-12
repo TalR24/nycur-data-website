@@ -110,7 +110,8 @@ _SEAT_CONTEXT = re.compile(r"shall (?:consist|be composed|be comprised) of|(?:sh
 
 BOARD_PROCEDURE = re.compile(
     r"vacanc(?:y|ies)\b[^.]{0,160}\b(?:shall be filled|successor shall be (?:selected|appointed|chosen))[^.]{0,60}\bmanner\b"
-    r"|\b(?:members|task force|board|commission|council|committee|panel)\b[^.]{0,40}\bshall (?:elect|select|designate|choose)\b[^.]{0,40}\bchair(?:person)?\b[^.]{0,40}\b(?:from )?(?:among|amongst)\b", re.I)
+    r"|\b(?:members|task force|board|commission|council|committee|panel)\b[^.]{0,40}\bshall (?:elect|select|designate|choose)\b[^.]{0,40}\bchair(?:person)?\b[^.]{0,40}\b(?:from )?(?:among|amongst)\b"
+    r"|\bno member\b[^.]{0,60}\bshall be removed\b", re.I)
 
 
 def ex_officio_seats(text: str) -> list[str]:
@@ -121,7 +122,9 @@ def ex_officio_seats(text: str) -> list[str]:
     out = []
     for m in _SEAT.finditer(t):
         win = t[max(0, m.start() - 1500): m.end() + 200]
-        if _SEAT_CONTEXT.search(win) and not re.search(r"appointed by|shall appoint|in consultation with", m.group(0), re.I):
+        near = t[max(0, m.start() - 200): m.end() + 200]
+        if (_SEAT_CONTEXT.search(win) and not re.search(r"appointed by|shall appoint|in consultation with", m.group(0), re.I)
+                and not re.search(r"\bmay attend\b|\binvited to (?:attend|participate)\b", near, re.I)):
             out.append(m.group(0).strip())
     return out
 
@@ -691,15 +694,34 @@ def main() -> None:
                             f"{a['obligation_id']} ~ {b['obligation_id']} "
                             f"({laws[mid]['law_number_display']})")
 
+    # --- SOFT: the effective date disagrees with a second reader (Dec 12 2026)
+    # Cross-tracker lesson L-09: NYS scores its effective dates; NYC's come from
+    # the model's clause. fetch_enacted_laws.parse_effective_date reads the
+    # same "takes effect" sentence by rule (same 30-day-month convention), so a
+    # disagreement is an audit lead, not an error: "immediately, except ..."
+    # clauses and contingent dates are the usual cause. Counted only with text.
+    soft["effective_date_second_reader"]
+    from fetch_enacted_laws import parse_effective_date as _ped
+    _eff = {}
+    for o in obs:
+        _eff.setdefault(str(o["matter_id"]), o.get("effective_date"))
+    for mid, stored in _eff.items():
+        t = texts.get(mid)
+        if not t or mid not in laws:
+            continue
+        rd = _ped(re.sub(r"\[[^\]]*\]", " ", t), laws[mid].get("enactment_date"))
+        if rd and rd != stored:
+            soft["effective_date_second_reader"].append(f"{laws[mid]['law_number_display'] or mid}: stored {stored}, rule {rd}")
+
     # --- SOFT: a board-procedure clause stored as a record (Dec 11 2026) -----
     # Tal's Dec 3 2026 ruling: vacancy clauses and members choosing their own
     # chair are not records. A record whose only "shall" clause is one of those
-    # is flagged; a vacancy clause with its own deadline ("within 30 days") is
-    # left for a ruling. Keeps the corpus-wide sweep of Dec 11 2026 standing.
+    # is flagged; a vacancy clause with its own deadline ("within 30 days") is a
+    # duty (Tal, Dec 12 2026) and is skipped. Tenure clauses count as procedure. Keeps the corpus-wide sweep of Dec 11 2026 standing.
     soft["board_procedure_record"]
     for o in obs:
         q = re.sub(r"\s+", " ", o.get("quote") or "")
-        if len(re.findall(r"\bshall\b", q, re.I)) != 1 or re.search(r"\bwithin \d+|\bno later than\b", q, re.I):
+        if len(re.findall(r"\bshall\b", q, re.I)) != 1 or re.search(r"\bwithin (?:\d+|one|two|three|five|ten|fifteen|twenty|thirty|forty-five|sixty|ninety|one hundred twenty)\b|\bno later than\b", q, re.I):
             continue
         if BOARD_PROCEDURE.search(q):
             soft["board_procedure_record"].append(f"{o['obligation_id']}: {q[:70]}")
@@ -715,7 +737,7 @@ def main() -> None:
         t = texts.get(mid)
         if not t or not ex_officio_seats(t):
             continue
-        if not any(re.search(r"\bmembers?\b|chair", o.get("quote") or "", re.I)
+        if not any(o.get("deliverable_type") == "designation or staffing" or re.search(r"\bmembers?\b|chair", o.get("quote") or "", re.I)
                    and re.search(r"designee|ex officio|shall (?:serve as|be) (?:the )?chair", o.get("quote") or "", re.I)
                    for o in group):
             soft["ex_officio_seat_without_record"].append(laws[mid]["law_number_display"] if mid in laws else mid)

@@ -598,6 +598,12 @@ check("narrative_says_capital_but_capital_null: a priced capital range still fla
       _nscn({"matter_id": "x", "impact_narrative_expenditure": "The capital costs would range from $2 million to $4 million.", "total_capital": None}) is not None)
 check("narrative_says_capital_but_capital_null: a capital cost 'for each' ferry still flags",
       _nscn({"matter_id": "x", "impact_narrative_expenditure": "There would be a capital cost of $5 million for each of two new ferries.", "total_capital": None}) is not None)
+from validate_fiscal_impacts import totals_differ_from_basis_column as _tdbc  # noqa: E402
+_cols = [{"label": "Full Fiscal Impact FY22", "revenue": -61600000, "expenditure": 0, "capital": None}]
+check("totals_differ_from_basis_column: a revenue loss stored as spending passes (Int 2166-2020)",
+      _tdbc({"matter_id": "x", "totals_basis": "full_impact_column", "fiscal_table_columns": _cols, "total_revenue": 0, "total_expenditure": 61600000}) is None)
+check("totals_differ_from_basis_column: a total that is not the named column flags",
+      _tdbc({"matter_id": "x", "totals_basis": "full_impact_column", "fiscal_table_columns": _cols, "total_revenue": 0, "total_expenditure": 6000000}) is not None)
 _i1002 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
           if r["matter_id"] == "8150660"][0]
 check("Int 1002-2026 (8150660) stores the $20M remainder above the Preliminary Plan, net $19M",

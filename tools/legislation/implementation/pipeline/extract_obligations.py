@@ -2825,8 +2825,29 @@ def main() -> None:
                 o["kind_rule"] = classify(o["quote"], ltext)
             if o.get("kind") in ("duty", "power"):
                 o["kind_override"] = o["kind"]
-            if "quote_verified" not in o:
-                o["quote_verified"] = bool(ltext and quote_present(o.get("quote", ""), ltext))
+        # the remaining finalize_extraction gates (Dec 12 2026, cross-tracker
+        # L-04), on EVERY record an add entry produces, including one carried
+        # over from the last build (an incremental rebuild finds it already in
+        # `combined`, so it never reaches the loop above): a stale
+        # quote_verified or an off-list recurrence never survives, and judged
+        # fields are normalized, never replaced
+        _gate_text = None
+        for o in combined + added:
+            if not (o in added or is_override_add_product(o, res["matter_id"])):
+                continue
+            if _gate_text is None:
+                tp = TEXT_CACHE / f"{law['matter_id']}.txt"
+                _gate_text = tp.read_text(errors="ignore") if tp.exists() else ""
+            if _gate_text:
+                o["quote_verified"] = quote_present(o.get("quote", ""), _gate_text)
+            else:
+                o.setdefault("quote_verified", False)
+            o.setdefault("kind_list_item", is_list_item(o.get("quote", ""), _gate_text or None))
+            o.setdefault("deadline_text", None)
+            if o.get("recurrence") is not None:
+                o["recurrence"] = normalize_recurrence(o["recurrence"])
+            if o.get("deadline_date"):
+                o["deadline_date"] = sanitize_deadline(o["deadline_date"], law.get("enactment_date"))
         for o in combined:
             o["kind"] = _kind(o)
         law_flat = [o for o in combined + added if o["kind"] == "duty"]

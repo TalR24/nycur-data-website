@@ -39,3 +39,8 @@ def test_board_procedure_pattern():
     assert BOARD_PROCEDURE.search("At its first meeting, the commission shall select a chair from among its members by majority vote.")
     assert not BOARD_PROCEDURE.search("The commissioner, or the commissioner's designee, shall serve as chair of the task force.")
     assert not BOARD_PROCEDURE.search("The task force shall submit a report to the mayor and the speaker.")
+
+
+def test_board_tenure_clause_is_procedure():
+    from validate_obligations import BOARD_PROCEDURE
+    assert BOARD_PROCEDURE.search("No member of the board shall be removed or required to step down due to reaching 25 years of age.")

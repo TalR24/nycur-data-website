@@ -12,7 +12,7 @@ How to use it (read before adding):
 
 | ID | Rule | Scope | NYC | NYS |
 |---|---|---|---|---|
-| X-01 | A clause making a named official a board member is that official's duty | both | open: 30 laws seat officials with no record (SOFT `ex_officio_seat_without_record`), 5 records added; the Duties methodology states the rule once backfilled | gate off (B159, Dec 1 2026) |
+| X-01 | A clause making a named official a board member is that official's duty | both | live (164 seat records added Dec 11-12 2026, blind-sampled; SOFT `ex_officio_seat_without_record` at 0) | gate off (B159, Dec 1 2026) |
 | X-02 | Study and report contents are one record, not one per topic | both | criteria (no stored record affected, Dec 11 2026) | gate off (B163) |
 | X-03 | Pay entitlements ("shall receive", "entitled to") are not records | both | criteria (0 records) | live |
 | X-04 | Ethics rules on individual employees are not records of the body | both | criteria (2 borderline records for the next audit: 2781715-04, 6555126-03) | live (B158) |
@@ -21,7 +21,7 @@ How to use it (read before adding):
 | X-07 | Reprinted unchanged text: NYC keeps it flagged existing_code, NYS drops it | differs | live | live |
 | X-08 | A street or place designation clause carries no record | NYC | live (Dec 3 2026) | open: check NYS designation laws |
 | X-09 | A generic government actor resolves to the whole government's group (Citywide, State agencies) | both | live | live |
-| X-10 | Board procedure (vacancies, members choosing their chair, members' pay, how often a board chooses to meet) is not a record | NYC | live (18 records removed Dec 11 2026; SOFT `board_procedure_record`) | open: check NYS boards |
+| X-10 | Board procedure (vacancies, tenure, members choosing their chair, members' pay, how often a board chooses to meet) is not a record; a vacancy with its own deadline is a duty | NYC | live (19 records removed Dec 11-12 2026; SOFT `board_procedure_record`) | open: 31 of 24,801 NYS duties match (Dec 12 2026); needs Tal's ruling for NYS |
 
 ## Lessons and checks (no criteria tag)
 
@@ -30,8 +30,9 @@ How to use it (read before adding):
 | L-01 | Packet footers name the absolute results path | NYS | live (shared writer, Dec 11 2026) | live |
 | L-02 | Gold grows by appending entries; the newest entry per record and field is the one scored | NYS | live (duties and fiscal gold, `score_gold.py`, Dec 11 2026) | live |
 | L-03 | Log every exclusion an ingest makes | NYS | open | live |
-| L-04 | Records built by overrides pass the same validator gates as extracted ones | NYS | open | live |
+| L-04 | Records built by overrides pass the same validator gates as extracted ones | NYS | live (Dec 12 2026: every add product rechecked on each build) | live |
 | L-05 | `setup_deadline_inconsistent`: one-time setup duties in one law split between a dated and a blank deadline | NYS | live (SOFT, 43 laws as audit leads, Dec 11 2026) | live |
 | L-06 | Validator checks NYC has and NYS lacks: identical duplicates, `quote_inside_deleted_text` as HARD, `event_anchored_deadline_dated`, cross-reference bleed | NYC | live | open |
 | L-07 | Shared-code changes trigger the other tracker's tests (`nys_tests.yml` watches the Council extractor, law definitions, crosswalk, batch client) | both | live (Dec 11 2026) | live |
 | L-08 | A full re-ingest and gold re-score after a change to shared Council code | NYS | n/a (NYC scores monthly) | live (nightly step 2, Dec 11 2026) |
+| L-09 | Effective dates get a rule-based second reader | NYS | live (SOFT `effective_date_second_reader`, 50 leads; 97% agree) | live (scored nightly against gold) |
