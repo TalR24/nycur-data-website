@@ -244,6 +244,15 @@ def score_fiscal() -> dict:
     regressions: list[dict] = []
     unmatched: list[dict] = []
 
+    # A later entry on the same bill and field supersedes an earlier one (a
+    # ruling appends a new entry instead of editing the old, Dec 11 2026):
+    # only the newest date per (matter_id, field) is scored.
+    newest: dict[tuple[str, str], str] = {}
+    for g in gold:
+        for field in (g.get("fields_expected") or {}):
+            k = (str(g.get("matter_id")), field)
+            newest[k] = max(newest.get(k, ""), str(g.get("date") or ""))
+
     for g in gold:
         mid = str(g.get("matter_id"))
         current = by_id.get(mid)
@@ -253,6 +262,8 @@ def score_fiscal() -> dict:
                 regressions.append({"type": "gold_bill_missing", "matter_id": mid})
             continue
         for field, expected in (g.get("fields_expected") or {}).items():
+            if str(g.get("date") or "") < newest[(mid, field)]:
+                continue
             actual = get_path(current, field)
             field_total[field] = field_total.get(field, 0) + 1
             ok = actual == expected

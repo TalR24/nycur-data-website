@@ -1,0 +1,36 @@
+# Cross-tracker ledger: NYC Council and New York State trackers
+
+One line per rule or lesson that one tracker learned and the other should consider. Both trackers share the Council extractor's code (`extract_obligations.py`, imported by the NYS pipeline), so this file covers what code cannot: rulings, audit lessons and checks.
+
+How to use it (read before adding):
+- **When a ruling or audit lesson lands in either tracker, decide here whether it applies to the other**, in the same session: add a row, or update the row it refines. A rule also gets its `[X-nn]` tag on the matching line of each criteria file it applies to (`tools/legislation/quality/criteria.md`, `tools/nys-legislation/quality/criteria.md`).
+- **Status words:** `live` (in data and checks), `criteria` (in the auditors' rules, no stored record affected), `gate off` (built behind a switch that waits on a blind sample), `open` (still to do), `n/a` (with the reason), `differs` (deliberately different).
+- **Keep it short.** A row is one line. Detail lives in the criteria files and skills, never here. When a row is `live` or `n/a` on both sides for 90 days, delete it (the tags stay in the criteria files). `pipeline/tests/test_cross_tracker.py` fails above 30 rows or on a row over 400 characters.
+- The monthly quality report lists every `open` cell, so transfers surface without anyone remembering them.
+
+## Rules (tagged in the criteria files)
+
+| ID | Rule | Scope | NYC | NYS |
+|---|---|---|---|---|
+| X-01 | A clause making a named official a board member is that official's duty | both | live (5 records, Dec 11 2026) | gate off (B159, Dec 1 2026) |
+| X-02 | Study and report contents are one record, not one per topic | both | criteria (no stored record affected, Dec 11 2026) | gate off (B163) |
+| X-03 | Pay entitlements ("shall receive", "entitled to") are not records | both | criteria (0 records) | live |
+| X-04 | Ethics rules on individual employees are not records of the body | both | criteria (0 records) | live (B158) |
+| X-05 | Appointment clauses are a duty of each appointing actor | both | live (Dec 3 2026) | live (Nov 24 2026) |
+| X-06 | Deadline convention, option a: setup duties keep the effective date; triggered duties get none; a period is not a deadline | both | live | live |
+| X-07 | Reprinted unchanged text: NYC keeps it flagged existing_code, NYS drops it | differs | live | live |
+| X-08 | A street or place designation clause carries no record | NYC | live (Dec 3 2026) | open: check NYS designation laws |
+| X-09 | A generic government actor resolves to the whole government's group (Citywide, State agencies) | both | live | live |
+
+## Lessons and checks (no criteria tag)
+
+| ID | Lesson or check | From | NYC | NYS |
+|---|---|---|---|---|
+| L-01 | Packet footers name the absolute results path | NYS | live (shared writer, Dec 11 2026) | live |
+| L-02 | Gold grows by appending entries; the newest entry per record and field is the one scored | NYS | open for duties gold (fiscal gold live in `score_gold.py`, Dec 11 2026) | live |
+| L-03 | Log every exclusion an ingest makes | NYS | open | live |
+| L-04 | Records built by overrides pass the same validator gates as extracted ones | NYS | open | live |
+| L-05 | `setup_deadline_inconsistent`: one-time setup duties in one law split between a dated and a blank deadline | NYS | live (SOFT, 43 laws as audit leads, Dec 11 2026) | live |
+| L-06 | Validator checks NYC has and NYS lacks: identical duplicates, `quote_inside_deleted_text` as HARD, `event_anchored_deadline_dated`, cross-reference bleed | NYC | live | open |
+| L-07 | Shared-code changes trigger the other tracker's tests (`nys_tests.yml` watches the Council extractor, law definitions, crosswalk, batch client) | both | live (Dec 11 2026) | live |
+| L-08 | A full re-ingest and gold re-score after a change to shared Council code | NYS | n/a (NYC scores monthly) | live (nightly step 2, Dec 11 2026) |

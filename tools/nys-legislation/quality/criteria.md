@@ -10,7 +10,7 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 5. Effective date: compute from the act clause and the signing date and compare with the stored effective date.
 
 ## Criteria (number them exactly like this in the output)
-1. Real record: a concrete duty or power on a State or local government actor, in new matter, not a goal, finding, appropriation amount, exemption, cap, residency rule, Local Finance Law useful-life entry, early-rulemaking boilerplate, a condition of another record, reprinted unchanged text, or a private party's obligation.
+1. Real record: a concrete duty or power on a State or local government actor, in new matter, not a goal, finding, appropriation amount, exemption, cap, residency rule, Local Finance Law useful-life entry, early-rulemaking boilerplate, a condition of another record, reprinted unchanged text [X-07], or a private party's obligation.
 2. Quote: verbatim from the law as it reads after amendment (deleted text left out), 10-60 words, in new matter.
 3. Actor and agency: the government body that holds the duty or power (never a passive sentence's subject such as "the application"); local governments resolve to the group (Counties, Cities, Towns, Villages, School districts, Fire districts, Special districts...) with the named locality in agency_unit; a locality's assessor, tax office or governing body is the locality, never DTF; NYC actors resolve through the Council crosswalk first; named public authorities and boards keep their own name.
 4. Kind: duty (shall, must, is directed) vs power (may, is authorized, is empowered); "authorized and directed" is a duty.
@@ -31,19 +31,19 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 - Appointment clauses are duties. A clause in new matter in which a government actor appoints, designates or names members,
   officers or representatives ("the governor shall appoint", "three members appointed by the temporary president of the
   senate", "one member upon the recommendation of the speaker") is a duty of each appointing actor, one record per appointing
-  actor. A membership sentence that names who appoints counts; the qualifications of appointees do not.
+  actor. A membership sentence that names who appoints counts; the qualifications of appointees do not [X-05].
 
 ## Rulings (Tal, Dec 1 2026; apply under criteria 1, 4 and 7)
-1. Ex officio members: "the commissioner of health, or a designee, shall serve as a member" is a duty of that official.
+1. Ex officio members: "the commissioner of health, or a designee, shall serve as a member" is a duty of that official [X-01].
 2. A duty moved to another body in amended text ("[the council] {{the commissioner}} shall issue ...") is a record for the new holder.
 3. A fund created "in the joint custody of" officials is not a record by itself; its payout rules ("paid on the audit and warrant
    of the comptroller") stay records.
 4. extends_existing: a new action added to an existing list of duties is a new duty (false); a new class, place or amount added to
    an existing action is true, as with sunset extensions.
-5. Study and report contents ("the study shall examine: (a) ... (b) ...") are one record for the study, not one per topic.
+5. Study and report contents ("the study shall examine: (a) ... (b) ...") are one record for the study, not one per topic [X-02].
 6. "Shall receive" / "shall be entitled to" pay sentences whose subject is the person paid are entitlements, not records, even
-   when the quote starts at the modal.
-7. Ethics rules on individual employees ("no authority employee shall have any interest ...") are not records of the body.
+   when the quote starts at the modal [X-03].
+7. Ethics rules on individual employees ("no authority employee shall have any interest ...") are not records of the body [X-04].
 8. "May appoint" is a power; only "shall appoint", "appointed by" and "shall have appointments" clauses are appointment duties.
 
 ## Pilot rules (orchestrator decisions, Oct 7 2026; reversible, each a field or filter)
@@ -51,7 +51,7 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   districts...), `agency_unit` = the named locality, normalised. A locality's assessor, tax office or governing body is the
   locality, never DTF. NYC actors resolve through the Council crosswalk (jurisdiction nyc) BEFORE the State crosswalk.
 - Deadlines: Tal's Council rule (option a): a setup duty with no stated deadline keeps on_effective_date; a duty triggered by
-  a request, event, precondition or "promptly" gets none.
+  a request, event, precondition or "promptly" gets none [X-06].
 - Extensions of an existing authority (new sunset date, amount, place, class) ARE records, flagged extends_existing.
 - No records: early-rulemaking boilerplate in act clauses, cap/residency exemptions that bind no government actor, Local
   Finance Law useful-life entries, goals/findings, appropriation amounts.
@@ -63,7 +63,7 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   drafting commission notices and the act's own effective/sunset clause are boilerplate (rules act_clause_boilerplate, act_clause),
   while an EARLIER chapter's sunset sentence quoted inside an amendment IS an extension record; omnibus Parts take their own
   "This act shall take effect" clause (Part-scoped section_dates); "... and shall be deemed repealed therewith" is expires_rule
-  with_referenced_section; "the state" resolves to the State agencies group with unit State of New York; code ABC displays as
+  with_referenced_section; "the state" resolves to the State agencies group with unit State of New York [X-09]; code ABC displays as
   State Liquor Authority (Division of Alcoholic Beverage Control); relocated quotes are trimmed to 60 words around the new matter;
   every model record the ingest excludes is logged in data/dropped (rules excluded_*), so no id is ever silent.
 - Decided Oct 19 2026: a sunset extension of an earlier chapter whose amended sentence names no holder IS a record; the holder

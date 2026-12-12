@@ -8,7 +8,7 @@ A record is CORRECT if all hold:
 (2) it is a real duty (the law requires a city agency or official to do something) or power (the law authorises one to act), not a private party's obligation or a construction clause;
 (3) the agency is right, or honestly unresolved when the law names none; when a `unit` is shown, the unit is the office/body the law names and the agency is its parent or convening agency (offices inside a department count under the department; task forces/boards under the agency that convenes them; Mayor's Office only when the law has the mayor create or designate it; "Citywide (all agencies)" only for duties on every/each/all/any agency);
 (4) kind duty/power is right;
-(5) deadline and recurrence are right, or blank when the law states none (powers carry no deadline by design);
+(5) deadline and recurrence are right, or blank when the law states none (powers carry no deadline by design); a duty that begins when the law takes effect keeps the effective date as its deadline, a duty triggered by a request, event or precondition gets none, a stated recurring date is its first occurrence on or after the effective date, and a period ("for 60 months after") is not a deadline [X-06];
 (6) it is new matter this law creates, or is flagged existing_code=True when the law only reprints it.
 Otherwise WRONG: name the failed criterion. A duplicate of another record in the same law is WRONG. MISSED = a duty or power the law creates in new matter with no record.
 
@@ -73,13 +73,18 @@ One verdict per bill (the tracker keeps one figure per category), with one `erro
 wrong field. `right_value` is required whenever it is knowable from the statement.
 
 ## Rulings of Dec 3 2026 (Tal)
-- **Street naming laws carry no record.** A designation clause ("the following street name is hereby designated") requires nothing of an agency, so no implied DOT signage record and no record on the official-map clause. The 24 records on the 33 street naming laws were removed; the gold entries marking them wrong stand.
-- **Board procedure and membership clauses are not recorded.** "Shall serve as chair", "vacancies shall be filled in the same manner", "shall serve without compensation", "shall elect a chairperson", the list of who sits on a board, and how often it decides to meet are not duties or powers for the trackers. A board's substantive duties (report, hold a public meeting, advise, invite testimony) and the appointing duty of the mayor or speaker are recorded.
+- **Street naming laws carry no record [X-08].** A designation clause ("the following street name is hereby designated") requires nothing of an agency, so no implied DOT signage record and no record on the official-map clause. The 24 records on the 33 street naming laws were removed; the gold entries marking them wrong stand.
+- **Board procedure and membership clauses are not recorded.** "Shall serve as chair", "vacancies shall be filled in the same manner", "shall serve without compensation", "shall elect a chairperson", the list of who sits on a board, and how often it decides to meet are not duties or powers for the trackers. A board's substantive duties (report, hold a public meeting, advise, invite testimony) and the appointing duty of the mayor or speaker are recorded [X-05]. Exception since Dec 11 2026: a clause that makes a named official a member is that official's duty [X-01].
 - **Office of Civil Justice and its coordinator are filed under the Mayor's Office**, unit "Office of Civil Justice": the law has the mayor establish the office.
-- **A contract-clause duty whose actor is only "the city contracting agency" is recorded as Citywide (all agencies)** (Local Law 54 of 2024).
+- **A contract-clause duty whose actor is only "the city contracting agency" is recorded as Citywide (all agencies)** (Local Law 54 of 2024). [X-09]
 - **Fiscal: a pre-introduction draft (a bill with only a T-number) is left out** until it is introduced.
 
 ## Rulings of Dec 11 2026 (Tal)
+- **Ex officio members are recorded [X-01].** "The commissioner of parks and recreation ... shall be members of the advisory board" or "the chair of the commission on human rights, who shall serve as an ex officio member" is a duty of each named official, one record per official. "Shall serve as chair" stays a procedure clause with no record.
+- **Study and report contents are one record [X-02].** "The study shall examine: (a) ... (b) ..." is the study's record, not one per topic; a listed item with its own modal and its own action stays a record.
+- **Pay entitlements are not records [X-03].** "Shall receive" or "shall be entitled to" compensation, where the subject is the person paid, records nothing.
+- **Ethics rules on individual employees are not records of the body [X-04].** "No employee shall have any interest in ..." restricts a person, not an agency.
+- **Reprinted text is kept and flagged existing_code [X-07]**, which the State tracker deliberately does not do: score the two trackers separately on this point.
 - **Revenue or cost partly in the Financial Plan counts only the remainder.** When a statement says part of a figure was already in the Preliminary, Executive or Adopted Plan, the record stores the rest (Int 1002-2026: $45 million expected, $25 million already in the Fiscal 2026 Preliminary Plan, stored $20 million). Same rule as costs_already_in_financial_plan, applied to the part.
 - **A cost the City would incur only if it chooses to is not the bill's cost.** Wording such as "in the event that the City elects to provide funding" or "subject to appropriation" marks a discretionary cost: leave it out, and keep only what the bill requires (Int 1447-2017 removed; Int 0553-2026 and Int 0673-2022 already kept only their required staff and portal costs).
 - **A dollar range in the statement is stored at its midpoint** (Int 0847-2015: $1 million to $3 million stored as $2 million), wherever the range appears.

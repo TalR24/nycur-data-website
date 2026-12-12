@@ -1,0 +1,40 @@
+name: NYC Council tracker tests
+
+# The Council Duties/Powers pipeline tests, the site freshness test and the cross-tracker ledger test on every push that
+# touches them (Dec 11 2026, cross-tracker ledger L-07). Until then only the crosswalk test ran, monthly. No secrets and
+# no model calls: the tests read fixtures and committed data only. The fiscal rules have their own test_fiscal_rules.yml.
+on:
+  push:
+    paths:
+      - "tools/legislation/implementation/pipeline/**"
+      - "tools/legislation/implementation/data/**"
+      - "tools/legislation/pipeline/**"
+      - "tools/legislation/data/**"
+      - "tools/legislation/quality/criteria.md"
+      - "tools/legislation/quality/cross_tracker.md"
+      - "tools/nys-legislation/quality/criteria.md"      # the ledger test reads both criteria files
+      - "tools/legislation/**/index.html"
+      - ".github/workflows/nyc_tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: nyc-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Install requirements
+        run: pip install -r tools/legislation/implementation/pipeline/requirements.txt pytest
+      - name: Pipeline tests
+        run: python3 -m pytest -q tools/legislation/implementation/pipeline/tests
+      - name: Cross-tracker ledger
+        run: python3 tools/legislation/pipeline/tests/test_cross_tracker.py
+      - name: Site freshness (page numbers match the data)
+        run: python3 tools/legislation/pipeline/tests/test_site_freshness.py

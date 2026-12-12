@@ -668,6 +668,25 @@ def main() -> None:
                             f"{a['obligation_id']} ~ {b['obligation_id']} "
                             f"({laws[mid]['law_number_display']})")
 
+    # --- SOFT: setup duties in one law disagree on the deadline convention ---
+    # (Dec 11 2026, ported from the NYS validator, cross-tracker ledger L-05):
+    # one-time setup duties of a law split between on_effective_date and none.
+    # Under option a both are usually on_effective_date unless a request or
+    # event triggers one, so each flag is an audit lead, not a defect.
+    _setup = ("rulemaking", "plan or strategy", "program or service", "designation or staffing",
+              "database or data publication", "notice or posting", "training", "outreach or education")
+    _by_law = defaultdict(list)
+    for o in obs:
+        if (o.get("recurrence") == "one-time" and o.get("deliverable_type") in _setup
+                and not o.get("existing_code") and o.get("deadline_kind") in ("on_effective_date", "none")):
+            _by_law[o["matter_id"]].append(o)
+    soft["setup_deadline_inconsistent"]
+    for mid, g in _by_law.items():
+        if len({x["deadline_kind"] for x in g}) == 2:
+            soft["setup_deadline_inconsistent"].append(
+                f"{laws[mid]['law_number_display'] if mid in laws else mid}: "
+                + ", ".join(f"{x['obligation_id']}={x['deadline_kind']}" for x in g))
+
     # --- SOFT: a date on a record with no deadline kind (Sep 28 2026) --------
     for o in obs:
         if o.get("deadline_kind") in (None, "none") and o.get("deadline_date"):

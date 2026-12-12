@@ -91,6 +91,31 @@ FISCAL_FLAG_CHECKS = ("later_column_dwarfs_total", "narrative_multi_year_total",
                       "full_impact_column_earlier_than_succeeding")
 
 
+CACHE_DEPENDENT = {   # validator count -> the cache it needs to be meaningful
+    "kind_not_rederived_no_text": HERE / "cache" / "text",
+    "override_already_absent": HERE / "cache" / "extracted",
+    "override_working_remove": HERE / "cache" / "extracted",
+}
+LEDGER = REPO / "tools/legislation/quality/cross_tracker.md"
+LEDGER_TEST = REPO / "tools/legislation/pipeline/tests/test_cross_tracker.py"
+
+
+def cross_tracker_section() -> tuple[list[str], int]:
+    """The ledger's open transfers (cells starting "open") and its test result."""
+    rc, out = run([sys.executable, str(LEDGER_TEST)])
+    opens = []
+    for line in LEDGER.read_text().splitlines() if LEDGER.exists() else []:
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) == 5 and re.fullmatch(r"[XL]-\d{2}", c[0]):
+            for side, cell in (("NYC", c[3]), ("NYS", c[4])):
+                if cell.lower().startswith("open"):
+                    opens.append(f"- {c[0]} for {side}: {c[1]} ({cell})")
+    lines = ["## Cross-tracker transfers (NYC and NYS)", ""]
+    lines += (["**LEDGER TEST FAILED: fix tools/legislation/quality/cross_tracker.md or the criteria tags.**", "```", out.strip()[-1500:], "```"] if rc else [])
+    lines += opens or ["- No open transfers."]
+    return lines + [""], len(opens)
+
+
 def run(cmd):
     proc = subprocess.run(
         cmd, cwd=TRACKER, capture_output=True, text=True, timeout=1800,
@@ -229,6 +254,15 @@ def main(argv=None) -> int:
         crashed.append("validate_duties.py")
     else:
         metrics["nys_hard:total"] = int(nys_hard.group(1))
+    # Counts that depend on a local cache are not measured where the cache is
+    # absent (always on a runner): a None is neither better nor worse, so they
+    # never read as regressions (Dec 11 2026: +25 and +24 were cache artefacts).
+    for k, cache in CACHE_DEPENDENT.items():
+        if not (cache.is_dir() and any(cache.iterdir())) and f"soft:{k}" in metrics:
+            metrics[f"soft:{k}"] = None
+            metrics["_skipped"].append(k)
+    cross_lines, n_open = cross_tracker_section()
+    metrics["cross:open_transfers"] = n_open
     metrics["_crashed"] = crashed
     fiscal_flagged: dict = {}
     if fjson.exists():
@@ -305,6 +339,9 @@ def main(argv=None) -> int:
         lines += ["## New fiscal figures to check", ""]
         lines += [f"- {lab}: {', '.join(chk)}" for lab, chk in sorted(new_flags.items())]
         lines += [""]
+    lines += cross_lines
+    if metrics["_skipped"]:
+        lines += [f"Not measured here (needs a local cache or text): {', '.join(metrics['_skipped'])}.", ""]
     lines += ["## validate_obligations.py", "```", out_v.strip()[:12000], "```",
               "", "## validate_against_doris.py", "```",
               out_d.strip()[:8000], "```",
