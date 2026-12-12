@@ -1,0 +1,1522 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261212",
+  "laws": 11,
+  "stored_records": 81,
+  "correct": 53,
+  "wrong_fields": 17,
+  "not_real": 11,
+  "missed": 2,
+  "precision_strict": "53/81 = 65.4% (Wilson 95% 54.6-74.9)",
+  "precision_real": "70/81 = 86.4% (Wilson 95% 77.3-92.2)",
+  "recall": "60/71 = 84.5% (Wilson 95% 74.3-91.1)",
+  "effective_dates": "10/11 correct",
+  "recall_method": "62 firm blind items (borderline items not counted), 60 matched, 2 missed; +9 stored correct records not on blind list (S3294-02, S9238-06/07/09/17/18/26, S9376-07, S7540-03)",
+  "calibration": {
+   "2015-A7640": {
+    "records": {
+     "2015-A7640-01": "correct"
+    },
+    "effective_date": "correct",
+    "missed": 0
+   },
+   "2019-S8489": {
+    "records": {
+     "2019-S8489-01": "correct",
+     "2019-S8489-03": "correct",
+     "2019-S8489-04": "correct"
+    },
+    "effective_date": "correct",
+    "missed": 0
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Section-scoped proviso dates incomplete or not applied to records",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2025-S3294 (law)",
+    "2025-S3294-04",
+    "2025-S3294-15"
+   ],
+   "rule": "effective_dates: count of regex r'sections? [^;.]{0,200}?of this act shall take effect' in raw_clause > len(section_dates) (law level; record mapping by act section needs judgment)",
+   "db_matches": 133,
+   "db_examples": [
+    "2009-S4647",
+    "2009-A7420",
+    "2009-A6633"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Optional-program setup duties given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S9238-05",
+    "2025-S9238-19"
+   ],
+   "rule": "duties with deadline_kind=='on_effective_date' whose law has a power quote matching r'authorized to establish (a|an) [\\w ]*program'",
+   "db_matches": 53,
+   "db_examples": [
+    "2013-A4327-32",
+    "2013-A9206-48",
+    "2013-A9206-50"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Quote copied from a sibling record of another provision",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2025-S752-03"
+   ],
+   "rule": "records in one law sharing an identical quote but with different citation AND different actor_raw",
+   "db_matches": 325,
+   "db_examples": [
+    "2009-A11144-30",
+    "2009-A11144-31",
+    "2009-A2209-34"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Duration cap on local-law enactment stored as power (condition_of_tax_power gate misses)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9862-08"
+   ],
+   "rule": "quote matches r'for a period of time no longer than'",
+   "db_matches": 33,
+   "db_examples": [
+    "2009-A4718-11",
+    "2009-A4768-11",
+    "2009-A7143-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Board composition / term clauses stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8273-05",
+    "2025-S8273-06"
+   ],
+   "rule": "duties with quote matching r'shall be comprised of|shall serve for (a )?terms? of'",
+   "db_matches": 11,
+   "db_examples": [
+    "2013-A9217-34",
+    "2015-S6503-05",
+    "2015-S6503-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Notice-of-liability contents split into separate duties",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-S9238-22",
+    "2025-S9238-23"
+   ],
+   "rule": "duties with quote matching r'^(A|The) notice of liability shall (contain|also contain)'",
+   "db_matches": 53,
+   "db_examples": [
+    "2009-A7329-06",
+    "2009-A7329-07",
+    "2013-A9206-39"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "designation_no_actor drop of a sentence that names a government actor",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8416-05"
+   ],
+   "rule": "dropped rule=='designation_no_actor' and quote matches r'by the (attorney general|commissioner|department|board|office|secretary|comptroller|governor)'",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A10847-05",
+    "2009-A11514-10",
+    "2009-A11514-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sunset_private_holder drop where the extended law licenses through a State agency",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8396-01"
+   ],
+   "rule": "dropped rule sunset_private_holder (147 total) need a read of the extended article",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Ceremonial dedication sentence stored as a DOT record",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S7699-02"
+   ],
+   "rule": "records whose quote matches r'shall be (dedicated|designated) (to|as)' in dedication laws",
+   "db_matches": 15,
+   "db_examples": [
+    "2013-A10093-27",
+    "2017-S8596-02",
+    "2019-A2163-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Highway sign installation duty given deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S7699-01"
+   ],
+   "rule": "duties deliverable_type=='signage or installation', deadline_kind=='none', quote matches r'shall provide for the installation'",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A42007-01",
+    "2009-A42007-02",
+    "2009-A42007-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Reprinted unchanged duty stored [X-07]",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S3294-03",
+    "2025-S3294-07"
+   ],
+   "rule": "needs a check of the quote against braced spans in the packet text",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "extends_existing false for a new class added to an existing power (Dec 1 ruling 4, not built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S8416-04"
+   ],
+   "rule": "needs judgment on whether the new matter adds a class to an existing action",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "Passive court procedure stored as Unified Court System power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8416-02"
+   ],
+   "rule": "powers agency=='Unified Court System' with quote matching r'may be granted'",
+   "db_matches": 7,
+   "db_examples": [
+    "2009-S6360-01",
+    "2019-A795-01",
+    "2019-A795-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Continuance of a district's powers stored as duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S8273-01"
+   ],
+   "rule": "duties with quote matching r'shall continue to (have and enjoy|constitute)'",
+   "db_matches": 2,
+   "db_examples": [
+    "2023-S9829-01",
+    "2025-S8273-01"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2025-S3294": {
+  "records": {
+   "2025-S3294-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board may, by rules and regulations, establish a code, including but not limited to quick response (QR) code, for each practitioner to provide a certified patient or their designated caregiver with, to present to a registered organization to obtain medical cannabis or medical cannabis products from a registered organization",
+    "note": "QR-code power, Cannabis Law 30(4) new matter; act s2 date 2026-02-19 correct.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to issuing a certification a practitioner must complete appropriate training as determined by the board in regulation.",
+    "note": "Deletion of \", at a minimum, a two-hour course\" widens the board's power to set training; ext true ok. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "and (g) the board shall make regulations to implement this subdivision.",
+    "note": "Reprinted unchanged [X-07]: only \"and (g)\" is braced; \"the board shall make regulations to implement this subdivision\" existed before."
+   },
+   "2025-S3294-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "Registered organizations shall validate patient certifications and designated caregiver registrations in a manner determined by the office.",
+    "note": "Cannabis Law 32(1) is act s4, \"shall take effect on the ninetieth day\"; stored 2025-11-21."
+   },
+   "2025-S3294-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "8",
+     "5"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19",
+     "deadline_date": "2026-02-19"
+    },
+    "quote": "The designation of the caregiver and registration of the caregiver shall be determined by the board in regulation.",
+    "note": "Act s4 (Cannabis Law 32) takes effect on the ninetieth day; stored 2025-11-21."
+   },
+   "2025-S3294-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "upon approval of the designated caregiver application, the office shall provide the designated caregiver with a code, including but not limited to a quick response (QR) code, that the designated caregiver must present to the registered organization when obtaining medical cannabis product or products",
+    "note": "Act s4 date 2026-02-19, stored 2025-11-21."
+   },
+   "2025-S3294-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The requirements for such a showing shall be determined by the board.",
+    "note": "Reprinted unchanged [X-07]: \"The requirements for such a showing shall be determined by the board.\" carries no braces; only [twenty-one] {{eighteen}} changed."
+   },
+   "2025-S3294-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "The office shall issue a notification in a manner determined by the office to the designated caregiver that their registration is invalid and shall promptly remove such designated caregiver's registration from the registry.",
+    "note": "Act s4 date 2026-02-19. Removal \"shall promptly remove such designated caregiver's registration\" is a new action (Dec 1 ruling 4 would make it false); ext left as stored, low confidence."
+   },
+   "2025-S3294-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "If a certified patient or designated caregiver willfully violates any provision of this article as determined by the board, their certification, and in the case of the designated caregiver, their registration may be suspended or revoked.",
+    "note": "Act s4 date 2026-02-19."
+   },
+   "2025-S3294-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "The maintenance and access of records pertaining to certifications, registrations, certified patients and designated caregivers shall be in compliance with the federal health insurance portability and accountability act of 1996, and with all privacy and confidentiality protections afforded to individuals under the law.",
+    "note": "Act s4 date 2026-02-19."
+   },
+   "2025-S3294-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "the board or office may additionally refer any relevant internal findings to the department of health or the state education department if the board or office concludes the violation may warrant professional disciplinary intervention.",
+    "note": "Act s4 date 2026-02-19."
+   },
+   "2025-S3294-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-02-19"
+    },
+    "quote": "the board or office may additionally refer any relevant internal findings to the department of health or the state education department if the board or office concludes the violation may warrant professional disciplinary intervention.",
+    "note": "Act s4 date 2026-02-19."
+   },
+   "2025-S3294-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall collect data and publish information related to the medical use of cannabis under this article and make appropriate recommendations in its annual report.",
+    "note": "Cannabis Law 37(3) is act s7, immediate.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The name, contact information, and other information relating to practitioners certifying patients under this article shall be public information and shall be maintained on the board's website accessible to the public in searchable form.",
+    "note": "\"practitioners [registered with the board] {{certifying patients}}\" widens class; act s9 date correct.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-05-20"
+    },
+    "quote": "The commissioner of health, the executive director of the office of cannabis management and the commissioner of education, or their designees, shall work in conjunction to expeditiously transfer any records, documents and papers of the controlled substances therapeutic research act",
+    "note": "Act s11: \"sections ten and eleven of this act shall take effect on the one hundred eightieth day\"; stored 2025-11-21."
+   },
+   "2025-S3294-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-05-20"
+    },
+    "quote": "The commissioner of health, the executive director of the office of cannabis management and the commissioner of education, or their designees, shall work in conjunction to expeditiously transfer any records, documents and papers of the controlled substances therapeutic research act",
+    "note": "Same, act s11 180th day."
+   },
+   "2025-S3294-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "8"
+    ],
+    "fields": {
+     "effective_date": "2026-05-20"
+    },
+    "quote": "The commissioner of health, the executive director of the office of cannabis management and the commissioner of education, or their designees, shall work in conjunction to expeditiously transfer any records, documents and papers of the controlled substances therapeutic research act",
+    "note": "Same, act s11 180th day."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21",
+   "computed": "2025-11-21; ss1-6,8,9 2026-02-19; ss10-11 2026-05-20",
+   "verdict": "wrong",
+   "note": "section_dates miss the second proviso \"sections ten and eleven ... on the one hundred eightieth day\" (2026-05-20); act s4 records also carry 2025-11-21."
+  }
+ },
+ "2025-S752": {
+  "records": {
+   "2025-S752-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each board of elections is hereby authorized to establish one or more ballot drop-off locations as an additional means for the delivery of absentee or early voting ballots marked by a voter to the board of elections of the county or city of the voter's residence.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S752-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such board of elections shall provide notice of the location of every such ballot drop-off location by posting such information on its website no later than the day the ballot drop-off location is established.",
+    "note": "\"[absentee]\" deletion widens the posting duty.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S752-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "The state board of elections is hereby authorized and directed to promulgate rules and regulations necessary for the implementation of the provisions of this section, including, but not limited to the location, chain of custody, pick-up times, proper labeling, and security of ballot drop boxes established by boards of elections pursuant to this section."
+    },
+    "quote": "Each board of elections is hereby authorized to establish one or more ballot drop-off locations as an additional means for the delivery of absentee or early voting ballots marked by a voter to the board of elections of the county or city of the voter's residence.",
+    "note": "Quote is the 8-416(2) local-board authorization sentence (same as -01), not the 8-416(3) state board rulemaking duty."
+   },
+   "2025-S752-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "For the purposes of this section, an absentee ballot shall be deemed to be received by the board of elections before the close of the polls on election day if it is deposited in a ballot drop box before the close of polls on election day.",
+    "note": "Deeming rule: \"an absentee ballot shall be deemed to be received ... if it is deposited in a ballot drop box\" binds no actor; only [an absentee] {{a}} changed."
+   },
+   "2025-S752-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the close of the polls on election day, the board of elections shall close every ballot drop box and collect ballots deposited in such ballot drop box.",
+    "note": "8-710(1) new: \"the board of elections shall close every ballot drop box and collect ballots\".",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-03-20 retroactive_to 2024-11-22",
+   "computed": "2025-03-20 retroactive_to 2024-11-22",
+   "verdict": "correct",
+   "note": "Chapter 500 of 2024 (S610) took effect immediately 2024-11-22 per chapter_index, already in force at signing: criterion 8 as amended Dec 7."
+  }
+ },
+ "2025-S8273": {
+  "records": {
+   "2025-S8273-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "shall continue to constitute a separate union free school district during the 2024-2025 school year and thereafter and shall continue to have and enjoy all the powers and privileges of a union free school district under the provisions of the education law.",
+    "note": "\"shall continue to have and enjoy all the powers and privileges of a union free school district\" continues powers; kind power, ext true."
+   },
+   "2025-S8273-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "as well as properties leased and/or owned by Rising Ground, Inc. in Westchester, Bronx or Dutchess counties at which a residential treatment center affiliated with Greenburgh North Castle Union Free School District number 12 is operated",
+    "note": "Added places widen territory, ext true.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the use of the property located at 623 Blooming Grove Turnpike, in the town of New Windsor, county of Orange, shall be discontinued on or about June 30, 2025",
+    "note": "\"shall be discontinued on or about June 30, 2025\"; fixed_date accepted.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 created by this chapter shall be authorized to affiliate with Rising Ground, Inc., a child care institution as defined in section 4001 of the education law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Greenburgh North Castle Union Free School District"
+    }
+   },
+   "2025-S8273-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the board of education of the Greenburgh North Castle Union Free School District number 12 as created by this chapter shall be comprised of between five and nine members, with members to be elected by the board of directors of Rising Ground, Inc.",
+    "note": "Composition rule; \"members to be elected by the board of directors of Rising Ground, Inc.\" is a private body, not a government appointing actor (Nov 24 ruling needs a government appointer)."
+   },
+   "2025-S8273-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board members shall serve for terms of up to four years.",
+    "note": "\"The board members shall serve for terms of up to four years.\" is a term rule, not a duty of the district."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-07-01",
+   "computed": "2025-07-01",
+   "verdict": "correct",
+   "note": "July 1 2025 or lease expiry, whichever first; lease expiry date unverified."
+  }
+ },
+ "2025-S9376": {
+  "records": {
+   "2025-S9376-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article, such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such town",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Lancaster by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Lancaster and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   },
+   "2025-S9376-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be credited to and deposited in the general fund of the town. Such revenues may be used for any lawful purpose.",
+    "note": "\"Such revenues may be used for any lawful purpose.\" accepted as a spending power, low confidence; not on blind list.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Lancaster"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21, expires 2029-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S7540": {
+  "records": {
+   "2025-S7540-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning September first, two thousand seven and ending November thirtieth, two thousand twenty-seven",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Putnam"
+    }
+   },
+   "2025-S7540-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county shall allocate one-ninth of the net collections from the additional one percent to the towns and villages in the county on the basis of their respective populations, determined in accordance with the latest decennial federal census.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Putnam"
+    }
+   },
+   "2025-S7540-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each town and village within the county shall receive at minimum, a sum of fifty thousand dollars annually and shall use such revenue for public projects limited to local infrastructure projects and capital improvements.",
+    "note": "Minimum $50,000 floor read as a county allocation duty; not on blind list.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Putnam"
+    }
+   },
+   "2025-S7540-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each town and village within the county shall receive at minimum, a sum of fifty thousand dollars annually and shall use such revenue for public projects limited to local infrastructure projects and capital improvements.",
+    "note": "\"shall use such revenue for public projects\" binds towns.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Putnam"
+    }
+   },
+   "2025-S7540-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each town and village within the county shall receive at minimum, a sum of fifty thousand dollars annually and shall use such revenue for public projects limited to local infrastructure projects and capital improvements.",
+    "note": "Same for villages.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Putnam"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-08-07",
+   "computed": "2025-08-07",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ },
+ "2025-S9447": {
+  "records": {
+   "2025-S9447-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village board of trustees of the village of Briarcliff Manor, Westchester county, may, by resolution, provide that the office of village treasurer, deputy village treasurer, village clerk, deputy clerk and building inspector of such village may be held by a person who is not a resident of such village",
+    "note": "\"may, by resolution, provide\" is a local-option power of the village board; the POL 3(77) residency exemption correctly has no record.",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Briarcliff Manor"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-10-23",
+   "computed": "2026-10-23",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ },
+ "2025-S9238": {
+  "records": {
+   "2025-S9238-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of New Rochelle is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of New Rochelle to install photo speed violation monitoring systems within no more than three school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that he or she operates",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of New Rochelle parking violations bureau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle Parking Violations Bureau"
+    }
+   },
+   "2025-S9238-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly on or before the first day of June next succeeding the effective date of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "Duty exists only if the city opts into the program (\"is hereby authorized to establish\"): a precondition, so no deadline."
+   },
+   "2025-S9238-19": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of New Rochelle.",
+    "note": "PVB fine schedule is preconditioned on the optional program; no deadline."
+   },
+   "2025-S9238-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": "Contents of the notice of liability (\"shall contain the name and address ...\") are part of the notice duty -21 (Dec 1 ruling 5 by analogy)."
+   },
+   "2025-S9238-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which he or she may contest the liability alleged in the notice.",
+    "note": "Notice contents, same as -22."
+   },
+   "2025-S9238-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of New Rochelle, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "\"shall be prepared and mailed by the city of New Rochelle\" is the same notice-mailing provision as -21."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13, expires 2031-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S7699": {
+  "records": {
+   "2025-S7699-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date"
+    },
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signage shall state \"Highway Dedicated to Jack Barletta\".",
+    "note": "One-time setup duty with no stated deadline: \"shall provide for the installation and maintenance of adequate signing\" keeps on_effective_date."
+   },
+   "2025-S7699-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "All that portion of the state highway system constituting state route two hundred eight, beginning at its intersection with Schipps Lane in the town of Montgomery, county of Orange, and continuing in a generally southerly direction to its intersection with Otter Road in the town of Hamptonburgh, county of Orange, shall be dedicated to Jack Barletta.",
+    "note": "\"shall be dedicated to Jack Barletta\" is the statute's own ceremonial dedication with no acting body; the DOT duty is -01."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ },
+ "2025-S8396": {
+  "records": {
+   "2025-S8396-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the provisions of article 25 of the arts and cultural affairs law, except section 25.11 are hereby revived and shall continue in full force and effect as they existed on May 15, 2010 through June 30, 2026 when upon such date such provisions shall expire and be deemed repealed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "shall remain in full force and effect only until and including June 30, 2026 when such act shall be repealed",
+    "kind": "power",
+    "agency": "DOS",
+    "dropped_by": "sunset_private_holder",
+    "note": "Wrong drop: the extended chapter 704/1991 covers \"the issuance of licenses or certificates under this article by the secretary of state or department of state\"; same holder as the kept -02."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-06-18",
+   "computed": "2025-06-18",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ },
+ "2025-S8416": {
+  "records": {
+   "2025-S8416-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general may bring an action or proceeding in the name and on behalf of the people of the state of New York to enjoin such unlawful acts or practices and to obtain restitution of any moneys or property obtained directly or indirectly by any such unlawful acts or practices",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general shall be required to give the person against whom such action or proceeding is contemplated notice by certified mail and an opportunity to show in writing within five business days after receipt of notice why an action or proceeding should not be instituted against such person",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In connection with any proposed action or proceeding under this section, the attorney general is authorized to take proof and make a determination of the relevant facts, and to issue subpoenas in accordance with the civil practice law and rules.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8416-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "In such action or proceeding, preliminary relief may be granted under article sixty-three of the civil practice law and rules.",
+    "note": "\"preliminary relief may be granted under article sixty-three\" is reprinted procedure; only \"{{or proceeding,}}\" added, which widens the AG power in -01."
+   },
+   "2025-S8416-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "The attorney general may also bring such an action or proceeding against any person within the state conducting any business, trade, or commerce or furnishing a service, whether or not the business, trade, commerce, or service is conducted or furnished without the state.",
+    "note": "(b)(2) adds a new class of defendants (\"whether or not the business ... is conducted or furnished without the state\") to the existing action power: true under Dec 1 ruling 4 (not yet built)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "An act or practice made unlawful by this section is actionable by the attorney general regardless of whether or not that act or practice is consumer-oriented.",
+    "kind": "power",
+    "agency": "Attorney General",
+    "dropped_by": "designation_no_actor",
+    "note": "Wrong drop: the sentence names the attorney general and widens the power (ext true)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-02-17",
+   "computed": "2026-02-17",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ },
+ "2025-S9862": {
+  "records": {
+   "2025-S9862-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Minisink, in the county of Orange, is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Minisink"
+    }
+   },
+   "2025-S9862-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Minisink by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Minisink"
+    }
+   },
+   "2025-S9862-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Minisink"
+    }
+   },
+   "2025-S9862-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Minisink"
+    }
+   },
+   "2025-S9862-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Minisink and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Minisink"
+    }
+   },
+   "2025-S9862-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such revenues may be used to support municipal services, infrastructure, and other essential expenditures as determined by the town board.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Minisink"
+    }
+   },
+   "2025-S9862-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each enactment of such local law may provide for the imposition of a hotel or motel tax for a period of time no longer than three years from the effective date of its enactment.",
+    "note": "\"for a period of time no longer than three years\" is a cap; the identical Lancaster clause (2025-S9376-08) was dropped by condition_of_tax_power."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21, expires 2029-08-21",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-A7640": {
+  "records": {
+   "2015-A7640-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect thirty days after it shall have become a law and shall expire and be deemed repealed October 1, 2020.",
+    "note": "Sunset extension [2015] {{2020}}; PSC holder accepted.",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-08-13",
+   "computed": "2015-08-13",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ },
+ "2019-S8489": {
+  "records": {
+   "2019-S8489-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor of the county of Nassau is hereby authorized to accept from the Eglise Baptiste Etolie du Matin, an application for exemption from real property taxes pursuant to section 420-a of the real property tax law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2019-S8489-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor, upon approval by the Nassau county legislature, may make appropriate correction to the subject rolls.",
+    "note": "County legislature is approver only.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2019-S8489-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the applicable governing body or tax department may, in its sole discretion, provide for the refund of those taxes paid and cancel those taxes, fines, penalties, liens or interest remaining unpaid.",
+    "note": "\"the applicable governing body or tax department\" resolved to Town of Hempstead (parcel location); defensible, low confidence.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Hempstead"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-11-11",
+   "computed": "2020-11-11",
+   "verdict": "correct",
+   "note": "immediately/Nth day applied to signing date"
+  }
+ }
+}

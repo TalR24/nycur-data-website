@@ -1,0 +1,1199 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261212",
+  "laws": 11,
+  "stored_records": 62,
+  "correct": 51,
+  "wrong_fields": 3,
+  "not_real": 8,
+  "missed": 3,
+  "precision_strict": "51/62 = 82.3% (Wilson 95% 71.0-89.8)",
+  "precision_real": "54/62 = 87.1% (Wilson 95% 76.6-93.3)",
+  "recall": "54/57 = 94.7% (Wilson 95% 85.6-98.2)",
+  "effective_dates": "10/11 correct",
+  "calibration": {
+   "2015-A7631": {
+    "records": {
+     "2015-A7631-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2015-S7160": {
+    "records": {
+     "2015-S7160-01": "not_real"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Record quoted from reprinted text: operative modal and all substantive words outside {{ }}",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2025-S3294-03",
+    "2025-S3294-07",
+    "2025-S752-04"
+   ],
+   "rule": "(over-inclusive: also flags wholly new unbraced sections such as S3294 s.11, so -15/-16/-17 are false hits; misses S752-04 because the same words are new in s.5) packet text with [deleted] removed and a per-char new-matter mask; quote located (first 40 chars); flag when every occurrence has no new text except enumerators/punctuation (\"(g)\", \"and\", \"5.\") and extends_existing false",
+   "db_matches": "3161",
+   "db_examples": [
+    "2009-A10355-01",
+    "2009-A10355-02",
+    "2009-A10355-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Duty record whose quote holds only a grant of authority (duplicate of the power, often with a different actor)",
+   "criteria": [
+    "1",
+    "4",
+    "9"
+   ],
+   "instances": [
+    "2025-S752-03"
+   ],
+   "rule": "kind duty and quote matches \\b(is hereby authorized|are hereby authorized|may)\\b and not \\b(shall|must|directed|required)\\b",
+   "db_matches": 207,
+   "db_examples": [
+    "2009-A10096-01",
+    "2009-A10096-02",
+    "2009-A11523-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "on_effective_date deadline_date uses the act date when the record's section has its own date",
+   "criteria": [
+    "5",
+    "8"
+   ],
+   "instances": [
+    "2025-S3294-05"
+   ],
+   "rule": "deadline_kind == on_effective_date and effective_dates[law].section_dates non-empty and deadline_date == act effective_date and no section date equals it (over-inclusive: does not check which section the quote is in)",
+   "db_matches": 412,
+   "db_examples": [
+    "2009-A10984-29",
+    "2009-A11310-03",
+    "2009-A11566-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Holder change \"[commissioner] {{board}}\" dropped as reprinted_gender_neutral (Ruling 2, Dec 1, not yet built)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S7944 (2 blind items, 3 dropped records)"
+   ],
+   "rule": "over data/dropped/*.json: rule == reprinted_gender_neutral and the packet holds \"[W] {{V}}\" with V in the dropped quote, W not a gender word and W naming a body (commissioner|department|board|office|council|director|...)",
+   "db_matches": 65,
+   "db_examples": [
+    "2009-A10634",
+    "2011-A10569",
+    "2011-A5318"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Highway dedication sentence stored as a record (passive subject)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S7607-02"
+   ],
+   "rule": "quote matches \"shall be dedicated to\"",
+   "db_matches": 15,
+   "db_examples": [
+    "2013-A10093-27",
+    "2017-S8596-02",
+    "2019-A2163-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Signage installation setup duty with deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S7607-01"
+   ],
+   "rule": "kind duty, deliverable_type \"signage or installation\", deadline_kind none, quote contains \"installation\"",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A42007-01",
+    "2009-A42007-02",
+    "2009-A42007-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Duration or rate cap on a local tax power stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8188-07"
+   ],
+   "rule": "kind power and quote matches \"for a period of time no longer than|shall not exceed\" and not \"\\bmay (impose|adopt|bring|issue)\"",
+   "db_matches": 61,
+   "db_examples": [
+    "2009-A4718-11",
+    "2009-A4768-11",
+    "2009-A7143-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Judicial remedy inside an enforcement action stored as a court power",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S9408-02"
+   ],
+   "rule": "kind power, agency Unified Court System or actor_raw matches court|justice, quote matches \"relief may be granted|may grant|may order\"",
+   "db_matches": 36,
+   "db_examples": [
+    "2009-A7846-01",
+    "2011-S6733-01",
+    "2011-S6733-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Licensee (licensed inspector) obligation stored as an agency duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S7944-11"
+   ],
+   "rule": "actor_raw matches \"licensed .{0,20}inspector|licensee\" and not \"employed by the state\"",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S7944-11"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "Discretionary \"as ... deems appropriate\" list item stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S801-07"
+   ],
+   "rule": "kind duty and quote matches \"deems appropriate|as it deems|deem necessary\" with no shall/must",
+   "db_matches": 19,
+   "db_examples": [
+    "2011-S7740-03",
+    "2013-A829-01",
+    "2013-A829-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "List item dropped as sub_item_of_parent when the lead-in has no stored record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S801 (signage item (iii))"
+   ],
+   "rule": "data/dropped rule == sub_item_of_parent; must then check that a stored record quotes the lead-in (not done mechanically)",
+   "db_matches": 267,
+   "db_examples": [
+    "2009-A5877",
+    "2009-A5877",
+    "2009-A7329"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "Further-proviso section dates missing (known parser class, recurrence only)",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2025-S3294"
+   ],
+   "rule": "effective_dates raw_clause matches \"provided, further, that sections? ... shall take effect\" and fewer than 2 section_dates",
+   "db_matches": 5,
+   "db_examples": [
+    "2015-S1517",
+    "2025-S3294",
+    "2013-S4664"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2025-S3294": {
+  "records": {
+   "2025-S3294-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "note": "Only \"and (g)\" is braced: \"(g)}} the board shall make regulations to implement this subdivision\" is reprinted text outside the braces.",
+    "quote": "and (g) the board shall make regulations to implement this subdivision."
+   },
+   "2025-S3294-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "8"
+    ],
+    "fields": {
+     "deadline_date": "2026-02-19"
+    },
+    "note": "Quote sits in section 4 (\u00a7 32), which \"shall take effect on the ninetieth day after it shall have become a law\"; deadline_date uses the act date 2025-11-21.",
+    "quote": "The designation of the caregiver and registration of the caregiver shall be determined by the board in regulation."
+   },
+   "2025-S3294-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "upon approval of the designated caregiver application, the office shall provide the designated caregiver with a code, including but not limited to a quick response (QR) code, that the designated caregiver must present to the registered organization when obtaining medical cannabis product or products"
+   },
+   "2025-S3294-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "note": "\"The requirements for such a showing shall be determined by the board.\" is outside the braces in subdivision 4; only \"{{eighteen}}\" is new and the board duty is reprinted.",
+    "quote": "The requirements for such a showing shall be determined by the board."
+   },
+   "2025-S3294-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "New matter \"{{shall}} promptly ... {{remove such designated caregiver's registration from the registry}}\".",
+    "quote": "The office shall issue a notification in a manner determined by the office to the designated caregiver that their registration is invalid and shall promptly remove such designated caregiver's registration from the registry."
+   },
+   "2025-S3294-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Wholly new subdivision 10; maintenance of office records.",
+    "quote": "The maintenance and access of records pertaining to certifications, registrations, certified patients and designated caregivers shall be in compliance with the federal health insurance portability and accountability act of 1996, and with all privacy and confidentiality protections afforded to individuals under the law."
+   },
+   "2025-S3294-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The board shall collect data and publish information related to the medical use of cannabis under this article and make appropriate recommendations in its annual report.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Class change \"[-] {{certifying patients}}\" on a reprinted website duty; accepted as extension.",
+    "quote": "The name, contact information, and other information relating to practitioners certifying patients under this article shall be public information and shall be maintained on the board's website accessible to the public in searchable form.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "\"expeditiously\" treated as promptly: deadline none.",
+    "quote": "The commissioner of health, the executive director of the office of cannabis management and the commissioner of education, or their designees, shall work in conjunction to expeditiously transfer any records, documents and papers of the controlled substances therapeutic research act"
+   },
+   "2025-S3294-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner of health, the executive director of the office of cannabis management and the commissioner of education, or their designees, shall work in conjunction to expeditiously transfer any records, documents and papers of the controlled substances therapeutic research act"
+   },
+   "2025-S3294-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner of health, the executive director of the office of cannabis management and the commissioner of education, or their designees, shall work in conjunction to expeditiously transfer any records, documents and papers of the controlled substances therapeutic research act"
+   },
+   "2025-S3294-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The board may, by rules and regulations, establish a code, including but not limited to quick response (QR) code, for each practitioner to provide a certified patient or their designated caregiver with, to present to a registered organization to obtain medical cannabis or medical cannabis products from a registered organization",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Deletion \"[, at a minimum, a two-hour course]\" widens the board's training determination; extends_existing true accepted.",
+    "quote": "Prior to issuing a certification a practitioner must complete appropriate training as determined by the board in regulation.",
+    "fields_at_audit": {
+     "agency": "Cannabis Control Board",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S3294-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Registered organizations shall validate patient certifications and designated caregiver registrations in a manner determined by the office."
+   },
+   "2025-S3294-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Class added: \"{{in the case of the designated caregiver, their registration}} may be suspended or revoked\".",
+    "quote": "If a certified patient or designated caregiver willfully violates any provision of this article as determined by the board, their certification, and in the case of the designated caregiver, their registration may be suspended or revoked."
+   },
+   "2025-S3294-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the board or office may additionally refer any relevant internal findings to the department of health or the state education department if the board or office concludes the violation may warrant professional disciplinary intervention."
+   },
+   "2025-S3294-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the board or office may additionally refer any relevant internal findings to the department of health or the state education department if the board or office concludes the violation may warrant professional disciplinary intervention."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21 (section_dates: ss.1-6,8,9 2026-02-19)",
+   "computed": "2025-11-21; ss.1-6,8,9 2026-02-19; ss.10-11 2026-05-20",
+   "verdict": "wrong",
+   "note": "Act date right, but \"sections ten and eleven of this act shall take effect on the one hundred eightieth day\" has no section_dates entry (known numbered-proviso section-date gap; recurrence counted). Records -15/-16/-17 come from section 11."
+  }
+ },
+ "2025-S752": {
+  "records": {
+   "2025-S752-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Deletion of \"absentee\" before \"ballot drop-off location\" widens the posting duty; event-triggered, deadline none.",
+    "quote": "Each such board of elections shall provide notice of the location of every such ballot drop-off location by posting such information on its website no later than the day the ballot drop-off location is established.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S752-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3",
+     "4",
+     "9"
+    ],
+    "fields": {},
+    "note": "Quote \"Each board of elections is hereby authorized to establish\" is the power already stored as S752-01; no State Board of Elections rulemaking duty in the text.",
+    "quote": "Each board of elections is hereby authorized to establish one or more ballot drop-off locations as an additional means for the delivery of absentee or early voting ballots marked by a voter to the board of elections of the county or city of the voter's residence."
+   },
+   "2025-S752-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "note": "\"shall be deemed to be received ... if it is deposited in a ballot drop box\" is a deeming rule, not a duty; the absentee wording is reprinted \u00a7 8-412 text (only \"{{a}}\" new).",
+    "quote": "For the purposes of this section, an absentee ballot shall be deemed to be received by the board of elections before the close of the polls on election day if it is deposited in a ballot drop box before the close of polls on election day."
+   },
+   "2025-S752-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "New in \u00a7 8-710: \"{{At the close of the polls on election day, the board of elections shall close every ballot drop box and collect ballots}}\".",
+    "quote": "At the close of the polls on election day, the board of elections shall close every ballot drop box and collect ballots deposited in such ballot drop box.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S752-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Each board of elections is hereby authorized to establish one or more ballot drop-off locations as an additional means for the delivery of absentee or early voting ballots marked by a voter to the board of elections of the county or city of the voter's residence.",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-03-20, retroactive_to 2024-11-22",
+   "computed": "2025-03-20 (chapter 500 of 2024 in force 2024-11-22 before signing 2025-03-20; criterion 8 Dec 7)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S9408": {
+  "records": {
+   "2025-S9408-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "they may bring an action in the name and on behalf of the people of the state of New York to enjoin an operator from continuing such unlawful acts or practices, and may seek civil penalties of up to fifteen thousand dollars per day for each violation.",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9408-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "note": "\"In such action preliminary relief may be granted under article sixty-three\" is a judicial remedy inside the attorney general's action, a condition of S9408-01, not a power of a government actor.",
+    "quote": "In such action preliminary relief may be granted under article sixty-three of the civil practice law and rules."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-02-22, expires 2032-02-22",
+   "computed": "2027-02-22 (90th day after 2026-11-24), expires 5 years after: 2032-02-22",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S7944": {
+  "records": {
+   "2025-S7944-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "and shall be renewable so long as the shortage of license holders exists. Fees shall be determined by the board.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board"
+    }
+   },
+   "2025-S7944-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "In cases where a contractor employed or relied on unlicensed mechanics, the commissioner shall impose civil penalties on the contractor or other party responsible for each person found to be working without a license by such contractor or party.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "\"a licensed elevator inspector who is employed by the state\" resolves to DOL.",
+    "quote": "such inspections shall be conducted by a licensed elevator inspector who is employed by the state and who shall be physically present during the tests to witness such tests to ensure they are properly administered and to verify test results.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "note": "\"the licensed elevator inspector shall supply the property owner and the department with a written inspection report\" binds a licensee (any licensed inspector, not only State-employed), not DOL.",
+    "quote": "Subsequent to any inspection, the licensed elevator inspector shall supply the property owner and the department with a written inspection report verifying code compliance or describing any code violations found."
+   },
+   "2025-S7944-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "It shall be the responsibility of the department to verify compliance with the requirements of this chapter and applicable code requirements, as adopted or required by the department.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "an elevator contractor may request that the department issue a temporary elevator mechanic license to an elevator apprentice who can provide documentation demonstrating that such apprentice is currently enrolled in an elevator apprenticeship program and has a minimum of four thousand hours of elevator industry experience.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "A verifiable shortage can be declared by a majority vote of the board, and may be extended at each subsequent meeting of the board.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Board"
+    }
+   },
+   "2025-S7944-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "if the commissioner finds, after notice and hearing, that an individual has violated any provision of this article, such commissioner may impose a civil penalty not to exceed ten thousand dollars for each such violation.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Upon a second or subsequent violation within three years of the determination of a prior violation, the commissioner may impose a civil penalty not to exceed twenty thousand dollars per violation.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "The board shall establish requirements for continuing education and training programs, and shall approve such programs and providers, as well as maintain a list of approved programs",
+    "kind": "duty",
+    "agency": "DOL / Board",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "Text is \"The [commissioner] {{board}} shall establish\": a holder change, not a gender reprint. Ruling 2 (Dec 1, not yet built): record for the new holder."
+   },
+   {
+    "blind": "b5",
+    "quote": "The board may promulgate rules and regulations setting forth the criteria for approval of such programs, the procedures to be followed in applying for such approval",
+    "kind": "power",
+    "agency": "DOL / Board",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "\"The [commissioner] {{board}} may promulgate rules\": holder change; Ruling 2 (not yet built)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-12-12",
+   "computed": "2025-12-12 (immediately)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S801": {
+  "records": {
+   "2025-S801-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "When adopting a new code after December thirty-first, two thousand twenty-six, such code shall include provisions that require any new building where new off-street parking is associated with such new building to have electric vehicle ready infrastructure and electric vehicle charging stations in accordance with paragraph (d) of this subdivision.",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall, for occupancies other than detached one- and two-family dwellings, require a minimum number of parking spaces with electric vehicle ready infrastructure and a minimum number of parking spaces with electric vehicle charging stations, with minimum charging capacity standards established by the council.",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "One record for the consider list (Ruling 5 spirit), quote carries item A only.",
+    "quote": "When establishing minimum standards, the council shall consider: A. the goals of section 19-0306-b of the environmental conservation law;",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Mandatory exemption under \"(iv) provide exemptions to such code provisions for:\"",
+    "quote": "A. projects with local, state, or federal approval subject to an actual or anticipated agreement with a local, state, or federal governmental entity for the purposes of providing affordable housing in a given locality or region; and",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "note": "\"B. additional exemptions due to technical infeasibility, geographic location, or building type, as the code council deems appropriate\" is discretionary.",
+    "quote": "B. additional exemptions due to technical infeasibility, geographic location, or building type, as the code council deems appropriate."
+   },
+   "2025-S801-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "may, for detached one- and two-family dwellings, provide for electric vehicle ready infrastructure",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "include requirements for clear and prominent signage denoting the availability and location of electric vehicle ready infrastructure and electric vehicle charging stations",
+    "kind": "duty",
+    "agency": "Fire Prevention and Building Code Council",
+    "dropped_by": "sub_item_of_parent",
+    "note": "Item (iii) of \"Code provisions promulgated by the state fire prevention and building code council pursuant to this subdivision:\"; the lead itself has no stored record, so no parent covers it."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-04-01",
+   "computed": "2025-04-01 (same as chapter 643 of 2024, effective 2025-04-01, not yet in force at signing 2025-03-20)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S781": {
+  "records": {
+   "2025-S781-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "such governing body shall establish a minimum service requirement for each applicant between two years of service and five years of service",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "It shall be the duty and responsibility of the governing body of each municipality to determine the procedure for certification.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "on or before the taxable status date on a form as prescribed by the commissioner",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the governing body of a city, village, town, school district, fire district or county, after a public hearing, adopts a local law, ordinance or resolution providing therefor",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be granted the ten percent exemption as authorized by this section for the remainder of such member's life as long as such member's primary residence is located within such applicable town provided that the governing body of each municipality, after a public hearing, adopts a local law, ordinance or resolution providing therefor.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "a local law, ordinance or resolution may be separately adopted to continue an exemption or reinstate a pre-existing exemption claimed under such statutes by an enrolled member of an ocean rescue squad, to such deceased enrolled member's un-remarried spouse if such member is killed in the line of duty",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Any local law or ordinance adopted pursuant to this section may be separately amended, or a local law, ordinance or resolution may be separately adopted to continue an exemption or reinstate a pre-existing exemption to an un-remarried spouse of a deceased enrolled member of an ocean rescue squad",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S781-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Application for such exemption shall be filed with the assessor or other agency, department or office designated by the municipality, school district and/or fire district offering such exemption on or before the taxable status date on a form as prescribed by the commissioner.",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14, retroactive_to 2025-01-01",
+   "computed": "2025-02-14 (chapter 606 of 2024 in force 2025-01-01 before signing; criterion 8 Dec 7)",
+   "verdict": "correct",
+   "note": "Locality described by population bracket only (\"a town with a population between sixty-nine thousand and sixty-nine thousand fifty\"), so no agency_unit; accepted."
+  }
+ },
+ "2025-S7607": {
+  "records": {
+   "2025-S7607-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "6"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date",
+     "recurrence": "one-time"
+    },
+    "note": "\"shall provide for the installation and maintenance of adequate signing\" is a setup duty with no stated deadline; the twin law 2025-S7362-01 stores on_effective_date/one-time.",
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Highway Dedicated to Lt Gary A Scott\"."
+   },
+   "2025-S7607-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "note": "\"All that portion of the state highway system ... shall be dedicated to Lt. Gary A. Scott.\" The law itself dedicates; actor_raw is the passive subject \"the state highway system\".",
+    "quote": "All that portion of the state highway system constituting state route 19 within the town of LeRoy, county of Genesee, shall be dedicated to Lt. Gary A. Scott."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-17",
+   "computed": "2026-07-17 (immediately)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S7555": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10 (immediately; the January 1, 2026 date is an applicability rule for taxes, not an effective date)",
+   "verdict": "correct",
+   "note": "No records: every duty binds the private West Islip Exempt Firefighter's Benevolent Association."
+  }
+ },
+ "2025-S7362": {
+  "records": {
+   "2025-S7362-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Highway Dedicated to John F McArdle\"",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10 (immediately)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S6618": {
+  "records": {
+   "2025-S6618-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Montgomery and shall be credited to and deposited in the general fund of the town.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Montgomery"
+    }
+   },
+   "2025-S6618-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such town",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Montgomery"
+    }
+   },
+   "2025-S6618-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Montgomery by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Montgomery"
+    }
+   },
+   "2025-S6618-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Montgomery"
+    }
+   },
+   "2025-S6618-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Montgomery"
+    }
+   },
+   "2025-S6618-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "shall be credited to and deposited in the general fund of the town. Such revenues may be used for any lawful purpose.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Montgomery"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-10-16, expires 2027-10-16",
+   "computed": "2025-10-16, expires two years after: 2027-10-16",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S8188": {
+  "records": {
+   "2025-S8188-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Rhinebeck and shall be credited to and deposited in the general fund of the town.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Rhinebeck"
+    }
+   },
+   "2025-S8188-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "the town of Rhinebeck, in the county of Dutchess, is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article,",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Rhinebeck"
+    }
+   },
+   "2025-S8188-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the town of Rhinebeck by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local laws.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Rhinebeck"
+    }
+   },
+   "2025-S8188-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Rhinebeck"
+    }
+   },
+   "2025-S8188-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "",
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Rhinebeck"
+    }
+   },
+   "2025-S8188-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "note": "\"Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years\" is a duration cap on the tax power S8188-01, not a separate power.",
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21, expires 2029-12-31",
+   "computed": "2026-08-21, expires December 31, 2029",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-A7631": {
+  "records": {
+   "2015-A7631-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "note": "Sunset \"June 30, {{2020}}\"; holder from \"the commissioner of general services shall continue to be empowered to enter into leases\"; power, extends_existing true.",
+    "quote": "Section seventeen of this act shall take effect July 1, 2000, and shall expire on June 30, 2020; provided, however, that any lease entered into for a term greater than ten years during the effective period of this section shall continue in full force and effect, and provided that upon the expiration of such section the commissioner of general services",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-06-30",
+   "computed": "2015-06-30 (immediately)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-S7160": {
+  "records": {
+   "2015-S7160-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "note": "\"a member who first joins a public retirement system ... shall pay such retirement system\" is a member's payment obligation; the only braced text is the renumbering \"{{Three}}\"; actor Unspecified.",
+    "quote": "Anything to the contrary in subdivision Three of this section notwithstanding, to obtain such credit, a member who first joins a public retirement system of the state on or after April first, two thousand twelve shall pay such retirement system, for deposit in the fund used to accumulate employer contributions, a sum equal to the product of the number of"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-05-31",
+   "computed": "2016-05-31 (immediately; signed 2016-05-31)",
+   "verdict": "correct",
+   "note": "Deletion of the wartime-period limit in subdivision 1 widens member eligibility, an entitlement; \u00a7 2 is an appropriation. No missed records."
+  }
+ }
+}
