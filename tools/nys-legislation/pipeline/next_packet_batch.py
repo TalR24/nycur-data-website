@@ -46,6 +46,12 @@ def deferred_skipped(path: Path | None = None) -> set[str]:
     return {x["key"] for x in json.load(open(p))["laws"]} if p.exists() else set()
 
 
+def windows_all_answered(key: str, d: Path) -> bool:
+    """True when the law has long-window packets and every one has an answer under long/results/."""
+    wins = list((d / "long").glob(key + "__w*.txt"))
+    return bool(wins) and all((d / "long" / "results" / (w.stem + ".json")).exists() for w in wins)
+
+
 def unanswered(skip: set[str] | None = None) -> list[Path]:
     pilot = pilot_keys()
     skip = deferred_skipped() if skip is None else skip
@@ -55,6 +61,8 @@ def unanswered(skip: set[str] | None = None) -> list[Path]:
         for f in sorted(d.glob("*.txt")):
             key = f.stem
             if key in skip or re.sub(r"[A-Z]$", "", key) in pilot or (d / "results" / f"{key}.json").exists():
+                continue
+            if windows_all_answered(key, d):          # B224 (Dec 11 2026): a law read window by window is answered, even after the ingest takes it off deferred_skipped
                 continue
             out.append(f)
     return out
