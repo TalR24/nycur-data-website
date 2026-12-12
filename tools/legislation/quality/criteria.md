@@ -78,3 +78,8 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 - **Office of Civil Justice and its coordinator are filed under the Mayor's Office**, unit "Office of Civil Justice": the law has the mayor establish the office.
 - **A contract-clause duty whose actor is only "the city contracting agency" is recorded as Citywide (all agencies)** (Local Law 54 of 2024).
 - **Fiscal: a pre-introduction draft (a bill with only a T-number) is left out** until it is introduced.
+
+## Rulings of Dec 11 2026 (Tal)
+- **Revenue or cost partly in the Financial Plan counts only the remainder.** When a statement says part of a figure was already in the Preliminary, Executive or Adopted Plan, the record stores the rest (Int 1002-2026: $45 million expected, $25 million already in the Fiscal 2026 Preliminary Plan, stored $20 million). Same rule as costs_already_in_financial_plan, applied to the part.
+- **A cost the City would incur only if it chooses to is not the bill's cost.** Wording such as "in the event that the City elects to provide funding" or "subject to appropriation" marks a discretionary cost: leave it out, and keep only what the bill requires (Int 1447-2017 removed; Int 0553-2026 and Int 0673-2022 already kept only their required staff and portal costs).
+- **A dollar range in the statement is stored at its midpoint** (Int 0847-2015: $1 million to $3 million stored as $2 million), wherever the range appears.
