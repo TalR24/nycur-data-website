@@ -39,6 +39,8 @@ import re
 import sys
 import time
 from datetime import date, datetime, timedelta
+
+from calendar_dates import recalendar_law
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -294,7 +296,7 @@ RECURRENCES = [
     "every 3 years", "every 4 years", "every 5 years", "every 6 years",
     "every 8 years", "every 10 years", "as-needed", "multiple schedules",
 ]
-OFFSET_UNIT_DAYS = {"days": 1, "months": 30, "years": 365}   # house convention, see compute_date
+OFFSET_UNIT_DAYS = {"days": 1, "months": 30, "years": 365}   # first pass only: calendar_dates.recalendar_law puts months and years on the calendar after overrides (Dec 12 2026)
 
 
 def _nullable(schema: dict) -> dict:
@@ -2644,6 +2646,7 @@ def main() -> None:
     flat = []          # duties -> obligations.json
     powers = []        # powers -> powers.json
     law_summaries = []
+    calendar_moved = 0
     quotes_cleaned = quotes_deleted_flagged = deadlines_event_fixed = 0
     semiannual_fixed = merged_away = recurring_dates_fixed = recurring_last_to_first_fixed = 0
     private_excluded = actors_resolved = 0
@@ -2854,6 +2857,18 @@ def main() -> None:
         law_powers = [o for o in combined + added if o["kind"] == "power"]
         for o in law_powers:
             o["deadline_kind"], o["deadline_date"] = "none", None
+        # calendar months and years (Tal, Dec 12 2026): a date the old 30-day
+        # month / 365-day year produced from its own wording is recomputed on
+        # the calendar; any other date is left alone (calendar_dates.py)
+        _new_eff, _ = recalendar_law(res.get("effective_date"), (res.get("effective_clause") or {}).get("text"),
+                                     law.get("enactment_date"), law_flat + law_powers)
+        if _new_eff != res.get("effective_date"):
+            calendar_moved += 1
+            for _ls in law_summaries[::-1]:
+                if _ls["matter_id"] == res["matter_id"]:
+                    _ls["effective_date"] = _new_eff
+                    break
+            res["effective_date"] = _new_eff
         # a duty with no deadline kind keeps no date: the effective date left
         # on such records is an extraction artefact (audit 7, Sep 28 2026:
         # 2858175 R1, 5641331 R2, 5983600 R10/R12 and others)

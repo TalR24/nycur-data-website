@@ -32,6 +32,8 @@ import re
 import unicodedata
 import time
 from datetime import date, datetime, timedelta
+
+from calendar_dates import add_months
 from pathlib import Path
 
 import requests
@@ -330,7 +332,6 @@ _NUMWORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
              "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
 
-_UNIT_DAYS = {"day": 1, "month": 30, "year": 365}      # same house convention as compute_date
 _TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
          "eighty": 80, "ninety": 90}
 _TEENS = {"eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
@@ -373,8 +374,8 @@ _EFFECT_FIXED = re.compile(
 def parse_effective_date(text: str, enactment_date: str | None) -> str | None:
     """The law's effective date, read from its own "takes effect" sentence the way
     the extractor's deadline arithmetic reads it: immediate = enactment,
-    "N days/months/years after it becomes law" = enactment + N days (months 30
-    days, years 365), a named calendar date = that date. None when the clause is
+    "N days/months/years after it becomes law" = enactment + N days or N
+    calendar months/years (Dec 12 2026), a named calendar date = that date. None when the clause is
     anything else (an event, a cross-reference): callers must not guess."""
     flat = re.sub(r"\s+", " ", text or "")
     base = None
@@ -391,7 +392,10 @@ def parse_effective_date(text: str, enactment_date: str | None) -> str | None:
         if rm and base:
             n = _number(rm.group("n"))
             if n is not None:
-                return (base + timedelta(days=n * _UNIT_DAYS[rm.group("u").lower()])).isoformat()
+                u = rm.group("u").lower()
+                if u == "day":
+                    return (base + timedelta(days=n)).isoformat()
+                return add_months(base, n * 12 if u == "year" else n).isoformat()   # calendar (Tal, Dec 12 2026)
         fm = _EFFECT_FIXED.match(rest)
         if fm:
             try:
@@ -456,7 +460,7 @@ def parse_sunset(text: str, enactment_date: str | None,
         n = _NUMWORDS.get(rm.group(1).lower())
         if n is None:
             n = int(rm.group(1))
-        days = n * 365 if rm.group(2).lower() == "year" else n * 30
+        months = n * 12 if rm.group(2).lower() == "year" else n   # calendar months (Tal, Dec 12 2026)
         from_enactment = re.search(r"it becomes law", rm.group(0), re.I) is not None
         base = enactment_date if from_enactment else (
             effective_date or parse_effective_date(text, enactment_date))
@@ -464,7 +468,7 @@ def parse_sunset(text: str, enactment_date: str | None,
             return clause, None
         try:
             y, mo, dd = (int(x) for x in base[:10].split("-"))
-            return clause, (date(y, mo, dd) + timedelta(days=days)).isoformat()
+            return clause, add_months(date(y, mo, dd), months).isoformat()
         except ValueError:
             return clause, None
     return clause, None

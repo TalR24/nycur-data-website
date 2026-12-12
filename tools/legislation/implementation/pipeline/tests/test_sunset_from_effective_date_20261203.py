@@ -20,7 +20,7 @@ EVENT = "§ 2. This local law takes effect upon the completion of the study and 
 
 
 def test_ll163_counts_from_effective_date():
-    assert F.parse_sunset(LL163, "2026-11-07")[1] == "2030-05-05"   # 2026-11-07 + 180d + 3*365d
+    assert F.parse_sunset(LL163, "2026-11-07")[1] == "2030-05-06"   # 2026-11-07 + 180d, then 3 calendar years (Dec 12 2026)
 
 
 def test_ll98_of_2017():
@@ -28,7 +28,7 @@ def test_ll98_of_2017():
 
 
 def test_ll19_of_2014_fixed_effective_date():
-    assert F.parse_sunset(LL19_2014, "2014-05-29")[1] == "2016-06-30"   # 2014-07-01 + 730d
+    assert F.parse_sunset(LL19_2014, "2014-05-29")[1] == "2016-07-01"   # 2014-07-01 + 2 calendar years (Dec 12 2026)
 
 
 def test_after_it_becomes_law_still_counts_from_enactment():
