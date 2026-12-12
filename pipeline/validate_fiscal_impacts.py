@@ -136,6 +136,11 @@ def narrative_multi_year_total(r: dict, overrides: dict | None = None) -> str | 
 
 
 _CAPITAL_PHRASE = re.compile(r"capital\s+(?:budget|costs?)\b", re.I)
+# A sentence that names capital and a dollar figure but prices no capital cost:
+# the cost "cannot be determined" (the dollar figure is a project threshold,
+# Int 0910-2024) or is quoted per unit ("ranges from $160 for stop signs",
+# Int 0009-2018). Dec 11 2026.
+_CAPITAL_NOT_PRICED = re.compile(r"cannot be (?:determined|estimated)|undeterminable|ranges? from \$|\bfor each\b|\bper (?:unit|sign|signal|device)\b", re.I)
 
 
 def narrative_says_capital_but_capital_null(r: dict) -> str | None:
@@ -149,7 +154,7 @@ def narrative_says_capital_but_capital_null(r: dict) -> str | None:
         return None
     text = re.sub(r"\s+", " ", r.get("impact_narrative_expenditure") or "")
     for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
-        if _CAPITAL_PHRASE.search(sent) and re.search(r"\$\s*\d", sent):
+        if _CAPITAL_PHRASE.search(sent) and re.search(r"\$\s*\d", sent) and not _CAPITAL_NOT_PRICED.search(sent):
             return sent.strip()
     return None
 

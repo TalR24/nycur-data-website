@@ -582,6 +582,10 @@ check("Int 1002-2026 (8150660) stores the $20M remainder above the Preliminary P
 check("Int 1447-2017 (2939936) stays out: its only priced cost is by the City's choice",
       not any(r["matter_id"] == "2939936" for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]))
 
+check("narrative_says_capital_but_capital_null: capital cost that cannot be determined passes (Int 0910-2024)",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "The Council also anticipates an additional impact on capital expenditures, but the actual capital costs cannot be determined at this time, as it depends on the number of projects with construction costs over $3 million.", "total_capital": None}) is None)
+check("narrative_says_capital_but_capital_null: per-unit capital prices pass (Int 0009-2018)",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "Capital costs for such traffic control devices ranges from $160 for stop signs to $160,000 for traffic signals.", "total_capital": None}) is None)
 _i846 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
          if r["matter_id"] == "7984667"][0]
 check("Int 0846-2026 (7984667) stores $8M capital, no expenditure, and its override figure_note",
