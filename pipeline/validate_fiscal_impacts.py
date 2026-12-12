@@ -154,6 +154,61 @@ def narrative_says_capital_but_capital_null(r: dict) -> str | None:
     return None
 
 
+_BY_CHOICE = re.compile(
+    r"(?:in the event (?:that )?the (?:City|Administration)|if the (?:City|Administration)|should the (?:City|Administration)|were the (?:City|Administration) to)"
+    r"\s+(?:elects?|chooses?|decides?|opts?|were to)\b(?!\s+not\b)|subject to (?:appropriation|available appropriations)", re.I)
+
+
+def narrative_cost_by_choice(r: dict, overrides: dict | None = None) -> str | None:
+    """SOFT rule (Tal, Dec 11 2026, Int 1447-2017): a narrative sentence prices
+    a cost the City takes on only by choice ("in the event that the City elects
+    to provide funding ... $4 million to $5 million") while the record stores
+    a non-zero figure. Such a cost is not the bill's, so the figure may hold it.
+    Returns the sentence, or None. A sentence counts only with a dollar figure,
+    so "subject to appropriation" alone (Int 0553-2026, Int 0673-2022) passes;
+    an override for the same statement exempts the record."""
+    if not (r.get("net_fiscal_impact") or r.get("total_expenditure") or r.get("total_revenue") or r.get("total_capital")):
+        return None
+    if _pinned_by_override(r, overrides):
+        return None
+    for fld in ("impact_narrative_expenditure", "impact_narrative_revenue"):
+        text = re.sub(r"\s+", " ", r.get(fld) or "")
+        for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+            if _BY_CHOICE.search(sent) and re.search(r"\$\s*\d", sent):
+                return sent.strip()
+    return None
+
+
+_PLAN_ALREADY = re.compile(
+    r"(?:Preliminary|Executive|Adopted|Financial)\s+(?:Plan|Budget)\s+(?:already\s+)?(?:included|includes|reflected|reflects|assumed|assumes)\b[^.]*?\$\s*\d", re.I)
+
+
+_ONE_TIME_LINE = re.compile(r"one-time|\bfor (?:Fiscal|FY)\s?\d{2,4} only\b", re.I)
+
+
+def narrative_partly_in_plan(r: dict, overrides: dict | None = None) -> str | None:
+    """SOFT rule (Tal, Dec 11 2026, Int 1002-2026): the narrative says a plan or
+    budget already includes a dollar amount ("The Fiscal 2026 Preliminary Plan
+    included $25 million in additional revenue") on a record that stores a
+    figure. Only the remainder above the plan counts, so check the stored
+    figure left the budgeted part out. Returns the matching text, or None. An
+    override for the same statement exempts the record. Not flagged: a plan
+    line that is one-time or for a single earlier year ("a one-time $40.5
+    million investment", "$335,000 ... for Fiscal 2016 only"), where the
+    stored recurring figure is the unbudgeted part (Int 2006-2020, Int
+    0314-2014)."""
+    if not (r.get("net_fiscal_impact") or r.get("total_expenditure") or r.get("total_revenue") or r.get("total_capital")):
+        return None
+    if _pinned_by_override(r, overrides):
+        return None
+    for fld in ("impact_narrative_expenditure", "impact_narrative_revenue"):
+        text = re.sub(r"\s+", " ", r.get(fld) or "")
+        for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+            if _PLAN_ALREADY.search(sent) and not _ONE_TIME_LINE.search(sent):
+                return _PLAN_ALREADY.search(sent).group(0).strip()
+    return None
+
+
 def _col_year(label_text: str) -> int | None:
     m = re.search(r"FY\s?(\d{2,4})\b", label_text or "")
     return int(m.group(1)) % 100 if m else None
@@ -210,6 +265,8 @@ def main() -> None:
     soft["narrative_multi_year_total"]  # Oct 14 2026
     soft["full_impact_column_earlier_than_succeeding"]  # Oct 14 2026
     soft["narrative_says_capital_but_capital_null"]  # Dec 3 2026
+    soft["narrative_cost_by_choice"]  # Dec 11 2026
+    soft["narrative_partly_in_plan"]  # Dec 11 2026
 
     # --- HARD: identity ------------------------------------------------------
     seen: Counter = Counter(str(r.get("matter_id")) for r in records)
@@ -296,6 +353,10 @@ def main() -> None:
             soft["full_impact_column_earlier_than_succeeding"].append(label(r))
         if narrative_says_capital_but_capital_null(r):
             soft["narrative_says_capital_but_capital_null"].append(label(r))
+        if narrative_cost_by_choice(r, OVERRIDES_BY_MATTER):
+            soft["narrative_cost_by_choice"].append(label(r))
+        if narrative_partly_in_plan(r, OVERRIDES_BY_MATTER):
+            soft["narrative_partly_in_plan"].append(label(r))
         fy_first = r.get("fy_first_effective")
         end_fy = r.get("program_end_fy")
         if fy_first and end_fy is not None:

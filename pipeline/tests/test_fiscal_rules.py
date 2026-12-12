@@ -553,6 +553,35 @@ check("narrative_says_capital_but_capital_null: no dollar figure passes",
       _nscn({"matter_id": "x", "impact_narrative_expenditure": "There would be no impact on the capital budget.", "total_capital": None}) is None)
 check("narrative_says_capital_but_capital_null: Int 0846-2026 as stored before the override flags",
       _nscn({"matter_id": "7984667", "impact_narrative_expenditure": _cap_txt, "total_capital": None, "total_expenditure": 2500000}) is not None)
+from validate_fiscal_impacts import narrative_cost_by_choice as _ncbc, narrative_partly_in_plan as _npip  # noqa: E402
+_choice_txt = ("However, in the event that the City elects to provide funding and resources for a program that would provide equal "
+               "access to construction site safety training, preliminary estimates suggest that the development of such a program "
+               "could assist about 4,000 workers at an estimated cost of between $4 million to $5 million annually.")
+check("narrative_cost_by_choice: Int 1447-2017 as stored before the Dec 11 ruling flags",
+      _ncbc({"matter_id": "2939936", "attachment_id": "old", "impact_narrative_expenditure": _choice_txt, "total_expenditure": 4500000, "net_fiscal_impact": -4500000}) is not None)
+check("narrative_cost_by_choice: subject to appropriation with no dollar figure passes (Int 0673-2022)",
+      _ncbc({"matter_id": "x", "impact_narrative_expenditure": "There would be a one-time cost of approximately $1 million for the portal. The expansion of legal representation is subject to appropriation.", "total_expenditure": 1000000, "net_fiscal_impact": -1000000}) is None)
+check("narrative_cost_by_choice: a record with no figure passes",
+      _ncbc({"matter_id": "x", "impact_narrative_expenditure": _choice_txt, "total_expenditure": 0, "net_fiscal_impact": 0}) is None)
+_plan_txt = ("The Fiscal 2026 Preliminary Plan included $25 million in additional revenue associated with the anticipated ECB amnesty "
+             "program for Fiscal 2027. It is expected that DOF will collect at least $45 million.")
+check("narrative_partly_in_plan: Int 1002-2026 as stored before the Dec 11 ruling flags",
+      _npip({"matter_id": "8150660", "attachment_id": "old", "impact_narrative_revenue": _plan_txt, "total_revenue": 45000000, "net_fiscal_impact": 44000000}) is not None)
+check("narrative_partly_in_plan: 'already reflected in the plan' with no dollar figure passes (Int 1015-2026)",
+      _npip({"matter_id": "x", "impact_narrative_revenue": "The Financial Plan already assumes that J-51 would be extended, and therefore the impact is already reflected in the plan.", "total_expenditure": 188000, "net_fiscal_impact": -188000}) is None)
+check("narrative_cost_by_choice: 'if the City elects not to adopt' is revenue at risk, not a choice cost (Int 1677-2017)",
+      _ncbc({"matter_id": "x", "impact_narrative_revenue": "If the City elects not to adopt the new legislation, the City would forego around $15.9 million in Fiscal 2018.", "total_revenue": 8200000, "net_fiscal_impact": 8200000}) is None)
+check("narrative_partly_in_plan: a one-time plan line for an earlier year passes (Int 2006-2020)",
+      _npip({"matter_id": "x", "impact_narrative_expenditure": "The Fiscal 2022 Adopted Budget includes a one-time $40.5 million investment that enhances resources for security.", "total_expenditure": 40000000, "net_fiscal_impact": -40000000}) is None)
+check("narrative_partly_in_plan: a single-year plan line passes (Int 0314-2014)",
+      _npip({"matter_id": "x", "impact_narrative_expenditure": "Additionally, the Financial Plan includes $335,000 for Veteran Services Officers (VSOs) for Fiscal 2016 only.", "total_expenditure": 335000, "net_fiscal_impact": -335000}) is None)
+_i1002 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
+          if r["matter_id"] == "8150660"][0]
+check("Int 1002-2026 (8150660) stores the $20M remainder above the Preliminary Plan, net $19M",
+      _i1002["total_revenue"] == 20000000 and _i1002["net_fiscal_impact"] == 19000000, str(_i1002.get("total_revenue")))
+check("Int 1447-2017 (2939936) stays out: its only priced cost is by the City's choice",
+      not any(r["matter_id"] == "2939936" for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]))
+
 _i846 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
          if r["matter_id"] == "7984667"][0]
 check("Int 0846-2026 (7984667) stores $8M capital, no expenditure, and its override figure_note",
