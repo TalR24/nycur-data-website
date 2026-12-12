@@ -108,6 +108,11 @@ _SEAT = re.compile(r"\b(?:the )?" + _OFFICIAL + r"\b[^;:.\n]{0,110}?,?\s*or (?:h
 _SEAT_CONTEXT = re.compile(r"shall (?:consist|be composed|be comprised) of|(?:shall include|include) the following|members? (?:shall be |as follows)|shall (?:be|serve as) (?:an? )?(?:ex officio |voting |non-voting )?members?|ex officio", re.I)
 
 
+BOARD_PROCEDURE = re.compile(
+    r"vacanc(?:y|ies)\b[^.]{0,160}\b(?:shall be filled|successor shall be (?:selected|appointed|chosen))[^.]{0,60}\bmanner\b"
+    r"|\b(?:members|task force|board|commission|council|committee|panel)\b[^.]{0,40}\bshall (?:elect|select|designate|choose)\b[^.]{0,40}\bchair(?:person)?\b[^.]{0,40}\b(?:from )?(?:among|amongst)\b", re.I)
+
+
 def ex_officio_seats(text: str) -> list[str]:
     """Officials a law seats on a board in new matter: an official "or designee"
     inside a membership passage, with deleted [bracketed] text removed and
@@ -685,6 +690,19 @@ def main() -> None:
                         soft["duplicate_within_law"].append(
                             f"{a['obligation_id']} ~ {b['obligation_id']} "
                             f"({laws[mid]['law_number_display']})")
+
+    # --- SOFT: a board-procedure clause stored as a record (Dec 11 2026) -----
+    # Tal's Dec 3 2026 ruling: vacancy clauses and members choosing their own
+    # chair are not records. A record whose only "shall" clause is one of those
+    # is flagged; a vacancy clause with its own deadline ("within 30 days") is
+    # left for a ruling. Keeps the corpus-wide sweep of Dec 11 2026 standing.
+    soft["board_procedure_record"]
+    for o in obs:
+        q = re.sub(r"\s+", " ", o.get("quote") or "")
+        if len(re.findall(r"\bshall\b", q, re.I)) != 1 or re.search(r"\bwithin \d+|\bno later than\b", q, re.I):
+            continue
+        if BOARD_PROCEDURE.search(q):
+            soft["board_procedure_record"].append(f"{o['obligation_id']}: {q[:70]}")
 
     # --- SOFT: an official seated on a board with no record (Dec 11 2026) -----
     # Tal's ruling X-01 (cross-tracker ledger): a clause seating a named

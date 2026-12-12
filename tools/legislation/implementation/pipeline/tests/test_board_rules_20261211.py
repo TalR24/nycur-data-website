@@ -30,3 +30,12 @@ def test_designee_outside_a_membership_passage_is_ignored():
 def test_deleted_bracket_text_is_ignored():
     t = "[The task force shall consist of the commissioner of buildings, or such commissioner’s designee.]"
     assert ex_officio_seats(t) == []
+
+
+def test_board_procedure_pattern():
+    from validate_obligations import BOARD_PROCEDURE
+    assert BOARD_PROCEDURE.search("In the event of a vacancy during the term of an appointed member, a successor shall be selected in the same manner as the original appointment.")
+    assert BOARD_PROCEDURE.search("Any vacancies in the membership of the task force shall be filled in the same manner as the original appointment.")
+    assert BOARD_PROCEDURE.search("At its first meeting, the commission shall select a chair from among its members by majority vote.")
+    assert not BOARD_PROCEDURE.search("The commissioner, or the commissioner's designee, shall serve as chair of the task force.")
+    assert not BOARD_PROCEDURE.search("The task force shall submit a report to the mayor and the speaker.")

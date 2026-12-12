@@ -99,6 +99,19 @@ _NOT_A_TOTAL = re.compile(r"per (?:fiscal )?year|per annum|annual(?:ly)?|each (?
                           r"a year|yearly|amortiz|recogni[sz]ed|unfunded|\bUAL\b", re.I)
 
 
+_FIGURE_FIELDS = ("total_revenue", "total_expenditure", "total_capital", "net_fiscal_impact", "fiscal_table_columns")
+
+
+def _pins_figures(r: dict, overrides: dict | None) -> bool:
+    """An override for this statement that sets a figure (or removes the bill).
+    One that only sets a basis, agency or note leaves the figures unaudited, so
+    the figure checks still read them (Dec 11 2026 audit: 42 such records)."""
+    ov = (overrides or {}).get(str(r.get("matter_id")))
+    if not (ov and str(ov.get("attachment_id")) == str(r.get("attachment_id"))):
+        return False
+    return bool(ov.get("remove")) or any(f in (ov.get("set") or {}) for f in _FIGURE_FIELDS)
+
+
 def _pinned_by_override(r: dict, overrides: dict | None) -> bool:
     ov = (overrides or {}).get(str(r.get("matter_id")))
     return bool(ov and str(ov.get("attachment_id")) == str(r.get("attachment_id")))
@@ -140,7 +153,7 @@ _CAPITAL_PHRASE = re.compile(r"capital\s+(?:budget|costs?)\b", re.I)
 # the cost "cannot be determined" (the dollar figure is a project threshold,
 # Int 0910-2024) or is quoted per unit ("ranges from $160 for stop signs",
 # Int 0009-2018). Dec 11 2026.
-_CAPITAL_NOT_PRICED = re.compile(r"cannot be (?:determined|estimated)|undeterminable|ranges? from \$|\bfor each\b|\bper (?:unit|sign|signal|device)\b", re.I)
+_CAPITAL_NOT_PRICED = re.compile(r"cannot be (?:determined|estimated)|undeterminable|ranges? from \$[\d,.]+(?:\s*(?:million|billion|thousand))? for |\bper (?:unit|sign|signal|device)\b", re.I)
 
 
 def narrative_says_capital_but_capital_null(r: dict) -> str | None:
@@ -159,8 +172,16 @@ def narrative_says_capital_but_capital_null(r: dict) -> str | None:
     return None
 
 
+_MONEY = r"\$\s?([\d,]+(?:\.\d+)?)\s*(million|billion|thousand)?"
+_RANGE = re.compile(r"(?:between\s+)?" + _MONEY + r"\s*(?:to|and|-|–)\s*" + _MONEY, re.I)
+
+
+def _usd(n: str, unit: str | None) -> float:
+    return float(n.replace(",", "")) * {"million": 1e6, "billion": 1e9, "thousand": 1e3}.get((unit or "").lower(), 1)
+
+
 _BY_CHOICE = re.compile(
-    r"(?:in the event (?:that )?the (?:City|Administration)|if the (?:City|Administration)|should the (?:City|Administration)|were the (?:City|Administration) to)"
+    r"(?:in the event (?:that )?|if |should |were )(?:the )?(?:City|Administration|Department|Mayor|agency|(?-i:[A-Z]{2,6}))(?: to)?"
     r"\s+(?:elects?|chooses?|decides?|opts?|were to)\b(?!\s+not\b)|subject to (?:appropriation|available appropriations)", re.I)
 
 
@@ -174,18 +195,26 @@ def narrative_cost_by_choice(r: dict, overrides: dict | None = None) -> str | No
     an override for the same statement exempts the record."""
     if not (r.get("net_fiscal_impact") or r.get("total_expenditure") or r.get("total_revenue") or r.get("total_capital")):
         return None
-    if _pinned_by_override(r, overrides):
+    if _pins_figures(r, overrides):
         return None
+    totals = {r.get(f) for f in ("total_revenue", "total_expenditure", "total_capital")} - {None, 0}
     for fld in ("impact_narrative_expenditure", "impact_narrative_revenue"):
         text = re.sub(r"\s+", " ", r.get(fld) or "")
         for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
             if _BY_CHOICE.search(sent) and re.search(r"\$\s*\d", sent):
-                return sent.strip()
+                # flag only when a stored figure IS the conditional amount (or a
+                # range's midpoint): Int 0385-2014 stores its required costs and
+                # leaves the elective $1.9M out, which is right
+                amounts = {_usd(n, u) for n, u in re.findall(_MONEY, sent)}
+                amounts |= {(_usd(a, b or d) + _usd(c, d)) / 2 for a, b, c, d in _RANGE.findall(sent)}
+                if totals & amounts:
+                    return sent.strip()
     return None
 
 
 _PLAN_ALREADY = re.compile(
-    r"(?:Preliminary|Executive|Adopted|Financial)\s+(?:Plan|Budget)\s+(?:already\s+)?(?:included|includes|reflected|reflects|assumed|assumes)\b[^.]*?\$\s*\d", re.I)
+    r"(?:(?:Preliminary|Executive|Adopted|Financial|Capital Commitment)\s+(?:Plan|Budget)[^.]{0,40}?\s(?:already\s+)?(?:included|includes|reflected|reflects|assumed|assumes)\b[^.]*?\$\s*\d"
+    r"|already (?:accounts|accounted) for (?:the )?\$\s*\d|already (?:allocated|budgeted|appropriated) \$\s*\d)", re.I)
 
 
 _ONE_TIME_LINE = re.compile(r"one-time|\bfor (?:Fiscal|FY)\s?\d{2,4} only\b", re.I)
@@ -204,13 +233,30 @@ def narrative_partly_in_plan(r: dict, overrides: dict | None = None) -> str | No
     0314-2014)."""
     if not (r.get("net_fiscal_impact") or r.get("total_expenditure") or r.get("total_revenue") or r.get("total_capital")):
         return None
-    if _pinned_by_override(r, overrides):
+    if _pins_figures(r, overrides) or r.get("costs_already_in_financial_plan"):
         return None
     for fld in ("impact_narrative_expenditure", "impact_narrative_revenue"):
         text = re.sub(r"\s+", " ", r.get(fld) or "")
         for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
             if _PLAN_ALREADY.search(sent) and not _ONE_TIME_LINE.search(sent):
                 return _PLAN_ALREADY.search(sent).group(0).strip()
+    return None
+
+
+def narrative_range_endpoint_stored(r: dict, overrides: dict | None = None) -> str | None:
+    """SOFT rule (Tal, Dec 11 2026): a range in the narrative is stored at its
+    midpoint ("$4 million to $5 million" is 4500000). Flags a record whose stored
+    total equals the range's low or high end instead. "$4 to $5 million" takes
+    the unit of the high end. Returns the range text, or None."""
+    if _pins_figures(r, overrides):
+        return None
+    totals = {r.get(f) for f in ("total_revenue", "total_expenditure", "total_capital")} - {None, 0}
+    for fld in ("impact_narrative_expenditure", "impact_narrative_revenue"):
+        for m in _RANGE.finditer(re.sub(r"\s+", " ", r.get(fld) or "")):
+            lo_n, lo_u, hi_n, hi_u = m.groups()
+            lo, hi = _usd(lo_n, lo_u or hi_u), _usd(hi_n, hi_u)
+            if hi > lo >= 1000 and (lo in totals or hi in totals) and (lo + hi) / 2 not in totals:
+                return m.group(0)
     return None
 
 
@@ -272,6 +318,7 @@ def main() -> None:
     soft["narrative_says_capital_but_capital_null"]  # Dec 3 2026
     soft["narrative_cost_by_choice"]  # Dec 11 2026
     soft["narrative_partly_in_plan"]  # Dec 11 2026
+    soft["narrative_range_endpoint_stored"]  # Dec 11 2026
 
     # --- HARD: identity ------------------------------------------------------
     seen: Counter = Counter(str(r.get("matter_id")) for r in records)
@@ -362,6 +409,8 @@ def main() -> None:
             soft["narrative_cost_by_choice"].append(label(r))
         if narrative_partly_in_plan(r, OVERRIDES_BY_MATTER):
             soft["narrative_partly_in_plan"].append(label(r))
+        if narrative_range_endpoint_stored(r, OVERRIDES_BY_MATTER):
+            soft["narrative_range_endpoint_stored"].append(label(r))
         fy_first = r.get("fy_first_effective")
         end_fy = r.get("program_end_fy")
         if fy_first and end_fy is not None:

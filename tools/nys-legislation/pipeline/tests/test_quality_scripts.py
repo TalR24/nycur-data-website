@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import re
 import tempfile
 from pathlib import Path
 
@@ -34,7 +35,8 @@ if brief.exists():
     b = brief.read_text()
     _blk = b[b.index("1. Real record"):b.index("9. Duplicate")]
     _amended = ("8. ",)          # criteria amended by Tal's rulings (criterion 8, Dec 6 2026); every other criterion stays verbatim
-    check("criteria verbatim from the brief (except criteria amended by Tal's rulings)", all(l in c for l in _blk.splitlines() if l.strip() and not l.startswith(_amended)))
+    _c_untagged = re.sub(r" \[X-\d{2}\]", "", c)   # cross-tracker ledger tags are metadata (Dec 11 2026)
+    check("criteria verbatim from the brief (except criteria amended by Tal's rulings)", all(l in _c_untagged for l in _blk.splitlines() if l.strip() and not l.startswith(_amended)))
 
 # Q2 draw_sample on a synthetic tree
 pk = os.path.join(tmp, "packets"); dd = os.path.join(tmp, "data"); nd = os.path.join(tmp, "nightly")

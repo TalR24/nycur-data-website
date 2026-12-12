@@ -92,12 +92,12 @@ def override_gold_conflicts(overrides: dict | None = None, gold: list | None = N
     out = []
     newest = {}   # a later gold entry for the same quote supersedes this one (Dec 11 2026)
     for g in gold:
-        k = (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower())[:80])
+        k = (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower()))
         newest[k] = max(newest.get(k, ""), str(g.get("date") or ""))
     for g in gold:
         if g.get("verdict") != "correct":
             continue
-        k = (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower())[:80])
+        k = (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower()))
         if str(g.get("date") or "") < newest[k]:
             continue
         mid = str(g.get("matter_id"))
@@ -162,10 +162,13 @@ def score_obligations() -> dict:
     regressions: list[dict] = []
     unmatched: list[dict] = []
 
-    # A later entry for the same law and quote supersedes an earlier one (a
-    # ruling appends instead of editing, Dec 11 2026, cross-tracker L-02).
+    # A later entry for the same law and the identical quote supersedes an
+    # earlier one (a ruling appends instead of editing, Dec 11 2026, cross-
+    # tracker L-02). Identical whole quotes only: two records can share a long
+    # opening (6860235, sections 467-b and 467-c), and same-day entries both
+    # count, so a conflict stays visible instead of being hidden.
     def _qkey(g):
-        return (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower())[:80])
+        return (str(g.get("matter_id")), re.sub(r"[^a-z0-9]", "", (g.get("quote") or "").lower()))
     newest_q: dict = {}
     for g in gold:
         newest_q[_qkey(g)] = max(newest_q.get(_qkey(g), ""), str(g.get("date") or ""))
@@ -264,7 +267,7 @@ def score_fiscal() -> dict:
     # A later entry on the same bill and field supersedes an earlier one (a
     # ruling appends a new entry instead of editing the old, Dec 11 2026):
     # only the newest date per (matter_id, field) is scored.
-    newest: dict[tuple[str, str], str] = {}
+    newest: dict[tuple[str, str], str] = {}   # strictly later date wins; same-day entries both count
     for g in gold:
         for field in (g.get("fields_expected") or {}):
             k = (str(g.get("matter_id")), field)
@@ -273,6 +276,10 @@ def score_fiscal() -> dict:
     for g in gold:
         mid = str(g.get("matter_id"))
         current = by_id.get(mid)
+        if g.get("verdict") == "excluded":   # a ruling removed the bill: it must stay out
+            if current is not None:
+                regressions.append({"type": "gold_excluded_bill_present", "matter_id": mid})
+            continue
         if current is None:
             unmatched.append(g)
             if g.get("verdict") == "correct":

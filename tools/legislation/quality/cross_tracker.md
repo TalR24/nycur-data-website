@@ -21,6 +21,7 @@ How to use it (read before adding):
 | X-07 | Reprinted unchanged text: NYC keeps it flagged existing_code, NYS drops it | differs | live | live |
 | X-08 | A street or place designation clause carries no record | NYC | live (Dec 3 2026) | open: check NYS designation laws |
 | X-09 | A generic government actor resolves to the whole government's group (Citywide, State agencies) | both | live | live |
+| X-10 | Board procedure (vacancies, members choosing their chair, members' pay, how often a board chooses to meet) is not a record | NYC | live (18 records removed Dec 11 2026; SOFT `board_procedure_record`) | open: check NYS boards |
 
 ## Lessons and checks (no criteria tag)
 

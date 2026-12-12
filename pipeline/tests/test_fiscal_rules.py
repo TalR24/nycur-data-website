@@ -575,6 +575,29 @@ check("narrative_partly_in_plan: a one-time plan line for an earlier year passes
       _npip({"matter_id": "x", "impact_narrative_expenditure": "The Fiscal 2022 Adopted Budget includes a one-time $40.5 million investment that enhances resources for security.", "total_expenditure": 40000000, "net_fiscal_impact": -40000000}) is None)
 check("narrative_partly_in_plan: a single-year plan line passes (Int 0314-2014)",
       _npip({"matter_id": "x", "impact_narrative_expenditure": "Additionally, the Financial Plan includes $335,000 for Veteran Services Officers (VSOs) for Fiscal 2016 only.", "total_expenditure": 335000, "net_fiscal_impact": -335000}) is None)
+from validate_fiscal_impacts import narrative_range_endpoint_stored as _nres  # noqa: E402
+_sep27 = {"2939936": {"legistar_file": "Int 1447-2017", "attachment_id": "5448421", "set": {"totals_basis": "document_stated"}}}
+check("narrative_cost_by_choice: an override that pins no figure does not exempt (Int 1447-2017 with its real Sep 27 override)",
+      _ncbc({"matter_id": "2939936", "attachment_id": "5448421", "impact_narrative_expenditure": _choice_txt,
+             "total_expenditure": 4500000, "net_fiscal_impact": -4500000}, _sep27) is not None)
+check("narrative_cost_by_choice: an agency choosing counts ('if HPD elects')",
+      _ncbc({"matter_id": "x", "impact_narrative_expenditure": "If HPD elects to make emergency repairs, these repairs would cost about $1.9 million annually.",
+             "total_expenditure": 1900000, "net_fiscal_impact": -1900000}) is not None)
+check("narrative_cost_by_choice: elective amount left out of the stored figure passes (Int 0385-2014)",
+      _ncbc({"matter_id": "x", "impact_narrative_expenditure": "The inspections would cost $1.6 million annually. If HPD elects to make emergency repairs, these repairs would cost about $1.9 million annually.",
+             "total_expenditure": 2030000, "net_fiscal_impact": -2030000}) is None)
+check("narrative_partly_in_plan: 'already accounts for the $90 million' flags when the flag is unset",
+      _npip({"matter_id": "x", "impact_narrative_expenditure": "The Financial Plan already accounts for the $90 million in Fiscal 2023.", "total_expenditure": 90000000, "net_fiscal_impact": -90000000}) is not None)
+check("narrative_partly_in_plan: a bill already flagged partly in the plan passes (Int 0600-2022)",
+      _npip({"matter_id": "x", "costs_already_in_financial_plan": True, "impact_narrative_expenditure": "The Financial Plan already accounts for the $90 million.", "total_expenditure": 500000, "net_fiscal_impact": -500000}) is None)
+check("narrative_range_endpoint_stored: a range stored at its low end flags",
+      _nres({"matter_id": "x", "impact_narrative_expenditure": "The program would cost between $4 million and $5 million annually.", "total_expenditure": 4000000}) is not None)
+check("narrative_range_endpoint_stored: '$4 to $5 million' at the midpoint passes",
+      _nres({"matter_id": "x", "impact_narrative_expenditure": "It would cost $4 to $5 million annually.", "total_expenditure": 4500000}) is None)
+check("narrative_says_capital_but_capital_null: a priced capital range still flags",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "The capital costs would range from $2 million to $4 million.", "total_capital": None}) is not None)
+check("narrative_says_capital_but_capital_null: a capital cost 'for each' ferry still flags",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "There would be a capital cost of $5 million for each of two new ferries.", "total_capital": None}) is not None)
 _i1002 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
           if r["matter_id"] == "8150660"][0]
 check("Int 1002-2026 (8150660) stores the $20M remainder above the Preliminary Plan, net $19M",
