@@ -1,0 +1,1242 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261213",
+  "laws": 11,
+  "stored_records": 61,
+  "correct": 45,
+  "wrong_fields": 4,
+  "not_real": 12,
+  "missed": 2,
+  "precision_strict": "45/61 = 73.8% (Wilson 95% 61.6-83.2)",
+  "precision_real": "49/61 = 80.3% (Wilson 95% 68.7-88.4)",
+  "recall": "49/51 = 96.1% (Wilson 95% 86.8-98.9)",
+  "effective_dates": "10/11 correct",
+  "recall_method": "matched = stored real records (correct+wrong; my blind pass covered all of them); denominator adds blind items with no stored record",
+  "calibration": {
+   "2011-A10205": {
+    "records": {
+     "2011-A10205-01": "correct",
+     "2011-A10205-02": "not_real",
+     "2011-A10205-03": "correct",
+     "2011-A10205-04": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2015-S4517": {
+    "records": {
+     "2015-S4517-01": "correct"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "conveyance_terms_and_conditions_stored_as_records",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S5929-02",
+    "2025-S5929-03",
+    "2025-S5929-04",
+    "2025-S5929-05",
+    "2025-S5929-06",
+    "2025-S5929-07"
+   ],
+   "rule": "quote ~ /shall not transfer or convey|conveyance of the land[^.]*shall contain a covenant|shall be used exclusively for the purpose|[Aa]s a condition of the transfer|application shall be in the form of a resolution|upon such conditions as the commissioner/",
+   "db_matches": 56,
+   "db_examples": [
+    "2009-A8329-03",
+    "2011-A10627-02",
+    "2011-A4163-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "list_content_items_stored_as_records (lead-in mis-detected)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-S822-02",
+    "2025-S822-03",
+    "2025-S822-04",
+    "2025-S8311-03"
+   ],
+   "rule": "rescued_imperative_item and quote ~ /^(\\d+\\.|\\([a-z]\\)|\\([ivx]+\\)|[A-E]\\.)\\s/ (78); plus quote ~ /shall (also )?include(, but not be limited to)?:/ under 40 words (45)",
+   "db_matches": 123,
+   "db_examples": [
+    "2009-A40008-15",
+    "2009-A8048-01",
+    "2009-A11353-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "lead_in_taken_from_deleted_bracketed_text",
+   "criteria": [
+    "2",
+    "4"
+   ],
+   "instances": [
+    "2025-S822-03",
+    "2025-S822-04"
+   ],
+   "rule": "first 50 chars of lead_in found inside a [ ... ] span (40+ chars) of the packet law text",
+   "db_matches": 10,
+   "db_examples": [
+    "2023-A8497-04",
+    "2023-A8497-06",
+    "2023-A611-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "section_scoped_effective_date_not_applied_to_records",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2025-S822-01",
+    "2025-S822-02",
+    "2025-S822-03",
+    "2025-S822-04"
+   ],
+   "rule": "record.effective_date == act effective_date in a law whose section_dates give a different date; upper bound only, needs a citation-to-section map",
+   "db_matches": 3576,
+   "db_examples": [
+    "2009-A10984-27",
+    "2009-A10984-28",
+    "2009-A10984-29"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "mixed_unit_offset_converted_to_days",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S766-01"
+   ],
+   "rule": "deadline_text ~ /(one|two|three|\\d+) years? and \\w+ months?/ and deadline_date day-of-month != effective_date day-of-month",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S766-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "may_ask_and_shall_receive_stored_as_duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S822-10"
+   ],
+   "rule": "kind duty and quote ~ /may (ask|request|require)[^.]{0,20} and shall receive/",
+   "db_matches": 15,
+   "db_examples": [
+    "2009-S8357-13",
+    "2013-S6865-03",
+    "2015-S6856-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "entitlement_given_credit_stored_as_duty (known class, recurrence)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S7847-02"
+   ],
+   "rule": "kind duty and quote ~ /shall be (given full credit|entitled to|credited with|given credit)/",
+   "db_matches": 31,
+   "db_examples": [
+    "2011-S4851-01",
+    "2011-S7641-10",
+    "2013-A8991-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "relative_annual_deadline_left_none (dated recurring, known class)",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S822-08"
+   ],
+   "rule": "deadline_kind none and quote ~ /(days|months|weeks) (in advance of|before|prior to) the annual/",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S7599-13",
+    "2025-S822-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "legislature_approval_content_as_actor (approvers as actors, known class)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S8047-04"
+   ],
+   "rule": "agency == 'Legislature' and quote ~ /approv/",
+   "db_matches": 8,
+   "db_examples": [
+    "2011-S6736-06",
+    "2011-S6736-07",
+    "2011-S6736-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "separate_code_requirement_dropped_as_sub_item_of_parent",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S801-09 (dropped)"
+   ],
+   "rule": "none mechanical: dropped rule sub_item_of_parent on an item whose sibling under the same lead-in is stored",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-S801"
+   ]
+  }
+ ],
+ "2025-S8047": {
+  "records": {
+   "2025-S8047-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Not more than three hundred twenty-two and twenty-six hundredths acres of forest preserve land at the Mount Van Hoevenberg Olympic Sports Complex may be used for the construction, operation, and maintenance of Nordic skiing and biathlon trails, and appurtenances thereto.",
+    "note": "passive authorization; DEC as forest-preserve administrator is a reasonable holder",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8047-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any and all development at the sports complex shall conform to guidelines set forth in the Adirondack park state land master plan and shall be authorized by a unit management plan, as required by section eight hundred sixteen of the executive law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8047-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "As an offset for the use of forest preserve lands for the sports complex, the state shall acquire no less than two thousand five hundred acres of land for inclusion in the forest preserve in the Adirondack park, subject to legislative approval.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State of New York"
+    }
+   },
+   "2025-S8047-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Such approval shall include a metes and bounds description and an accurate survey of the lands proposed for inclusion in the forest preserve.",
+    "note": "content of the legislative approval that conditions -03 ('subject to legislative approval'); approver stored as actor (known class approvers as actors), actor_raw 'such approval'"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": null,
+   "computed": "2026-01-01",
+   "verdict": "wrong",
+   "note": "'take effect on the same date ... as a CONCURRENT RESOLUTION ... proposing an amendment to section 1 of article 14 ... in accordance with section 1 of article 19': an approved amendment becomes part of the constitution on the first of January after voter approval; the amendment was on the Nov 4 2025 ballot, so 2026-01-01. Ballot approval not verifiable from in-scope files (flag); stored null with rule same_as_chapter_unresolved"
+  }
+ },
+ "2025-S8311": {
+  "records": {
+   "2025-S8311-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The policies and procedures of the New York city housing authority include, and shall continue to include, policies and procedures allowing individuals to claim succession rights to public housing units in properties owned and operated by the New York city housing authority upon the permanent departure or death of the tenant of record from the unit.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8311-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The New York city housing authority shall establish written policies and procedures for asserting succession rights consistent with the requirements of applicable federal, state, and local laws, regulations, and guidance, as they may change from time to time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8311-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such written policies and procedures shall also be consistent with the New York city housing authority's occupancy standards. Such policies and procedures shall include, but not be limited to:",
+    "note": "content and consistency requirements of the policies -02 establishes ('Such policies and procedures shall include ... (a) eligibility requirements'); one record for the deliverable (Dec 1 Ruling 5 by analogy, not yet built)"
+   },
+   "2025-S8311-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The New York city housing authority shall issue notice in writing of substantive changes to its succession rights policies and procedures at least thirty days prior to implementing those changes, and shall afford an opportunity to provide written comments with respect to the proposed changes.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8311-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The New York city housing authority shall consider written comments prior to implementation of the proposed changes.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-10-16",
+   "computed": "2025-10-16",
+   "verdict": "correct",
+   "note": "'This act shall take effect immediately.' signed 2025-10-16"
+  }
+ },
+ "2025-S9481": {
+  "records": {
+   "2025-S9481-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signage shall state \"Highway Dedicated to Clara H Barton\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately; signed 2026-07-31"
+  }
+ },
+ "2025-S7847": {
+  "records": {
+   "2025-S7847-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The village of Trumansburg may so elect by filing with the state comptroller, no later than one year from the effective date of this act, a resolution of its local legislative body, together with certification that such police officer did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Trumansburg"
+    }
+   },
+   "2025-S7847-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "shall be given full credit in the special twenty year retirement plan contained in section 384-d of the retirement and social security law for such service upon the election of the village of Trumansburg to assume the additional cost of such service",
+    "note": "entitlement: subject is the officer ('Kevin R. Noterfonzo ... shall be given full credit'); no comptroller duty in the text (known class entitlements stored as duties; Dec 1 Ruling 6)"
+   },
+   "2025-S7847-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the village of Trumansburg, in the county of Tompkins.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Trumansburg"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21",
+   "computed": "2025-11-21",
+   "verdict": "correct",
+   "note": "immediately; signed 2025-11-21"
+  }
+ },
+ "2025-S8757": {
+  "records": {
+   "2025-S8757-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department, or in the city of New York, the New York city department of health and mental hygiene shall not charge any fee for the issuance of a certificate under this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8757-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department, or in the city of New York, the New York city department of health and mental hygiene shall not charge any fee for the issuance of a certificate under this section.",
+    "note": "NYC DOHMH record for the same quote, per joint-actor rule",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8757-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A local registrar shall not charge a fee for the issuance of a certificate of pregnancy loss under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13 (retroactive_to 2025-11-21)",
+   "verdict": "correct",
+   "note": "same as ch 510 of 2025 (S1807-A/A2311-A), in force 2025-11-21 before signing 2026-02-13: signing date with retroactive_to (criterion 8, Dec 7)"
+  }
+ },
+ "2025-S8374": {
+  "records": {
+   "2025-S8374-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief administrator of the courts shall promulgate rules to establish and implement a pilot program for the provision of alternative dispute resolution and navigation services to litigants in child support matters in the family court.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be located in at least two counties in a city with a population of one million or more, and in at least one other county in the state, and shall be available at no charge to parties in cases under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall advise the parties of the availability of the dispute resolution program and of their right to consult with counsel during the dispute resolution process.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall, if the parties consent to participate, refer the matter promptly to the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall issue a preliminary order of child support pursuant to section four hundred thirty-four of this article unless the petition is for a modification of an existing order of support pursuant to subdivision two of section four hundred fifty-one of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall also issue an order directing the parties to provide financial disclosures in accordance with section four hundred twenty-four-a of this part and to bring or transmit the required documents to the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The mediators, neutral evaluators or other facilitators shall receive training in accordance with section eight hundred forty-nine-b of the judiciary law, as well as in the legal requirements in child support cases",
+    "note": "passive training sentence held by the pilot program (UCS); accepted",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In order to resolve disputes involving complex financial issues, the program may, if possible, include among its mediators, neutral evaluators or other facilitators, individuals with accounting or other financial qualifications and experience.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall have the capacity to conduct proceedings electronically, where appropriate, as well as in person, for the convenience of the participants and shall provide a secure means for participants to submit and exchange relevant documents electronically.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the parties reach an agreement, the program shall refer them back to the family court in which their case is pending for the court to allocute the parties and to approve the agreement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the program shall refer them back to the family court in which their case is pending for the court to proceed with a hearing under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In all cases, the program shall transmit to the court all financial disclosure documents that have been provided in accordance with section four hundred twenty-four-a of this part.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the program shall provide navigation services to the participants, including but not limited to information regarding family court procedures, the objection process, child support enforcement services available through the local department of social services, employment-related or job training programs in the jurisdiction, and consequences of noncompliance with child support orders.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall also provide assistance to litigants in preparation for the court appearance including, among other services, in organizing and transmitting required financial disclosures.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "staff of the pilot program providing navigation services may be located on-site at the family court in the pilot counties selected pursuant to paragraph (i) of this subdivision in order to provide assistance in arranging the initial referral appointments",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services in Child Support Matters"
+    }
+   },
+   "2025-S8374-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to provide funds for the establishment and implementation of a pilot program in accordance with subdivision (b) of section four hundred twenty-five of the family court act",
+    "note": "new purpose added to the CDRCP funding clause; extends_existing true accepted (Ruling 4 borderline: new class of thing funded)",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court without further hearing may thereupon enter an order and findings of fact for the support of the child and/or the petitioner or the respondent in accordance with the agreement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court record shall show that such order and findings were made upon agreement.",
+    "note": "conforming widening '{{and findings were}}'; accepted as a minor record",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "The program shall be equipped to provide services that are culturally sensitive to, and in the native language of, the litigants in the community.",
+    "kind": "duty",
+    "agency": "Unified Court System (pilot program)",
+    "dropped_by": null,
+    "note": "new matter in FCA 425(b)(i), no stored or dropped record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-08-18",
+   "computed": "2026-08-18",
+   "verdict": "correct",
+   "note": "'two hundred seventieth day after it shall have become a law', signed 2025-11-21 + 270 days"
+  }
+ },
+ "2025-S5929": {
+  "records": {
+   "2025-S5929-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of general services is hereby authorized to transfer and convey to the Syosset Central School District, located in the hamlet of Syosset, town of Oyster Bay, county of Nassau, the state land described in section two of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5929-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The transfer and conveyance of the land described in section two of this act shall be made in consideration of the sum of one dollar and upon such conditions as the commissioner of general services may deem proper.",
+    "note": "terms of the -01 conveyance power ('in consideration of the sum of one dollar'), not a separate power"
+   },
+   "2025-S5929-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the Syosset Central School District may submit to the commissioner of general services, for such commissioner's approval, an accurate survey of the lands to be conveyed, which may be used in the conveyance thereof.",
+    "note": "'As a condition of the transfer' - option of the grantee, a condition of -01; transfer recipient as actor"
+   },
+   "2025-S5929-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The office of general services shall not transfer or convey the aforesaid land unless the application is made to the office of general services by the Syosset Central School District within one year after the effective date of this act.",
+    "note": "condition precedent on the -01 power ('shall not transfer ... unless the application is made ... within one year')"
+   },
+   "2025-S5929-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Said application shall be in the form of a resolution setting forth a comprehensive statement approved by the Syosset Central School District board of education acknowledging and accepting the use restrictions set forth in section five of this act.",
+    "note": "form of the grantee's application, a condition of -01"
+   },
+   "2025-S5929-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The conveyance of the land described in this act shall contain a covenant and restriction requiring that the land be used for the purposes set forth in subdivision (a) of this section.",
+    "note": "'The transfer and conveyance made pursuant to this act shall be subject to the following use restrictions and reverter' - term of the conveyance, condition of -01"
+   },
+   "2025-S5929-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The land described in this act shall be used exclusively for the purposes of building new and expanding current facilities at Berry Hill Elementary School.",
+    "note": "use restriction on conveyed land, passive subject 'The land'; condition of -01"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-11-21 (expires 2027-11-21)",
+   "computed": "2025-11-21 (expires 2027-11-21)",
+   "verdict": "correct",
+   "note": "'take effect immediately and shall expire and be deemed repealed two years after such date'"
+  }
+ },
+ "2025-S766": {
+  "records": {
+   "2025-S766-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2026-08-14"
+    },
+    "quote": "Within one year and six months of the effective date of this section, the commissioner shall provide for automated identification of OTDA program participants for participation in utility corporation affordability programs for water service affordability pursuant to subdivision four of this section.",
+    "note": "'Within one year and six months': 18 calendar months from the stored effective date 2025-02-14 is 2026-08-14; stored 2026-08-08 = 540 days (mixed-unit offset converted to days)"
+   },
+   "2025-S766-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be defined by the public service commission and shall be limited to utility corporation programs which are intended to assist customers with energy or water service affordability by reducing customers' energy or water service burden, as applicable.",
+    "note": "widened class '{{or water service}}', extends_existing true",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14 (retroactive_to 2024-12-13)",
+   "computed": "2025-02-14 (retroactive_to 2024-12-13)",
+   "verdict": "correct",
+   "note": "same as 2024 ch (S9100/A9522), in force 2024-12-13 before signing: signing date with retroactive_to (criterion 8, Dec 7)"
+  }
+ },
+ "2025-S822": {
+  "records": {
+   "2025-S822-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "8",
+     "5"
+    ],
+    "fields": {
+     "effective_date": "2025-07-01",
+     "deadline_text": "no later than the thirtieth of December next succeeding the date on which the amendments made to this section by a chapter of the laws of two thousand twenty-four take effect, and annually thereafter"
+    },
+    "quote": "shall publish a list of such automated employment decision-making tools on such state agency's website no later than the thirtieth of December next succeeding the date on which the amendments made to this section by a chapter of the laws of two thousand twenty-four take effect, and annually thereafter.",
+    "note": "\u00a7402 is in section 3; 'sections one, two, three, four and five of this act shall take effect on the same date ... as a chapter of the laws of 2024' (amended by \u00a76 to '{{July 1, 2025}}'), so the record takes 2025-07-01, not the act date 2025-02-14; deadline_text copied from \u00a7103-e ('the date this section takes effect') instead of this sentence"
+   },
+   "2025-S822-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such disclosure shall include: 1. a description of the automated employment decision-making tool utilized by such state agency;",
+    "note": "content item of the -01 disclosure ('Such disclosure shall include:'); part of the parent record (Dec 1 Ruling 5 by analogy, not yet built)"
+   },
+   "2025-S822-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "2. the date that the state agency use of such automated employment decision-making tool began;",
+    "note": "content item of the -01 disclosure; lead_in was taken from DELETED bracketed text '[... 3. The use of an automated decision-making system shall not affect ...]', so sub_item_of_parent did not fire (Ruling 5 by analogy)"
+   },
+   "2025-S822-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "3. a summary of the purpose and use of such automated employment decision-making tool; and 4. any other information deemed relevant by the agency",
+    "note": "content items of the -01 disclosure; lead_in from deleted text as -03 (Ruling 5 by analogy)"
+   },
+   "2025-S822-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall maintain an inventory of state agency artificial intelligence systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S822-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall issue guidance to state agencies identifying the data elements to be collected and submitted to the office for such inventory, including but not limited to the purpose and uses of the artificial intelligence systems.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S822-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The inventory shall be posted on the New York state open data website on the thirtieth of December next succeeding the date this section takes effect, and annually thereafter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S822-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2025-10-31"
+    },
+    "quote": "State agencies shall submit information required by the office at least sixty days in advance of the annual publication date.",
+    "note": "'at least sixty days in advance of the annual publication date' = 60 days before 2025-12-30, recurring annually (dated recurring deadline class)"
+   },
+   "2025-S822-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office may withhold certain information if it determines disclosure of this information would jeopardize the security of information technology assets, or as prescribed by article six of the public officers law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S822-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "The office may ask and shall receive from any state agency any information or assistance necessary to carry out its powers and duties under this section.",
+    "note": "'The office may ask' - ITS may choose not to; 'shall receive' binds the agencies, not ITS"
+   },
+   "2025-S822-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall submit a copy of the artificial intelligence inventory to the governor, the temporary president of the senate, and the speaker of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14; ss1-5 2025-07-01; s5 expires 2028-07-01",
+   "computed": "2025-02-14; ss1-5 2025-07-01; s5 expires 2028-07-01",
+   "verdict": "correct",
+   "note": "'immediately; provided ... sections one ... five ... same date as a chapter of the laws of 2024', whose clause \u00a76 amends to July 1, 2025 (criterion 8, Dec 6). Dropped -12, -13, -15 savings clauses correctly (Dec 12 ruling); -14 correctly dropped"
+  }
+ },
+ "2025-S801": {
+  "records": {
+   "2025-S801-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When adopting a new code after December thirty-first, two thousand twenty-six, such code shall include provisions that require any new building where new off-street parking is associated with such new building to have electric vehicle ready infrastructure and electric vehicle charging stations in accordance with paragraph (d) of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may, for detached one- and two-family dwellings, provide for electric vehicle ready infrastructure",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall, for occupancies other than detached one- and two-family dwellings, require a minimum number of parking spaces with electric vehicle ready infrastructure and a minimum number of parking spaces with electric vehicle charging stations, with minimum charging capacity standards established by the council.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When establishing minimum standards, the council shall consider: A. the goals of section 19-0306-b of the environmental conservation law;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "B. additional exemptions due to technical infeasibility, geographic location, or building type, as the code council deems appropriate.",
+    "note": "stands for the (iv) exemptions requirement; its lead_in field wrongly points at (ii)",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "include requirements for clear and prominent signage denoting the availability and location of electric vehicle ready infrastructure and electric vehicle charging stations; and",
+    "kind": "duty",
+    "agency": "Fire Prevention and Building Code Council",
+    "dropped_by": "sub_item_of_parent",
+    "note": "(d)(iii) is a separate code requirement parallel to (ii), which is stored (-03); not a content item of one deliverable"
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-04-01",
+   "computed": "2025-04-01",
+   "verdict": "correct",
+   "note": "same as 2024 ch S1736-E (fixed 2025-04-01, resolved via chapter index), later than signing 2025-03-20"
+  }
+ },
+ "2025-S8396": {
+  "records": {
+   "2025-S8396-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "by the secretary of state or department of state until January 1, 2008 and regulation under this article by the commissioners of licenses of the political subdivisions of the state shall continue through December 31, 2007, and shall remain in full force and effect only until and including June 30, 2026 when such act shall be repealed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8396-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the provisions of article 25 of the arts and cultural affairs law, except section 25.11 are hereby revived and shall continue in full force and effect as they existed on May 15, 2010 through June 30, 2026 when upon such date such provisions shall expire and be deemed repealed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-06-18",
+   "computed": "2025-06-18",
+   "verdict": "correct",
+   "note": "immediately; signed 2025-06-18"
+  }
+ },
+ "2011-A10205": {
+  "records": {
+   "2011-A10205-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to enter into contracts of no more than two years and subject to the sunset date of this subparagraph, with out-of-state school districts for special Education and/or career and technical Education services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A10205-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "any payments received by the board of cooperative educational services for services provided in this subparagraph that exceed any cost to the board of cooperative educational services for providing such services shall be applied to reduce the costs of aidable shared services allocated to component school districts",
+    "note": "sits under 'To be approved by the commissioner, the contract and any business plan, shall demonstrate that ...': a condition of contract approval, not a free-standing BOCES duty"
+   },
+   "2011-A10205-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Services provided by a board of cooperative educational services to component districts at the time of approval of a contract under this paragraph shall not be reduced or eliminated solely due to a board of cooperative educational services' performance of services to out-of-state districts pursuant to this paragraph.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A10205-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall submit an interim report to the board of regents, the governor and the legislature by no later than April 15, 2013 and a final report by no later than December 15, 2013",
+    "note": "interim + final as one record, multiple schedules",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2012-08-17 (expires 2014-07-01)",
+   "computed": "2012-08-17 (expires 2014-07-01)",
+   "verdict": "correct",
+   "note": "immediately, expires July 1, 2014; signed 2012-08-17"
+  }
+ },
+ "2015-S4517": {
+  "records": {
+   "2015-S4517-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall include space on the personal income tax return to enable a taxpayer to make such contribution.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-11-20",
+   "computed": "2015-11-20",
+   "verdict": "correct",
+   "note": "immediately; signed 2015-11-20. Not counted as missed: 'all revenues collected pursuant to this section shall be credited to the ... fund' (passive fund-flow rule, Ruling 3)"
+  }
+ }
+}

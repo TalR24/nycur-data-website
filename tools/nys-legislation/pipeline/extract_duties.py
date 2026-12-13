@@ -4327,6 +4327,19 @@ def calendar_deadline(o, bases):
     30/365-day figure from a base is replaced; returns the new ISO date or None."""
     if o.get("deadline_kind") not in ("days_after_effective", "days_after_enactment") or not o.get("deadline_date"):
         return None
+    if efd.APPLY_B232:          # B232 (Dec 13 2026): 'within one year and six months' -> 18 calendar months; the extractor stored 540 days (2025-S766-01)
+        ym = re.search(r"(?i)\b([a-z]+(?:-[a-z]+)?|\d+)\s+years?\s+and\s+([a-z]+(?:-[a-z]+)?|\d+)\s+months?\b", o.get("deadline_text") or "")
+        if ym:
+            y = int(ym.group(1)) if ym.group(1).isdigit() else efd.words_to_int(ym.group(1))
+            mo = int(ym.group(2)) if ym.group(2).isdigit() else efd.words_to_int(ym.group(2))
+            if y is not None and mo is not None:
+                for base in bases:
+                    if not base:
+                        continue
+                    b = datetime.strptime(base, "%Y-%m-%d").date()
+                    if o["deadline_date"] in ((b + timedelta(days=30 * (12 * y + mo))).isoformat(), (b + timedelta(days=365 * y + 30 * mo)).isoformat()):
+                        return efd.add_months(b, 12 * y + mo).isoformat()
+            return None
     ms = [m for m in DL_OFFSET.findall(o.get("deadline_text") or "") if m[0].strip()]
     if APPLY_F4 and len(ms) > 1 and len({(a.strip().lower(), b.lower().rstrip("s")) for a, b in ms}) == 1:
         ms = ms[:1]          # F4: 'six months from the effective date, and every six months thereafter' is one offset
@@ -5128,6 +5141,22 @@ def b127_county_clerk(o):
     return True
 
 
+APPLY_B233 = True          # Dec 13 2026 (B233): audit 20261213 B (2025-S8394 x36): a named county department or board is the county (criterion 3); 39 records
+B233_COUNTY_BODY = re.compile(r"^([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+County\s+(?:Department|Office|Board|Commission|Division|Bureau)\b")
+
+
+def b233_county_body(o):
+    """B233: '<Name> County Department of Public Works' (a local named body) resolves to the Counties group, unit 'County of <Name>'."""
+    if not APPLY_B233 or o.get("jurisdiction") not in (None, "local"):
+        return False
+    m = B233_COUNTY_BODY.match((o.get("agency") or "").strip())
+    if not m or m.group(1).lower() in ("local", "local or"):
+        return False
+    o.update(agency="Counties", agency_full="Counties", agency_matched=True, jurisdiction="local", agency_org_type="local government group",
+             agency_group="Counties", agency_unit="County of " + m.group(1), agency_source="county_body_b233")
+    return True
+
+
 APPLY_B144 = True          # Nov 30 2026 (B144): 'Actuary of <NYC pension system>' named bodies are the NYC Office of the Actuary (audit B 2013-A2296 x51; 63 db, 24 tagged state)
 B144_ACTUARY = re.compile(r"^(?:the\s+)?actuary\s+of\s+(?:the\s+)?(.+)$", re.I)
 B144_NYC_SYSTEM = re.compile(r"new\s+york\s+city|city\s+of\s+new\s+york|police\s+pension\s+fund|fire\s+department\s+pension\s+fund", re.I)
@@ -5708,7 +5737,7 @@ def build_records(laws):
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
         if APPLY_B91:
             for o in law_d + law_p:
-                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b144_nyc_actuary(o) or b164_nyc_schools(o) or b169_city_of_million(o)
+                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b233_county_body(o) or b144_nyc_actuary(o) or b164_nyc_schools(o) or b169_city_of_million(o)
         if APPLY_B170:
             for o in law_d + law_p:
                 b170_defined_body(o, text)

@@ -502,6 +502,18 @@ def section_bound_expiry(clause, resolver=None, text=None):
     return out
 
 
+APPLY_B232 = True
+
+
+def years_and_months(clause):
+    """'one year and six months' / '2 years and 3 months' -> '18 months' / '27 months', so the month rule counts it on the calendar."""
+    def rep(m):
+        y = words_to_int(m.group(1)) if not m.group(1).isdigit() else int(m.group(1))
+        mo = words_to_int(m.group(2)) if not m.group(2).isdigit() else int(m.group(2))
+        return "%d months" % (12 * y + mo) if y is not None and mo is not None else m.group(0)
+    return re.sub(r"(?i)\b([a-z]+(?:-[a-z]+)?|\d+)\s+years?\s+and\s+([a-z]+(?:-[a-z]+)?|\d+)\s+months?\b", rep, clause or "")
+
+
 def parse_effective(text, signed_date, resolver=None, _parts=True):
     """text: the full act text (marked or plain) or just the clause. signed_date: ISO string of the governor's signature.
     resolver(bills=..., chapter=..., year=...) -> {signed_date, effective_date, chapter, ...} resolves 'same as chapter X'."""
@@ -510,6 +522,9 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     if not clause:                       # no section says it: take the last section of the text (an empty act clause)
         paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", (text or "")) if p.strip()]
         clause = paras[-1] if paras else ""
+    raw0 = clause
+    if APPLY_B232:
+        clause = years_and_months(clause)          # B232 (Dec 13 2026): 'one year and six months' -> '18 months', counted on the calendar (2025-S766)
     refinfo = None
     if re.search(r"same date and|same manner|chapter\s+\d+\s+of the laws", clause, re.I):
         r = find_reference(clause)
@@ -600,7 +615,7 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     out = {"effective_date": eff.isoformat() if eff else None, "rule": rule,
            "expires_date": expires.isoformat() if expires else None,
            "retroactive_to": retro.isoformat() if retro else None,
-           "other_dates": [x for x in sections if x["rule"] != "retroactive"], "section_dates": sections, "raw_clause": clause}
+           "other_dates": [x for x in sections if x["rule"] != "retroactive"], "section_dates": sections, "raw_clause": raw0}
     out["expires_rule"] = None
     if not out["expires_date"]:
         sb = section_bound_expiry(clause, resolver, text)
