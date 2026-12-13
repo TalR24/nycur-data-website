@@ -22,4 +22,9 @@ check("B233 a state agency is untouched", not ed.b233_county_body({"agency": "De
 check("B233 'Local Or County Office' is untouched", not ed.b233_county_body({"agency": "Local Or County Office for the Aging", "jurisdiction": "local"}))
 o = {"deadline_kind": "days_after_effective", "deadline_text": "Within one year and six months of the effective date of this section", "deadline_date": "2026-08-08"}
 check("B232 deadline: one year and six months on the calendar", ed.calendar_deadline(o, ["2025-02-14"]) == "2026-08-14")
+# X-10 (Tal, Dec 13 2026): board procedure is not a record
+check("X-10 vacancy filled in the same manner is procedure", ed.x10_board_procedure("Vacancies on the advisory council shall be filled in the same manner as the original appointment."))
+check("X-10 a vacancy with its own deadline stays a duty", not ed.x10_board_procedure("Any vacancy shall be filled within thirty days in the same manner as the original appointment."))
+check("X-10 members choosing their chair is procedure", ed.x10_board_procedure("The members of the council shall elect a chairperson from among the members."))
+check("X-10 a board's report duty stays", not ed.x10_board_procedure("The board shall submit a report to the governor."))
 print(f"{P} passed, {F} failed")

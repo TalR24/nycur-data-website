@@ -21,7 +21,7 @@ How to use it (read before adding):
 | X-07 | Reprinted unchanged text: NYC keeps it flagged existing_code, NYS drops it | differs | live | live |
 | X-08 | A street or place designation clause carries no record | NYC | live (Dec 3 2026) | open: check NYS designation laws |
 | X-09 | A generic government actor resolves to the whole government's group (Citywide, State agencies) | both | live | live |
-| X-10 | Board procedure (vacancies, tenure, members choosing their chair, members' pay, how often a board chooses to meet) is not a record; a vacancy with its own deadline is a duty | NYC | live (19 records removed Dec 11-12 2026; SOFT `board_procedure_record`) | open: Tal approved Dec 12 2026; 29 of 24,801 NYS duties match; the NYS session builds it as a gate with a blind sample (backlog B218) |
+| X-10 | Board procedure (vacancies, tenure, members choosing their chair, members' pay, how often a board chooses to meet) is not a record; a vacancy with its own deadline is a duty | both | live (Dec 11-12 2026; SOFT `board_procedure_record`) | live (Dec 13 2026: 29 dropped, judge 15/15) |
 | X-11 | Months and years in computed dates follow the calendar (6 months after Oct 10 is Apr 10) | NYC | live (Dec 12 2026, `calendar_dates.py`; replaced 30/365-day counting) | live (`effective_date.add_months`) |
 
 ## Lessons and checks (no criteria tag)

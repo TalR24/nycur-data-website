@@ -51,6 +51,12 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   benefits ... of existing employees", "shall not affect the existing rights of employees pursuant to an existing collective bargaining
   agreement" or "shall be preserved and protected", are not records: they keep rights in place and direct no government body to act.
 
+## Ruling (Tal, Dec 13 2026; apply under criterion 1) [X-10]
+- Board procedure is not a record: vacancy clauses ("filled in the same manner as the original appointment"), tenure clauses ("no
+  member shall be removed..."), members electing or selecting their own chair, members' pay, and how often a board chooses to meet. A
+  vacancy that must be filled by a stated deadline ("within thirty days") stays a duty. A board's substantive duties (reports, hearings,
+  advice) and an official the law names as chair stay records.
+
 ## Pilot rules (orchestrator decisions, Oct 7 2026; reversible, each a field or filter)
 - Local governments: `agency` = the group (Counties, Cities, Towns, Villages, School districts, Fire districts, Special
   districts...), `agency_unit` = the named locality, normalised. A locality's assessor, tax office or governing body is the
