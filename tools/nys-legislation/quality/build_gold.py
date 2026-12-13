@@ -406,6 +406,9 @@ def main(argv=None):
             law_bucket(law)["effective_date"] = {"expected": next(iter(vals))[0], "source_night": latest}
         elif len(vals) > 1:
             ed_conflicts.append(law)
+    for law, e in (ov.get("effective_dates") or {}).items():          # Dec 13 2026: date relabels after a ruling survive every rebuild
+        if law in gold_laws or law in audited:
+            law_bucket(law)["effective_date"] = {"expected": e["expected"], "source_night": e.get("night", "override"), "override_why": e.get("why")}
     for law in audited:
         law_bucket(law)
 
