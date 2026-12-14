@@ -735,6 +735,7 @@ const REASON_WORDS=[
   [/type\[blockface\]/i,'Blockface (less precise)'],[/type\[area\]/i,'Approximate area'],
   [/type\[venue\]/i,'Named venue'],[/type\[intersection\]/i,'Street intersection'],
   [/validated|cross-check/i,'Cross-checked by both geocoders'],
+  [/name search/i,'Placed by name search only'],
 ];
 // The score as a small TABLE: one row per factor (plain-English), the point value, then the total.
 function confTable(s,total){
@@ -812,6 +813,7 @@ function showPlace(p,res){
         <div class="r"><span class="ic">📄</span><div>The <b>place &amp; its verbatim quote</b> are read from the resolution's <b>title and "resolved" clauses</b> in the official minutes. The plain-language summaries are AI-written from the full resolution text.</div></div>
         <div class="r"><span class="ic">🏛</span><div>The <b>agency &amp; deadline</b> come from the "resolved" clause; the board's <b>arguments &amp; the applicant's commitments</b> from the "whereas" clauses — all AI-extracted, agency names normalized, checkable against the minutes.</div></div>
         <div class="r"><span class="ic">📍</span><div>Geocoded by <b>${SRC[p.geocoder]||p.geocoder||'—'}</b> as a ${GEOM[p.geometry_type]||'location'}${p.bbl?` · tax lot BBL ${p.bbl}`:''}.</div></div>
+        ${p.geometry_type==='CIRCLE'?`<div class="r"><span class="ic">⚠︎</span><div><b>Approximate.</b> This place was found by searching its name, and in a December 2026 check about half of these pins sat on the right place. Check the minutes before relying on the spot.</div></div>`:''}
         <div class="r"><span class="ic">${p.in_cb3?'✓':'⚠︎'}</span><div>${p.in_cb3?'Inside the CB6 boundary.':'Outside CB6 — treat with caution.'}${p.validated===true?' Cross-checked by both geocoders.':''}</div></div>
         <div class="r"><span class="ic">✉️</span><div>Spot a mistake — wrong place, wrong outcome, bad quote? <a href="mailto:feedback@blockparty.nyc?subject=${encodeURIComponent('Pin issue: '+p.name)}&body=${encodeURIComponent('Location: '+p.name+' ('+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+')\\nWhat looks wrong:\\n')}"><b>Report it →</b></a> (helps us correct the record)</div></div>
       </div>
