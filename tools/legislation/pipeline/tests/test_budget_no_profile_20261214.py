@@ -27,25 +27,35 @@ def test_no_profile_lines_helper():
     assert b.no_profile_lines(lines, {"DOT", "PA-NY"}, "agency_number", "adopted_total") == []
 
 
-def test_every_committed_unmatched_line_stays_visible(monkeypatch):
-    """Replay today's unmatched budget lines through fetch_budget with the current crosswalk: each
-    one is still unmatched, attached to a profiled agency, or listed by no_profile_lines."""
+def test_main_keeps_every_budget_line_visible(monkeypatch, tmp_path):
+    """Run the real main() with only Socrata mocked: today's unmatched budget lines are replayed as
+    the FY2027 adopted budget, every other dataset answers empty. Every line must come out either
+    attached to a profiled agency or listed in coverage.budget_unmatched (audit round 3: a test of
+    the helper alone passed with either call in main() removed)."""
     data = json.loads((LEG / "data" / "agencies.json").read_text(encoding="utf-8"))
     lines = data["coverage"]["budget_unmatched"]
-    profiled_ids = {a["id"] for a in data["agencies"]}
+    budget_id = b.DATASETS["budget"]["id"]
 
     def fake_page(ds, params):
-        if "$group" in params and "publication_date" in params["$group"] and "agency" not in params["$group"]:
+        if ds != budget_id:
+            return []
+        if "agency" not in params.get("$group", "x"):
             return [{"fiscal_year": "2027", "publication_date": "20260630", "n": "1"}]
         return [{"agency_number": l["agency_number"], "agency_name": l["agency_name"],
                  "adopted": str(l["adopted_total"])} for l in lines]
 
     monkeypatch.setattr(b, "socrata_page", fake_page)
-    budget = b.fetch_budget(b.load_overrides())
-    profiled = {c for c in budget["budget_by_canon"] if b.slug(c) in profiled_ids}
-    listed = budget["unmatched"] + b.no_profile_lines(budget["matched_lines"], profiled, "agency_number", "adopted_total")
-    attached = sum(v["total"] for v in budget["matched_lines"].values() if v["canon"] in profiled)
-    total_in = round(sum(l["adopted_total"] for l in lines) * 1, 2)
-    assert round(attached + sum(l["adopted_total"] for l in listed), 0) == round(total_in, 0), "a budget line vanished"
-    assert {l["agency_number"] for l in listed} | {c for c, v in budget["matched_lines"].items() if v["canon"] in profiled} \
-        == {l["agency_number"] for l in lines}
+    monkeypatch.setattr(b, "OUT_PATH", tmp_path / "agencies.json")
+    monkeypatch.setattr(sys, "argv", ["build_agency_profiles.py"])
+    b.main()
+    out = json.loads((tmp_path / "agencies.json").read_text(encoding="utf-8"))
+    listed = {l["agency_number"]: l for l in out["coverage"]["budget_unmatched"]}
+    attached = {a["id"]: a["budget"] for a in out["agencies"] if a["budget"]}
+    for l in lines:
+        canon = b.resolve(l["agency_number"], b.load_overrides(), [l["agency_name"]])[0]
+        assert l["agency_number"] in listed or (canon and b.slug(canon) in attached), f"budget line {l} vanished"
+    # the six lines that match agencies without a profile stay listed, naming the agency they matched
+    for code in ("906", "941", "942", "943", "944", "945"):
+        assert listed[code].get("matched_to"), code
+    assert not any(l.get("matched_to") and b.slug(l["matched_to"]) in attached for l in listed.values()), \
+        "a line listed as no-profile also has a profile"
