@@ -379,6 +379,7 @@ Powers a law only reprints are listed under the law that created them, or marked
 </footer>
 
 <script src="/tools/legislation/assets/multiselect.js?v=3"></script>
+<script src="/tools/legislation/assets/law-links.js?v=1"></script>
 <script>
 (function () {
   var ALL = [];
@@ -413,7 +414,8 @@ function foldAgencies(recs, ag) {
 function loadFolded(url, key, agUrl) {
   return Promise.all([
     fetch(url).then(function (r) { return r.json(); }),
-    fetch(agUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch(agUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    window.LawLinks ? LawLinks.load('../data/law_links.json') : null
   ]).then(function (res) { if (res[1]) foldAgencies(res[0][key] || [], res[1]); return res[0]; });
 }
 
@@ -749,7 +751,7 @@ function loadFolded(url, key, agUrl) {
     var quoteBlock = '';
     if (o.quote) {
       quoteBlock = '<div class="detail-quote"><p>“' + esc(o.quote) + '”</p>'
-        + '<p class="cite">' + esc(o.citation || '') + '</p>'
+        + '<p class="cite">' + (window.LawLinks ? LawLinks.cite(o.citation, esc) : esc(o.citation || '')) + '</p>'
         + (o.quote_verified ? '' : '<p class="unverified-note">This quote could not be verified verbatim against the law text and may be paraphrased.</p>')
         + (o.quotes_restated_text ? '<p class="restated-note">This wording predates the law shown. The law reprints the code section it amends, and this text sits outside the part it changed, so the power is real but an earlier law probably created it.</p>' : '')
         + '</div>';

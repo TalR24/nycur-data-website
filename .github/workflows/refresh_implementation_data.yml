@@ -125,9 +125,12 @@ jobs:
       - name: Pre-render static snapshots (tracker pages readable without JS)
         continue-on-error: true
         run: |
+          # Law Reader links for code citations; keeps the last good file if law.beta.nyc's index is unreachable
+          python3 tools/legislation/implementation/pipeline/build_law_links.py
           python3 tools/legislation/implementation/pipeline/build_static_snapshots.py
           git add -u -- 'tools/legislation/implementation/*index.html' \
-                        'tools/legislation/*index.html'
+                        'tools/legislation/*index.html' \
+                        tools/legislation/implementation/data/law_links.json
 
       # a failed push must never lose a batch again (Sep 26 2026, copied from
       # claude_backfill.yml): the rebuilt data survives 30 days as an artifact
@@ -363,9 +366,12 @@ jobs:
         continue-on-error: true
         if: env.RESUME_RAN == '1'
         run: |
+          # Law Reader links for code citations; keeps the last good file if law.beta.nyc's index is unreachable
+          python3 tools/legislation/implementation/pipeline/build_law_links.py
           python3 tools/legislation/implementation/pipeline/build_static_snapshots.py
           git add -u -- 'tools/legislation/implementation/*index.html' \
-                        'tools/legislation/*index.html'
+                        'tools/legislation/*index.html' \
+                        tools/legislation/implementation/data/law_links.json
 
       - name: Upload resume output
         if: ${{ always() && env.RESUME_RAN == '1' }}

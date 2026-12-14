@@ -35,6 +35,30 @@ def esc(s):
     return escape("" if s is None else str(s), quote=True)
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_law_links import section_key  # noqa: E402  same citation rule as assets/law-links.js
+
+
+def _law_links():
+    try:
+        d = json.loads((HERE / "data" / "law_links.json").read_text(encoding="utf-8"))
+        return d.get("base_url") or "https://law.beta.nyc", {(b, n) for b, ns in d["sections"].items() for n in ns}
+    except (OSError, ValueError, KeyError):
+        return None, set()
+
+
+LAW_BASE, LAW_KNOWN = _law_links()
+
+
+def cite_html(citation):
+    """The citation, linked to its Law Reader page when law_links.json lists the section."""
+    k = section_key(citation)
+    if not k or k not in LAW_KNOWN:
+        return esc(citation or "")
+    return ('<a class="law-link" href="%s/%s/sections/%s" target="_blank" rel="noopener" '
+            'title="Read this section on BetaNYC\u2019s Law Reader">%s</a>' % (LAW_BASE, k[0], k[1], esc(citation)))
+
+
 def num(n):
     return f"{n:,}"
 
@@ -258,7 +282,7 @@ def tl_card(o):
                esc(o.get("law_number_display") or o.get("file_number")))
             + '<div class="tl-action">%s</div><div class="tl-detail">' % esc(o.get("action_summary"))
             + ('<div class="tl-quote">\u201c%s\u201d</div>' % esc(o["quote"]) if o.get("quote") else "")
-            + '<div class="tl-meta">%s%s</div>' % (esc(o.get("citation") or ""),
+            + '<div class="tl-meta">%s%s</div>' % (cite_html(o.get("citation")),
                                                   " \u00b7 " + esc(o["deadline_text"]) if o.get("deadline_text") else "")
             + '<div class="tl-links"><a href="../law/?law=%s">Full law checklist \u2192</a>'
               '<a href="%s" target="_blank" rel="noopener">View on Legistar \u2197</a></div></div></div>'

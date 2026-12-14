@@ -370,6 +370,7 @@ The top 10 agencies carry 55% of the Council&#x27;s duties matched to an agency
 </footer>
 
 <script src="/tools/legislation/assets/multiselect.js?v=3"></script>
+<script src="/tools/legislation/assets/law-links.js?v=1"></script>
 <script>
 var ALL = [];
 // One agency count everywhere (Dec 2026): a record counts under its agency INCLUDING the offices and bodies
@@ -395,7 +396,8 @@ function foldAgencies(recs, ag) {
 function loadFolded(url, key, agUrl) {
   return Promise.all([
     fetch(url).then(function (r) { return r.json(); }),
-    fetch(agUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch(agUrl).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    window.LawLinks ? LawLinks.load('../data/law_links.json') : null
   ]).then(function (res) { if (res[1]) foldAgencies(res[0][key] || [], res[1]); return res[0]; });
 }
 
@@ -609,7 +611,7 @@ function renderOblList(rows) {
       var hay = [o.action_summary, o.quote, o.citation, o.law_number_display, o.file_number, o.law_title, o.deliverable_type, o.recurrence, o.deadline_text, o.prime_sponsor, o.agency_unit].join(' ').toLowerCase();
       html += '<div class="obl-item" data-search="' + esc(hay) + '">'
         + '<div class="o-law"><a href="../law/?law=' + encodeURIComponent(o.matter_id) + '">' + esc(o.law_number_display || o.file_number) + '</a>'
-        + ' · ' + esc((o.enactment_date || '').slice(0, 4)) + (o.citation ? ' · ' + esc(o.citation) : '') + '</div>'
+        + ' · ' + esc((o.enactment_date || '').slice(0, 4)) + (o.citation ? ' · ' + (window.LawLinks ? LawLinks.cite(o.citation, esc) : esc(o.citation)) : '') + '</div>'
         + '<div class="o-summary">' + esc(o.action_summary || '') + '</div>'
         + (o.agency_unit ? '<div class="g-unit">' + esc(o.agency_unit) + '</div>' : '')
         + '<div class="obl-chips">' + chips + '</div>'

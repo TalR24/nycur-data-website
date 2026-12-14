@@ -262,6 +262,7 @@
 </footer>
 
 <script src="/tools/legislation/assets/multiselect.js?v=3"></script>
+<script src="/tools/legislation/assets/law-links.js?v=1"></script>
 <script>
 (function () {
   var DATA = null;
@@ -286,7 +287,9 @@
     .then(function (data) { RESTATED_LINKS = data || {}; })
     .catch(function () { RESTATED_LINKS = {}; });
 
-  Promise.all([obligationsReady, powersReady, restatedLinksReady])
+  var lawLinksReady = window.LawLinks ? LawLinks.load('../data/law_links.json') : null;
+
+  Promise.all([obligationsReady, powersReady, restatedLinksReady, lawLinksReady])
     .then(function () {
       if (DATA.generated_at) {
         var gen = new Date(DATA.generated_at);
@@ -433,7 +436,7 @@
             + '</div>' : '')
         + filingLine(o)
         + '<div class="ob-meta">'
-        + (o.citation ? '<span>' + esc(o.citation) + '</span>' : '')
+        + (o.citation ? '<span>' + (window.LawLinks ? LawLinks.cite(o.citation, esc) : esc(o.citation)) + '</span>' : '')
         + (o.deadline_text ? '<span>' + esc(o.deadline_text) + '</span>' : '')
         + (o.quote ? '<button class="quote-toggle" data-target="ob' + i + '">Show statutory language</button>' : '')
         + '</div>'
@@ -495,7 +498,7 @@
               + (p.quotes_restated_text ? '<div class="restated-note">This wording predates the law shown. The law reprints the code section it amends, and this text sits outside the part it changed, so the power is real but an earlier law probably created it.</div>' : '')
               + '</div>' : '')
           + '<div class="ob-meta">'
-          + (p.citation ? '<span>' + esc(p.citation) + '</span>' : '')
+          + (p.citation ? '<span>' + (window.LawLinks ? LawLinks.cite(p.citation, esc) : esc(p.citation)) + '</span>' : '')
           + (p.quote ? '<button class="quote-toggle" data-target="pw' + i + '">Show statutory language</button>' : '')
           + '</div>'
           + '</div>';
