@@ -41,6 +41,8 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 4. extends_existing: a new action added to an existing list of duties is a new duty (false); a new class, place or amount added to
    an existing action is true, as with sunset extensions.
 5. Study and report contents ("the study shall examine: (a) ... (b) ...") are one record for the study, not one per topic [X-02].
+   Widened by Tal, Dec 14 2026: the contents of a program, regulation, rule, notice, plan, standard or form ("such regulations
+   shall include: ...") are likewise one record for that program, regulation or notice, not one per item.
 6. "Shall receive" / "shall be entitled to" pay sentences whose subject is the person paid are entitlements, not records, even
    when the quote starts at the modal [X-03].
 7. Ethics rules on individual employees ("no authority employee shall have any interest ...") are not records of the body [X-04].

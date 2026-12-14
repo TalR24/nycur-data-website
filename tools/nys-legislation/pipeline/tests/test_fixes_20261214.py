@@ -27,6 +27,8 @@ check("item with a dated deadline kept", not ed.b163_item("the enrollment totals
 check("item with modal kept", not ed.b163_item("the board shall deliver its findings;", LEAD, {"deadline_kind": "none"}, STORED))
 check("lead duty not stored kept", not ed.b163_item("the cost of school transportation in rural districts;", LEAD, {"deadline_kind": "none"}, ["The board shall meet monthly."]))
 check("non-content lead kept", not ed.b163_item("the cost of buses;", "The commissioner shall appoint the following:", {"deadline_kind": "none"}, STORED))
+check("B163 widened: a topic item under 'such regulations shall include:' is one record", ed.b163_item("staffing standards and qualifications for integrated behavioral health services", "Such regulations shall include, but not be limited to:"))
+check("B163 widened: a policy lead is not named by the ruling", not ed.b163_item("a prohibition against any attempt to influence", "The conflict of interest policy shall include:"))
 ed.APPLY_B163 = False
 check("flag off drops nothing", not ed.b163_item("the cost of school transportation in rural districts;", LEAD, {"deadline_kind": "none"}, STORED))
 print(f"{passed} passed, {failed} failed")
