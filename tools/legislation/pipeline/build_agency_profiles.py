@@ -267,6 +267,7 @@ def fetch_budget(overrides: dict):
     code_map: dict[str, str] = {}
     unmatched_totals: defaultdict[str, float] = defaultdict(float)
     unmatched_names: dict[str, str] = {}
+    matched_lines: dict[str, dict] = {}   # code -> canon, name, total (for no_profile_lines)
     per_canon: defaultdict[str, dict] = defaultdict(dict)
 
     for fy in keep_fys:
@@ -293,6 +294,8 @@ def fetch_budget(overrides: dict):
                 code_map[code] = canon
                 bucket = per_canon[canon].setdefault(fy_int, {"fy": fy_int, "adopted": 0.0, "release": "Adopted", "pub": pub})
                 bucket["adopted"] += adopted
+                line = matched_lines.setdefault(code, {"canon": canon, "agency_name": name, "total": 0.0})
+                line["total"] += adopted
             else:
                 unmatched_totals[code] += adopted
                 unmatched_names[code] = name
@@ -310,7 +313,18 @@ def fetch_budget(overrides: dict):
         "releases": {fy: latest_pub_by_fy[fy] for fy in keep_fys},
         "skipped_non_adopted": {fy: sorted(v) for fy, v in skipped_non_adopted.items()},
         "unmatched": unmatched,
+        "matched_lines": matched_lines,
     }
+
+
+def no_profile_lines(matched_lines: dict, profiled: set, code_key: str, total_key: str, ndigits=2) -> list:
+    """Lines that matched an agency with no profile page. Without this they left the unmatched list
+    and showed nowhere (audit Dec 14 2026: five public administrators and the Special Narcotics
+    Prosecutor, $202.3M, once the crosswalk learned their budget spellings)."""
+    out = [{code_key: c, "agency_name": v["agency_name"], total_key: round(v["total"], ndigits),
+            "matched_to": v["canon"], "note": "matched agency has no profile page"}
+           for c, v in matched_lines.items() if v["canon"] not in profiled]
+    return sorted(out, key=lambda r: -r[total_key])
 
 
 # ── headcount (84ax-hg3y), reuses the budget code_map ────────────────────
@@ -339,6 +353,7 @@ def fetch_headcount(overrides: dict, code_map: dict):
     per_canon: defaultdict[str, dict] = defaultdict(dict)
     unmatched_totals: defaultdict[str, float] = defaultdict(float)
     unmatched_names: dict[str, str] = {}
+    matched_lines: dict[str, dict] = {}
     name_keyed: set[str] = set()
 
     for fy in keep_fys:
@@ -363,6 +378,8 @@ def fetch_headcount(overrides: dict, code_map: dict):
             if canon:
                 bucket = per_canon[canon].setdefault(fy_int, {"fy": fy_int, "total": 0.0, "release": release_type(pub), "pub": pub})
                 bucket["total"] += total
+                line = matched_lines.setdefault(key, {"canon": canon, "agency_name": name, "total": 0.0})
+                line["total"] += total
                 if not code:
                     name_keyed.add(canon)
             else:
@@ -375,6 +392,7 @@ def fetch_headcount(overrides: dict, code_map: dict):
         for c, t in sorted(unmatched_totals.items(), key=lambda kv: -kv[1])
     ]
     return {"headcount_by_canon": headcount_by_canon, "rows_fetched": rows_fetched, "fys": keep_fys, "unmatched": unmatched,
+            "matched_lines": matched_lines,
             "releases": {fy: latest_pub_by_fy[fy] for fy in keep_fys}, "name_keyed": sorted(name_keyed)}
 
 
@@ -888,8 +906,10 @@ def main():
             "explorer_matched": len(explorer_by_canon),
             "explorer_total": len(gov_bodies["agencies"]),
             "explorer_unmatched_ids": explorer_unmatched,
-            "budget_unmatched": budget["unmatched"],
-            "headcount_unmatched": headcount["unmatched"],
+            "budget_unmatched": budget["unmatched"]
+                + no_profile_lines(budget["matched_lines"], all_canons, "agency_number", "adopted_total"),
+            "headcount_unmatched": headcount["unmatched"]
+                + no_profile_lines(headcount["matched_lines"], all_canons, "agency", "total", ndigits=None),
             "payroll_unmatched_top15": payroll["unmatched"],
             "capital_unmatched": capital["unmatched"],
             "mmr_unmatched": mmr["unmatched"],

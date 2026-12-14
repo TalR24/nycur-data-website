@@ -105,6 +105,9 @@ def main():
     except Exception as e:  # unreadable tracker data: keep the last good file, never fail the refresh
         print(f"WARNING: could not read obligations/powers ({e}); keeping {OUT}", file=sys.stderr)
         return 0
+    if codified < 1000:   # 7,868 on Dec 14 2026; an empty or truncated tracker file must not wipe the links
+        print(f"WARNING: only {codified} records cite the Charter or Admin Code; keeping {OUT}", file=sys.stderr)
+        return 0
     linked = {b: sorted(n for (bb, n) in keys if bb == b and n in have[b]) for b in BOOKS}
     missing = sorted(f"{b}/{n}" for (b, n) in keys if n not in have[b])
     out = {

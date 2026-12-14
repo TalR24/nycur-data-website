@@ -82,3 +82,6 @@ def test_rebuild_keeps_built_at_and_survives_bad_data(tmp_path, monkeypatch):
     monkeypatch.setattr(bl, "DATA", tmp_path / "missing")   # obligations.json unreadable
     assert bl.main() == 0
     assert out.read_text(encoding="utf-8") == before
+    monkeypatch.setattr(bl, "cited_keys", lambda: (set(), 0, 0))   # readable but empty tracker data
+    assert bl.main() == 0
+    assert out.read_text(encoding="utf-8") == before
