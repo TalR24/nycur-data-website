@@ -117,6 +117,79 @@ EXTRA_VARIANTS_BY_NAME = {
     "Borough Boards": ["borough board", "each borough board"],
 }
 
+# Budget and directory spellings from BetaNYC's NYC civic dictionary (Dec 14 2026):
+# github.com/BetaNYC/hearings-transcripts/tree/main/lexicon/civic-dictionary/terms.csv
+# (MIT, Copyright BetaNYC; sources "checkbook" = Checkbook NYC FY2026 budget,
+# "greenbook" = DCAS Green Book mdcw-n682). Only names whose agency is certain are
+# listed; budget lines ("Debt Service", "Pension Contributions", "Miscellaneous") and
+# Green Book acronyms with no expansion (BOENY, CCSC, CWP, MCU, OOM) are left out.
+# Keyed by the t3jq-9nkf name, like EXTRA_VARIANTS_BY_NAME.
+BETANYC_CIVIC_DICTIONARY = {
+    "Office of the Borough President of Manhattan": ["borough president - manhattan"],
+    "Office of the Borough President of The Bronx": ["borough president - bronx"],
+    "Office of the Borough President of Brooklyn": ["borough president - brooklyn"],
+    "Office of the Borough President of Queens": ["borough president - queens"],
+    "Office of the Borough President of Staten Island": ["borough president - staten island"],
+    "Manhattan District Attorney's Office": ["district attorney - new york county"],
+    "Bronx District Attorney's Office": ["district attorney - bronx county"],
+    "Brooklyn District Attorney's Office": ["district attorney -kings county", "district attorney - kings county"],
+    "Queens District Attorney's Office": ["district attorney - queens county"],
+    "Staten Island District Attorney's Office": ["district attorney -richmond county", "district attorney - richmond county"],
+    "New York County Public Administrator": ["public administrator-new york county"],
+    "Bronx County Public Administrator": ["public administrator-bronx county"],
+    "Kings County Public Administrator": ["public administrator-kings county"],
+    "Public Administrator of Queens County": ["public administrator-queens county"],
+    "Richmond County Public Administrator": ["public administrator-richmond county"],
+    "Office of the New York City Comptroller": ["office of the comptroller"],
+    "Office of the City Clerk": ["city clerk"],
+    "Office of the Special Narcotics Prosecutor": ["office of prosecution - special narcotics"],
+    "Queens Public Library": ["queens borough public library"],
+    "New York Public Library": ["new york research libraries"],
+    # former agency, merged into ACS in 2010; grouped under ACS like other renames
+    "Administration for Children's Services": ["department of juvenile justice"],
+    "Human Resources Administration": ["hra dss"],
+    "Office of the Mayor": ["mayoralty"],
+}
+
+# Variants and bodies added to the committed crosswalk by hand on Sep 27 2026
+# (commit 62716d23, agency matching 81.6% -> 92.7%) and carried into the builder
+# on Dec 14 2026, so a rebuild reproduces them instead of silently dropping them.
+# Keyed by the canonical label, since several of these rows have no stable name key.
+VARIANTS_BY_CANONICAL = {
+    "FDNY": ["Fire Department of New York"],
+    "HRA": ["Coordinator of the Office of Civil Justice", "Office of Civil Justice"],
+    "OATH": ["Chief Administrative Law Judge"],
+    "MOCEJ": ["Mayor's Office of Sustainability", "Sustainability"],
+    "NYCEM": ["Department of Emergency Management"],
+    "NYCPS": ["Chancellor of the City School District of the City of New York"],
+    "IBO": ["Director of the Independent Budget Office"],
+    "Comptroller": ["COMP"],
+    "DOB": ["Office of Building Energy and Emissions Performance"],
+}
+# Bodies the dataset does not list: two public-body groups the pages show with a
+# dashed border, and two agencies created after the dataset's last row.
+EXTRA_AGENCIES = [
+    {"canonical": "Citywide (all agencies)", "full_name": "Citywide (all agencies)",
+     "display_name": "Citywide (all agencies)", "org_type": "Public body group",
+     "operational_status": "Active", "public_body": True,
+     "variants": ["Citywide (all agencies)"]},
+    {"canonical": "Borough Presidents", "full_name": "Offices of the Borough Presidents",
+     "display_name": "Borough Presidents", "org_type": "Public body group",
+     "operational_status": "Active", "public_body": True,
+     "variants": ["Borough Presidents", "Offices of the Borough Presidents"]},
+    {"canonical": "Gambling Control Commission", "full_name": "New York City Gambling Control Commission",
+     "display_name": "New York City Gambling Control Commission", "org_type": "Commission",
+     "operational_status": "Active",
+     "variants": ["Gambling Control Commission", "New York City Gambling Control Commission"]},
+    {"canonical": "Department of Coastal Protection", "full_name": "New York City Department of Coastal Protection",
+     "display_name": "New York City Department of Coastal Protection", "org_type": "Mayoral Agency",
+     "operational_status": "Active",
+     "variants": ["Department of Coastal Protection", "New York City Department of Coastal Protection",
+                  "department of coastal protection"]},
+]
+# The City Council is a public body, not a city agency (pages show a "Public body" pill).
+PUBLIC_BODY_CANONICALS = {"NYCC"}
+
 # Short canonical labels for orgs whose dataset row has no acronym, plus
 # cases where the stripped acronym reads badly ("NYC AGING" -> "AGING").
 CANONICAL_OVERRIDES = {
@@ -218,6 +291,8 @@ def main() -> None:
                     variants.add(stripped)
         variants |= set(EXTRA_VARIANTS.get(row["acronym"].strip(), []))
         variants |= set(EXTRA_VARIANTS_BY_NAME.get(name, []))
+        variants |= set(BETANYC_CIVIC_DICTIONARY.get(name, []))
+        variants |= set(VARIANTS_BY_CANONICAL.get(canon, []))
         variants.add(canon)
 
         display = strip_nyc_prefix(name) or name
@@ -229,6 +304,8 @@ def main() -> None:
             "operational_status": row["operational_status"],
             "variants": sorted(variants),
         })
+        if canon in PUBLIC_BODY_CANONICALS:
+            agencies[-1]["public_body"] = True
 
         for v in variants:
             key = norm(v)
@@ -242,6 +319,13 @@ def main() -> None:
                     collisions.append((key, lookup[key][1], canon, "kept existing"))
             else:
                 lookup[key] = (prio, canon)
+
+    for extra in EXTRA_AGENCIES:
+        agencies.append(dict(extra))
+        for v in extra["variants"]:
+            key = norm(v)
+            if key and key not in GENERIC_KEY_BLOCKLIST and key not in lookup:
+                lookup[key] = (0, extra["canonical"])
 
     out = {
         "source": "NYC Open Data t3jq-9nkf (NYC Agencies and Governance Organizations)",
