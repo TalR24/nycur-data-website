@@ -847,11 +847,14 @@ def main():
         else:
             explorer_unmatched.append(a["id"])
 
-    # full agency universe: explorer ∪ tracker canons with matched records
+    # full agency universe: explorer ∪ tracker canons with matched records ∪ every agency with an
+    # adopted City budget (Dec 14 2026, Tal: the public administrators, the Special Narcotics
+    # Prosecutor and four other budgeted offices had a budget line and no page)
     all_canons = set(explorer_by_canon) \
         | set(tr["duties_by_canon"]) \
         | set(tr["powers_by_canon"]) \
-        | set(tr["fiscal_by_canon"])
+        | set(tr["fiscal_by_canon"]) \
+        | {c for c, years in budget["budget_by_canon"].items() if any(y["adopted"] > 0 for y in years)}
 
     # canonical -> crosswalk full_name lookup
     crosswalk = json.loads((IMPL_DATA / "agency_crosswalk.json").read_text())
