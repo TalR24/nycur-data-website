@@ -60,6 +60,7 @@
     main { flex: 1; padding: clamp(24px, 4vw, 40px) clamp(20px, 5vw, 48px); }
     .main-inner { max-width: 1000px; margin: 0 auto; }
     .loading-note { font-family: var(--b-sans); font-size: 0.8rem; color: var(--text-faint); padding: 12px 0; }
+    .district-note { font-family: var(--b-sans); font-size: 0.85rem; color: var(--text-mid); line-height: 1.55; margin: 0 0 10px; }
     .section-head { font-family: var(--b-display); font-size: 0.85rem; font-weight: 500; margin: 26px 0 12px; }
     .panel { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px 18px; margin-bottom: 12px; }
 
@@ -400,10 +401,12 @@
     var cdNum = parseInt(b.cd, 10);
     if (cdNum) {
       html += '<div class="section-head">More about this district</div>';
-      html += '<div class="panel"><p class="loading-note" style="margin-top:0">BetaNYC&rsquo;s free civic tools cover the same district: '
-        + 'the 311 requests its residents file, '
-        + (SLAM[cdNum] ? 'the liquor, cannabis, outdoor dining, and street event permits on its blocks, ' : '')
-        + 'and every other district boundary that overlaps it.</p>'
+      var covers = ['the 311 requests its residents file'];
+      if (SLAM[cdNum]) covers.push('the liquor, cannabis, outdoor dining, and street event permits on its blocks');
+      covers.push('every other district boundary that overlaps it');
+      var last = covers.pop();
+      html += '<div class="panel"><p class="district-note">BetaNYC&rsquo;s free civic tools cover the same district: '
+        + covers.join(', ') + (covers.length > 1 ? ',' : '') + ' and ' + last + '.</p>'
         + '<div class="cc-links">'
         + '<a class="link-chip" href="https://www.beta.nyc/boardstat/district.html?geo=cd&amp;id=' + cdNum + '" target="_blank" rel="noopener">311 requests on BoardStat ↗</a>'
         + (SLAM[cdNum] ? '<a class="link-chip" href="https://slam.beta.nyc/' + SLAM[cdNum] + '" target="_blank" rel="noopener">Licenses and permits on SLAM ↗</a>' : '')

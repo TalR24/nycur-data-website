@@ -29,18 +29,29 @@ OUT = os.path.join(DATA, "law_links.json")
 RAW = "https://raw.githubusercontent.com/BetaNYC/nyc-charter-laws-rules/main/data/index/json/"
 BOOKS = {"admin-code": "admin_code.json", "charter": "charter.json"}
 
-# "NYC Admin. Code § 21-955(j)" -> ("admin-code", "21-955"); the JS side uses the same rule.
-CITE = re.compile(r"^NYC (Admin\. Code|Charter) §\s*([0-9][0-9A-Za-z.\-]*?)(?=\(|\s|$|,|;)")
-BOOK_OF = {"Admin. Code": "admin-code", "Charter": "charter"}
+# "NYC Admin. Code § 21-955(j)" -> ("admin-code", "21-955"); assets/law-links.js uses the same two
+# patterns (test_law_links_20261214.py checks they match byte for byte):
+#   CITE       book then section, anywhere: "N.Y.C. Charter § 2204(b)", "Section 2 (amending NYC Admin. Code § 3-131(a))"
+#   CITE_AFTER section then book: "Section 1, § 1133(d)(1) of the New York City Charter"
+# Building, Fire and Existing Building Code citations and a bare "Charter §" are never linked.
+CITE = re.compile(r"(?:NYC|N\.Y\.C\.|New York City) (Admin\. Code|Administrative Code|Charter) §\s*([0-9][0-9A-Za-z.\-]*?)(?=\(|\s|$|,|;)")
+CITE_AFTER = re.compile(r"§\s*([0-9][0-9A-Za-z.\-]*?)(?=\(|\s|$|,|;)[^§]*? of the (?:New York City|NYC|N\.Y\.C\.) (Charter|Administrative Code)")
+BOOK_OF = {"Admin. Code": "admin-code", "Administrative Code": "admin-code", "Charter": "charter"}
 SLUG_SAFE = re.compile(r"^[0-9a-z][0-9a-z.\-]*$")
 
 
 def section_key(citation):
-    m = CITE.match((citation or "").strip())
-    if not m:
-        return None
-    num = m.group(2).rstrip(".-").lower()
-    return (BOOK_OF[m.group(1)], num) if SLUG_SAFE.match(num) else None
+    s = (citation or "").strip()
+    m = CITE.search(s)
+    if m:
+        book, num = m.group(1), m.group(2)
+    else:
+        m = CITE_AFTER.search(s)
+        if not m:
+            return None
+        num, book = m.group(1), m.group(2)
+    num = num.rstrip(".-").lower()
+    return (BOOK_OF[book], num) if SLUG_SAFE.match(num) else None
 
 
 def load_index(name, index_dir):
@@ -89,7 +100,11 @@ def main():
         print(f"WARNING: Law Reader index looks truncated {[(b, len(v)) for b, v in have.items()]}; keeping {OUT}", file=sys.stderr)
         return 0
 
-    keys, total, codified = cited_keys()
+    try:
+        keys, total, codified = cited_keys()
+    except Exception as e:  # unreadable tracker data: keep the last good file, never fail the refresh
+        print(f"WARNING: could not read obligations/powers ({e}); keeping {OUT}", file=sys.stderr)
+        return 0
     linked = {b: sorted(n for (bb, n) in keys if bb == b and n in have[b]) for b in BOOKS}
     missing = sorted(f"{b}/{n}" for (b, n) in keys if n not in have[b])
     out = {
@@ -99,6 +114,12 @@ def main():
         "sections": linked,
         "not_in_reader": missing,
     }
+    try:  # built_at changes only when the content does, so a no-change month commits nothing
+        old = json.load(open(OUT, encoding="utf-8"))
+        if {k: old.get(k) for k in out if k != "built_at"} == {k: v for k, v in out.items() if k != "built_at"}:
+            out["built_at"] = old.get("built_at", out["built_at"])
+    except (OSError, ValueError):
+        pass
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write("\n")

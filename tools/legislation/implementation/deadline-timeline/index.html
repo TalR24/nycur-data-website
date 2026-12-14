@@ -500,9 +500,18 @@ function loadFolded(url, key, agUrl) {
 
   function bindCards() {
     document.querySelectorAll('.tl-card').forEach(function (c) {
+      c.setAttribute('role', 'button');
+      c.setAttribute('aria-expanded', c.classList.contains('open') ? 'true' : 'false');
+      function toggle() { c.setAttribute('aria-expanded', c.classList.toggle('open') ? 'true' : 'false'); }
       c.addEventListener('click', function (e) {
-        if (e.target.tagName === 'A') return;
-        c.classList.toggle('open');
+        if (e.target.closest('a')) return;
+        toggle();
+      });
+      // cards were focusable but keyboard users could not open them (audit Dec 14 2026)
+      c.addEventListener('keydown', function (e) {
+        if (e.target !== c || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        toggle();
       });
     });
   }

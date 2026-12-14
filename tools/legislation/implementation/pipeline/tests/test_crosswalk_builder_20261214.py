@@ -33,3 +33,6 @@ def test_civic_dictionary_spellings_resolve():
     assert canonicalize("Department of Juvenile Justice")[0] == "ACS"
     assert canonicalize("Office of the Comptroller")[0] == "Comptroller"
     assert canonicalize("Debt Service")[0] is None  # a budget line, never an agency
+    # City budget dataset spellings that were unmatched on the Agencies page
+    assert canonicalize("PUBLIC ADMINISTRATOR- QUEENS COUNTY")[0] == "Public Administrator of Queens County"
+    assert canonicalize("OFFICE OF PROSECUTION SPEC NARCO")[0] == "Office of the Special Narcotics Prosecutor"

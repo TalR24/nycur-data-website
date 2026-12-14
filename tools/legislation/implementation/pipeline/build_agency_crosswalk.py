@@ -117,7 +117,12 @@ EXTRA_VARIANTS_BY_NAME = {
     "Borough Boards": ["borough board", "each borough board"],
 }
 
-# Budget and directory spellings from BetaNYC's NYC civic dictionary (Dec 14 2026):
+# Budget and directory spellings from BetaNYC's NYC civic dictionary (Dec 14 2026), plus two
+# spellings from the City budget dataset itself. These match seven budget lines that were
+# unmatched on the Agencies page (four public administrators, Queens's, Special Narcotics, and
+# the former Department of Juvenile Justice, adopted total 0), so the next profile rebuild
+# attaches those budgets to their agencies.
+# Source:
 # github.com/BetaNYC/hearings-transcripts/tree/main/lexicon/civic-dictionary/terms.csv
 # (MIT, Copyright BetaNYC; sources "checkbook" = Checkbook NYC FY2026 budget,
 # "greenbook" = DCAS Green Book mdcw-n682). Only names whose agency is certain are
@@ -138,11 +143,13 @@ BETANYC_CIVIC_DICTIONARY = {
     "New York County Public Administrator": ["public administrator-new york county"],
     "Bronx County Public Administrator": ["public administrator-bronx county"],
     "Kings County Public Administrator": ["public administrator-kings county"],
-    "Public Administrator of Queens County": ["public administrator-queens county"],
+    "Public Administrator of Queens County": ["public administrator-queens county",
+                                             "public administrator- queens county"],  # budget dataset spelling
     "Richmond County Public Administrator": ["public administrator-richmond county"],
     "Office of the New York City Comptroller": ["office of the comptroller"],
     "Office of the City Clerk": ["city clerk"],
-    "Office of the Special Narcotics Prosecutor": ["office of prosecution - special narcotics"],
+    "Office of the Special Narcotics Prosecutor": ["office of prosecution - special narcotics",
+                                                   "office of prosecution spec narco"],  # budget dataset spelling
     "Queens Public Library": ["queens borough public library"],
     "New York Public Library": ["new york research libraries"],
     # former agency, merged into ACS in 2010; grouped under ACS like other renames
