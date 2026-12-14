@@ -1,0 +1,1339 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261214",
+  "laws": 11,
+  "stored_records": 72,
+  "correct": 63,
+  "wrong_fields": 4,
+  "not_real": 5,
+  "missed": 1,
+  "precision_strict": "63/72 = 87.5% (Wilson 95% 77.9-93.3)",
+  "precision_real": "67/72 = 93.1% (Wilson 95% 84.8-97.0)",
+  "recall": "67/68 = 98.5% (Wilson 95% 92.1-99.7)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2021-A8839": {
+    "records": {
+     "2021-A8839-01": "wrong"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   },
+   "2013-S7644": {
+    "records": {
+     "2013-S7644-01": "correct",
+     "2013-S7644-02": "wrong"
+    },
+    "missed": 0,
+    "effective_date": "correct"
+   }
+  },
+  "note": "blind list saved before stored records were opened: /Users/troded/.claude/jobs/c1df60cb/tmp/blindA_20261214.txt; recall denominator = real items (blind items reconciled + stored correct records the blind pass missed)"
+ },
+ "_classes": [
+  {
+   "name": "penalty amount or cap sentences stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8408-05",
+    "2025-S8408-06",
+    "2025-S8408-08"
+   ],
+   "rule": "duties where re.search(r'^(\\(\\d+\\)\\s*)?(the |such )?(penalty|penalties|rate|amount|liability)\\b[^.]{0,160}\\bshall (be|not exceed)', quote, re.I)",
+   "db_matches": 65,
+   "db_examples": [
+    "2009-A11308-03",
+    "2009-A41011-10",
+    "2009-A4234-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "on_effective_date on local duties that exist only if an optional program is adopted",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S9238-04",
+    "2025-S9238-18"
+   ],
+   "rule": "duty with deadline_kind=='on_effective_date', agency or agency_group in local groups, and the same matter_id has a power whose quote matches r'(is|are) hereby authorized (and empowered )?to (establish|adopt|create|impose)'",
+   "db_matches": 73,
+   "db_examples": [
+    "2013-A9206-48",
+    "2013-A9206-50",
+    "2013-A9504-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "quote without operative modal (relocation trim or list text)",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2025-S8408-02",
+    "2025-S279-01"
+   ],
+   "rule": "not re.search(r'\\b(shall|may|must|will|authori[sz]ed|empowered|directed|authority|power|powers|duty|required|requires|is to|are to)\\b', quote, re.I); upper bound, includes legitimate list items under a modal lead-in",
+   "db_matches": 3556,
+   "db_examples": [
+    "2009-A1002-01",
+    "2009-A1002-02",
+    "2009-A1002-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "model kind 'neither' stored as duty or power",
+   "criteria": [
+    "1",
+    "4"
+   ],
+   "instances": [
+    "2025-S279-01"
+   ],
+   "rule": "kind_model=='neither' and record stored in duties or powers",
+   "db_matches": 8,
+   "db_examples": [
+    "2009-A2956-01",
+    "2009-A8048-01",
+    "2011-A8091-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "setup duty (translate/develop/create/establish) with deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-A8839-01"
+   ],
+   "rule": "duty, deadline_kind=='none', recurrence in (one-time, ongoing), re.search(r'shall (translate|develop|create|establish|prepare|design|promulgate)\\b', quote, re.I)",
+   "db_matches": 168,
+   "db_examples": [
+    "2009-A11034-03",
+    "2009-A11034-04",
+    "2009-A2209-65"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "retirement system actor resolved to the employer locality",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-S7644-02"
+   ],
+   "rule": "re.search(r'retirement system', actor_raw, re.I) and (agency or agency_group) in Counties/Cities/Towns/Villages/School districts/Fire districts/Special districts",
+   "db_matches": 6,
+   "db_examples": [
+    "2013-S7644-02",
+    "2015-S4980-02",
+    "2017-S5505-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "conditional annual report clause with no report record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9238 (missed b13)"
+   ],
+   "rule": "packet law text contains r'\\{\\{[^}]*shall (conduct a study and )?submit an? (annual )?report' and no stored record of that matter_id has deliverable_type 'report'",
+   "db_matches": 4,
+   "db_examples": [
+    "2011-A7859",
+    "2019-S8437",
+    "2025-A804"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "extends_existing true on a new action added to an existing program (Dec 1 ruling 4, not built)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-S8374-16"
+   ],
+   "rule": "no reliable mechanical rule; regex r'to provide funds for' with extends_existing true finds only the instance",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S8374-16"
+   ],
+   "needs_judgment": true
+  }
+ ],
+ "2025-S8396": {
+  "records": {
+   "2025-S8396-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "by the secretary of state or department of state until January 1, 2008 and regulation under this article by the commissioners of licenses of the political subdivisions of the state shall continue through December 31, 2007, and shall remain in full force and effect only until and including June 30, 2026 when such act shall be repealed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8396-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the provisions of article 25 of the arts and cultural affairs law, except section 25.11 are hereby revived and shall continue in full force and effect as they existed on May 15, 2010 through June 30, 2026 when upon such date such provisions shall expire and be deemed repealed.",
+    "note": "sentence names no holder and the title names no government body (Oct 19 rule would send it to re-ask); DOS is the substantive Article 25 licensing holder, so accepted",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-06-18",
+   "computed": "2025-06-18",
+   "verdict": "correct",
+   "note": "signing date + act clause; matches"
+  }
+ },
+ "2025-S8408": {
+  "records": {
+   "2025-S8408-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any adjudicatory proceeding, including any hearings to assess civil penalties under section four hundred eight or four hundred eight-a of this chapter, held pursuant to the provisions of this chapter, the insurance law or the banking law shall be noticed, conducted and administered in compliance with the state administrative procedure act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "such determination of liability for a civil penalty may be entered as a judgment and enforced, without court proceedings, in the same manner as the enforcement of a money judgment in civil actions"
+    },
+    "quote": "One hundred twenty days after the effective date of a determination of liability for a civil penalty pursuant to section four hundred eight or four hundred eight-a of this chapter",
+    "note": "60-word relocation trim kept only the time phrase; the operative words 'may be entered as a judgment and enforced, without court proceedings' are cut off"
+   },
+   "2025-S8408-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent has authority under this article, the banking law, the insurance law and other applicable laws to investigate activities that may constitute violations subject to section four hundred eight or four hundred eight-a of this article or violations of the insurance law or banking law and to develop evidence thereon.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In addition to any civil or criminal liability provided by law, the superintendent may, after notice and a hearing, levy a civil penalty for any prohibited unlicensed act as follows:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The penalty for a prohibited unlicensed act that relates to the requirements of the banking law or the regulations promulgated thereunder shall be the same as the penalty provided in section forty-four of the banking law for any violation of the banking law.",
+    "note": "list item under the levy power sets the penalty amount ('shall be the same as the penalty provided in section forty-four of the banking law'): an amount/condition of 2025-S8408-04, not a duty"
+   },
+   "2025-S8408-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The penalty for a prohibited unlicensed act that relates to the requirements of this chapter or the regulations promulgated thereunder shall be the same as the penalty provided for in section four hundred eight of this article for violations of this chapter or the regulations promulgated thereunder.",
+    "note": "amount rule of the levy power: 'shall be the same as the penalty provided for in section four hundred eight'; condition of 2025-S8408-04"
+   },
+   "2025-S8408-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the superintendent shall not impose or collect any penalty for a prohibited unlicensed act pursuant to this paragraph if the superintendent imposes or collects any penalty pursuant to paragraph one of this subsection or paragraphs two or three of subsection (a) of section four hundred eight of this article for the same act or omission.",
+    "note": "prohibition on the actor ('the superintendent shall not impose or collect any penalty ... if'), kept as a duty per the packet rule on prohibitions",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "If a prohibited unlicensed act results in consumer harm, the penalty shall be not more than double the penalty amount applicable to such violation set forth in paragraphs one and two of this subsection.",
+    "note": "cap on the penalty: 'the penalty shall be not more than double the penalty amount'; a cap/condition of 2025-S8408-04"
+   },
+   "2025-S8408-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Civil penalties received by the superintendent pursuant to this section shall be applied in the same manner as civil penalties received by the superintendent pursuant to section four hundred eight of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "after notice and a hearing, the superintendent may issue an order directing such person to pay restitution for such unlicensed act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "section four hundred eight or four hundred eight-a of this article or fraud or other criminal activity under the insurance law or banking law has been committed or attempted, the superintendent shall report any such violation of law, as the superintendent deems appropriate, to the appropriate licensing agency, the district attorney of the county in which such acts were committed ",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-05",
+   "computed": "2025-12-05",
+   "verdict": "correct",
+   "note": "signing date + act clause; matches"
+  }
+ },
+ "2025-S8428": {
+  "records": {
+   "2025-S8428-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Trooper James M MacLarnon\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-10",
+   "computed": "2025-09-10",
+   "verdict": "correct",
+   "note": "signing date + act clause; matches"
+  }
+ },
+ "2025-S6361": {
+  "records": {
+   "2025-S6361-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general, in the name of the people of the state of New York, shall dispatch a cease and desist letter to the entity at issue, specifying the alleged violation or violations and the remedies to cure such violation or violations within a designated timeline",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6361-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an application may be made by the attorney general in the name of the people of the state of New York to a court or justice having jurisdiction by a special proceeding to issue an injunction, and upon notice to the respondent of not less than five days, to enjoin and restrain the continuance of such violation or violations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6361-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an injunction may be issued by such court or justice, enjoining and restraining any further violation, without requiring proof that any person has, in fact, been injured or damaged thereby",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6361-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court may impose a civil penalty of not more than one thousand dollars for each violation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-12",
+   "computed": "2026-03-12",
+   "verdict": "correct",
+   "note": "90th day after 2025-12-12"
+  }
+ },
+ "2025-S8269": {
+  "records": {
+   "2025-S8269-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Cheektowaga, in the county of Erie, is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cheektowaga"
+    }
+   },
+   "2025-S8269-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such taxes may be collected and administered by the chief fiscal officer of the town of Cheektowaga by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local laws.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cheektowaga"
+    }
+   },
+   "2025-S8269-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cheektowaga"
+    }
+   },
+   "2025-S8269-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cheektowaga"
+    }
+   },
+   "2025-S8269-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Cheektowaga and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cheektowaga"
+    }
+   },
+   "2025-S8269-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be credited to and deposited in the general fund of the town. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cheektowaga"
+    }
+   },
+   "2025-S8269-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each enactment of such a local law may provide for the imposition of a hotel or motel tax for a period of time no longer than two years from the date of its enactment.",
+    "note": "duration limit of the tax power ('for a period of time no longer than two years from the date of its enactment'); a condition of 2025-S8269-01, same class the ingest dropped for 2025-S8269-05 (condition_of_tax_power)"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-10-16",
+   "computed": "2025-10-16",
+   "verdict": "correct",
+   "note": "immediately; expires 2027-12-31"
+  }
+ },
+ "2025-S9238": {
+  "records": {
+   "2025-S9238-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of New Rochelle is hereby authorized to establish a demonstration program imposing monetary liability on the owner of a vehicle for failure of an operator thereof to comply with posted maximum speed limits in a school speed zone within such city",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall empower the city of New Rochelle to install photo speed violation monitoring systems within no more than three school speed zones within such city at any one time and to operate such systems within such zones",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In selecting a school speed zone in which to install and operate a photo speed violation monitoring system, the city shall consider criteria including, but not limited to, the speed data, crash history, and the roadway geometry applicable to such school speed zone.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The city shall install signs giving notice that a photo speed violation monitoring system is in use to be mounted on advance warning signs notifying motor vehicle operators of such upcoming school speed zone and/or on speed limit signs applicable within such school speed zone, in conformance with standards established in the MUTCD.",
+    "note": "signs are needed only 'If the city of New Rochelle establishes a demonstration program' (an optional program under 'is hereby authorized to establish'): a precondition, so no on_effective_date deadline"
+   },
+   "2025-S9238-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Operators of photo speed violation monitoring systems shall have completed training in the procedures for setting up, testing, and operating such systems.",
+    "note": "operators may be city staff or a vendor; accepted as the city's program requirement, not on blind list",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such operator shall complete and sign a daily set-up log for each such system that he or she operates",
+    "note": "same as -05; not on blind list",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall retain each such daily log until the later of the date on which the photo speed violation monitoring system to which it applies has been permanently removed from use or the final resolution of all cases involving notices of liability",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each photo speed violation monitoring system shall undergo an annual calibration check performed by an independent calibration laboratory which shall issue a signed certificate of calibration.",
+    "note": "passive annual calibration duty resolved to the city; not on blind list",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city shall keep each such annual certificate of calibration on file until the final resolution of all cases involving a notice of liability issued during such year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such demonstration program shall utilize necessary technologies to ensure, to the extent practicable, that photographs, microphotographs, videotape or other recorded images produced by such photo speed violation monitoring systems shall not include images that identify the driver, the passengers, or the contents of the vehicle.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be destroyed by the city upon the final resolution of the notice of liability to which such photographs, microphotographs, videotape or other recorded images relate, or one year following the date of issuance of such notice of liability, whichever is later.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and no public entity or employee, officer or agent thereof shall disclose such information, except that such photographs, microphotographs, videotape or any other recorded images from such systems:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection and copying and use by the motor vehicle owner and operator for so long as such photographs, microphotographs, videotape or other recorded images are required to be maintained or are maintained by such public entity, employee, officer or agent; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished when described in a search warrant issued by a court authorized to issue such a search warrant pursuant to article six hundred ninety of the criminal procedure law or a federal court authorized to issue such a search warrant under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be furnished in response to a subpoena duces tecum signed by a judge of competent jurisdiction and issued pursuant to article six hundred ten of the criminal procedure law or a judge or magistrate of a federal court authorized to issue such a subpoena duces tecum under federal law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any photographs, microphotographs, videotape or other recorded images evidencing such a violation shall include at least two date and time stamped images of the rear of the motor vehicle that include the same stationary object near the motor vehicle",
+    "note": "evidence content requirement; not on blind list",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be available for inspection reasonably in advance of and at any proceeding to adjudicate the liability for such violation pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-18": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "shall be liable for monetary penalties in accordance with a schedule of fines and penalties to be promulgated by the parking violations bureau of the city of New Rochelle.",
+    "note": "fine schedule is owed only by a city that adopts the optional program ('An owner liable ... pursuant to a demonstration program established pursuant to this section'): precondition, deadline none"
+   },
+   "2025-S9238-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such parking violations bureau may provide for an additional penalty not in excess of twenty-five dollars for each violation for the failure to respond to a notice of liability within the prescribed time period.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall be sent by first class mail to each person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, within fourteen business days if such owner is a resident of this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A notice of liability shall contain the name and address of the person alleged to be liable as an owner for a violation of subdivision (b), (c), (d), (f) or (g) of section eleven hundred eighty of this article pursuant to this section, the registration number of the vehicle involved in such violation",
+    "note": "notice content requirement; not on blind list",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall contain information advising the person charged of the manner and the time in which he or she may contest the liability alleged in the notice.",
+    "note": "notice content requirement; not on blind list",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The notice of liability shall be prepared and mailed by the city of New Rochelle, or by any other entity authorized by the city to prepare and mail such notice of liability.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   },
+   "2025-S9238-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Adjudication of the liability imposed upon owners of this section shall be by the city of New Rochelle parking violations bureau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle Parking Violations Bureau"
+    }
+   },
+   "2025-S9238-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "together with such other additional information contained in the rental, lease or other contract document, as may be reasonably required by such bureau pursuant to regulations that may be promulgated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of New Rochelle"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b13",
+    "quote": "If the city adopts a demonstration program pursuant to subdivision (a) of this section it shall conduct a study and submit an annual report on the results of the use of photo devices to the governor, the temporary president of the senate and the speaker of the assembly",
+    "kind": "duty",
+    "agency": "Cities (City of New Rochelle)",
+    "dropped_by": null,
+    "note": "no stored or dropped record (stored ids 01-25, dropped 26-27); deadline fixed_date 2027-06-01 ('on or before the first day of June next succeeding the effective date'), recurrence annual, deliverable report; triggered by program adoption"
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-09-13",
+   "computed": "2026-09-13",
+   "verdict": "correct",
+   "note": "30th day after 2026-08-14; expires 2031-12-31"
+  }
+ },
+ "2025-S3416": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-19",
+   "computed": "2026-02-19",
+   "verdict": "correct",
+   "note": "90th day after 2025-11-21"
+  }
+ },
+ "2025-S7189": {
+  "records": {
+   "2025-S7189-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Highway Dedicated to Police Officer Frederick G Maley\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "signing date + act clause; matches"
+  }
+ },
+ "2025-S279": {
+  "records": {
+   "2025-S279-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "Kennyetto, Little Sandy, Moodna, Moyer, Mud Creek located in Oneida county, Ninemile Creek, Onondaga, Oriskany, Peekskill Hollow, Reall, Roeliff Jansen Kill, Rondout, Sandy",
+    "note": "only new matter is '{{Moodna,}}' added to a definition list ('the state's major creeks comprised of ...'); a definition, no duty or power in the quote; kind_model was 'neither' and the record was stored as a duty anyway"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-05",
+   "computed": "2025-12-05",
+   "verdict": "correct",
+   "note": "signing date + act clause; matches"
+  }
+ },
+ "2025-S8374": {
+  "records": {
+   "2025-S8374-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief administrator of the courts shall promulgate rules to establish and implement a pilot program for the provision of alternative dispute resolution and navigation services to litigants in child support matters in the family court.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be located in at least two counties in a city with a population of one million or more, and in at least one other county in the state, and shall be available at no charge to parties in cases under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall advise the parties of the availability of the dispute resolution program and of their right to consult with counsel during the dispute resolution process.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall, if the parties consent to participate, refer the matter promptly to the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall issue a preliminary order of child support pursuant to section four hundred thirty-four of this article unless the petition is for a modification of an existing order of support pursuant to subdivision two of section four hundred fifty-one of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall also issue an order directing the parties to provide financial disclosures in accordance with section four hundred twenty-four-a of this part and to bring or transmit the required documents to the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The mediators, neutral evaluators or other facilitators shall receive training in accordance with section eight hundred forty-nine-b of the judiciary law, as well as in the legal requirements in child support cases",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In order to resolve disputes involving complex financial issues, the program may, if possible, include among its mediators, neutral evaluators or other facilitators, individuals with accounting or other financial qualifications and experience.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall have the capacity to conduct proceedings electronically, where appropriate, as well as in person, for the convenience of the participants and shall provide a secure means for participants to submit and exchange relevant documents electronically.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the parties reach an agreement, the program shall refer them back to the family court in which their case is pending for the court to allocute the parties and to approve the agreement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the program shall refer them back to the family court in which their case is pending for the court to proceed with a hearing under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In all cases, the program shall transmit to the court all financial disclosure documents that have been provided in accordance with section four hundred twenty-four-a of this part.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the program shall provide navigation services to the participants, including but not limited to information regarding family court procedures, the objection process, child support enforcement services available through the local department of social services, employment-related or job training programs in the jurisdiction, and consequences of noncompliance with child support orders.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall also provide assistance to litigants in preparation for the court appearance including, among other services, in organizing and transmitting required financial disclosures.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "staff of the pilot program providing navigation services may be located on-site at the family court in the pilot counties selected pursuant to paragraph (i) of this subdivision in order to provide assistance in arranging the initial referral appointments",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   },
+   "2025-S8374-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": false
+    },
+    "quote": "to provide funds for the establishment and implementation of a pilot program in accordance with subdivision (b) of section four hundred twenty-five of the family court act",
+    "note": "'{{, and to provide funds for the establishment and implementation of a pilot program}}' adds a new action to the CDRC program's list (Dec 1 ruling 4, not yet built: a new action added to an existing list is a new duty, false)"
+   },
+   "2025-S8374-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court without further hearing may thereupon enter an order and findings of fact for the support of the child and/or the petitioner or the respondent in accordance with the agreement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court record shall show that such order and findings were made upon agreement.",
+    "note": "only '{{and findings were}}' is new; accepted as a class extension (extends_existing true)",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8374-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall be equipped to provide services that are culturally sensitive to, and in the native language of, the litigants in the community.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Pilot Program for Alternative Dispute Resolution and Navigation Services"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-18",
+   "computed": "2026-08-18",
+   "verdict": "correct",
+   "note": "270th day after 2025-11-21"
+  }
+ },
+ "2025-S9327": {
+  "records": {
+   "2025-S9327-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Sergeant Gregory L Wahl\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "signing date + act clause; matches"
+  }
+ },
+ "2021-A8839": {
+  "records": {
+   "2021-A8839-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date",
+     "deadline_date": "2022-04-20"
+    },
+    "quote": "The department shall translate and make available to all facilities the statement in the ten most common non-English languages spoken by individuals with limited-English proficiency in New York state as based on the most recent United States census.",
+    "note": "'The department shall translate and make available ... in the [six] {{ten}} most common non-English languages': producing the four added translations is a setup duty with no stated deadline, so on_effective_date at the section 1 date (2022-04-20); extends_existing true is right"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-02-24",
+   "computed": "2022-02-24",
+   "verdict": "correct",
+   "note": "act immediately 2022-02-24; sections 1-2 same as ch 705 of 2021 whose clause section 3 of this act amends to 'on the one hundred twentieth day after it shall have become a law' -> 2022-04-20 (chapter_index); chapter not in force at signing, so section date stands (criterion 8); stored section_dates 2022-04-20 also correct"
+  }
+ },
+ "2013-S7644": {
+  "records": {
+   "2013-S7644-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All costs associated with the implementation of this act shall be borne by the county of Nassau.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2013-S7644-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Office of the State Comptroller",
+     "agency_unit": "New York State and Local Police and Fire Retirement System",
+     "agency_group": null
+    },
+    "quote": "Such application will be based upon the full duty standard of a police officer rather than utilize a light duty standard.",
+    "note": "'Such application will be based upon the full duty standard of a police officer' binds the retirement system that decides the application ('provided by the New York state and local police and fire retirement system'); stored under Counties / County of Nassau"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-12-17",
+   "computed": "2014-12-17",
+   "verdict": "correct",
+   "note": "signed 2014-12-17 (ch 530), immediately"
+  }
+ }
+}

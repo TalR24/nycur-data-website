@@ -1,0 +1,1594 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261214",
+  "laws": 11,
+  "stored_records": 77,
+  "correct": 47,
+  "wrong_fields": 3,
+  "not_real": 27,
+  "missed": 6,
+  "precision_strict": "47/77 = 61.0% (Wilson 95% 49.9-71.2)",
+  "precision_real": "50/77 = 64.9% (Wilson 95% 53.8-74.7)",
+  "recall": "50/56 = 89.3% (Wilson 95% 78.5-95.0)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2023-S2475": {
+    "records": {
+     "2023-S2475-01": "correct",
+     "2023-S2475-02": "correct",
+     "2023-S2475-03": "wrong",
+     "2023-S2475-04": "wrong",
+     "2023-S2475-05": "correct",
+     "2023-S2475-06": "correct",
+     "2023-S2475-09": "correct",
+     "2023-S2475-10": "correct",
+     "2023-S2475-11": "correct",
+     "2023-S2475-12": "correct",
+     "2023-S2475-13": "correct",
+     "2023-S2475-14": "correct"
+    },
+    "score": {
+     "stored_records": 12,
+     "correct": 10,
+     "wrong_fields": 2,
+     "not_real": 0,
+     "missed": 1,
+     "precision_strict": "10/12 = 83.3% (Wilson 95% 55.2-95.3)",
+     "precision_real": "12/12 = 100.0% (Wilson 95% 75.7-100.0)",
+     "recall": "12/13 = 92.3% (Wilson 95% 66.7-98.6)",
+     "effective_dates": "1/1 correct"
+    }
+   },
+   "2019-A8222": {
+    "records": {
+     "2019-A8222-01": "correct"
+    },
+    "score": {
+     "stored_records": 1,
+     "correct": 1,
+     "wrong_fields": 0,
+     "not_real": 0,
+     "missed": 0,
+     "precision_strict": "1/1 = 100.0% (Wilson 95% 20.7-100.0)",
+     "precision_real": "1/1 = 100.0% (Wilson 95% 20.7-100.0)",
+     "recall": "1/1 = 100.0% (Wilson 95% 20.7-100.0)",
+     "effective_dates": "1/1 correct"
+    }
+   }
+  },
+  "note": "Precision/recall over the 11 sample laws only; calibration laws scored separately. recall = (correct+wrong)/(correct+wrong+missed); 20 of 27 not_real are S8394 duplicate pairs."
+ },
+ "_classes": [
+  {
+   "name": "Joint 'authorized entity' (two county departments) stored as identical record pairs",
+   "criteria": [
+    "9",
+    "3"
+   ],
+   "instances": [
+    "2025-S8394-02",
+    "2025-S8394-06",
+    "2025-S8394-44"
+   ],
+   "rule": "group all records by (matter_id, quote, agency, agency_unit, kind); every record after the first in a group of 2+ is a duplicate; subset actor_raw ~ /authorized entit/i",
+   "db_matches": 1000,
+   "db_examples": [
+    "2009-A10507-08",
+    "2009-A10681-18",
+    "2009-A11100-07"
+   ],
+   "needs_judgment": false,
+   "note": "1000 identical-key duplicates DB-wide (some may be legitimate per-person splits whose distinguishing field is outside the key); 20 are the S8394 authorized-entity pairs. Sample count 20."
+  },
+  {
+   "name": "Actor transfer '[commissioner] {{board}}' dropped as reprinted_gender_neutral",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S7944-03",
+    "2025-S7944-04"
+   ],
+   "rule": "dropped rule == reprinted_gender_neutral AND packet text has /\\[(the )?<actor noun>\\] \\{\\{(the )?<different actor noun>\\}\\}/ whose new noun appears in the dropped quote (actor nouns: commissioner|department|board|council|secretary|superintendent|director|office|division|comptroller|authority|commission). Dec 1 ruling 2 (not yet built).",
+   "db_matches": 85,
+   "db_examples": [
+    "2011-A7239-01",
+    "2011-A7239-03",
+    "2011-A8005-03"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 2 (counted as misses)."
+  },
+  {
+   "name": "Penalty amount or cap sentence stored as a duty (condition of the levy power)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8408-05",
+    "2025-S8408-06",
+    "2025-S8408-08"
+   ],
+   "rule": "kind == duty AND quote ~ /\\b(the|such) (civil )?penalty (for [^.]{0,120})?shall (be|not exceed)/i AND not /(superintendent|commissioner|department|board|court)[^.]{0,30}shall (impose|levy|assess)/i",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8408-06",
+    "2025-S8408-08"
+   ],
+   "needs_judgment": false,
+   "note": "Rule misses -05 (subject clause over 120 chars); widen the window. Sample count 3."
+  },
+  {
+   "name": "Pension benefit 'shall be paid to such members' stored as a duty (entitlement)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S4727-01"
+   ],
+   "rule": "kind == duty AND quote ~ /(benefit|allowance|pension|retirement)[^.]{0,200}shall be paid to (such )?(members?|the member|retirees|beneficiar)/i. Dec 1 ruling 6 [X-03] (not yet built).",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S4727-01"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 1; expected to recur in pension laws."
+  },
+  {
+   "name": "Passive reversion clean-up ('removal of such sign/tower shall take place') assigned to the town",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S8403-02",
+    "2025-S7873-05"
+   ],
+   "rule": "quote ~ /removal of (such|the) [^.]{0,60}shall take place/i",
+   "db_matches": 6,
+   "db_examples": [
+    "2011-S2152-02",
+    "2021-S4608-02",
+    "2021-S4938-02"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 2."
+  },
+  {
+   "name": "Highway/bridge dedication sentence stored as a DOT duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S9949-01"
+   ],
+   "rule": "kind == duty AND quote ~ /shall be (dedicated|designated) (to|as)/i AND quote !~ /signing|signs/i",
+   "db_matches": 20,
+   "db_examples": [
+    "2013-A10093-27",
+    "2017-S5349-03",
+    "2017-S5349-04"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 1; sibling 2025-S9318 has no such record."
+  },
+  {
+   "name": "'shall be entitled to' stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S8394-29"
+   ],
+   "rule": "kind == duty AND quote ~ /shall be entitled to/i (government subject: power; beneficiary subject: entitlement, not a record)",
+   "db_matches": 12,
+   "db_examples": [
+    "2011-S4851-01",
+    "2011-S7641-10",
+    "2013-A8991-01"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 1 (+ duplicate -30)."
+  },
+  {
+   "name": "Generic agency_unit ('Board') instead of the named body",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S7944-01",
+    "2025-S7944-02"
+   ],
+   "rule": "agency_unit.lower() in {board, council, commission, office, department, the board, committee, task force, division, bureau}",
+   "db_matches": 42,
+   "db_examples": [
+    "2009-A40012-46",
+    "2009-A40012-47",
+    "2009-A40012-50"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 2."
+  },
+  {
+   "name": "'state or local' joint actor left Unspecified and not split",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S2475-03",
+    "2023-S2475-04"
+   ],
+   "rule": "agency == 'Unspecified' AND actor_raw ~ /state (or|and) local/i",
+   "db_matches": 5,
+   "db_examples": [
+    "2021-S3866-01",
+    "2021-S3866-02",
+    "2023-S2475-03"
+   ],
+   "needs_judgment": false,
+   "note": "Calibration law only."
+  },
+  {
+   "name": "Contract-clause requirements dropped by instrument_term",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S8394-33",
+    "2025-S8394-35"
+   ],
+   "rule": "dropped rule == instrument_term AND quote ~ /contract[^.]{0,80}shall (include|contain)/i",
+   "db_matches": 34,
+   "db_examples": [
+    "2009-A11171-23",
+    "2009-A11171-24",
+    "2011-S50002-77"
+   ],
+   "needs_judgment": false,
+   "note": "Sample count 2 misses (each with a dropped duplicate)."
+  },
+  {
+   "name": "Amended proviso of a different section dropped as condition_of_other_record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S2475-07"
+   ],
+   "rule": "dropped rule == condition_of_other_record AND quote ~ /^provided (that|however)/i (candidate set; whether the proviso is its own provision needs reading)",
+   "db_matches": 22,
+   "db_examples": [
+    "2009-A42012-04",
+    "2009-A8376-01",
+    "2009-S5868-01"
+   ],
+   "needs_judgment": true,
+   "note": "Calibration law only."
+  },
+  {
+   "name": "Parallel list item dropped as sub_item_of_parent while siblings are stored",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S801-05"
+   ],
+   "rule": "none mechanical",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "note": "Affects 2025-S801."
+  }
+ ],
+ "2025-S8396": {
+  "records": {
+   "2025-S8396-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "by the secretary of state or department of state until January 1, 2008 and regulation under this article by the commissioners of licenses of the political subdivisions of the state shall continue through December 31, 2007, and shall remain in full force and effect only until and including June 30, 2026 when such act shall be repealed",
+    "note": "sunset extension '[2025] {{2026}}', DOS regime, power, extends_existing true",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8396-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the provisions of article 25 of the arts and cultural affairs law, except section 25.11 are hereby revived and shall continue in full force and effect as they existed on May 15, 2010 through June 30, 2026 when upon such date such provisions shall expire and be deemed repealed.",
+    "note": "separate chapter (ch 151 of 2010) revival extended '[2025] {{2026}}'; not a duplicate of -01",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-06-18",
+   "computed": "2025-06-18",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8408": {
+  "records": {
+   "2025-S8408-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any adjudicatory proceeding, including any hearings to assess civil penalties under section four hundred eight or four hundred eight-a of this chapter, held pursuant to the provisions of this chapter, the insurance law or the banking law shall be noticed, conducted and administered in compliance with the state administrative procedure act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "One hundred twenty days after the effective date of a determination of liability for a civil penalty pursuant to section four hundred eight or four hundred eight-a of this chapter",
+    "note": "quote stops before operative 'may be entered as a judgment' but holds the braced '{{or four hundred eight-a}}'"
+   },
+   "2025-S8408-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent has authority under this article, the banking law, the insurance law and other applicable laws to investigate activities that may constitute violations subject to section four hundred eight or four hundred eight-a of this article or violations of the insurance law or banking law and to develop evidence thereon.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In addition to any civil or criminal liability provided by law, the superintendent may, after notice and a hearing, levy a civil penalty for any prohibited unlicensed act as follows:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The penalty for a prohibited unlicensed act that relates to the requirements of the banking law or the regulations promulgated thereunder shall be the same as the penalty provided in section forty-four of the banking law for any violation of the banking law.",
+    "note": "'The penalty for a prohibited unlicensed act ... shall be the same as the penalty provided in section forty-four' sets the amount of the -04 levy power: a condition/amount of another record, not a duty."
+   },
+   "2025-S8408-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The penalty for a prohibited unlicensed act that relates to the requirements of this chapter or the regulations promulgated thereunder shall be the same as the penalty provided for in section four hundred eight of this article for violations of this chapter or the regulations promulgated thereunder.",
+    "note": "'The penalty ... shall be the same as the penalty provided for in section four hundred eight' is the measure of the -04 power, a condition of another record."
+   },
+   "2025-S8408-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the superintendent shall not impose or collect any penalty for a prohibited unlicensed act pursuant to this paragraph if the superintendent imposes or collects any penalty pursuant to paragraph one of this subsection or paragraphs two or three of subsection (a) of section four hundred eight of this article for the same act or omission.",
+    "note": "'the superintendent shall not impose or collect any penalty' is a prohibition on the actor: duty",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "If a prohibited unlicensed act results in consumer harm, the penalty shall be not more than double the penalty amount applicable to such violation set forth in paragraphs one and two of this subsection.",
+    "note": "'the penalty shall be not more than double the penalty amount' is a cap on the -04 power (criterion 1: cap / condition of another record)."
+   },
+   "2025-S8408-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Civil penalties received by the superintendent pursuant to this section shall be applied in the same manner as civil penalties received by the superintendent pursuant to section four hundred eight of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "after notice and a hearing, the superintendent may issue an order directing such person to pay restitution for such unlicensed act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8408-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "section four hundred eight or four hundred eight-a of this article or fraud or other criminal activity under the insurance law or banking law has been committed or attempted, the superintendent shall report any such violation of law, as the superintendent deems appropriate, to the appropriate licensing agency, the district attorney of the county in which such acts were committed ",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-05",
+   "computed": "2025-12-05",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S7944": {
+  "records": {
+   "2025-S7944-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Elevator Safety and Standards Board"
+    },
+    "quote": "A verifiable shortage can be declared by a majority vote of the board, and may be extended at each subsequent meeting of the board.",
+    "note": "agency_unit 'Board' is a bare generic; 'the board' in Labor Law art. 32 is a named body that keeps its own name (criterion 3)."
+   },
+   "2025-S7944-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Elevator Safety and Standards Board"
+    },
+    "quote": "and shall be renewable so long as the shortage of license holders exists. Fees shall be determined by the board.",
+    "note": "Same generic agency_unit 'Board' for 'Fees shall be determined by the board.'"
+   },
+   "2025-S7944-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the commissioner finds, after notice and hearing, that an individual has violated any provision of this article, such commissioner may impose a civil penalty not to exceed ten thousand dollars for each such violation.",
+    "note": "'[one] {{ten}} thousand dollars' amount raised: extends_existing true",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In cases where a contractor employed or relied on unlicensed mechanics, the commissioner shall impose civil penalties on the contractor or other party responsible for each person found to be working without a license by such contractor or party.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon a second or subsequent violation within three years of the determination of a prior violation, the commissioner may impose a civil penalty not to exceed twenty thousand dollars per violation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such inspections shall be conducted by a licensed elevator inspector who is employed by the state and who shall be physically present during the tests to witness such tests to ensure they are properly administered and to verify test results.",
+    "note": "'licensed elevator inspector who is employed by the state' -> DOL",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Subsequent to any inspection, the licensed elevator inspector shall supply the property owner and the department with a written inspection report verifying code compliance or describing any code violations found.",
+    "note": "inspector in 958(7)-(8) is the State-employed inspector; borderline private-licensee reading not adopted",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S7944-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "It shall be the responsibility of the department to verify compliance with the requirements of this chapter and applicable code requirements, as adopted or required by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "The board shall establish requirements for continuing education and training programs, and shall approve such programs and providers, as well as maintain a list of approved programs",
+    "kind": "duty",
+    "agency": "DOL (Elevator Safety and Standards Board)",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "'The [commissioner] {{board}} shall establish' moves the duty to a new holder: a record for the board (Dec 1 ruling 2, not yet built). Not a gender-neutral edit."
+   },
+   {
+    "blind": "b5",
+    "quote": "The board may promulgate rules and regulations setting forth the criteria for approval of such programs, the procedures to be followed in applying for such approval",
+    "kind": "power",
+    "agency": "DOL (Elevator Safety and Standards Board)",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "'The [commissioner] {{board}} may promulgate' transfers the power (Dec 1 ruling 2, not yet built)."
+   },
+   {
+    "blind": "b1",
+    "quote": "an elevator contractor may request that the department issue a temporary elevator mechanic license to an elevator apprentice who can provide documentation demonstrating that such apprentice is currently enrolled in an elevator apprenticeship program",
+    "kind": "power",
+    "agency": "DOL",
+    "dropped_by": null,
+    "note": "New 954(4)(d) creates the temporary licence the department issues on request; no stored record for the issuing body (kind none, triggered by request)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-12-12",
+   "computed": "2025-12-12",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S4824": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-19",
+   "computed": "2025-12-19",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9318": {
+  "records": {
+   "2025-S9318-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Officer Stephen L Raymond\"",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S801": {
+  "records": {
+   "2025-S801-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When adopting a new code after December thirty-first, two thousand twenty-six, such code shall include provisions that require any new building where new off-street parking is associated with such new building to have electric vehicle ready infrastructure and electric vehicle charging stations in accordance with paragraph (d) of this subdivision.",
+    "note": "actor_raw 'such code' is passive but agency is the code council",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may, for detached one- and two-family dwellings, provide for electric vehicle ready infrastructure",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall, for occupancies other than detached one- and two-family dwellings, require a minimum number of parking spaces with electric vehicle ready infrastructure and a minimum number of parking spaces with electric vehicle charging stations, with minimum charging capacity standards established by the council.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "When establishing minimum standards, the council shall consider: A. the goals of section 19-0306-b of the environmental conservation law;",
+    "note": "one record for the factors list (cf. Dec 1 ruling 5)",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S801-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "B. additional exemptions due to technical infeasibility, geographic location, or building type, as the code council deems appropriate.",
+    "note": "quote is item B only; (iv) lead 'provide exemptions to such code provisions for:' carries the operative verb, acceptable",
+    "fields_at_audit": {
+     "agency": "Fire Prevention and Building Code Council",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "include requirements for clear and prominent signage denoting the availability and location of electric vehicle ready infrastructure and electric vehicle charging stations",
+    "kind": "duty",
+    "agency": "Fire Prevention and Building Code Council",
+    "dropped_by": "sub_item_of_parent",
+    "note": "Item (iii) is a code requirement parallel to (ii) and (iv), which are stored as their own records; dropping only (iii) as a sub-item is inconsistent."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-04-01",
+   "computed": "2025-04-01",
+   "verdict": "correct",
+   "note": "same as ch 643 of 2024 (2023-S1736), fixed 2025-04-01, which is after signing 2025-03-20, so the Dec 7 retroactive rule does not apply"
+  }
+ },
+ "2025-S4727": {
+  "records": {
+   "2025-S4727-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "such normal service retirement benefit for police/fire members who are members of the New York city fire department pension fund shall be paid to such members of the New York city fire department pension fund without regard to age upon retirement after twenty years of service",
+    "note": "'such normal service retirement benefit ... shall be paid to such members ... without regard to age' has the benefit as subject: an entitlement, not a duty (Dec 1 ruling 6 [X-03], not yet built; packet rule on entitlements)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-19",
+   "computed": "2025-12-19",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S8394": {
+  "records": {
+   "2025-S8394-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such list shall consist of a specified number of responding entities, as determined by an authorized entity, and shall be generated based upon the authorized entity's review of responses to a publicly advertised request for qualifications.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such list shall consist of a specified number of responding entities, as determined by an authorized entity, and shall be generated based upon the authorized entity's review of responses to a publicly advertised request for qualifications.",
+    "note": "Duplicate of 2025-S8394-05: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authorized entity's request for qualifications shall include a general description of the public work, the maximum number of responding entities to be included on the list, the selection criteria to be used and the relative weight of each criteria in generating the list.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The authorized entity's request for qualifications shall include a general description of the public work, the maximum number of responding entities to be included on the list, the selection criteria to be used and the relative weight of each criteria in generating the list.",
+    "note": "Duplicate of 2025-S8394-07: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authorized entity shall evaluate and rate all responding entities to the request for qualifications.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The authorized entity shall evaluate and rate all responding entities to the request for qualifications.",
+    "note": "Duplicate of 2025-S8394-09: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authorized entity shall list the responding entities that shall receive a request for proposals",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "the authorized entity shall list the responding entities that shall receive a request for proposals",
+    "note": "Duplicate of 2025-S8394-11: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authorized entity shall consider, when awarding any contract pursuant to this section, the participation of: (i) responding entities that are certified as minority- or women-owned business enterprises pursuant to article 15-A of the executive law",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "the authorized entity shall consider, when awarding any contract pursuant to this section, the participation of: (i) responding entities that are certified as minority- or women-owned business enterprises pursuant to article 15-A of the executive law",
+    "note": "Duplicate of 2025-S8394-13: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authorized entity shall issue a request for proposals to the responding entities listed pursuant to paragraph 1 of this subdivision.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The authorized entity shall issue a request for proposals to the responding entities listed pursuant to paragraph 1 of this subdivision.",
+    "note": "Duplicate of 2025-S8394-15: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the authorized entity",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-18": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the authorized entity",
+    "note": "Duplicate of 2025-S8394-17: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "Duplicate of 2025-S8394-19: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "Duplicate of 2025-S8394-21: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any contract awarded pursuant to this act shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value, as determined by the authorized entity.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Any contract awarded pursuant to this act shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value, as determined by the authorized entity.",
+    "note": "Duplicate of 2025-S8394-23: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the authorized entity's website.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-26": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the authorized entity's website.",
+    "note": "Duplicate of 2025-S8394-25: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-29": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "A cost-plus not to exceed guaranteed maximum price form of contract in which the authorized entity shall be entitled to monitor and audit all costs.",
+    "note": "'the authorized entity shall be entitled to monitor and audit all costs' grants an entitlement/authority, not a requirement: power, not duty."
+   },
+   "2025-S8394-30": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "A cost-plus not to exceed guaranteed maximum price form of contract in which the authorized entity shall be entitled to monitor and audit all costs.",
+    "note": "Duplicate of 2025-S8394-29: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the contract between the authorized entity and the contractor shall: (i) Describe the scope of the work and the cost of performing such work, (ii) Include a detailed line item cost breakdown, (iii) Include a list of all drawings, specifications and other information on which the guaranteed maximum price is based",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-32": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "the contract between the authorized entity and the contractor shall: (i) Describe the scope of the work and the cost of performing such work, (ii) Include a detailed line item cost breakdown, (iii) Include a list of all drawings, specifications and other information on which the guaranteed maximum price is based",
+    "note": "Duplicate of 2025-S8394-31: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each contract entered into by an authorized entity pursuant to this act shall comply with the objectives and goals with regard to minority- and women-owned business enterprises, and, for projects or public works receiving federal aid, applicable federal requirements for disadvantaged business enterprises or minority- and women-owned business enterprises.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-38": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Each contract entered into by an authorized entity pursuant to this act shall comply with the objectives and goals with regard to minority- and women-owned business enterprises, and, for projects or public works receiving federal aid, applicable federal requirements for disadvantaged business enterprises or minority- and women-owned business enterprises.",
+    "note": "Duplicate of 2025-S8394-37: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-39": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "public employees of authorized entities shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable design-build contracts, and if such public employees so determine, such public employees shall accept contractors' substantial or final completion of the public works as applicable.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-40": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "public employees of authorized entities shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable design-build contracts, and if such public employees so determine, such public employees shall accept contractors' substantial or final completion of the public works as applicable.",
+    "note": "Duplicate of 2025-S8394-39: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-41": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where the authorized entity identifies a quantitative factor pursuant to this paragraph, the authorized entity must specify that businesses certified as minority- or women-owned business enterprises pursuant to article 15-A of the executive law, as well as those certified as minority- or women-owned business enterprises pursuant to local law are eligible to qualify for such factor.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-42": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Where the authorized entity identifies a quantitative factor pursuant to this paragraph, the authorized entity must specify that businesses certified as minority- or women-owned business enterprises pursuant to article 15-A of the executive law, as well as those certified as minority- or women-owned business enterprises pursuant to local law are eligible to qualify for such factor.",
+    "note": "Duplicate of 2025-S8394-41: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A report shall be submitted no later than June 30, 2026 and annually thereafter, to the governor, the temporary president of the senate, the speaker of the assembly, the county executive and the chair of the board of legislators for an authorized entity containing information regarding each design-build contract procured by such authorized entity pursuant to this act.",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-44": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "A report shall be submitted no later than June 30, 2026 and annually thereafter, to the governor, the temporary president of the senate, the speaker of the assembly, the county executive and the chair of the board of legislators for an authorized entity containing information regarding each design-build contract procured by such authorized entity pursuant to this act.",
+    "note": "Duplicate of 2025-S8394-43: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an authorized entity may use the alternative delivery method referred to as a design-build contract for an authorized project in accordance with this act",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "an authorized entity may use the alternative delivery method referred to as a design-build contract for an authorized project in accordance with this act",
+    "note": "Duplicate of 2025-S8394-01: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an authorized entity may fulfill its obligations under section 101 of the general municipal law by requiring the contractor to prepare separate specifications in accordance with section 101 of the general municipal law",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "an authorized entity may fulfill its obligations under section 101 of the general municipal law by requiring the contractor to prepare separate specifications in accordance with section 101 of the general municipal law",
+    "note": "Duplicate of 2025-S8394-03: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   },
+   "2025-S8394-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An authorized entity awarding a design-build contract to a contractor offering the best value may but shall not be required to use the following types of contracts:",
+    "note": "county department -> Counties / County of Westchester",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Westchester"
+    }
+   },
+   "2025-S8394-28": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "An authorized entity awarding a design-build contract to a contractor offering the best value may but shall not be required to use the following types of contracts:",
+    "note": "Duplicate of 2025-S8394-27: same quote, agency Counties and agency_unit County of Westchester; the two 'authorized entity' departments (DPW, DOT) are both the county under the locality rule, so the pair is indistinguishable."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b12",
+    "quote": "Any contract entered into pursuant to this act shall include a clause requiring that any professional services regulated by articles 145, 147 and 148 of the education law shall be performed and stamped and sealed, where appropriate, by a professional licensed",
+    "kind": "duty",
+    "agency": "Counties (County of Westchester)",
+    "dropped_by": "instrument_term",
+    "note": "The county must put the clause in its contracts; the parallel GMP-contract-contents record -31 was kept, so the gate is inconsistent."
+   },
+   {
+    "blind": "b13",
+    "quote": "Any contract entered into pursuant to this act shall include a clause requiring the selected design builder to obligate every tier of contractor working on the public work to comply with the project labor agreement",
+    "kind": "duty",
+    "agency": "Counties (County of Westchester)",
+    "dropped_by": "instrument_term",
+    "note": "Same as b12: PLA clause and compliance monitoring provisions the county must include."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-11-21; expires 2028-11-21",
+   "computed": "2025-11-21",
+   "verdict": "correct",
+   "note": "immediately; expires 3 years after, 2028-11-21 stored and correct"
+  }
+ },
+ "2025-S8403": {
+  "records": {
+   "2025-S8403-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized to discontinue as parklands and to lease at fair market value to Park Outdoor Advertising of New York, Inc. for a term not to exceed ten years",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Cortlandville"
+    }
+   },
+   "2025-S8403-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "At the time of such reversion, the removal of such electronic sign shall take place and the property shall be returned to its previous state, consistent with park and recreational purposes.",
+    "note": "'At the time of such reversion, the removal of such electronic sign shall take place' is passive and names no government body; the sign belongs to the private lessee Park Outdoor Advertising; the town was assigned from the passive sentence."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-08-15",
+   "computed": "2025-08-15",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S7873": {
+  "records": {
+   "2025-S7873-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized to discontinue as parklands and to lease at fair market value to LI Smart Solutions LLC for a term not to exceed thirty years, the lands more particularly described in section two of this act for the placement and operation of a wireless communication tower.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Brookhaven"
+    }
+   },
+   "2025-S7873-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "acting by and through its town board is hereby authorized to convey an easement to LI Smart Solutions LLC over certain municipally owned park lands described in section three of this act, to maintain an access road for the purposes described in section three of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Brookhaven"
+    }
+   },
+   "2025-S7873-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All proceeds from such lease shall be used for capital improvements to existing park and recreational facilities and/or for the acquisition of additional park and recreational facilities",
+    "note": "passive 'proceeds ... shall be used' but the town is the body acting",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Brookhaven"
+    }
+   },
+   "2025-S7873-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of Brookhaven shall dedicate an amount equal to or greater than the fair market value of the easement interests being conveyed by this section for capital improvements to existing park and recreational facilities and/or for the acquisition of additional park and recreational facilities.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Brookhaven"
+    }
+   },
+   "2025-S7873-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "At the time of such reversion, the removal of such wireless communication tower shall take place and the property shall be returned to its previous state, consistent with park and recreational purposes.",
+    "note": "'the removal of such wireless communication tower shall take place' is passive, names no government actor; the tower is the private lessee's (LI Smart Solutions LLC)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-08-15",
+   "computed": "2025-08-15",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-S9949": {
+  "records": {
+   "2025-S9949-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "All that portion of the state highway system constituting the bridge on state route one hundred ten, designated as bridge number 1019119, which crosses over state route twenty-seven, in the town of Babylon, county of Suffolk, shall be dedicated to Detective Stephen J. Mullen.",
+    "note": "'... shall be dedicated to Detective Stephen J. Mullen' is the statute's own ceremonial dedication; it directs no body (the sibling law 2025-S9318 correctly has no such record); the DOT duty is the signing record -02."
+   },
+   "2025-S9949-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Detective Stephen J Mullen\".",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S2475": {
+  "records": {
+   "2023-S2475-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A law of another state that authorizes a child to be removed from their parent or guardian based on the parent or guardian allowing their child to receive gender-affirming care shall not be enforced or applied in a case pending in a court in this state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court in this state shall admit or consider a finding of abuse based on the parent or guardian allowing their child to receive or seek gender-affirming care as evidence in any proceeding with respect to that parent or guardian",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies (State law enforcement agencies)",
+     "jurisdiction": "state"
+    },
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care performed in this state.",
+    "note": "'No state or local law enforcement agency shall cooperate' names two bodies jointly: one record State, one local; stored agency Unspecified and -03/-04 are identical (criterion 9 if not split)."
+   },
+   "2023-S2475-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "9"
+    ],
+    "fields": {
+     "agency": "local law enforcement agencies (local governments group)",
+     "jurisdiction": "local"
+    },
+    "quote": "No state or local law enforcement agency shall cooperate with or provide information to any individual or out-of-state agency or department regarding the provision, seeking, or assistance in provision or seeking of lawful gender-affirming care performed in this state.",
+    "note": "Same quote as -03 with identical fields; should be the local-agency record of the joint actor 'state or local law enforcement agency'."
+   },
+   "2023-S2475-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care which was legally performed, sought, received, or supported in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no court or county clerk shall issue a subpoena under this section in connection with an out-of-state proceeding relating to any gender-affirming care which was legally performed, sought, received, or supported in this state, unless such out-of-state proceeding (1) sounds in tort or contract, or is based on statute,",
+    "note": "county clerk -> Counties",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A police officer may not arrest any person for performing or aiding in the performance of gender-affirming care within this state, or in procuring or aiding in the procurement of gender-affirming care in this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No demand for the extradition of a person subject to criminal liability that is in whole or part based on the alleged provision or receipt of, support for, or any theory of vicarious, joint, several or conspiracy liability for gender-affirming care lawfully performed in New York shall be recognized by the governor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "nor shall any license, certification or authorization of a health care practitioner be revoked, suspended, or annulled or otherwise subject to any other penalty or discipline provided in the public health law or this title solely on the basis that such health care practitioner performed, recommended, or provided any such reproductive health services or gender-affirming care",
+    "note": "class widened by '{{or gender-affirming care}}', extends_existing true",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S2475-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "where such report is determined to be based solely upon the performance, recommendation, or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care for a particular patient by such licensee",
+    "note": "quote holds the braced '{{, or gender-affirming care}}'",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Board for Professional Medical Conduct"
+    }
+   },
+   "2023-S2475-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "where such report is determined to be based solely upon the performance, recommendation, or provision of any reproductive health services as defined in section sixty-five hundred thirty-one-b of the education law, or gender-affirming care for a particular patient by such licensee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Board for Professional Medical Conduct"
+    }
+   },
+   "2023-S2475-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or gender-affirming care shall not be denied such licensure, certification, or authorization, unless the department determines that such action would have constituted professional misconduct in this state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "provided that no order may be issued under this section in connection with an out-of-state proceeding relating to any abortion services or procedures or gender-affirming care which were legally performed in this state",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "condition_of_other_record",
+    "note": "CPLR 3102(e) proviso widened by '{{or gender-affirming care}}' (extends_existing true); dropped as 'a condition on 2023-S2475-01', but -01 is Family Court Act 659(1), a different provision and different object."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-06-25",
+   "computed": "2023-06-25",
+   "verdict": "correct",
+   "note": "immediately, signed 2023-06-25"
+  }
+ },
+ "2019-A8222": {
+  "records": {
+   "2019-A8222-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village board of trustees of the incorporated village of Riverside, Steuben county, may, by resolution, provide that the village clerk/treasurer and code enforcement officer of the village of Riverside, Steuben county, need not be a resident of such village",
+    "note": "special act authorizing one named locality: power of the village (packet rule); PubOff 3(70) residency text correctly not a record",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Riverside"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-09-21",
+   "computed": "2020-09-21",
+   "verdict": "correct",
+   "note": "immediately, signed 2020-09-21"
+  }
+ }
+}

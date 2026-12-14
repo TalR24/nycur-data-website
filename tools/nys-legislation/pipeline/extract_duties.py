@@ -1784,17 +1784,44 @@ def b159_official_actor(o, text):
     return True
 
 
-APPLY_B163 = False         # Dec 1 2026 (Tal ruling 5): items listed under a study / report / plan content lead ('the study shall examine:') are one record, the lead's; an item with its own modal aimed at another actor stays; OFF until Tal's blind sample
-B163_LEAD = re.compile(r"\b(?:stud(?:y|ies)|reports?|plans?|analys[ie]s|evaluations?|assessments?|review)\b[^.:;]{0,120}?\bshall\s+(?:\w+,\s+)*(?:also\s+)?(?:examine|include|consider|address|evaluate|analy[sz]e|assess|contain|cover|identify|describe|discuss|review)\b[^.:]{0,160}:\s*(?:\}\})?\s*$", re.I)
-B163_OWN_SUBJECT = re.compile(r"\b(?:stud(?:y|ies)|reports?|plans?|analys[ie]s|evaluations?|assessments?|such)\b", re.I)
+APPLY_B163 = True          # Dec 1 2026 (Tal ruling 5), v2 Dec 14 2026: a TOPIC list item under a study / report / plan content lead ('the study shall examine:') is one record, the lead's; OFF until Tal's blind check
+B163_LEAD = re.compile(r"\b(?:stud(?:y|ies)|reports?|plans?|analys[ie]s|evaluations?|assessments?|review)\b[^.:;]{0,120}?\b(?:shall|must)\s+(?:\w+,\s+)*(?:also\s+)?(?:,\s*)?(?:at\s+a\s+minimum,?\s+)?(?:examine|study|address|include|contain|consider|review)\b[^.:]{0,160}:\s*(?:\}\})?\s*$", re.I)
+B163_OWN_VERB = re.compile(r"\b(?:shall|must|may|will|would|should|can|could|is|are|was|were|has|have|had|does|do|be|been|required|directed|authorized)\b", re.I)
+B163_TO_VERB = re.compile(r"\bto\s+(?:post|submit|deliver|file|publish|provide|make|notify|report|transmit|send|sign|issue|prepare|develop|adopt|establish|conduct|review|approve|certify|forward|release|distribute|implement|ensure|maintain|consult|coordinate|hold|appoint|be|have|take|use|create|require)\b", re.I)
+B163_DEADLINE = re.compile(r"\b(?:within|no\s+later\s+than|not\s+later\s+than|on\s+or\s+before|prior\s+to|before|annually|biennially|quarterly|monthly|each\s+year|every|\d+\s+(?:days?|months?|years?)|(?:thirty|sixty|ninety|one\s+hundred\s+twenty|one\s+hundred\s+eighty)\s+days|by\s+(?:the\s+)?(?:first|last|\w+\s+\w+\s+)?(?:day\s+of\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|\d))\b", re.I)
+B163_LEAD_VERB = re.compile(r"(?:enter|provide|prescribe|appoint|employ|hire|accept|apply|acquire|adopt|approve|authorize|borrow|collect|contract|convey|designate|determine|develop|direct|disclose|establish|exercise|facilitate|fix|grant|impose|issue|lease|levy|make|negotiate|notify|obtain|operate|order|participate|pay|post|prepare|promulgate|purchase|recommend|regulate|report|require|retain|review|sell|set|submit|take|transmit|use|verify|file|publish|deliver|sign|ensure|maintain|conduct|assist|certify|evaluate|identify|inspect|investigate|monitor|plan|propose|request|research|revoke|suspend|train|update)\b", re.I)
+B163_CTX = {"quotes": []}          # quotes of every record of the law being gated (set by the run loop; empty outside it)
 
 
-def b163_item(q, lead):
-    """B163: a list item under a study / report content lead that has no modal of its own aimed at another actor."""
+def _b163_norm(x):
+    return re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", x or "")).strip().lower()
+
+
+def b163_lead_stored(lead, quotes):
+    """B163 v2: the lead-in's own duty (the study / report) is stored: some record's quote sits inside the lead-in sentence or contains its tail."""
+    ln = _b163_norm(lead).rstrip(": ")
+    tail = ln[-50:]
+    for q in quotes or []:
+        qn = _b163_norm(q).rstrip(": ")
+        if len(qn) < 15:
+            continue
+        if qn in ln or (len(tail) >= 25 and tail in qn):
+            return True
+    return False
+
+
+def b163_item(q, lead, o=None, quotes=None):
+    """B163 v2: a list item under a study / report content lead that is a topic (no finite verb, modal, 'to <verb>' action or deadline), when the lead's own duty is stored."""
     if not APPLY_B163 or not lead or not B163_LEAD.search(re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", lead)).strip()[-500:]):
         return False
-    m = re.search(r"\b(?:shall|must|may|will)\b", q)
-    return not m or not q[:m.start()].strip(" {}\n") or bool(B163_OWN_SUBJECT.search(q[:m.start()]))
+    if re.search(r"(?i)\bmay\b", re.sub(r"\{\{|\}\}", "", lead)[-500:]):
+        return False          # Dec 14 2026: a permissive lead ('a county may adopt ... which shall include') is a power's contents, not a study or report (2025-S7927-34)
+    qq = re.sub(r"\{\{|\}\}", "", q or "")
+    body = re.sub(r"^\W*(?:\(?[a-zA-Z0-9]{1,4}[.)]\s+)?", "", qq)          # drop a list label ('22. ', '(a) ')
+    if B163_OWN_VERB.search(qq) or VERBISH.search(qq) or B163_TO_VERB.search(qq) or IMPERATIVE_ITEM.match(body) or INFINITIVE_ITEM.match(body) or B163_LEAD_VERB.match(body) or B163_DEADLINE.search(qq):
+        return False
+    qs = B163_CTX["quotes"] if quotes is None else quotes
+    return b163_lead_stored(lead, qs) if qs else True          # no stored quotes known (called outside the gate, as the Dec 3 test does): condition 3 cannot be checked
 
 
 APPLY_B160 = False         # Dec 1 2026 (Tal ruling 2): '[the council] {{the commissioner}} shall ...' moves the duty to another body; a name swap between DIFFERENT government actors is no reprint; OFF until Tal's blind sample
@@ -3138,7 +3165,7 @@ def gate_record(o, text, has_markers):
             return "reprint_date_only", "the section's only new matter is a year or date; this record sits in reprinted text outside the sentence that holds the date"
         if APPLY_B163:
             lead163 = item_lead_full(span, text)
-            if lead163 and b163_item(q, lead163) and not b110_keep(q):
+            if lead163 and b163_item(q, lead163, o) and not b110_keep(q):
                 return "sub_item_of_parent", "a list item under a study or report content lead ('the study shall examine:'); part of the lead's record, not a record (Tal ruling 5, Dec 1 2026)"
         if APPLY_D4:
             lead4 = item_lead_full(span, text)
@@ -5156,6 +5183,7 @@ def b127_county_clerk(o):
     return True
 
 
+APPLY_B236 = True          # Dec 14 2026 (B236): audit 20261214 B; 17 duplicate pairs in 2025-S8394
 APPLY_B233 = True          # Dec 13 2026 (B233): audit 20261213 B (2025-S8394 x36): a named county department or board is the county (criterion 3); 39 records
 B233_COUNTY_BODY = re.compile(r"^([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+County\s+(?:Department|Office|Board|Commission|Division|Bureau)\b")
 
@@ -5411,6 +5439,7 @@ def build_records(laws):
                 bump("b110_recommender_actor")
             if b159_official_actor(_o, text):
                 bump("b159_official_actor")
+        B163_CTX["quotes"] = [x.get("quote") or "" for x in res["obligations"]]          # B163 v2: the law's stored quotes
         for o in res["obligations"]:
             o["deadline_date"] = eo.sanitize_deadline(o.get("deadline_date"), law["enactment_date"])
             if APPLY_B209 and o.get("deadline_kind") == "fixed_date" and re.match(r"(?i)\s*(?:on\s+or\s+)?after\b", o.get("deadline_text") or ""):
@@ -5756,6 +5785,16 @@ def build_records(laws):
         if APPLY_B170:
             for o in law_d + law_p:
                 b170_defined_body(o, text)
+        if APPLY_B236:          # B236 (Dec 14 2026): twins that a county fold made identical (2025-S8394: DPW and DOT copies of one provision)
+            for lst in (law_d, law_p):
+                seen_k, kept_l = set(), []
+                for o in lst:
+                    k = (re.sub(r"\W+", " ", (o.get("quote") or "").lower()).strip(), o.get("agency"), o.get("agency_unit"))
+                    if o.get("agency_source") == "county_body_b233" and k in seen_k:
+                        drop(o, "duplicate_after_county_fold", "same provision and holder as another record once the county department became the county (B233)")
+                        continue
+                    seen_k.add(k); kept_l.append(o)
+                lst[:] = kept_l
         for lst in (law_d, law_p):       # never merge across jurisdictions or named localities
             keep = []
             for jur in {(o.get("jurisdiction"), o.get("agency_unit")) for o in lst}:

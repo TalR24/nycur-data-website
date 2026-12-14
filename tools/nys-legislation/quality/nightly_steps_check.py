@@ -2,7 +2,7 @@
 
 Fails (exit 1) when:
   1. any nightly audit file (quality/nightly/*_A.json or *_B.json) is newer than quality/gold.json: build_gold.py was skipped;
-  2. the count of audited not-real records still stored (close_not_real.py) is higher than the last recorded count: the close-out was skipped.
+  2. the open not-real records from audits BEFORE the last recorded run rose: the close-out was skipped (records from newer audits are new work, reported).
 The open count is recorded in quality/not_real_open.json after each passing run, so it may only stay level or fall.
 Usage: nightly_steps_check.py [--quality-dir DIR] [--data-dir DIR] [--no-record]
 Prints 'nightly steps: OK ...' or one 'FAIL ...' line per problem."""
@@ -22,13 +22,21 @@ def gold_stale(quality_dir):
     return sorted(newer)
 
 
-def open_count(quality_dir, data_dir):
+def open_count(quality_dir, data_dir, since=None):
+    """(older, new): open not-real records whose audit night is before `since` (YYYYMMDD), and those audited on or after it."""
     sys.path.insert(0, quality_dir)
     import close_not_real as cnr
     gold = cnr.load(os.path.join(quality_dir, "gold.json"))
     ovp = os.path.join(quality_dir, "gold_overrides.json")
     kept = set((cnr.load(ovp).get("kept_not_real") or {}).keys()) if os.path.exists(ovp) else set()
-    return len(cnr.open_items(gold, data_dir, kept))
+    older = new = 0
+    for it, _ in cnr.open_items(gold, data_dir, kept):
+        night = str((it.get("source") or {}).get("night") or "")
+        if since and night[:8].isdigit() and night[:8] >= since:
+            new += 1
+        else:
+            older += 1
+    return older, new
 
 
 def main(argv=None):
@@ -41,18 +49,19 @@ def main(argv=None):
     stale = gold_stale(a.quality_dir)
     if stale:
         fails.append("FAIL gold.json is older than %d nightly audit file(s), e.g. %s: run quality/build_gold.py" % (len(stale), stale[0]))
-    n = open_count(a.quality_dir, a.data_dir)
     sp = os.path.join(a.quality_dir, "not_real_open.json")
     prev = json.load(open(sp)) if os.path.exists(sp) else None
-    if prev is not None and n > prev["open"]:
-        fails.append("FAIL audited not-real records still stored rose from %d (%s) to %d: run quality/close_not_real.py" % (prev["open"], prev["date"], n))
+    older, new = open_count(a.quality_dir, a.data_dir, prev["date"].replace("-", "") if prev else None)
+    n = older + new
+    if prev is not None and older > prev["open"]:
+        fails.append("FAIL audited not-real records from earlier audits rose from %d (%s) to %d: run quality/close_not_real.py" % (prev["open"], prev["date"], older))
     for f in fails:
         print(f)
     if fails:
         return 1
     if not a.no_record:
         json.dump({"open": n, "date": date.today().isoformat()}, open(sp, "w"), indent=1)
-    print("nightly steps: OK (gold current, %d audited not-real records open%s)" % (n, "" if prev is None else ", was %d" % prev["open"]))
+    print("nightly steps: OK (gold current, %d audited not-real records open: %d from earlier audits%s, %d new tonight)" % (n, older, "" if prev is None else " (was %d)" % prev["open"], new))
     return 0
 
 

@@ -22,11 +22,13 @@ try:
     check("a rebuilt gold.json clears it", nsc.gold_stale(str(tmp)) == [])
     # a growing open count fails; level or falling passes
     real_open = nsc.open_count
-    nsc.open_count = lambda q, d: 5
+    nsc.open_count = lambda q, d, since=None: (5, 0)
     (tmp / "not_real_open.json").write_text(json.dumps({"open": 4, "date": "2026-12-12"}))
     check("open not-real count rising fails", nsc.main(["--quality-dir", str(tmp), "--data-dir", str(tmp), "--no-record"]) == 1)
     (tmp / "not_real_open.json").write_text(json.dumps({"open": 5, "date": "2026-12-12"}))
     check("level open count passes", nsc.main(["--quality-dir", str(tmp), "--data-dir", str(tmp), "--no-record"]) == 0)
+    nsc.open_count = lambda q, d, since=None: (5, 3)
+    check("new records from tonight's audits do not fail the check", nsc.main(["--quality-dir", str(tmp), "--data-dir", str(tmp), "--no-record"]) == 0)
     nsc.open_count = real_open
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
