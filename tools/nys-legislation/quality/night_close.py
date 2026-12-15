@@ -1,0 +1,79 @@
+"""Run the nightly close-out in order and stop on the first failure (Dec 14 2026: steps were skipped by hand from Nov 14 to Dec 13).
+
+Steps: ingest every session, validate (HARD FAILURES: 0), build gold, score gold, gold history append + check, rebuild the public
+pages, run every pipeline/tests/test_*.py (each must print 'N passed, 0 failed'), then quality/nightly_steps_check.py.
+Usage: night_close.py --night YYYYMMDD[x] [--skip-ingest] [--no-record]
+Prints one line per step and a final 'night close: OK' or 'night close: FAILED at <step>'. Exit 0 only when every step passed."""
+import argparse, glob, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+T = os.path.dirname(HERE)
+SESSIONS = (2009, 2011, 2013, 2015, 2017, 2019, 2021, 2023, 2025)
+
+
+def run(args, timeout=None):
+    r = subprocess.run([sys.executable] + args, cwd=T, capture_output=True, text=True, timeout=timeout)
+    out = "\n".join(l for l in (r.stdout + r.stderr).splitlines() if "warn" not in l.lower())
+    return r.returncode, out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--night", required=True)
+    ap.add_argument("--skip-ingest", action="store_true", help="the data is already ingested with the current code")
+    ap.add_argument("--no-record", action="store_true", help="pass --no-record to nightly_steps_check.py")
+    a = ap.parse_args(argv)
+
+    def fail(step, detail=""):
+        print("  " + detail.strip().splitlines()[-1][:300] if detail.strip() else "")
+        print("night close: FAILED at " + step)
+        return 1
+
+    if not a.skip_ingest:
+        for y in SESSIONS:
+            rc, out = run(["pipeline/extract_duties.py", "--ingest", "pipeline/cache/packets/%d" % y, "--session", str(y), "--per-session"])
+            if rc != 0:
+                return fail("ingest %d" % y, out)
+        print("ingest: %d sessions" % len(SESSIONS))
+    rc, out = run(["pipeline/validate_duties.py", "--per-session", "--strict"])
+    hard = re.search(r"HARD FAILURES:\s*(\d+)", out)
+    recs = re.search(r"^records:.*$", out, re.M)
+    print("validate: %s, HARD FAILURES %s" % (recs.group(0) if recs else "?", hard.group(1) if hard else "?"))
+    if not hard or hard.group(1) != "0":
+        return fail("validate", out)
+    for step, args in (("build gold", ["quality/build_gold.py"]), ("score gold", ["quality/score_gold.py"])):
+        rc, out = run(args)
+        if rc != 0:
+            return fail(step, out)
+        if step == "score gold":
+            print("gold: " + (out.strip().splitlines() or ["?"])[0][:260])
+    run(["quality/gold_history.py", "append", "--night", a.night])
+    rc, out = run(["quality/gold_history.py", "check"])
+    print("gold check: " + (out.strip().splitlines() or ["?"])[-1][:200])
+    if rc != 0 or not out.strip().splitlines()[-1].startswith("OK"):
+        return fail("gold check", out)
+    for step, args in (("site data", ["pipeline/build_site_data.py"]), ("site pages", ["pipeline/build_site_snapshots.py"])):
+        rc, out = run(args)
+        if rc != 0:
+            return fail(step, out)
+    print("pages: rebuilt")
+    bad = []
+    tests = sorted(glob.glob(os.path.join(T, "pipeline", "tests", "test_*.py")))
+    for t in tests:
+        rc, out = run([os.path.relpath(t, T)])
+        m = re.findall(r"(\d+) passed, (\d+) failed", out)
+        if not m or m[-1][1] != "0":
+            bad.append("%s: %s" % (os.path.basename(t), "%s passed, %s failed" % m[-1] if m else "NO RESULT LINE"))
+    print("tests: %d scripts, %d with failures" % (len(tests), len(bad)))
+    if bad:
+        return fail("tests", "\n".join(bad))
+    rc, out = run(["quality/nightly_steps_check.py"] + (["--no-record"] if a.no_record else []))
+    print(out.strip().splitlines()[-1] if out.strip() else "steps check: no output")
+    if rc != 0:
+        return fail("nightly steps check", out)
+    print("night close: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

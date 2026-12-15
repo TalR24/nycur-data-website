@@ -23,6 +23,7 @@ How to use it (read before adding):
 | X-09 | A generic government actor resolves to the whole government's group (Citywide, State agencies) | both | live | live |
 | X-10 | Board procedure (vacancies, tenure, members choosing their chair, members' pay, how often a board chooses to meet) is not a record; a vacancy with its own deadline is a duty | both | live (Dec 11-12 2026; SOFT `board_procedure_record`) | live (Dec 13 2026: 29 dropped, judge 15/15) |
 | X-11 | Months and years in computed dates follow the calendar (6 months after Oct 10 is Apr 10) | NYC | live (Dec 12 2026, `calendar_dates.py`; replaced 30/365-day counting) | live (`effective_date.add_months`) |
+| X-12 | A reprinted duty whose only change is a renamed term, gender-neutral wording or a renumbered citation is not a record; a change of holder stays one (X-02 ruling 2) | NYS | open (Tal ruled for NYS; consider for the Council) | gate off (B240, Dec 14 2026) |
 
 ## Lessons and checks (no criteria tag)
 

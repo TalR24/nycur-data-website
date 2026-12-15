@@ -59,6 +59,11 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   vacancy that must be filled by a stated deadline ("within thirty days") stays a duty. A board's substantive duties (reports, hearings,
   advice) and an official the law names as chair stay records.
 
+## Ruling (Tal, Dec 14 2026; apply under criterion 1) [X-12]
+- A reprinted duty whose only new matter is a renamed term, gender-neutral wording ("his" to "his or her"), a conforming term
+  ("handicapped" to "persons with disabilities") or a renumbered citation is not a record. A change of holder ("[the council]
+  {{the commissioner}}") stays a record for the new holder (Dec 1 ruling 2).
+
 ## Pilot rules (orchestrator decisions, Oct 7 2026; reversible, each a field or filter)
 - Local governments: `agency` = the group (Counties, Cities, Towns, Villages, School districts, Fire districts, Special
   districts...), `agency_unit` = the named locality, normalised. A locality's assessor, tax office or governing body is the
