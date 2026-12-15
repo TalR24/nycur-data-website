@@ -2972,6 +2972,25 @@ def b162_adjust(quote, text, cur):
     return None
 
 
+APPLY_B241 = True          # Dec 15 2026 (B241): open not-real 2025-S8415-27..31 (night 20261114); 6 records corpus-wide, read by the orchestrator
+B241_LEAD = re.compile(r"(?i)\b(?:such|the|said)\s+(?:scope\s+of\s+(?:such|the)\s+)?(?:study|review|evaluation|analysis|assessment)\s+shall(?:,?\s+at\s+a\s+minimum,?)?(?:\s+include)?\s*:\s*$")
+
+
+def b241_study_topic(q, text):
+    """A list item with no modal of its own under a lead whose subject is the study itself ('Such study shall:'), within 12 sentences."""
+    if not q or re.search(r"(?i)\b(?:shall|must|may|will)\b", q):
+        return False
+    t = re.sub(r"\{\{|\}\}", "", text or "")
+    i = t.find(re.sub(r"\{\{|\}\}", "", q)[:60])
+    if i < 0:
+        return False
+    before = t[max(0, i - 2500):i]
+    last = None
+    for mm in re.finditer(r"[^.;:\n]{0,200}:\s*\n?", before):
+        last = mm
+    return bool(last) and bool(B241_LEAD.search(before[:last.end()].rstrip()[-160:])) and before[last.end():].count(".") <= 12
+
+
 APPLY_X10 = True           # Dec 13 2026 (Tal ruling, cross-tracker X-10): board procedure is not a record; same pattern as NYC's BOARD_PROCEDURE (validate_obligations.py)
 X10_BOARD_PROCEDURE = re.compile(
     r"vacanc(?:y|ies)\b[^.]{0,160}\b(?:shall be filled|successor shall be (?:selected|appointed|chosen))[^.]{0,60}\bmanner\b"
@@ -3008,6 +3027,8 @@ def gate_record(o, text, has_markers):
         return "eligibility_condition", "an eligibility condition for a benefit or license ('who served on active duty', 'dies from a qualifying condition'), binding no government body (Tal ruling 6, Dec 1 2026)"
     if APPLY_B151 and B151_RATE_ROW.search(q) and not B151_VERB.search(q):          # B151: a pension interest-rate table row binds no actor
         return "rate_table_row", "a row of a retirement-system rate table (system, rate, period) with no verb; the actuary's duty is recorded elsewhere"
+    if APPLY_B241 and b241_study_topic(q, text):          # B241 (Dec 15 2026), Tal ruling 5: 'Such study shall: 1. Determine ...; 2. Assess ...'
+        return "sub_item_of_parent", "a topic of a study listed under 'such study shall:' (Tal ruling 5): the study is one record"
     if APPLY_X10 and x10_board_procedure(q):          # X-10, Tal ruling Dec 13 2026 (cross-tracker ledger)
         return "board_procedure", "board procedure (vacancy filled in the same manner, members choosing their own chair, tenure), not a duty of the body; a vacancy with its own deadline stays a duty (Tal, Dec 13 2026, X-10)"
     if APPLY_B231 and (B231_SAVINGS.search(q) or B231_PRESERVED.search(q)) and B231_LABOR.search(q):          # B231, Tal ruling Dec 12 2026
@@ -5272,6 +5293,15 @@ def b127_county_clerk(o):
     return True
 
 
+def b236_holder(o):
+    """The holder's own wording for the duplicate key, with '<name> county department/office/board of ...' read as '<name> county'
+    (criterion 3), so appointers that share an agency group stay apart (2019-A10629) while county-department twins merge (2025-S8394)."""
+    a = re.sub(r"\W+", " ", (o.get("actor_raw") or o.get("actor_resolved_model") or "").lower()).strip()
+    a = re.sub(r"^the\s+", "", a)
+    m = re.match(r"^([a-z]+(?: [a-z]+)?) county (?:department|office|board|commission|division|bureau)\b", a)
+    return m.group(1) + " county" if m else a
+
+
 APPLY_B236 = True          # Dec 14 2026 (B236): audit 20261214 B; 17 duplicate pairs in 2025-S8394
 APPLY_B233 = True          # Dec 13 2026 (B233): audit 20261213 B (2025-S8394 x36): a named county department or board is the county (criterion 3); 39 records
 B233_COUNTY_BODY = re.compile(r"^([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+County\s+(?:Department|Office|Board|Commission|Division|Bureau)\b")
@@ -5878,9 +5908,9 @@ def build_records(laws):
             for lst in (law_d, law_p):
                 seen_k, kept_l = set(), []
                 for o in lst:
-                    k = (re.sub(r"\W+", " ", (o.get("quote") or "").lower()).strip(), o.get("agency"), o.get("agency_unit"))
-                    if o.get("agency_source") == "county_body_b233" and k in seen_k:
-                        drop(o, "duplicate_after_county_fold", "same provision and holder as another record once the county department became the county (B233)")
+                    k = (re.sub(r"\W+", " ", (o.get("quote") or "").lower()).strip(), o.get("agency"), b236_holder(o), o.get("agency_unit"), o.get("kind_rule") or o.get("kind"), re.sub(r"\W+", " ", (o.get("citation") or "").lower()).strip())
+                    if k in seen_k:          # the citation keeps identical sentences in different Parts or sections apart (budget bills)          # Dec 15 2026: any record identical in quote, holder, unit and kind is a duplicate (criterion 9), whatever path resolved it
+                        drop(o, "duplicate_after_county_fold" if o.get("agency_source") == "county_body_b233" else "duplicate_same_holder", "same provision and holder as another record of this law (criterion 9)")
                         continue
                     seen_k.add(k); kept_l.append(o)
                 lst[:] = kept_l

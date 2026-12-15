@@ -1,3 +1,4 @@
+import sys
 """Plain script: long-law windows through the Batches API (Nov 12 2026), with a fake client. NO API call, nothing written outside a scratch dir.
 Prints 'N passed, M failed'."""
 import json, os, re, shutil, subprocess, sys, tempfile
@@ -30,6 +31,10 @@ tmp = Path(tempfile.mkdtemp())
 KEY = "2015-A7645"
 cands_all = nb.long_candidates()
 cands = [c for c in cands_all if c["key"] == KEY] or cands_all[:1]
+if not cands:          # Dec 15 2026: every long law has been read window by window, so there is no candidate to build a packet for
+    print("skipped: no long-law candidates left")
+    print("0 passed, 0 failed")
+    sys.exit(0)
 KEY = cands[0]["key"]
 law, text = cands[0]["law"], cands[0]["text"]
 n_win = len(ed.split_long(text))

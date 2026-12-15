@@ -83,5 +83,20 @@ finally:
     ed.APPLY_B239 = old239
     ed.B163_CTX["quotes"] = []
 check("B239 flag left off", ed.APPLY_B239 is False)
+_t = "The commission shall conduct a study of deaths in custody. Such study shall:\n1. Determine the number and causes of deaths;\n2. Assess the adequacy of services;\n3. Within one year the commission shall issue a report."
+check("B241 a study topic under 'Such study shall:' is one record", ed.b241_study_topic("Determine the number and causes of deaths;", _t))
+check("B241 an item with its own 'shall' stays", not ed.b241_study_topic("Within one year the commission shall issue a report.", _t))
+check("B241 an official's list stays", not ed.b241_study_topic("Determine the fees;", "The commissioner shall:\n1. Determine the fees;"))
+import json as _json, glob as _glob
+_recs = []
+for _f in _glob.glob(str(HERE.parent.parent / "data" / "duties" / "2025.json")):
+    _recs = next(v for v in _json.load(open(_f)).values() if isinstance(v, list))
+if _recs:
+    _k = {}
+    for _r in _recs:
+        if _r["matter_id"] == "2025-S8394":
+            _key = (_r["quote"], _r.get("agency"), _r.get("agency_unit"), _r.get("citation"))
+            _k[_key] = _k.get(_key, 0) + 1
+    check("B236 widened: 2025-S8394 has no duplicate records", _k and max(_k.values()) == 1)
 print(f"{P} passed, {F} failed")
 sys.exit(1 if F else 0)
