@@ -17,17 +17,11 @@
 <style>
 :root{
   /* Cool, calm, civic — a light neutral paper + fresh teal. A dark sharp command bar up top
-     contrasts the light rounded liquid-glass tabs floating on the map. Outcomes stay red/blue/green. */
+     contrasts the light rounded liquid-glass tabs floating on the map. Outcome colours are below. */
   --paper:#EEF0F1; --ink:#20242C; --muted:#697079; --line:#E0E3E4; --card:#fff;
   --accent:#2C8C86; --accent-d:#1E6E69;
-  /* outcome palette — Okabe–Ito colourblind-safe: approved = bluish green · denied = vermilion ·
-     denied-with-stipulations = reddish purple · discussed = sky blue (all four mutually distinct
-     under red–green colour-vision deficiency, and distinguishable even at small dot size) */
   --denied:#C74E96; --approved:#0072B2; --neutral:#8BBE2E; --stip:#56B4E9; --denystip:#E28FBE;   /* Supported=blue · with conditions=light blue · denial-unless-stipulations=light pink · Opposed=pink · Requested action=lime */
-  /* outcome hues — Okabe–Ito colour-blind-safe: the two BLUES = the board's two "yes" positions
-     (Supported = deep blue #0072B2 · Supported with conditions = lighter sky blue #56B4E9, told apart by
-     lightness), kept bluer than the teal map/heatmap; vermilion #D55E00 = Opposed; reddish-purple
-     #CC79A7 = Requested action (the board's own initiative). */
+  /* blues = support, pinks = oppose (lighter = with conditions), lime = the board's own request */
   --hi:#3E8E5A; --mid:#B08A2E; --lo:#9C7A4E; --fail:#B4443F;
   /* dark command bar (header + filter tokens) */
   --top:#131A24; --top-2:#0F151D; --top-ink:#EDF0F4; --top-mut:#8A94A3; --top-field:#1D2734; --top-brd:#2C3746; --top-teal:#5FC2BA;
@@ -254,7 +248,6 @@ body.nopanel #panel{display:none} body.nopanel .ptoggle{right:8px;transform:none
 #drawbar button{border:none;border-radius:7px;padding:6px 11px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
 #drawbar button:hover{background:rgba(255,255,255,.28)}
 #drawbar button.ex{background:#fff;color:#0f151b}
-@media(max-width:640px){#drawbar .dbx{display:none}}
 /* Phone widths: the top bar wraps, the tagline and counters drop out, and search takes its own row. */
 @media(max-width:640px){header{flex-wrap:wrap;gap:8px 10px;padding:10px 12px}header .tag,header .stats{display:none}header .search{order:3;flex:1 1 100%;max-width:none}}
 .areasize{margin:10px 0 2px;padding:9px 11px;background:var(--panel-2,#f4f6f8);border:1px solid var(--line);border-radius:9px;font-size:12.5px;color:var(--ink)}
@@ -393,13 +386,21 @@ body.nopanel #panel{display:none} body.nopanel .ptoggle{right:8px;transform:none
 .clearall{border:0;background:none;color:var(--top-teal);font-weight:600;font-size:12px;cursor:pointer;font-family:inherit;margin-left:2px} .clearall:hover{text-decoration:underline}
 a{cursor:pointer} .leaflet-interactive{cursor:pointer}
 .leaflet-interactive:focus:not(:focus-visible),.leaflet-marker-icon:focus:not(:focus-visible){outline:none}
-@media(max-width:860px){#panel{position:absolute;right:0;top:0;bottom:0;z-index:1300;box-shadow:-8px 0 28px rgba(0,0,0,.12)}}
+/* Narrow screens: the panel lies over the map and starts closed (setPanel). Phones: it is a sheet over the lower part of the map. */
+@media(max-width:860px){#panel{position:absolute;right:0;top:0;bottom:0;z-index:1300;box-shadow:-8px 0 28px rgba(0,0,0,.12)} .ptoggle{z-index:1310} body.nopanel .ptoggle{top:152px} .controls{transition:none}}
+@media(max-width:640px){main{--sheet:58%}
+  #panel{left:0;top:auto;width:auto;height:var(--sheet);border-left:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.2)}
+  .ptoggle{position:absolute;top:auto;right:10px;bottom:calc(var(--sheet) - 54px);transform:none;width:44px;height:44px;border-radius:50%;background:#fff;font-size:17px;font-weight:700;transition:none}
+  body.nopanel .ptoggle{left:10px;right:auto;top:auto;bottom:56px;width:auto;padding:0 16px;border-radius:22px;font-family:var(--sans);font-size:13.5px}
+  .controls{width:min(300px,calc(100% - 78px))} body.nopanel .controls:not(.collapsed)~.ptoggle{display:none}
+  #panel .back{padding:10px 0;margin-top:-8px}
+  #drawbar{top:auto;bottom:112px;width:max-content} #drawbar .dbx{white-space:normal}}
 @media print{header,.tokens,#ptoggle,#panel,.controls,.leaflet-control-zoom{display:none!important}
   #map{position:fixed!important;inset:0!important}.legend,.leaflet-control-scale{box-shadow:none!important}
   @page{margin:8mm}
   /* "Save as PDF" from the area report: print the PANEL (the report), not the map */
   body.print-report #map,body.print-report header,body.print-report .tokens,body.print-report .controls,body.print-report #ptoggle,body.print-report .leaflet-control-zoom,body.print-report .legend{display:none!important}
-  body.print-report #panel{display:block!important;position:static!important;width:100%!important;box-shadow:none!important;overflow:visible!important}
+  body.print-report #panel{display:block!important;height:auto!important;position:static!important;width:100%!important;box-shadow:none!important;overflow:visible!important}
   body.print-report .back,body.print-report .areatour,body.print-report .arearegen,body.print-report .areatog{display:none!important}}
 </style><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
 </head><body>
@@ -515,6 +516,20 @@ let baseLayer=null;
 function setBase(k){if(baseLayer)map.removeLayer(baseLayer);const b=BASES[k];const o={attribution:b.attr,maxZoom:b.max,crossOrigin:true};if(b.sub)o.subdomains=b.sub;if(b.maxNative)o.maxNativeZoom=b.maxNative;
   baseLayer=L.tileLayer(b.url,o).addTo(map);baseLayer.bringToBack();}
 const map=L.map('map',{zoomControl:false}).setView([40.7444,-73.9761],14);
+// ---- details panel: open beside the map on a desktop, closed until needed on a narrow screen ----
+const NARROW=matchMedia('(max-width:860px)'), PHONE=matchMedia('(max-width:640px)');
+function setPanel(open){
+  const b=document.getElementById('ptoggle'), about=!!document.querySelector('#panel>.welcome');
+  document.body.classList.toggle('nopanel',!open);
+  b.textContent=PHONE.matches?(open?'✕':(about?'ⓘ About this map':'▴ Show details')):(open?'⟩':'⟨');
+  b.title=open?'Hide details':'Show details'; b.setAttribute('aria-label',b.title);
+  setTimeout(()=>map.invalidateSize(),280);}
+function foldControls(shut){document.querySelector('.controls').classList.toggle('collapsed',shut);}
+const sheetPx=()=>PHONE.matches&&!document.body.classList.contains('nopanel')?document.getElementById('panel').offsetHeight:0;
+// The map centre that puts a place in the middle of the part of the map the open panel leaves visible.
+function clearOfPanel(ll,z){const el=document.getElementById('panel'),open=NARROW.matches&&!document.body.classList.contains('nopanel');
+  return map.unproject(map.project(ll,z).add(!open?[0,0]:PHONE.matches?[0,el.offsetHeight/2]:[el.offsetWidth/2,0]),z);}
+function showOnMap(p){map.panTo(clearOfPanel([p.lat,p.lon],map.getZoom()),{animate:true});}
 L.control.zoom({position:'topright'}).addTo(map);   // top-RIGHT so the +/- never sit under the left controls card
 // Pane stack (low → high). The location shapes live in their OWN pane ABOVE every context layer, so a
 // pin/line/polygon is ALWAYS clickable even with the land-use layer on — the fix for MapPLUTO (an
@@ -566,7 +581,7 @@ let layers=[],heat=null,mode='pins',searchQuery='',_selPin=null;   // 'pins' (al
 const activeOc=new Set(OC_ORDER), activeDec=new Set(), activeTp=new Set(), activeDist=new Set();  // outcome = explicit visible set (uncheck to hide; can hide all). activeDec = tier-1 decisions, activeTp = tier-2 committees
 const activeGeom=new Set(['POINT','LINESTRING','CIRCLE','POLYGON']);   // legend hide-toggles per pin shape
 const activeAg=new Set();   // agency filter (empty = all; add = show only places touching those agencies)
-let legendCollapsed=false;
+let legendCollapsed=NARROW.matches;
 let showOutside=false;      // out-of-CB6 pins are hidden by default (almost always mis-extractions)
 function blob(p){if(p._b)return p._b;let s=(p.name+' '+p.type+' '+(p.decisions||[]).join(' ')+' '+p.topics.join(' ')+' '+(p.agencies||[]).join(' ')+' '+p.district+' ').toLowerCase();p.resolutions.forEach(r=>s+=((r.title||'')+' '+(r.context||'')+' '+(r.action||'')+' '+(r.mention||'')+' '+(r.full||'')+' ').toLowerCase());return p._b=s;}
 
@@ -819,7 +834,9 @@ function showPlace(p,res){
       </div>
     </details>
   </div>`;
-  map.panTo([p.lat,p.lon],{animate:true});
+  if(NARROW.matches)setPanel(true);
+  document.getElementById('panel').scrollTop=0;
+  showOnMap(p);
 }
 // ---- crowd validation: a direct 👍/👎 on each pin, feeding the QA/validation pipeline --------------
 // FEEDBACK_URL/KEY are empty in this snapshot → votes are captured in the browser (localStorage) so the
@@ -939,6 +956,7 @@ function welcome(){
   <div class="footer"><span class="coverage">Showing <b>${PLACES.length} mapped locations</b> from <b>${S.resolutions}</b> board actions across CB6's <b>full archive</b> (${YMIN}–${YMAX}).</span> Extracted from Manhattan CB6 meeting minutes and geocoded with NYC GeoSearch, NYC Geoclient, OpenStreetMap &amp; state liquor license records. A civic-tech prototype — built to scale to all 59 boards.
     <span class="footnote"><b>Methodology.</b> Each place a resolution acts on is extracted from its <b>title and resolved clauses</b>, and the agency and deadline from the resolved clause; arguments come from the whereas clauses. Places are tagged by <b>decision</b> (5, multi-label) and <b>primary committee</b> (12); both are assigned by keyword rules to aid filtering, and every pin links to its source minutes. Geocoding, the confidence score and the in-district test are deterministic. Coverage: CB6's full archive, ${S.resolutions} board actions (${YMIN}–${YMAX}).</span>
     <span class="by"><b>Block Party</b>, a civic-tech venture · built by <b>Amy X. Chen</b>, 2026.</span></div>`;
+  if(NARROW.matches)setPanel(false);
 }
 
 // ---- map-mode + base controls ----
@@ -1065,7 +1083,9 @@ function luKey(){const el=document.getElementById('luKey');if(!el)return;
 document.querySelectorAll('[data-ov]').forEach(el=>el.onclick=()=>toggleOverlay(el.dataset.ov,el));
 // collapse the controls card / hide the details panel for a clean map
 document.getElementById('ctlHead').onclick=()=>document.querySelector('.controls').classList.toggle('collapsed');
-document.getElementById('ptoggle').onclick=function(){const h=document.body.classList.toggle('nopanel');this.textContent=h?'⟨':'⟩';this.title=h?'Show details':'Hide details';setTimeout(()=>map.invalidateSize(),280);};
+document.getElementById('ptoggle').onclick=()=>setPanel(document.body.classList.contains('nopanel'));
+if(NARROW.matches)foldControls(true);
+PHONE.addEventListener('change',()=>setPanel(!document.body.classList.contains('nopanel')));
 document.getElementById('showOut').onchange=e=>{showOutside=e.target.checked;build();};
 {const nout=PLACES.filter(p=>!p.in_cb3).length;const oc=document.getElementById('outCnt');if(oc)oc.textContent=nout?`· ${nout} hidden`:'';}
 
@@ -1211,7 +1231,7 @@ function renderResults(){
     `<div class="r" data-i="${i}"><div class="rn">${temoji(p.topic)} ${esc(p.name)}</div><div><div class="rs">${esc(snippet(p,q))}</div></div></div>`).join('');
   if(!html)html=`<div class="empty">No matches — try a street, "liquor license", "opposed", "2023"…</div>`;
   resBox.innerHTML=html;resBox.classList.add('show');bindFacetClicks();
-  resBox.querySelectorAll('.r[data-i]').forEach(el=>el.onclick=()=>{const p=hits[+el.dataset.i];resBox.classList.remove('show');map.setView([p.lat,p.lon],16,{animate:true});showPlace(p);});
+  resBox.querySelectorAll('.r[data-i]').forEach(el=>el.onclick=()=>{const p=hits[+el.dataset.i];resBox.classList.remove('show');map.setView([p.lat,p.lon],16,{animate:!NARROW.matches});showPlace(p);});
 }
 qIn.oninput=()=>{searchQuery=qIn.value;qx.classList.toggle('show',!!searchQuery);renderResults();build();};
 qx.onclick=()=>{qIn.value='';searchQuery='';qx.classList.remove('show');resBox.classList.remove('show');build();qIn.focus();};
@@ -1312,14 +1332,22 @@ function tourShow(){
     const below=r.bottom+205<window.innerHeight, left=Math.min(Math.max(12,r.left),window.innerWidth-300);
     box.style.left=left+'px';box.style.top=(below?r.bottom+14:Math.max(12,r.top-205))+'px';box.style.transform='none';
   }else{ring.style.display='none';box.style.left='50%';box.style.top='120px';box.style.transform='translateX(-50%)';}
+  if(NARROW.matches&&el){const r=el.getBoundingClientRect(),up=r.top+r.height/2>innerHeight/2;box.style.top=up?'12px':'auto';box.style.bottom=up?'auto':'12px';}
   box.innerHTML=`<div class="th">${step.t}</div><div class="tb">${step.b}</div><div class="tf"><span class="tstep">${tourI+1} / ${TOUR.length}</span><span><button class="tskip" onclick="tourEnd()">End tour</button><button class="tnext" onclick="tourNextStep()">${tourI===TOUR.length-1?'Done':'Next →'}</button></span></div>`;
 }
+const TOUR_IN_PANEL=/^(#panel|\.trust|\.pinvote|\.pactions)$/;
+function tourMakeRoom(sel){   // narrow screens: unfold only what this step points at
+  const inCtl=!!document.querySelector('.controls '+sel); foldControls(!inCtl);
+  legendCollapsed=sel!=='.legend'; updateLegend(); setPanel(TOUR_IN_PANEL.test(sel));
+  if(inCtl)document.querySelector(sel).scrollIntoView({block:'center'});}
 function tourGoto(i){
   if(tourI>=0&&TOUR[tourI]&&TOUR[tourI].clean){try{TOUR[tourI].clean();}catch(e){}}   // undo the step we're leaving
   tourI=i;
   if(i>=TOUR.length){tourEnd(true);return;}                               // finished → tourEnd() resets to the default view + welcome
+  if(NARROW.matches)tourMakeRoom(TOUR[i].sel);
   if(TOUR[i].act){try{TOUR[i].act();}catch(e){}}
-  setTimeout(tourShow,130);   // let the layout settle after an action before measuring
+  if(NARROW.matches&&!TOUR_IN_PANEL.test(TOUR[i].sel))setPanel(false);
+  setTimeout(tourShow,NARROW.matches?420:130);   // let the layout settle after an action before measuring
 }
 window.tourNextStep=()=>tourGoto(tourI+1);
 // End of a tour (via "End tour" OR "Done"): always land back on the DEFAULT district view + welcome panel —
@@ -1329,6 +1357,7 @@ window.tourEnd=(keep)=>{if(!keep&&tourI>=0&&TOUR[tourI]&&TOUR[tourI].clean){try{
   try{tourReset();}catch(e){}                 // filters + base map + overlays + "you are here" marker back to defaults
   try{clearSel();}catch(e){}
   try{const b=L.latLngBounds(PLACES.filter(p=>p.in_cb3).map(p=>[p.lat,p.lon]));if(b.isValid())map.flyToBounds(b.pad(.15),{duration:.7});}catch(e){}   // back to the default district view
+  if(NARROW.matches){foldControls(true);legendCollapsed=true;updateLegend();}
   try{welcome();}catch(e){}};                 // the map's welcome panel — never the opening intro overlay
 window.startTour=(key)=>{TOUR=TOURS[key]||TOURS.full;let v=document.getElementById('tourveil');if(!v){v=document.createElement('div');v.id='tourveil';document.body.appendChild(v);}tourI=-1;tourGoto(0);};
 
@@ -1437,11 +1466,12 @@ if(!location.hash)setTimeout(startIntro,350);
       : (()=>{const rg=ring(layer);return p=>pip(p.lon,p.lat,rg);})();
     return currentView().filter(x=>activeGeom.has(x.p.geometry_type||'POINT')&&inside(x.p));
   }
-  function drawPrompt(){document.getElementById('panel').innerHTML='<div class="detail"><div class="welcome"><h2>Draw an area</h2><p>Use the <b>◯ circle</b>, <b>▢ rectangle</b>, or <b>⬠ polygon</b> tool at the <b>top-right of the map</b>. The <b>circle is easiest</b> — click a center and drag out a radius. A provenance-linked report of the record inside your shape appears here, and you can filter it to precise point locations.</p></div></div>';}
+  function drawPrompt(){if(NARROW.matches){setPanel(false);foldControls(true);}document.getElementById('panel').innerHTML='<div class="detail"><div class="welcome"><h2>Draw an area</h2><p>Use the <b>◯ circle</b>, <b>▢ rectangle</b>, or <b>⬠ polygon</b> tool at the <b>top-right of the map</b>. The <b>circle is easiest</b> — click a center and drag out a radius. A provenance-linked report of the record inside your shape appears here, and you can filter it to precise point locations.</p></div></div>';}
   const tog=()=>`<div class="areatog"><button class="${!ptsOnly?'on':''}" onclick="areaPts(false)">All places</button><button class="${ptsOnly?'on':''}" onclick="areaPts(true)">Precise points only</button></div>`;
   function render(){
     const panel=document.getElementById('panel');
     if(!aLayer){drawPrompt();return;}
+    if(NARROW.matches)setPanel(true);
     const all=inShape(aLayer), inP=ptsOnly?all.filter(x=>x.p.geometry_type==='POINT'):all;
     const back='<button class="back" onclick="clearArea()">← Back to the map</button>';
     if(!all.length){panel.innerHTML=`<div class="detail">${back}<div class="welcome"><h2>No pins in this area</h2><p>Try a larger shape, adjust your filters, or draw where the pins are.</p></div></div>`;return;}
@@ -1474,7 +1504,7 @@ if(!location.hash)setTimeout(startIntro,350);
   window.areaPDF=function(){   // print just the report panel → the browser's "Save as PDF"
     const clean=()=>{document.body.classList.remove('print-report');window.removeEventListener('afterprint',clean);};
     window.addEventListener('afterprint',clean);document.body.classList.add('print-report');setTimeout(()=>window.print(),60);};
-  window.areaOpen=function(i){if(tour)tourStop();const p=PLACES[i];if(!p)return;clearSel();try{selectPin(p);}catch(e){}map.setView([p.lat,p.lon],16,{animate:true});showPlace(p);};   // open a place's full summarized detail
+  window.areaOpen=function(i){if(tour)tourStop();const p=PLACES[i];if(!p)return;clearSel();try{selectPin(p);}catch(e){}map.setView([p.lat,p.lon],16,{animate:!NARROW.matches});showPlace(p);};   // open a place's full summarized detail
   window.clearArea=function(){ if(aLayer){map.removeLayer(aLayer);aLayer=null;} if(meMk){map.removeLayer(meMk);meMk=null;} ptsOnly=false; if(areaOn){drawBanner(false);drawPrompt();} else welcome(); };
   window.clearMeMarker=function(){ if(meMk){map.removeLayer(meMk);meMk=null;} };   // remove the leftover "you are here" 📍 without touching the panel
   window.exitDraw=function(){ setArea(false); };
@@ -1487,7 +1517,7 @@ if(!location.hash)setTimeout(startIntro,350);
     aShape='Circle'; aLayer._born=Date.now(); ptsOnly=false;
     meMk=L.marker(c,{pane:'sel',interactive:false,keyboard:false,icon:L.divIcon({className:'memk',html:'📍',iconSize:[28,28],iconAnchor:[14,28]})}).addTo(map);
     sizeTip(); render();
-    try{map.fitBounds(aLayer.getBounds().pad(.35),{animate:true});}catch(e){}
+    try{map.fitBounds(aLayer.getBounds().pad(PHONE.matches?.05:.35),{animate:true,paddingBottomRight:[0,sheetPx()]});}catch(e){}
   };
   // A prominent floating banner so it's ALWAYS obvious you're in draw mode, with a one-tap exit —
   // no more hunting for empty map to click. Swaps to a "shape drawn / clear / done" state once you draw.
@@ -1527,7 +1557,7 @@ if(!location.hash)setTimeout(startIntro,350);
   function tourBar(){let b=document.getElementById('tourbar');if(!b){b=document.createElement('div');b.id='tourbar';b.className='tourbar';document.body.appendChild(b);}const t=tour;
     b.innerHTML=`<span class="ti">◉ Touring · ${t.i+1}/${t.stops.length}</span><button onclick="tourPause()" title="Play/pause">${t.paused?'▶':'⏸'}</button><button onclick="tourPrev()" title="Previous">‹</button><button onclick="tourNext()" title="Next">›</button><button onclick="tourStop()">⏹ End</button>`;}
   function tourGo(i){const t=tour;if(!t)return;if(i>=t.stops.length){tourStop();return;}if(i<0)i=0;t.i=i;const p=t.stops[i];
-    clearSel();try{selectPin(p);}catch(e){}map.flyTo([p.lat,p.lon],17,{duration:1.3});tourCard(p,i,t.stops.length);tourBar();
+    clearSel();try{selectPin(p);}catch(e){}tourCard(p,i,t.stops.length);map.flyTo(clearOfPanel([p.lat,p.lon],17),17,{duration:1.3});tourBar();
     clearTimeout(t.timer);if(!t.paused)t.timer=setTimeout(()=>tourGo(i+1),4400);}
   window.tourNext=()=>{if(tour){clearTimeout(tour.timer);tourGo(tour.i+1);}};
   window.tourPrev=()=>{if(tour){clearTimeout(tour.timer);tourGo(tour.i-1);}};
@@ -1590,7 +1620,7 @@ if(!location.hash)setTimeout(startIntro,350);
       poly =L.polyline([],{color:'#F2F7F8',weight:2.4,dashArray:'5 5',opacity:.98,interactive:false,lineJoin:'round',lineCap:'round'}).addTo(lyr);   // light core
       tip=L.marker([0,0],{opacity:0,interactive:false,keyboard:false}).addTo(lyr).bindTooltip('',{permanent:true,direction:'right',className:'rulertip',offset:[10,0]});
       lyr.addTo(map);map.on('click',add);document.addEventListener('keydown',escH);try{map.doubleClickZoom.disable();}catch(e){}document.getElementById('map').style.cursor='crosshair';
-      document.getElementById('panel').innerHTML='<div class="detail"><div class="welcome"><h2>Measure distance</h2><p><b>Click</b> points on the map to trace a path — the running total in <b>feet &amp; metres</b> shows at the last point. <b>Drag</b> any point to adjust it; <b>right-click</b> a point to remove it. Press <b>Esc</b> or tap <b>📏 Measure distance</b> again to clear.</p></div></div>';}
+      document.getElementById('panel').innerHTML='<div class="detail"><div class="welcome"><h2>Measure distance</h2><p><b>Click</b> points on the map to trace a path — the running total in <b>feet &amp; metres</b> shows at the last point. <b>Drag</b> any point to adjust it; <b>right-click</b> a point to remove it. Press <b>Esc</b> or tap <b>📏 Measure distance</b> again to clear.</p></div></div>';if(NARROW.matches){foldControls(true);setPanel(true);}}
     else{map.off('click',add);document.removeEventListener('keydown',escH);try{map.doubleClickZoom.enable();}catch(e){}document.getElementById('map').style.cursor='';map.removeLayer(lyr);lyr.clearLayers();pts=[];handles=[];poly=null;polyC=null;tip=null;if(typeof welcome==='function')welcome();}
   }
   if(btn)btn.onclick=()=>set(!on);
