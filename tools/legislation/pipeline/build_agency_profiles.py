@@ -399,8 +399,56 @@ def fetch_headcount(overrides: dict, code_map: dict):
 # ── payroll (k397-673e), aggregated server-side ──────────────────────────
 
 
+# Payroll spellings the crosswalk cannot match, or sends to the wrong page (audit, Dec 14 2026: 20
+# budgeted agencies showed no payroll). Checked before resolve().
+PAYROLL_NAMES = {
+    "TAX COMMISSION": "Office of Administrative Tax Appeals",   # payroll and budget code 021; OATA holds it
+    "BOROUGH PRESIDENT-BRONX": "Office of the Borough President of The Bronx",
+    "BOROUGH PRESIDENT-BROOKLYN": "Office of the Borough President of Brooklyn",
+    "BOROUGH PRESIDENT-QUEENS": "Office of the Borough President of Queens",
+    "BOROUGH PRESIDENT-STATEN IS": "Office of the Borough President of Staten Island",
+    "PRESIDENT BOROUGH OF MANHATTAN": "Office of the Borough President of Manhattan",
+    "PUBLIC ADMINISTRATOR-BRONX": "Bronx County Public Administrator",
+    "PUBLIC ADMINISTRATOR-KINGS": "Kings County Public Administrator",
+    "PUBLIC ADMINISTRATOR-NEW YORK": "New York County Public Administrator",
+    "PUBLIC ADMINISTRATOR-QUEENS": "Public Administrator of Queens County",
+    "PUBLIC ADMINISTRATOR-RICHMOND": "Richmond County Public Administrator",
+    "DISTRICT ATTORNEY RICHMOND COU": "Staten Island District Attorney's Office",
+    "DISTRICT ATTORNEY-SPECIAL NARC": "Office of the Special Narcotics Prosecutor",
+    "CULTURAL AFFAIRS": "Department of Cultural Affairs",
+    "CONSUMER AFFAIRS": "Department of Consumer and Worker Protection",   # its name through FY2021
+    "DEPT OF RECORDS & INFO SERVICE": "Department of Records and Information Services",
+    "EQUAL EMPLOY PRACTICES COMM": "Equal Employment Practices Commission",
+    "LANDMARKS PRESERVATION COMM": "Landmarks Preservation Commission",
+    "OFF OF PAYROLL ADMINISTRATION": "Office of Payroll Administration",
+    "OFFICE OF COLLECTIVE BARGAININ": "Office of Collective Bargaining",
+}
+_CB_PAYROLL = re.compile(r"COMMUNITY (?:BOARD|BD) #\d+$")
+
+
+def resolve_payroll(name: str | None, overrides: dict) -> str | None:
+    if not name:
+        return None
+    key = str(name).strip().upper()
+    target = "Community Boards" if _CB_PAYROLL.search(key) else PAYROLL_NAMES.get(key)
+    return resolve(target or name, overrides)[0]
+
+
+def payroll_code_names(ds: str) -> dict[str, str]:
+    """payroll_number -> the agency name on its latest named rows. The FY2026 release left agency_name
+    blank on all 561,580 rows; the codes are stable (160 codes, the 3 with two names are renames)."""
+    rows = socrata_page(ds, {"$select": "fiscal_year, payroll_number, agency_name, count(*) as n",
+                             "$where": "agency_name is not null and payroll_number is not null",
+                             "$group": "fiscal_year, payroll_number, agency_name"})
+    out: dict[str, str] = {}
+    for r in sorted(rows, key=lambda r: int(r["fiscal_year"])):
+        out[str(r["payroll_number"]).lstrip("0")] = r["agency_name"]
+    return out
+
+
 def fetch_payroll(overrides: dict):
     ds = DATASETS["payroll"]["id"]
+    code_names = payroll_code_names(ds)
     fy_rows = socrata_page(ds, {"$select": "fiscal_year, count(*) as n", "$group": "fiscal_year"})
     keep_fys = sorted((r["fiscal_year"] for r in fy_rows), key=int, reverse=True)[:6]
 
@@ -412,17 +460,18 @@ def fetch_payroll(overrides: dict):
     for fy in keep_fys:
         rows = socrata_page(ds, {
             # base_salary mixes annual, hourly and daily rates, so it is not summed
-            "$select": "agency_name, count(*) as n, "
+            "$select": "payroll_number, agency_name, count(*) as n, "
                        "sum(regular_gross_paid) as rg, sum(total_ot_paid) as ot",
             "$where": f"fiscal_year='{fy}'",
-            "$group": "agency_name",
+            "$group": "payroll_number, agency_name",
         })
         rows_fetched += len(rows)
         fy_int = int(fy)
         for r in rows:
-            name = r.get("agency_name")
+            code = str(r.get("payroll_number") or "").lstrip("0")
+            name = r.get("agency_name") or code_names.get(code) or (f"payroll code {code}" if code else None)
             n_rows = int(float(r.get("n") or 0))
-            canon, _full = resolve(name, overrides)
+            canon = resolve_payroll(name, overrides)
             # Per-session pay goes mostly to teachers already counted under
             # their regular payroll name, so those rows are kept in the pay
             # totals but not counted as people.
@@ -451,11 +500,22 @@ def fetch_payroll(overrides: dict):
                 unmatched_names[name] = name
 
     payroll_by_canon = {c: sorted(v.values(), key=lambda x: x["fy"], reverse=True) for c, v in per_canon.items()}
+    for years in per_canon.values():
+        for y in years.values():   # group order must not change the file by a fraction of a cent
+            y["regular_gross_paid_sum"] = round(y["regular_gross_paid_sum"], 2)
+            y["ot_paid_sum"] = round(y["ot_paid_sum"], 2)
+    matched = {int(fy): sum(v[int(fy)]["employees"] for v in per_canon.values() if int(fy) in v) for fy in keep_fys}
+    for a, b in zip(sorted(matched), sorted(matched)[1:]):
+        if matched[b] < 0.5 * matched[a]:
+            print(f"::warning::payroll FY{b} matched {matched[b]:,} employees vs {matched[a]:,} in FY{a}; "
+                  "check agency_name and payroll_number in k397-673e")
+    matched_fys = [str(fy) for fy in sorted(matched, reverse=True) if matched[fy]]
     unmatched = sorted(
         [{"agency_name": n, "employees": t} for n, t in unmatched_totals.items()],
         key=lambda x: -x["employees"],
     )[:15]
-    return {"payroll_by_canon": payroll_by_canon, "rows_fetched": rows_fetched, "fys": keep_fys, "unmatched": unmatched}
+    return {"payroll_by_canon": payroll_by_canon, "rows_fetched": rows_fetched, "fys": keep_fys,
+            "matched_fys": matched_fys, "matched_employees": matched, "unmatched": unmatched}
 
 
 # ── Mayor's Management Report resources (4qmi-txnk) ──────────────────────
@@ -901,7 +961,7 @@ def main():
             "gov_bodies_explorer": {"path": "nyc-gov-bodies-explorer/index.html", "rows_or_groups_fetched": len(gov_bodies["agencies"]), "fetched_at": gov_bodies["extracted_at"]},
             "budget": {"id": DATASETS["budget"]["id"], "publisher": DATASETS["budget"]["publisher"], "rows_or_groups_fetched": budget["rows_fetched"], "fetched_at": now, "latest_fiscal_year": budget["fys"][0] if budget["fys"] else None, "release": "Adopted (June publication)", "publication_dates": budget["releases"], "skipped_non_adopted_publications": budget["skipped_non_adopted"]},
             "headcount": {"id": DATASETS["headcount"]["id"], "publisher": DATASETS["headcount"]["publisher"], "rows_or_groups_fetched": headcount["rows_fetched"], "fetched_at": now, "latest_fiscal_year": headcount["fys"][0] if headcount["fys"] else None, "release": "latest OMB release per fiscal year (OMB publishes no adopted-plan headcount)", "publication_dates": headcount["releases"]},
-            "payroll": {"id": DATASETS["payroll"]["id"], "publisher": DATASETS["payroll"]["publisher"], "rows_or_groups_fetched": payroll["rows_fetched"], "fetched_at": now, "latest_fiscal_year": payroll["fys"][0] if payroll["fys"] else None},
+            "payroll": {"id": DATASETS["payroll"]["id"], "publisher": DATASETS["payroll"]["publisher"], "rows_or_groups_fetched": payroll["rows_fetched"], "fetched_at": now, "latest_fiscal_year": payroll["matched_fys"][0] if payroll["matched_fys"] else None},
             "mmr": {"id": DATASETS["mmr"]["id"], "publisher": DATASETS["mmr"]["publisher"], "rows_or_groups_fetched": mmr["rows_fetched"], "fetched_at": now, "latest_fiscal_year": mmr["latest_fy"]},
             "capital": {"id": DATASETS["capital"]["id"], "publisher": DATASETS["capital"]["publisher"], "rows_or_groups_fetched": capital["rows_fetched"], "fetched_at": now, "latest_fiscal_year": capital["version"]},
         },
