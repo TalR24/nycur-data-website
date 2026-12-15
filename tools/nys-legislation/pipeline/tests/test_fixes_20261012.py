@@ -70,7 +70,7 @@ check("M15 no State or local wording is left alone", not ar.fix_resolvable_actor
 o = {"actor_raw": "the borough president", "agency": "Governor"}
 check("M15 a resolved record is untouched", not ar.fix_resolvable_actor(o, nyc_by) and o["agency"] == "Governor")
 r = rec("2013-A2448-01")
-check("M15 stored 2013-A2448-01 -> Borough Presidents", bool(r) and r["agency"] == "Borough Presidents" and r["jurisdiction"] == "nyc")
+check("M15 stored 2013-A2448-01 -> Borough Presidents (or dropped since an audit judged it not real, B245)", (bool(r) and r["agency"] == "Borough Presidents" and r["jurisdiction"] == "nyc") or not r)
 r = next((x for x in rec_by_law("2013-S3810") if x["quote"].startswith("No official of this state")), None)      # by quote text: the re-ask renumbered 2013-S3810-04
 check("M15 stored 2013-S3810 'No official of this state' record -> State agencies", bool(r) and r["agency"] == "State agencies")
 

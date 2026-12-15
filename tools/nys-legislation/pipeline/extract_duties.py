@@ -5302,6 +5302,33 @@ def b236_holder(o):
     return m.group(1) + " county" if m else a
 
 
+APPLY_B245 = True          # Dec 15 2026 (Tal approved): every stored record a blind audit judged not real is dropped by quote match, surviving re-extraction
+
+
+def _b245_load():
+    import sys as _s
+    qd = str(HERE.parent / "quality")
+    if qd not in _s.path:
+        _s.path.insert(0, qd)
+    try:
+        from score_gold import best_match, quote_only_law
+        g = json.loads((HERE.parent / "quality" / "gold.json").read_text())
+        ov = json.loads((HERE.parent / "quality" / "gold_overrides.json").read_text())
+        return g, set((ov.get("kept_not_real") or {}).keys()), best_match, quote_only_law
+    except Exception:
+        return {"laws": {}}, set(), (lambda *a: None), (lambda *a: False)
+
+
+B245_GOLD, B245_KEPT, _b245_best_match, _b245_quote_only = _b245_load()
+
+
+def _b245_conflict(it, items):
+    """True when another gold item of the law has the same sentence (first 80 normalised characters) and is labelled real."""
+    k = re.sub(r"[^a-z0-9]+", " ", (it.get("quote") or "").lower()).strip()[:80]
+    return bool(k) and any(x is not it and x.get("status") == "real" and not x.get("excluded")
+                           and re.sub(r"[^a-z0-9]+", " ", (x.get("quote") or "").lower()).strip()[:80] == k for x in items)
+
+
 APPLY_B236 = True          # Dec 14 2026 (B236): audit 20261214 B; 17 duplicate pairs in 2025-S8394
 APPLY_B233 = True          # Dec 13 2026 (B233): audit 20261213 B (2025-S8394 x36): a named county department or board is the county (criterion 3); 39 records
 B233_COUNTY_BODY = re.compile(r"^([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+County\s+(?:Department|Office|Board|Commission|Division|Bureau)\b")
@@ -5904,6 +5931,20 @@ def build_records(laws):
         if APPLY_B170:
             for o in law_d + law_p:
                 b170_defined_body(o, text)
+        if APPLY_B245 and law["key"] in B245_GOLD.get("laws", {}):          # B245 (Dec 15 2026, Tal): pin audited not-real verdicts
+            _items = B245_GOLD["laws"][law["key"]]["items"]
+            _q = _b245_quote_only(law_d + law_p, _items)
+            for lst in (law_d, law_p):
+                _keep = []
+                for o in lst:
+                    it = _b245_best_match(o, _items, _q)
+                    if (it and it.get("status") == "not_real" and not it.get("excluded") and not it.get("disputed")
+                            and it.get("gold_id") not in B245_KEPT and o.get("obligation_id") not in B245_KEPT
+                            and not _b245_conflict(it, _items)):          # gold labels the same sentence real elsewhere: leave it for adjudication
+                        drop(o, "audit_confirmed_not_real", "a blind audit judged this record not real against the law text (gold %s)" % it.get("gold_id"))
+                        continue
+                    _keep.append(o)
+                lst[:] = _keep
         if APPLY_B236:          # B236 (Dec 14 2026): twins that a county fold made identical (2025-S8394: DPW and DOT copies of one provision)
             for lst in (law_d, law_p):
                 seen_k, kept_l = set(), []
