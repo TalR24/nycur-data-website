@@ -1824,6 +1824,36 @@ def b163_item(q, lead, o=None, quotes=None):
     return b163_lead_stored(lead, qs) if qs else True          # no stored quotes known (called outside the gate, as the Dec 3 test does): condition 3 cannot be checked
 
 
+APPLY_B239 = False         # Dec 14 2026 (B239, Tal ruling 5 widened): a whole SENTENCE whose subject is the content of a study / report / plan / notice / regulation ('Such report shall include whether ...') is part of that parent's record when the parent's own duty is stored for the law; OFF until Tal's blind check
+B239_NOUN = r"(?:stud(?:y|ies)|reports?|reviews?|evaluations?|assessments?|analys[ie]s|plans?|programs?|regulations?|rules?|notices?|standards?|forms?)"
+B239_SUBJ = re.compile(r"^\W*(?:such|the|each|any|said)\s+(?:[\w-]+\s+){0,3}?(" + B239_NOUN + r")(?:\s+of\s+[\w\s-]{1,40}?)?\s+shall\s+(?:also\s+)?(?:include|contain|address|describe|set\s+forth|identify|list|specify|state|indicate)\b(.*)$", re.I | re.S)
+B239_REST_BAD = re.compile(r"\b(?:shall|must|may|will)\b|\b(?:submit\w*|deliver\w*|post(?:ed|ing)?|publish\w*|transmit\w*|forward\w*|mail\w*|fil(?:e|ed|es|ing)|sen[dt]|provide[sd]?\s+to|made\s+available|furnish\w*|distribut\w*)\b", re.I)
+B239_PARENT_VERB = re.compile(r"\b(?:prepare|issue|adopt|submit|promulgate|develop|establish|publish|conduct|file|produce|complete|perform|undertake|create|deliver|make|provide|implement|administer)s?\b", re.I)
+
+
+def b239_content_of_parent(q, quotes=None):
+    """B239: (parent noun, parent quote) when quote q is a sentence that only lists the contents of a study / report / plan / notice / regulation whose own duty is stored for the law, else None."""
+    if not APPLY_B239:
+        return None
+    qq = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", q or "")).strip()
+    m = B239_SUBJ.match(qq)
+    if not m:
+        return None
+    rest = m.group(2)
+    if B239_REST_BAD.search(rest) or B163_DEADLINE.search(rest):
+        return None
+    noun = m.group(1).lower()
+    stem = re.sub(r"(?:ies|y|es|s)$", "", noun)
+    qs = B163_CTX["quotes"] if quotes is None else quotes
+    for pq in qs or []:
+        pn = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", pq or "")).strip()
+        if not pn or pn == qq or B239_SUBJ.match(pn):
+            continue
+        if re.search(r"\b(?:shall|must)\s+(?:[\w,'-]+\s+){0,4}?" + B239_PARENT_VERB.pattern + r"\s+(?:[\w,'-]+\s+){0,5}?" + re.escape(stem) + r"\w*", pn, re.I):          # v2: the parent says shall/must <verb> ... <noun> (the noun is the verb's object)
+            return noun, pn
+    return None
+
+
 APPLY_B160 = False         # Dec 1 2026 (Tal ruling 2): '[the council] {{the commissioner}} shall ...' moves the duty to another body; a name swap between DIFFERENT government actors is no reprint; OFF until Tal's blind sample
 B160_PRON = re.compile(r"^(?:he|she|him|her|his|hers|it|its|they|them|their|himself|herself|(?:he|she|him|her|his)\s+or\s+(?:she|he|her|him|his))$", re.I)
 B160_STOP = {"the", "such", "said", "a", "an", "of", "and", "or", "for", "in"}
@@ -1833,10 +1863,10 @@ def _b160_words(s):
     return {re.sub(r"^chair\w*$", "chair", w) for w in re.findall(r"[a-z]+", s.lower())} - B160_STOP
 
 
-def b160_rename(old, new):
+def b160_rename(old, new, force=False):
     """B160: the same body under a shorter or longer name (one name's words contain the other's), or the same crosswalk body; no digit or modal."""
     o, n = re.sub(r"^\W+|\W+$", "", old), re.sub(r"^\W+|\W+$", "", new)
-    if not APPLY_B160 or B160_PRON.match(o) or B160_PRON.match(n) or re.search(r"\d|\b(?:shall|must|may|can|will)\b", o + " " + n, re.I):
+    if not (APPLY_B160 or force) or B160_PRON.match(o) or B160_PRON.match(n) or re.search(r"\d|\b(?:shall|must|may|can|will)\b", o + " " + n, re.I):
         return False
     a, b = eo.match_agency(o, LOOKUP, BY_CANON)[0], eo.match_agency(n, LOOKUP, BY_CANON)[0]
     if a and b:
@@ -1845,10 +1875,10 @@ def b160_rename(old, new):
     return bool(wo and wn) and (wo <= wn or wn <= wo)
 
 
-def b160_transfer(old, new):
+def b160_transfer(old, new, force=False):
     """B160: True when the bracketed old term and the braced new term are different government actors (the duty moved); a rename of the same body or a pronoun swap is False."""
     o, n = re.sub(r"^\W+|\W+$", "", old), re.sub(r"^\W+|\W+$", "", new)
-    if not APPLY_B160 or B160_PRON.match(o) or B160_PRON.match(n):
+    if not (APPLY_B160 or force) or B160_PRON.match(o) or B160_PRON.match(n):
         return False
     a, b = eo.match_agency(o, LOOKUP, BY_CANON)[0], eo.match_agency(n, LOOKUP, BY_CANON)[0]
     if a and b:
@@ -1859,6 +1889,53 @@ def b160_transfer(old, new):
     if not (wo & wn):
         return True
     return bool(wo - wn) and bool(wn - wo)          # overlap with a distinguishing word on both sides ('department of health' vs 'department of education')
+
+
+APPLY_B240 = False         # Dec 14 2026 (B240, Tal rulings Dec 1 ruling 2 and Dec 14): OFF until a blind check. (1) '[commissioner] {{board}}' between two different government bodies keeps the record (record_source holder_moved_b240); (2) a reprint whose only new matter is gender-neutral words, a conforming term swap or a citation renumber is dropped as reprinted_term_swap
+B240_BODY_BAD = re.compile(r"\d|\b(?:shall|must|may|can|will)\b", re.I)
+
+
+def b240_body(s):
+    """B240: the term names a government body (crosswalk agency or a body noun), not a pronoun, number or modal."""
+    t = re.sub(r"^\W+|\W+$", "", s or "")
+    if not t or B160_PRON.match(t) or B240_BODY_BAD.search(t):
+        return False
+    return bool(eo.match_agency(t, LOOKUP, BY_CANON)[0] or (len(t.split()) <= 4 and NAME_SWAP_NEW.match(t)))
+
+
+def b240_pairs(sent):
+    return [(m.group(1), m.group(2)) for m in NAME_SWAP_PAIR.finditer(sent)]
+
+
+def b240_transfer_in(sent):
+    """B240: some bracket/brace pair in the sentence replaces one government body with a different one (the duty moved)."""
+    return any(b240_body(o) and b240_body(n) and b160_transfer(o, n, force=True) for o, n in b240_pairs(sent))
+
+
+def b240_term_only(sent):
+    """B240: every braced block is gender-neutral wording, a conforming term swap (b69_pair_conforming, B75 respectful wording) or a citation renumber; no transfer."""
+    blocks = [m.group(1) for m in re.finditer(r"\{\{(.*?)\}\}", sent, re.S)]
+    if not blocks or b240_transfer_in(sent):
+        return False
+    if all(GENDER_EDIT.match(b) for b in blocks):
+        return True
+    rest = re.sub(r"\{\{(.*?)\}\}", lambda m: "" if GENDER_EDIT.match(m.group(1)) else m.group(0), sent, flags=re.S)
+    if b75_respectful_swap(sent):
+        return True
+    n = rest.count("{{")
+    pairs = b240_pairs(rest)
+    return bool(n) and len(pairs) == n and all(b69_pair_conforming(o, n_) and not VERBISH.search(n_) for o, n_ in pairs) and b69_conforming_swap(rest) and all(b240_number_ok(rest, m) for m in NAME_SWAP_PAIR.finditer(rest))
+
+
+B240_NUMWORD = re.compile(r"\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\b", re.I)
+
+
+def b240_number_ok(sent, m):
+    """B240: a swapped number ([thirty-two] {{thirty-four}} years, [one] {{three}} reviews) is a real change; only a citation number ('subdivision [3] {{4}}') is renumbering."""
+    if not B240_NUMWORD.search(m.group(1) + " " + m.group(2)):
+        return True
+    before = re.findall(r"[A-Za-z]+", sent[max(0, m.start() - 30):m.start()])[-2:] + re.findall(r"[A-Za-z]+", m.group(1) + " " + m.group(2))
+    return any(w.lower() in B69_CITE_NOUNS for w in before)
 
 
 def v_quote_rule(q):
@@ -1956,9 +2033,9 @@ def reprinted_name_swap(sent):
             if len(old.split()) > 8 or CONSULT_BAD.search(new) or CONSULT_BAD.search(old) or not CONSULT_NEW.match(nw):
                 return False
             continue
-        if APPLY_B160 and b160_transfer(old, new):          # B160: the duty moved to another body
+        if (APPLY_B160 or APPLY_B240) and b160_transfer(old, new, force=APPLY_B240 and b240_body(old) and b240_body(new)):          # B160 / B240: the duty moved to another body
             return False
-        if APPLY_B160 and b160_rename(old, new):          # B160: '[department of health] {{department}}' renames the same body; the old-word filter below would reject 'health'
+        if (APPLY_B160 or APPLY_B240) and b160_rename(old, new, force=APPLY_B240):          # B160: '[department of health] {{department}}' renames the same body; the old-word filter below would reject 'health'
             continue
         if len(old.split()) > 4 or NAME_SWAP_BAD.search(new) or NAME_SWAP_BAD.search(old) or not NAME_SWAP_NEW.match(nw):
             return False
@@ -2922,6 +2999,9 @@ def gate_record(o, text, has_markers):
     B110_CTX["text"] = text
     if b161_fund_establishment(q):          # B161, Tal ruling 3 (Dec 1 2026)
         return "fund_establishment", "a sentence that only creates a fund in the custody of named officials; how the money is paid, deposited or used is recorded separately (Tal, Dec 1 2026)"
+    _b239 = b239_content_of_parent(q)          # B239 (Dec 14 2026, Tal ruling 5 widened)
+    if _b239:
+        return "content_of_parent", "a sentence that only lists the contents of a " + _b239[0] + " whose own duty is stored; one record for the parent, not one per content sentence (Tal ruling 5, Dec 14 2026)"
     if APPLY_B158 and ((B158_SUBJECT.search(q) and B158_COI.search(q)) or (B158_SUBJ2.search(q) and B158_COI2.search(q))):          # B158, Tal ruling 7 (Dec 1 2026); second pattern Dec 2 2026 (code-of-ethics standards)
         return "ethics_rule_individual", "a conflict-of-interest rule binding individual employees or members, not a duty of the body (Tal, Dec 1 2026)"
     if APPLY_B191 and B191_ELIG.search(q) and not B191_GRANT.search(q) and B191_COND.search(q):          # B191 (Dec 4 2026)
@@ -3075,6 +3155,15 @@ def gate_record(o, text, has_markers):
         blocks0 = [m.group(1) for m in re.finditer(r"\{\{(.*?)\}\}", sent0, re.S)]
         if blocks0 and all(GENDER_EDIT.match(b) for b in blocks0) and not b110_keep(q):
             return "reprinted_gender_neutral", "the sentence is existing text; the only new matter is a gender-neutral pronoun edit"
+    if span and has_markers and APPLY_B240:          # B240
+        sent240 = context_sentence(span, text)[0]
+        if b240_transfer_in(sent240):
+            o["record_source"] = "holder_moved_b240"
+            mk = "duty" if MANDATORY.search(re.sub(r"\{\{|\}\}", "", re.sub(r"\[[^\[\]]*\]", "", sent240))) else ("power" if AC3_PERMISSIVE.search(sent240) else None)
+            if mk:
+                o["kind_rule"] = mk
+        elif b240_term_only(sent240) and not b110_keep(q):
+            return "reprinted_term_swap", "the sentence is existing text; the only new matter is gender-neutral wording, a conforming term swap or a renumbered citation (Tal, Dec 14 2026)"
     if span and has_markers and APPLY_AF3 and af3_trivial_reprint(context_sentence(span, text)[0]) and not b110_keep(q):
         return "reprinted_gender_neutral", "the sentence is existing text; the only braced matter is punctuation, a conjunction, a gender-neutral edit or a name swap"
     if span and has_markers:          # G2
