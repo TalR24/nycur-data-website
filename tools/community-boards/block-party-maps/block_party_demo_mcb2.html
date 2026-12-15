@@ -424,7 +424,7 @@ a{cursor:pointer} .leaflet-interactive{cursor:pointer}
      <div class="nplabel">Show actions from</div>
      <div id="nearTime" class="npseg"><button data-yrs="0">All time</button><button data-yrs="5" class="on">Past 5 yrs</button><button data-yrs="1">Past year</button></div>
      <div id="nearMsg" class="npmsg"></div>
-     <div class="npfoot">Built from CB2's <b>public meeting minutes</b> · your address is geocoded by <b>NYC Planning GeoSearch</b> and never leaves your browser.</div>
+     <div class="npfoot">Built from CB2's <b>public meeting minutes</b> · what you type is sent to <b>NYC Planning GeoSearch</b> and <b>Photon</b> (OpenStreetMap search) to find the spot. Block Party does not store it.</div>
    </div>
  </header>
  <div id="tokens" class="tokens hide"></div>
@@ -812,7 +812,7 @@ function showPlace(p,res){
       <div class="body">
         <div class="r"><span class="ic">📄</span><div>The <b>place &amp; its verbatim quote</b> are read from the resolution's <b>title and "resolved" clauses</b> in the official minutes. The plain-language summaries are AI-written from the full resolution text.</div></div>
         <div class="r"><span class="ic">🏛</span><div>The <b>agency &amp; deadline</b> come from the "resolved" clause; the board's <b>arguments &amp; the applicant's commitments</b> from the "whereas" clauses — all AI-extracted, agency names normalized, checkable against the minutes.</div></div>
-        <div class="r"><span class="ic">📍</span><div>Geocoded by <b>${SRC[p.geocoder]||p.geocoder||'—'}</b> as a ${GEOM[p.geometry_type]||'location'}${p.bbl?` · tax lot BBL ${p.bbl}`:''}.</div></div>
+        <div class="r"><span class="ic">📍</span><div>Geocoded by <b>${SRC[p.geocoder]||p.geocoder||'—'}</b> as ${(g=>(/^[aeiou]/i.test(g)?'an ':'a ')+g)(GEOM[p.geometry_type]||'location')}${p.bbl?` · tax lot BBL ${p.bbl}`:''}.</div></div>
         ${/name search/.test(p.reasons||'')?`<div class="r"><span class="ic">⚠︎</span><div><b>Approximate.</b> This place was found by searching its name, and in a December 2026 check only about a third of these pins sat on the right place. Check the minutes before relying on the spot.</div></div>`:''}
         <div class="r"><span class="ic">${p.in_cb3?'✓':'⚠︎'}</span><div>${p.in_cb3?'Inside the CB2 boundary.':'Outside CB2 — treat with caution.'}${p.validated===true?' Cross-checked by both geocoders.':''}</div></div>
         <div class="r"><span class="ic">✉️</span><div>Spot a mistake — wrong place, wrong outcome, bad quote? <a href="mailto:feedback@blockparty.nyc?subject=${encodeURIComponent('Pin issue: '+p.name)}&body=${encodeURIComponent('Location: '+p.name+' ('+p.lat.toFixed(5)+', '+p.lon.toFixed(5)+')\\nWhat looks wrong:\\n')}"><b>Report it →</b></a> (helps us correct the record)</div></div>
@@ -883,7 +883,7 @@ function welcome(){
 
     <div class="info"><h3>How a pin is made</h3>
       <div class="step"><span>1</span><div><b>Read</b> — locations and the verbatim quote come from the <b>resolution text</b> (as published in the board's meeting minutes); the plain-language summaries are AI-generated from that text.</div></div>
-      <div class="step"><span>2</span><div><b>Located</b> — addresses via NYC <a href="https://geosearch.planninglabs.nyc/docs/" target="_blank" rel="noopener">GeoSearch</a> (returns the tax-lot BBL); intersections and street segments via NYC <a href="https://developer.cityofnewyork.us/api/geoclient-api" target="_blank" rel="noopener">Geoclient</a>.</div></div>
+      <div class="step"><span>2</span><div><b>Located</b> — addresses via NYC <a href="https://geosearch.planninglabs.nyc/docs/" target="_blank" rel="noopener">GeoSearch</a> (returns the tax-lot BBL); intersections and street segments via NYC <a href="https://developer.cityofnewyork.us/api/geoclient-api" target="_blank" rel="noopener">Geoclient</a>; venues and named places via state liquor license records, OpenStreetMap or the address in the resolution's title. A place found only by searching its name is marked approximate.</div></div>
       <div class="step"><span>3</span><div><b>Scored</b> — every pin gets a confidence value, shown as a meter with a plain <b>+ / −</b> breakdown of what raised or lowered it.</div></div></div>
 
     <div class="info"><h3>Kinds of place</h3>
@@ -905,7 +905,7 @@ function welcome(){
       <p class="dnote">Colours are colour-blind-safe; hover any pin and its position is also spelled out in words.</p></div>
 
     <div class="info"><h3>The confidence meter</h3>
-      <p>Each pin shows <b>how sure we are it's in the right spot</b> (0–1). An exact address match, sitting inside the district on a real tax lot and agreeing across geocoders, scores high; an approximate area or an out-of-district hit scores low. Open a pin to read the exact reasons.</p></div>
+      <p>Each pin shows <b>how sure we are it's in the right spot</b> (0–1). An exact address match, sitting inside the district on a real tax lot, scores high; an approximate area or an out-of-district hit scores low. Open a pin to read the exact reasons.</p></div>
 
     <div class="info"><h3>How we read each resolution</h3>
       <p style="margin:0 0 8px">A resolution has three parts — we read each for its job:</p>
@@ -914,10 +914,10 @@ function welcome(){
         <tr><td><b>Whereas</b></td><td>the board's case + the applicant's commitments</td></tr>
         <tr><td><b>Resolved</b></td><td>the ask — which agency, which place, by when</td></tr>
       </table>
-      <p style="margin:9px 0 0">Each place is tagged by <b>decision</b> (5 — a resolution can touch several) and one primary <b>committee</b> (12). Tags are AI-inferred to help you filter; the minutes are the record.</p></div>
+      <p style="margin:9px 0 0">Each place is tagged by <b>decision</b> (5 — a resolution can touch several) and one primary <b>committee</b> (12). Tags come from keyword rules to help you filter; the minutes are the record.</p></div>
 
     <div class="info"><h3>AI &amp; human contribution</h3>
-      <p>The <b>location extraction, plain-language summaries, the “ask” (agency &amp; deadline), and the decision &amp; committee tags</b> are produced by a language model reading each <b>resolution's text</b> — the title / whereas / resolved clauses, as published in the board's meeting minutes — so every pin carries the <b>verbatim source quote</b> and a link back to those minutes, to check the AI against the record. <b>Geocoding, the confidence score and the in-district test are deterministic</b> — fixed rules over public NYC data, not model guesses.</p>
+      <p>The <b>location extraction, plain-language summaries, and the “ask” (agency &amp; deadline)</b> are produced by language models reading each <b>resolution's text</b> — the title / whereas / resolved clauses, as published in the board's meeting minutes — so every pin carries the <b>verbatim source quote</b> and a link back to those minutes, to check the AI against the record. <b>Geocoding, the confidence score, the in-district test and the decision &amp; committee tags are deterministic</b> — fixed rules over public data, not model guesses.</p>
       <p>The pipeline, data model and scoring rules were <b>designed and reviewed by a person</b>; AI assists with reading and synthesis, not judgment. The decisions shown are the <b>board's own</b> — Block Party surfaces them, it doesn't editorialize.</p></div>
 
     <div class="info"><h3>Data sources</h3>
@@ -930,14 +930,14 @@ function welcome(){
         <li><b>Storefronts</b> — <a href="https://data.cityofnewyork.us/d/92iy-9c3n" target="_blank" rel="noopener">Storefronts Reported Vacant</a> (Local Law 157)</li>
         <li><b>Service requests</b> — <a href="https://data.cityofnewyork.us/d/erm2-nwe9" target="_blank" rel="noopener">311 Service Requests</a></li>
         <li><b>Boundaries</b> — <a href="https://data.cityofnewyork.us/d/enfh-gkve" target="_blank" rel="noopener">Parks Properties</a>, <a href="https://data.cityofnewyork.us/d/9nt8-h7nd" target="_blank" rel="noopener">2020 NTAs</a> &amp; Community District boundaries (DCP)</li>
-        <li><b>AI</b> — OpenAI GPT-4o-mini (location extraction &amp; summaries)</li>
+        <li><b>AI</b> — OpenAI GPT-4o-mini (location extraction) &amp; Anthropic Claude (reading the minutes, summaries)</li>
       </ul>
       <p class="dnote">All datasets are public — NYC Open Data &amp; the Dept. of City Planning.</p></div>
 
     <div class="howto"><b>Try this →</b><br>Filter by a <b>decision</b> ("City budget"), a <b>committee</b> ("Housing"), a <b>position</b> ("opposed") or a <b>year</b>.<br>Toggle <b>context layers</b> — public housing, land use, 311 — under “Explore”.<br>✵ Flip to <b>Heatmap</b>, or ▶ <b>play</b> through time.</div>
   </div>
-  <div class="footer"><span class="coverage">Showing <b>${PLACES.length} mapped locations</b> from <b>${S.resolutions}</b> board actions across CB2's <b>full archive</b> (${YMIN}–${YMAX}).</span> Extracted from Manhattan CB2 meeting minutes and geocoded with NYC GeoSearch &amp; Geoclient. A civic-tech prototype — built to scale to all 59 boards.
-    <span class="footnote"><b>Methodology.</b> One place per resolution is extracted from its <b>resolved clause</b> (the actionable ask — agency, location, deadline), with the name resolved from the title/whereas where needed; arguments come from the whereas clauses. Places are tagged by <b>decision</b> (5, multi-label) and <b>primary committee</b> (12); both are model-inferred to aid filtering, and every pin links to its source minutes. Geocoding, the confidence score and the in-district test are deterministic. Coverage: CB2's full archive, ${S.resolutions} board actions (${YMIN}–${YMAX}).</span>
+  <div class="footer"><span class="coverage">Showing <b>${PLACES.length} mapped locations</b> from <b>${S.resolutions}</b> board actions across CB2's <b>full archive</b> (${YMIN}–${YMAX}).</span> Extracted from Manhattan CB2 meeting minutes and geocoded with NYC GeoSearch, NYC Geoclient, OpenStreetMap &amp; state liquor license records. A civic-tech prototype — built to scale to all 59 boards.
+    <span class="footnote"><b>Methodology.</b> Each place a resolution acts on is extracted from its <b>title and resolved clauses</b>, and the agency and deadline from the resolved clause; arguments come from the whereas clauses. Places are tagged by <b>decision</b> (5, multi-label) and <b>primary committee</b> (12); both are assigned by keyword rules to aid filtering, and every pin links to its source minutes. Geocoding, the confidence score and the in-district test are deterministic. Coverage: CB2's full archive, ${S.resolutions} board actions (${YMIN}–${YMAX}).</span>
     <span class="by"><b>Block Party</b>, a civic-tech venture · built by <b>Amy X. Chen</b>, 2026.</span></div>`;
 }
 
