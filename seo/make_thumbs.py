@@ -226,11 +226,19 @@ def capture(page, base, url):
 
 def main():
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+    # --hub <slug>[,<slug>]: build only these hubs, including one with no homepage card yet (unlisted).
+    hub = sys.argv[sys.argv.index('--hub') + 1].split(',') if '--hub' in sys.argv else []
+    for h in hub:
+        if not os.path.exists(os.path.join(ROOT, POSTS.strip('/'), h, 'index.html')):
+            sys.exit('no such hub: ' + h)
+    if hub:
+        only = ','.join(hub)
     os.makedirs(OUT, exist_ok=True)
     srv = serve()
     base = 'http://127.0.0.1:%d' % srv.server_address[1]
     jobs = []  # (file, url)
-    for slug in hubs():
+    listed = hubs()
+    for slug in listed + [h for h in hub if h not in listed]:
         charts = hub_charts(slug)
         for i, u in enumerate(charts):
             jobs.append((card_thumb_name(slug, u, i == 0), u, slug))
