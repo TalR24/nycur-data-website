@@ -2972,6 +2972,36 @@ def b162_adjust(quote, text, cur):
     return None
 
 
+APPLY_B246 = True          # Dec 16 2026 (B246): audit 20261216 A calibration (2025-A914-07); 16 records
+
+
+B246_OFFSET = re.compile(r"(?i)\b(?:within|no\s+later\s+than|not\s+later\s+than|by)\s+(\d+|[a-z-]+(?:\s+[a-z-]+){0,3}?)\s+(days?|weeks?|months?|years?)\s+(?:after|of|from|following)\s+(?:the\s+)?effective\s+date")
+
+
+def b246_rebase(o, old_bases, sec_date):
+    """When a 'N days|months|years after the effective date' deadline was counted from the signing or law date, count it from the section's date."""
+    m = B246_OFFSET.search(re.sub(r"\s+", " ", o.get("deadline_text") or ""))          # days, weeks, months or years after the effective date
+    if not m:
+        return None
+    n = efd.words_to_int(m.group(1).strip().lower()) if not m.group(1).strip().isdigit() else int(m.group(1))
+    unit = m.group(2).lower()
+    if not n:
+        return None
+    def add(base):
+        b = datetime.strptime(base, "%Y-%m-%d").date()
+        if unit.startswith("day"):
+            return (b + timedelta(days=n)).isoformat()
+        if unit.startswith("week"):
+            return (b + timedelta(weeks=n)).isoformat()
+        return efd.add_months(b, n if unit.startswith("month") else 12 * n).isoformat()
+    olds = set()
+    for base in old_bases:
+        if base:
+            b = datetime.strptime(base, "%Y-%m-%d").date()
+            olds |= {add(base), (b + timedelta(days=n * (30 if unit.startswith("month") else 365 if unit.startswith("year") else 1))).isoformat()}
+    return add(sec_date) if o.get("deadline_date") in olds else None
+
+
 APPLY_B241 = True          # Dec 15 2026 (B241): open not-real 2025-S8415-27..31 (night 20261114); 6 records corpus-wide, read by the orchestrator
 B241_LEAD = re.compile(r"(?i)\b(?:such|the|said)\s+(?:scope\s+of\s+(?:such|the)\s+)?(?:study|review|evaluation|analysis|assessment)\s+shall(?:,?\s+at\s+a\s+minimum,?)?(?:\s+include)?\s*:\s*$")
 
@@ -5870,6 +5900,11 @@ def build_records(laws):
                 yrd = year_relative_date(o.get("deadline_text") or quote, sec_date or law["enactment_date"], law["enactment_date"])          # B12
                 if yrd:
                     o["deadline_kind"], o["deadline_date"] = "fixed_date", yrd; bump("b12_year_next_succeeding_date")
+            if (APPLY_B246 and o.get("deadline_kind") == "days_after_effective" and o.get("deadline_date") and sec_date
+                    and sec_date not in (law["enactment_date"], eff.get("effective_date")) and re.search(r"(?i)\beffective\s+date\b", o.get("deadline_text") or "")):
+                _b246 = b246_rebase(o, [law["enactment_date"], eff.get("effective_date")], sec_date)
+                if _b246:
+                    o["deadline_date"] = _b246; bump("b246_section_based_deadline")   # B246 (Dec 16 2026): 'one year after the effective date of this subdivision' counts from the section's date (2025-A914-07)
             if kind == "duty" and o.get("deadline_kind") == "on_effective_date":
                 if o.get("deadline_date") != sec_date:
                     bump("on_effective_date_filled")
