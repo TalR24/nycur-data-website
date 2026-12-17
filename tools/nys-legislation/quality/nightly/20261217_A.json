@@ -1,0 +1,735 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261217",
+  "laws": 11,
+  "stored_records": 25,
+  "correct": 18,
+  "wrong_fields": 1,
+  "not_real": 6,
+  "missed": 2,
+  "precision_strict": "18/25 = 72.0% (Wilson 95% 52.4-85.7%)",
+  "precision_real": "19/25 = 76.0% (Wilson 95% 56.6-88.5%)",
+  "recall": "19/21 = 90.5% (Wilson 95% 71.1-97.3%)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2021-S4645": {
+    "records": {
+     "2021-S4645-01": "correct",
+     "2021-S4645-03": "correct",
+     "2021-S4645-04": "correct"
+    }
+   },
+   "2009-A40011": {
+    "records": {
+     "2009-A40011-01": "correct",
+     "2009-A40011-02": "correct",
+     "2009-A40011-03": "correct",
+     "2009-A40011-04": "correct",
+     "2009-A40011-05": "correct",
+     "2009-A40011-06": "correct"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "board self-organization (members choose own chair/clerk) stored as a duty [X-10]",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-A10478-02"
+   ],
+   "rule": "re.search(r\"\\b(choose|elect|select)\\b[^.]{0,30}\\bfrom (among )?(their|its) (own )?(number|members|membership)\\b[^.]{0,80}\\b(chair|chairman|chairperson|president|vice[- ]chair|secretary|clerk)\", quote, re.I)",
+   "db_matches": 7,
+   "db_examples": [
+    "2011-A55-38",
+    "2013-S6887-61",
+    "2017-A3926-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contents of a guidebook/report stored one record per section or item (Dec 1 ruling 5, widened Dec 14) [X-02]",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2025-A10135-03",
+    "2025-A10135-04",
+    "2025-A8410-02"
+   ],
+   "rule": "quote matches r\"(shall\\s+(include|contain|state|examine|address)[^.;]{0,30}:\\s*$)|(^\\(?[a-z0-9]{1,4}[.)]\\s*(contain|include)\\b)\" (re.I) and NOT r\"\\b(shall|must)\\s+(report|submit|prepare|develop|conduct|issue|promulgate|establish)\\b\"; misses bare-noun items such as 2025-A8410-02 ('a brief summary of ...'), which needs a same-law sibling-report check",
+   "db_matches": 53,
+   "db_examples": [
+    "2009-A3661-01",
+    "2009-A5877-42",
+    "2009-A5877-43"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "town electors (voters) stored as the government actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-A10478-01",
+    "2025-A10478-04"
+   ],
+   "rule": "re.search(r\"\\b(electors|voters)\\b\", actor_raw, re.I)",
+   "db_matches": 4,
+   "db_examples": [
+    "2023-S5984-11",
+    "2021-S6331-01",
+    "2025-A10478-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'shall be enforced by' stored as a power",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-A7376-01"
+   ],
+   "rule": "kind=='power' and quote matches r\"\\bshall be (enforced|administered|implemented|carried out)\\b\" and quote lacks r\"\\bmay\\b|authori[sz]ed|empowered\"",
+   "db_matches": 3,
+   "db_examples": [
+    "2017-A7892-01",
+    "2017-S7275-01",
+    "2025-A7376-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "new content sentence missed because the model quoted the reprinted lead sentence, then dropped as reprinted_gender_neutral",
+   "criteria": [
+    "1",
+    "2",
+    "7"
+   ],
+   "instances": [
+    "2025-A10312 (dropped 2025-A10312-01)"
+   ],
+   "rule": "no mechanical rule: needs the packet text to find a braced 'shall also include' sentence in the same subdivision",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-A10312"
+   ]
+  }
+ ],
+ "2025-A1740": {
+  "records": {
+   "2025-A1740-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Menstrual products shall be provided at no cost, including, but not limited to, sanitary napkins, tampons and panty liners in all female-designated and gender-neutral washrooms and toilet facilities in every covered public building.",
+    "note": "passive 'Menstrual products shall be provided' resolved to the OGS commissioner who controls covered buildings",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1740-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Two years after the effective date of this section the commissioner of general services shall report to the governor and both houses of the legislature the following information including but not limited to:",
+    "note": "report 'Two years after the effective date'; contents i-v one record (Dec 1 ruling 5)",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-12-14",
+   "computed": "2027-12-14",
+   "verdict": "correct",
+   "note": "one year after 2026-12-14"
+  }
+ },
+ "2025-A2332": {
+  "records": {
+   "2025-A2332-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any companion website or mobile application associated with an electronic benefit transfer system implemented pursuant to this section that is accessible by benefit recipients shall be made available in the twelve most common non-English languages spoken by limited-English proficient individuals in the state",
+    "note": "agency OTDA right; actor_raw is the passive subject 'companion website or mobile application' (known passive-subject class, recurrence)",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A2332-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall provide for the translation of any documents made available for viewing on such companion website or mobile application in the twelve most common non-English languages spoken by limited-English proficient individuals in the state",
+    "note": "para (b) translation of documents, distinct from (a); same passive actor_raw recurrence",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-13",
+   "computed": "2027-01-13",
+   "verdict": "correct",
+   "note": "thirtieth day after 2026-12-14"
+  }
+ },
+ "2025-A10312": {
+  "records": {
+   "2025-A10312-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall publish information related to the facility's ownership structure and contractors, as provided by such facility, on the New York state nursing home profiles website.",
+    "note": "new sentence 'The commissioner shall publish information related to the facility's ownership structure'",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "Such information shall also include an explanation of the ownership structure of the facility, including the current board of directors and members of the limited liability entity, and any contractors involved with major functions of the facility",
+    "kind": "duty",
+    "agency": "DOH",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "new matter widens the commissioner's existing duty to require the intake document (new content class, extends_existing true, Dec 1 ruling 4); the model's record -01 quoted the reprinted lead 'shall require each residential health care facility to provide' whose only braced matter is a comma, so the gate rightly dropped that quote and the widening went unrecorded. 'Each residential health care facility shall also post' is a private-party duty, not a record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-A10478": {
+  "records": {
+   "2025-A10478-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The electors of the town of Southampton are hereby authorized and empowered to elect by ballot from their number at the biennial town election to be held in such town in 2026 and biennially thereafter, in the same manner as other town officers are elected, 5 freeholders as trustees",
+    "note": "'The electors of the town of Southampton are hereby authorized and empowered to elect by ballot' grants a vote to electors (voters), not a power of a government body; election mechanics. If kept, extends_existing should be false (no braces, free-standing act)"
+   },
+   "2025-A10478-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "They shall within 10 days after their election and qualification, meet and choose from their number, by majority vote, a chairman and a clerk of such board.",
+    "note": "'meet and choose from their number, by majority vote, a chairman and a clerk' is members selecting their own chair, board procedure (Dec 13 ruling X-10); the 10-day period is not a vacancy deadline"
+   },
+   "2025-A10478-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such trustees, or a majority of them, are hereby authorized and empowered to manage, lease, convey or otherwise dispose of all or any part of all such common lands, waters, and lands under water, or rights or other interests therein",
+    "note": "'Such trustees, or a majority of them, are hereby authorized and empowered to manage, lease, convey'; Towns / Town of Southampton; 'said board may execute all such conveyances' is the same power's means",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Southampton"
+    }
+   },
+   "2025-A10478-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the electors of such town are hereby empowered to adopt from time to time such rules and regulations as a proposition at any biennial town election.",
+    "note": "'the electors of such town are hereby empowered to adopt from time to time such rules and regulations as a proposition' is a voters' referendum power, same issue as -01 (judgment call: could be read as a town power)"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-A9209": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-12-14",
+   "computed": "2027-12-14",
+   "verdict": "correct",
+   "note": "one year after 2026-12-14; law binds only sellers ('No person, firm, association or corporation engaged in the business of selling'), no records correct"
+  }
+ },
+ "2023-A4504": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-11-20",
+   "computed": "2023-11-20",
+   "verdict": "correct",
+   "note": "immediately; signed 2023-11-20. No records: '[chairman] {{chairperson}}' renames are X-12; 'shall be a transit dependent individual' is an appointee qualification (Nov 24 ruling X-05), agreeing with dropped 2023-A4504-01; 'any local or statewide transit advocacy organization may recommend' is private"
+  }
+ },
+ "2025-S5257": {
+  "records": {
+   "2025-S5257-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an application may be made by the attorney general in the name of the people of the state of New York to a court or justice having jurisdiction by a special proceeding to issue an injunction",
+    "note": "'an application may be made by the attorney general ... to issue an injunction'",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general is authorized to take proof and make a determination of the relevant facts and to issue subpoenas in accordance with the civil practice law and rules.",
+    "note": "'the attorney general is authorized to take proof ... and to issue subpoenas'",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever the court shall determine that a violation of any provision of this section has occurred, the court may impose a civil penalty of not more than ten thousand dollars for each violation.",
+    "note": "'the court may impose a civil penalty of not more than ten thousand dollars'",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may be subject to suspension or revocation of any license or permit to operate the youth service provider facility where the violation occurred.",
+    "note": "passive 'may be subject to suspension or revocation of any license or permit'; licensing body unnamed, Unspecified is right",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division of criminal justice services shall promulgate and enforce any rules and regulations necessary for the implementation of this act.",
+    "note": "\u00a7 2 'shall promulgate and enforce any rules and regulations necessary' is an operative duty, not the act-clause boilerplate; on_effective_date right",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "if it shall appear to the satisfaction of the court or justice that the respondent has, in fact, violated any provision of this section, an injunction may be issued by such court or justice, enjoining and restraining any further violation",
+    "kind": "power",
+    "agency": "Unified Court System",
+    "dropped_by": null,
+    "note": "court's injunction power is distinct from the civil-penalty power in -03; not in dropped"
+   }
+  ],
+  "effective_date": {
+   "stored": "2027-06-12",
+   "computed": "2027-06-12",
+   "verdict": "correct",
+   "note": "180th day after 2026-12-14"
+  }
+ },
+ "2025-A7376": {
+  "records": {
+   "2025-A7376-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "The provisions of this section shall be enforced concurrently by the director or commissioner of a municipal consumer affairs office, or by the town attorney, city corporation counsel, or other lawful designee of a municipal or local government",
+    "note": "'The provisions of this section shall be enforced concurrently by the director or commissioner of a municipal consumer affairs office' is mandatory 'shall be enforced', a duty"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-A8410": {
+  "records": {
+   "2025-A8410-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the chair of the senate energy and telecommunications committee, and the chair of the assembly energy committee, and publish on the authority's public website a semi-annual report for the time period ending March thirty-first no later than June first and for the time period ending September thirtieth no later than December first of each year",
+    "note": "new recipients '{{the chair of the senate energy and telecommunications committee, and the chair of the assembly energy committee,}}' widen the existing report: extends_existing true, first date 2027-06-01, semiannual",
+    "fields_at_audit": {
+     "agency": "NYSERDA",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A8410-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "a brief summary of all proceeds collected and administered by the authority pursuant to an order of the public service commission or pursuant to regulation, including, but not limited to, assessments, fees, taxes, transfers, corporate income or surcharges, imposed on energy consumers or power generators, including a description and basic accounting of all programs operated by the authority",
+    "note": "new item '7. a brief summary of all proceeds collected' is one listed content of the same semi-annual report already held by -01; report contents are one record (Dec 1 ruling 5 [X-02]). Alternative reading if kept: extends_existing true (new content added to an existing action, ruling 4), not false"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-01",
+   "computed": "2027-01-01",
+   "verdict": "correct",
+   "note": "first of January next succeeding 2026-12-14"
+  }
+ },
+ "2025-A10135": {
+  "records": {
+   "2025-A10135-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Develop, publish, and update from time to time, a guidebook on the gas and electric ratemaking process. Such guidebook shall be written in plain language, in a manner easily understood by the general public",
+    "note": "'Develop, publish, and update from time to time, a guidebook'; \u00a7 2 'no later than 120 days after this act shall have become a law' days_after_enactment 2027-04-13",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "days_after_enactment",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A10135-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be made available in a readily accessible location on the department's website and be included or referenced in any communications relating to the commencement of, or requesting public comment on, a matter affecting any rate or charge that requires a hearing pursuant to this chapter.",
+    "note": "'be included or referenced in any communications relating to the commencement of ... a matter affecting any rate' is a distinct ongoing duty",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "days_after_enactment",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A10135-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(a) contain a distinct section to promote public understanding and participation in the gas and electric ratemaking process, which shall include, at a minimum:",
+    "note": "'(a) contain a distinct section to promote public understanding' is guidebook content; contents of a program/notice/plan are one record (Dec 1 ruling 5, widened Dec 14 [X-02])"
+   },
+   "2025-A10135-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(b) contain a distinct section to facilitate the formal intervention and participation of interested or affected parties in the gas and electric ratemaking process, which, in addition to any relevant information required pursuant to paragraph (a) of this subdivision, shall include, at a minimum:",
+    "note": "'(b) contain a distinct section to facilitate the formal intervention' is guidebook content, same as -03 (Dec 1 ruling 5 [X-02])"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-A11389": {
+  "records": {
+   "2025-A11389-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court of appeals may promulgate rules authorizing the use of electronic means for: (i) the filing and service of briefs in such court, (ii) the filing and service of motions to such court",
+    "note": "CPLR 2113 'the court of appeals may promulgate rules authorizing the use of electronic means'",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11389-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Before promulgating any such rules, the court of appeals shall provide an opportunity for review and comment by all those who are or would be affected by such rules, including bar associations; institutional legal service providers; not-for-profit legal service providers",
+    "note": "CPLR 2113 'Before promulgating any such rules, the court of appeals shall provide an opportunity for review and comment'; precondition, deadline none",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11389-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court of appeals may promulgate rules authorizing a program in the use of electronic means for filing and serving briefs and applications for certificates granting leave to appeal",
+    "note": "CPL 460.91 'the court of appeals may promulgate rules authorizing a program'",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11389-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Before promulgating any such rules, the court of appeals shall provide an opportunity for review and comment by all those who are or would be affected by such rules, including district attorneys; representatives of the office of indigent legal services; not-for-profit legal service providers; public defenders",
+    "note": "CPL 460.91 comment duty, separate section from -02",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-07-01",
+   "computed": "2027-07-01",
+   "verdict": "correct",
+   "note": "first of July next succeeding 2026-12-14"
+  }
+ },
+ "2021-S4645": {
+  "records": {
+   "2021-S4645-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the Nassau county assessor is hereby authorized to accept from the town of Oyster Bay, a municipal corporation, an application for exemption from real property taxes pursuant to section 406 of the real property tax law",
+    "note": "'the Nassau county assessor is hereby authorized to accept from the town of Oyster Bay'; Counties / County of Nassau",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2021-S4645-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor, upon approval by the Nassau county legislature, may make appropriate correction to the subject rolls.",
+    "note": "'the assessor, upon approval by the Nassau county legislature, may make appropriate correction'; approver not actor",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2021-S4645-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the applicable governing body or tax department may, in its sole discretion, provide for the refund of those taxes paid and cancel those taxes, fines, penalties, liens or interest remaining unpaid.",
+    "note": "'the applicable governing body or tax department may ... provide for the refund'; taxing body not named singly, group plus units acceptable (Town of Oyster Bay listed as a unit is the applicant but also levies on the general roll)",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau; Town of Oyster Bay"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-08-02",
+   "computed": "2021-08-02",
+   "verdict": "correct",
+   "note": "immediately; 'reviewed as if' sentence dropped by reviewed_as_if_condition, correct"
+  }
+ },
+ "2009-A40011": {
+  "records": {
+   "2009-A40011-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may authorize a term appointment without examination to a temporary position requiring special expertise or qualifications in Information Technology.",
+    "note": "'The department may authorize a term appointment without examination'",
+    "fields_at_audit": {
+     "agency": "DCS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A40011-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At least fifteen days prior to making a term appointment pursuant to this section the appointing authority shall publicly and conspicuously post in its offices information about the temporary position and the required qualifications and shall allow any qualified employee to apply for said position.",
+    "note": "'At least fifteen days prior to making a term appointment ... the appointing authority shall publicly and conspicuously post'; event-triggered, none",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A40011-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A temporary position established pursuant to subdivision one of this section may be abolished for reasons of economy, consolidation or abolition of functions, curtailment of activities or otherwise.",
+    "note": "'may be abolished for reasons of economy'; passive, appointing authority",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A40011-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event of a reduction of workforce pursuant to section eighty of this chapter affecting information Technology positions, the term appointments pursuant to this section at an agency shall be abolished prior to the abolition of permanent competitive class Information Technology positions at such agency involving comparable skills and responsibilities.",
+    "note": "'the term appointments ... at an agency shall be abolished prior to the abolition of permanent competitive class'",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A40011-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of civil service may limit certification from the following eligible lists to those eligibles identified as having knowledge, skills or certifications, or any combination thereof, identified by the appointing authority as necessary to perform the duties of certain positions",
+    "note": "\u00a7 2 'the department of civil service may limit certification'; 'No such limitation ... until a skill-set inventory is conducted' is its condition",
+    "fields_at_audit": {
+     "agency": "DCS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A40011-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Six months from the effective date of this act, and every six months thereafter, the director of the budget will report to the speaker of the assembly and the temporary president of the senate",
+    "note": "\u00a7 3 'will report' duty; six months after effective, semiannual; topics (1)-(4) one record",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-12-04",
+   "computed": "2009-12-04",
+   "verdict": "correct",
+   "note": "immediately; \u00a7\u00a7 1 and 3 and \u00a7 2 expire 2011-12-31 (stored as section_expiry)"
+  }
+ }
+}

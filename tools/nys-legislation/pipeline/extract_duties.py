@@ -3025,13 +3025,16 @@ APPLY_X10 = True           # Dec 13 2026 (Tal ruling, cross-tracker X-10): board
 X10_BOARD_PROCEDURE = re.compile(
     r"vacanc(?:y|ies)\b[^.]{0,160}\b(?:shall be filled|successor shall be (?:selected|appointed|chosen))[^.]{0,60}\bmanner\b"
     r"|\b(?:members|task force|board|commission|council|committee|panel)\b[^.]{0,40}\bshall (?:elect|select|designate|choose)\b[^.]{0,40}\bchair(?:person)?\b[^.]{0,40}\b(?:from )?(?:among|amongst)\b"
+    r"|\b(?:they|members|trustees|commissioners)\s+shall\b[^.]{0,80}\b(?:meet\s+and\s+)?(?:elect|select|choose)\s+from\s+their\s+(?:number|members)\b[^.]{0,60}\bchair(?:man|person|woman)?\b"
     r"|\bno member\b[^.]{0,60}\bshall be removed\b", re.I)
 X10_DEADLINE = re.compile(r"(?i)\bwithin\s+(?:\d+|[a-z]+(?:[- ][a-z]+)?)\s+(?:days?|weeks?|months?|years?)\b|\b(?:no|not)\s+later\s+than\b")
 
 
 def x10_board_procedure(q):
     """X-10: a sentence with one 'shall' that is board procedure and carries no deadline of its own."""
-    return bool(X10_BOARD_PROCEDURE.search(q or "")) and len(re.findall(r"(?i)\bshall\b", q or "")) == 1 and not X10_DEADLINE.search(q or "")
+    if not X10_BOARD_PROCEDURE.search(q or "") or len(re.findall(r"(?i)\bshall\b", q or "")) != 1:
+        return False
+    return not (re.search(r"(?i)\bvacanc", q or "") and X10_DEADLINE.search(q or ""))          # Tal's X-10 carve-out: a VACANCY with a deadline stays a duty (Dec 17 2026: the guard had covered chair selection too)
 
 
 APPLY_B231 = True          # Dec 12 2026 (Tal ruling): AI-use labor protections and similar savings clauses are not records; audit 20261211 A (2025-S7599); 19 records

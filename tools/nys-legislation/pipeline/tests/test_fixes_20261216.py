@@ -21,4 +21,6 @@ for f in glob.glob(str(HERE.parent.parent / "data" / "duties" / "2025.json")):
 r = [x for x in recs if x["obligation_id"] == "2025-A914-07"]
 if r:
     check("B246 2025-A914-07 stored 2026-06-19", r[0]["deadline_date"] == "2026-06-19")
+check("X-10 members choosing a chair 'from their number' within 10 days is procedure", ed.x10_board_procedure("They shall within 10 days after their election and qualification, meet and choose from their number, by majority vote, a chairman and a clerk of such board."))
+check("X-10 a vacancy with a deadline still stays a duty", not ed.x10_board_procedure("Any vacancy shall be filled within thirty days in the same manner as the original appointment."))
 print(f"{P} passed, {F} failed")
