@@ -485,6 +485,8 @@ def named_locality(*texts):
             name = trim_unit_name(re.sub(r"\s+", " ", m.group(2)).strip(" ."))
             name = re.sub(r"(?:\s+(?:assessors?|board|clerk|treasurer|supervisor|tax|department|office|shall|may|is|has|will))+$", "", name, flags=re.I)
             name = re.sub(r"\s+" + kind + r"$", "", name, flags=re.I)        # "Town of Brookhaven Town"
+            if APPLY_B147:          # B147 (Dec 18 2026): 'Town of Ballston on' keeps no trailing function word
+                name = B147_TRAIL.sub("", name).strip()
             if kind == "county":          # S2: only New York's 62 counties
                 name = agency_resolve_nys.county_name(name)
             if name and not GENERIC_LEAD.match(name.split()[0]):
@@ -6126,6 +6128,155 @@ def b169_city_of_million(o):
     return True
 
 
+APPLY_B130 = True          # Dec 18 2026 (B130): 'the commissioner of the department responsible for the licensure or certification' of adult care facilities is DOH (12 records left Unspecified)
+APPLY_B147 = False  # OFF Dec 18 2026, judge 1/4: clears the unit but leaves the wrong agency on library-board records;          # Dec 18 2026 (B147): a locality unit with trailing function words ('Town of Ballston on') or a clause inside it ('Same Manner Which School District') is trimmed or cleared
+APPLY_B178 = True          # Dec 18 2026 (B178): a governing body kept in the unit ('City of Yonkers City Council') is the locality; a unit that is a fire district under a town, village or city group is Fire districts
+APPLY_B79 = False  # OFF Dec 18 2026, gold contradicts: 5 of 6 gold-real items (2017-A9505-112..114, 2021-S2755-11, 2023-S7537-04) expect the board as the Governor's unit;          # Dec 18 2026 (B79): an appointer's unit holding the board it appoints to ('Governor' / 'Commission on Judicial Compensation') is cleared
+APPLY_B53 = True           # Dec 18 2026 (B53): 'the local or county office for the aging' is the Counties group
+APPLY_B78 = True           # Dec 18 2026 (B78): school personnel, school administrators and superintendents are School districts; a district attorney is the Counties group (criterion 3)
+APPLY_B81 = True           # Dec 18 2026 (B81): bare 'the city' / 'such city' in a law whose text names only the city of New York is New York City
+APPLY_B211 = False  # OFF Dec 18 2026, judge 4/6: named one village on a statewide GML 371-a duty (2021-S415-42);          # Dec 18 2026 (B211): 'a traffic violations bureau' in a photo-enforcement law is the one city, town or village the law names
+APPLY_B253 = True          # Dec 18 2026 (B253): New York City marshals are New York City; a public administrator is the Counties group
+APPLY_B189 = True          # Dec 18 2026 (B189): 'the administrator designated by the chancellor to supervise district seventy-five' is NYC Public Schools
+B147_TRAIL = re.compile(r"(?:\s+(?:on|which|that|the|of|in|a|an|and|or|to|for|by|at|as|with|who|where|when))+$", re.I)
+B147_CLAUSE = re.compile(r"\b(?:which|that|manner|whose|who)\b", re.I)
+B178_BODY = re.compile(r"^((?:City|Town|Village|County) of [A-Z][A-Za-z.'-]*(?:\s+[A-Z][A-Za-z.'-]*){0,2}?)\s+(?:(?:City|Town|Village|County)\s+)?(?:Common Council|Council|Board of Trustees|Board of Supervisors|Board of Legislators|Board|Legislature|Legislative Body)$")
+B79_BOARD = re.compile(r"(?i)\b(?:commission|board|council|committee|task\s*force|panel|authority)\s*$")
+B79_OFFICIAL = {"Governor", "Lieutenant Governor", "Comptroller", "Attorney General"}
+B53_AGING = re.compile(r"(?i)^\W*(?:the\s+)?local\s+or\s+county\s+office\s+for\s+the\s+aging\W*$")
+B78_SCHOOL = {"school personnel", "school administrator or superintendent"}
+B78_SUPT = re.compile(r"(?i)^\W*(?:the\s+|a\s+)?(?:appropriate\s+)?(?:school\s+)?superintendents?\s+of\s+schools\b")
+B78_DA = re.compile(r"(?i)^\W*(?:the\s+|a\s+)?(?:county\s+)?district\s+attorney\W*$")
+B81_BARE = re.compile(r"(?i)^\W*(?:the|such)\s+city\W*$")
+B81_OTHER_LOC = re.compile(r"\b(?:[Cc]ity|[Tt]own|[Vv]illage)\s+of\s+(?!New\s+York\b)[A-Z]")
+B211_BUREAU = re.compile(r"(?i)^\W*a\s+traffic\s+violations\s+bureau\b")
+B211_AGENCIES = ("Traffic Violations Bureau", "Traffic Violations Bureau Or Court Having Jurisdiction Over Traffic Infractions", "Unspecified")
+B253_MARSHAL = re.compile(r"(?i)^\W*(?:an?\s+|the\s+)?(?:new\s+york\s+city\s+marshals?|marshals?\s+of\s+the\s+city\s+of\s+new\s+york|city\s+marshals?\s+of\s+the\s+city\s+of\s+new\s+york)\W*$")
+B253_PUBADM = re.compile(r"(?i)^\W*(?:an?\s+|the\s+)?public\s+administrators?\W*$")
+B189_ADMIN = re.compile(r"(?i)administrator\s+designated\s+by\s+the\s+chancellor\s+to\s+supervise\s+district\s+seventy-five")
+B130_ADULT = re.compile(r"(?i)department\s+responsible\s+for\s+the\s+licensure\s+or\s+certification")
+
+
+def _set_nyc_group(o, unit, source):
+    o.update(agency="New York City", agency_full="New York City", agency_matched=True, jurisdiction="nyc", agency_org_type="local government group",
+             agency_group="New York City", agency_unit=unit, agency_source=source)
+    return True
+
+
+def b130_adult_care(o, text):
+    """B130: an Unspecified licensing commissioner whose law is about adult care facilities is DOH."""
+    if not APPLY_B130 or o.get("agency") != "Unspecified" or not B130_ADULT.search(o.get("actor_raw") or "") or "DOH" not in BY_CANON:
+        return False
+    if not re.search(r"(?i)adult\s+care\s+facilit|adult\s+homes?|enriched\s+housing", (text or "") + " " + (o.get("quote") or "")):
+        return False
+    o.update(agency="DOH", agency_full=BY_CANON["DOH"].get("full_name") or "Department of Health", agency_matched=True, jurisdiction="state",
+             agency_org_type=BY_CANON["DOH"].get("org_type") or "department", agency_group=None, agency_unit=None, agency_source="adult_care_b130")
+    return True
+
+
+def b147_unit_junk(o):
+    """B147: trailing function words are cut from a locality unit; a unit that holds a clause is cleared."""
+    u = o.get("agency_unit") or ""
+    if not APPLY_B147 or o.get("jurisdiction") not in (None, "local") or o.get("agency") not in LOC_GROUPS_B:
+        return False
+    new = B147_TRAIL.sub("", u).strip()
+    if B147_CLAUSE.search(new):
+        new = None
+    if new == u or not u:
+        return False
+    o["agency_unit"] = new or None
+    o["agency_source"] = o.get("agency_source") or "unit_trim_b147"
+    return True
+
+
+LOC_GROUPS_B = {"Counties", "Towns", "Cities", "Villages", "School districts", "Fire districts", "Municipalities (all)", "Special districts", "Public libraries", "Library districts", "Social services districts"}
+
+
+def b178_body_unit(o):
+    """B178: 'City of Cortland Common Council' is the locality; a 'Fire District' unit under a town, village or city group is Fire districts."""
+    if not APPLY_B178 or o.get("jurisdiction") not in (None, "local"):
+        return False
+    u, ag = o.get("agency_unit") or "", o.get("agency")
+    if ag in ("Counties", "Towns", "Cities", "Villages"):
+        m = B178_BODY.match(u)
+        if m:
+            o["agency_unit"] = m.group(1)
+            return True
+        if re.search(r"(?i)fire\s+district$", u) and re.match(r"(?i)^(?:town|village|city|county) of ", u):
+            return _set_group(o, "Fire districts", u, "fire_district_b178")
+    return False
+
+
+def b79_unit(o):
+    """B79: an appointing official's unit that names the board served is cleared (the unit belongs to the holder)."""
+    u = o.get("agency_unit") or ""
+    if not APPLY_B79 or o.get("agency") not in B79_OFFICIAL or not u or not re.search(r"(?i)governor|comptroller|attorney\s+general", o.get("actor_raw") or "") or not B79_BOARD.search(u) or o.get("agency_source") not in (None, "alias", "crosswalk"):
+        return False
+    if not re.search(r"(?i)\bappoint|\bdesignat|\brecommendation\b", o.get("quote") or "") or u.lower() in (o.get("actor_raw") or "").lower():
+        return False
+    o["agency_unit"] = None
+    return True
+
+
+def b53_b78_b253_named(o):
+    """B53, B78 and B253: a named_body or Unspecified local office resolves to its group (criterion 3)."""
+    raw, ag, src = (o.get("actor_raw") or "").strip(), o.get("agency") or "", o.get("agency_source")
+    if LOC_NYC.search(raw) and not B253_MARSHAL.match(raw):
+        return False
+    if APPLY_B53 and src == "named_body" and B53_AGING.match(ag):
+        return _set_group(o, "Counties", "Local office for the aging", "local_office_b53")
+    if APPLY_B78:
+        if src == "named_body" and ag.lower() in B78_SCHOOL:
+            return _set_group(o, "School districts", None, "school_role_b78")
+        if ag == "Public schools (all)" and B78_SUPT.match(raw):
+            return _set_group(o, "School districts", None, "school_role_b78")
+        if src == "named_body" and ag == "District Attorney" and B78_DA.match(raw):
+            return _set_group(o, "Counties", "District attorney", "district_attorney_b78")
+    if APPLY_B253 and ag == "Unspecified":
+        if B253_MARSHAL.match(raw):
+            return _set_nyc_group(o, "New York City marshals", "marshal_b253")
+        if B253_PUBADM.match(raw):
+            return _set_group(o, "Counties", "Public administrator", "public_administrator_b253")
+    return False
+
+
+def b189_chancellor_admin(o):
+    """B189: the D75 administrator the Chancellor designates is NYC Public Schools."""
+    if not APPLY_B189 or o.get("agency_source") != "named_body" or not B189_ADMIN.search(o.get("actor_raw") or "") or "NYCPS" not in NYC_BY:
+        return False
+    o.update(agency="NYCPS", agency_full="New York City Public Schools", agency_matched=True, jurisdiction="nyc", agency_org_type="Mayoral Agency",
+             agency_group=None, agency_unit=None, agency_source="nyc_schools_b189")
+    return True
+
+
+def b81_nyc_bare(o, text):
+    """B81 and B228: a bare 'the city' filed as Cities or Municipalities (all) in a law that names only the city of New York is New York City."""
+    if not APPLY_B81 or not text or o.get("agency") not in ("Cities", "Municipalities (all)", "Unspecified") or not B81_BARE.match(o.get("actor_raw") or ""):
+        return False
+    if o.get("agency_unit") and not LOC_NYC.search(o.get("agency_unit")) or not re.search(r"(?i)city\s+of\s+new\s+york|new\s+york\s+city", text) or B81_OTHER_LOC.search(text):
+        return False
+    return _set_nyc_group(o, None, "nyc_bare_city_b81")
+
+
+def b211_bureau(o, text):
+    """B211: a traffic violations bureau in a law that names one locality is that locality's group."""
+    if not APPLY_B211 or o.get("agency") not in B211_AGENCIES or not B211_BUREAU.match(o.get("actor_raw") or "") or not text:
+        return False
+    loc = _localities(re.sub(r"[{}]", "", text))
+    nyc = bool(re.search(r"(?i)city\s+of\s+new\s+york|new\s+york\s+city", text))
+    if nyc and not loc:
+        return _set_nyc_group(o, None, "bureau_locality_b211")
+    if len({u for _, u in loc}) == 1 and not nyc and re.match(r"^(?:City|Town|Village) of [A-Z]", loc[0][1]):
+        return _set_group(o, LOC_TYPES[loc[0][0]], loc[0][1], "bureau_locality_b211")
+    return False
+
+
+def agency_folds_20261218(o, text=None):
+    """B130, B147, B178, B79, B53/B78/B253, B189, B81 and B211, in that order; the first that applies wins. Each only moves a record off a broader or junk holder."""
+    return (b130_adult_care(o, text) or b189_chancellor_admin(o) or b53_b78_b253_named(o) or b81_nyc_bare(o, text) or b211_bureau(o, text)
+            or b178_body_unit(o) or b147_unit_junk(o) or b79_unit(o))
+
+
 APPLY_B170 = True          # Dec 1 2026 (B170): bare 'the authority' / 'the agency' / 'the corporation' filed under a local group takes the body the law defines ('"Authority" shall mean the Albany county pine hills land authority created by this title'); audit 20261201c B, 2023-S9569 x65; 84 db
 B170_TERMS = {"the authority": "Authority", "authority": "Authority", "the agency": "Agency", "the corporation": "Corporation"}
 
@@ -6860,6 +7011,8 @@ def build_records(laws):
         if APPLY_B170:
             for o in law_d + law_p:
                 b170_defined_body(o, text)
+        for o in law_d + law_p:          # Dec 18 2026: B130, B147, B178, B79, B53, B78, B253, B189, B81, B211 (each behind its own APPLY_ switch)
+            agency_folds_20261218(o, text)
         if APPLY_B245 and law["key"] in B245_GOLD.get("laws", {}):          # B245 (Dec 15 2026, Tal): pin audited not-real verdicts
             _items = B245_GOLD["laws"][law["key"]]["items"]
             _q = _b245_quote_only(law_d + law_p, _items)
