@@ -3477,6 +3477,115 @@ def fixes_20261223(o, q, text):
 
 
 
+# ---- Dec 25 2026 gates (audit nights 20261218 A and B): N1 N2 N3 N4 N5; criteria.md criterion 1, Tal's Dec 1 ruling 5 (widened Dec 14), the Dec 14 ruling X-12 and the Nov 12 kind ruling; each switch is its own ----
+APPLY_N1225_1 = True          # N1 (successor to the OFF B235, which a judge failed 2/3): a sentence whose subject is the land, conveyance, deed or property and that names no government actor as the one who must act; a sentence that widens a permitted use (extends_existing) stays
+APPLY_N1225_2 = False  # OFF Dec 18 2026, judge 1/5: "shall not transfer ... unless application" is a prohibition on the conveying agency, a duty;          # N2: a condition of a land transfer stored as its own record, when the same law keeps the conveyance power
+APPLY_N1225_3 = True          # N3: a content item of a guidebook, report, notice or program whose own modal belongs to a non-government subject, under a content lead whose parent duty is stored (Dec 1 ruling 5, widened Dec 14)
+APPLY_N1225_4 = True          # N4 [X-12]: a reprinted sentence whose only new matter is a renamed office or a conforming reword that keeps its modal (a change of holder stays)
+APPLY_N1225_5 = False  # OFF Dec 18 2026, judge 0/2: "all new officers shall receive training" is a duty of the academy;          # N5: 'All new officers shall receive such training': the trainee is the subject, not the academy that delivers it
+N1225_LANDW = r"(?:lands?|real\s+property|property|premises|parcels?|easements?|conveyances?|deeds?)"
+N1225_SUBJ = re.compile(r"(?i)^\W*(?:(?:any|all|the|such|this|that|said|aforesaid)\s+)?(?:[a-z-]+\s+){0,3}?\b" + N1225_LANDW + r"\b(?:[^.;]{0,100}?\b(?:conveyed|transferred|described|leased|authorized|granted|received|made)\b[^.;]{0,100}?)?\s+shall\s+(?:only\s+|also\s+|immediately\s+)?(?:be\s+(?:used|subject|conditioned|restricted|limited|void)|not\s+be\s+(?:sold|used|transferred|leased|conveyed|assigned)|revert|contain|include|vest)\b")
+N1225_NOT = re.compile(r"(?i)\bproceeds\b|\brevenues?\b")
+N1225_ACTOR_AFTER = re.compile(r"(?i)\b(?:department|commissioner|office|board|commission|authority|agency|comptroller|county|city|town|village|state|attorney\s+general|governor|director|council)\b[^.;]{0,60}?\b(?:shall|must|may)\b")
+N1225_AGENT = re.compile(r"(?i)\b(?:used|maintained|operated|managed|developed|improved|retained)(?:\s+(?:and|or)\s+\w+)?\s+by\s+(?:the\s+)?(?:town|county|city|village|state|district|authority|department|school|fire|office|board)\b")
+N1225_LAND_ACT = re.compile(r"(?i)\bconvey|\btransfer\b|\bgrant\b[^.]{0,40}\blands?\b|\bsell\b")
+N2_UNLESS = re.compile(r"(?i)\bshall\s+not\s+(?:transfer|convey|sell|lease|dispose\s+of)\b[^.;]{0,120}?\b(?:lands?|property|premises|parcels?)\b[^.;]{0,120}?\bunless\b|\bshall\s+not\s+(?:transfer|convey|sell|lease)\b[^.;]{0,60}\bunless\s+(?:an?\s+)?application\b")
+N2_SURVEY = re.compile(r"(?i)\b(?:may|shall)\s+submit\s+to\b[^.;]{0,120}?\b(?:survey|description)\b[^.;]{0,80}?\b(?:lands?|property|premises)\b[^.;]{0,40}?\bto\s+be\s+(?:conveyed|transferred)\b")
+N2_PROVISO = re.compile(r"(?i)^\W*provided,?\s+(?:however,?\s+)?that\b[^.;]{0,200}?\b(?:conveyance|transfer|lands?|property)\b")
+N2_PARENT = re.compile(r"(?i)\b(?:is|are)\s+hereby\s+authorized(?:\s+and\s+directed)?\s+to\s+(?:sell|convey|transfer|grant|lease)\b|\b(?:may|shall)\s+(?:sell|convey|transfer|lease|grant)\b|\bconveyance\s+of\b[^.]{0,80}\bis\s+hereby\s+authorized\b")
+N3_LEAD = re.compile(r"(?i)\b(?:shall|must)\s+(?:also\s+)?(?:,\s*)?(?:at\s+a\s+minimum,?\s+)?(?:include|contain|set\s+forth|describe|provide)\b[^:]{0,120}:\s*(?:\}\})?\s*$")
+N3_PARENT = re.compile(r"(?i)(?:\b(?:shall|must)\s+(?:[\w,'-]+\s+){0,6}?|^\W*)(?:develop|prepare|publish|issue|create|produce|post|establish|update|make|maintain)\b[^.]{0,160}?\b(?:guide(?:book)?|handbook|manual|report|notice|program|brochure|website|plan|study|statement|pamphlet|document|materials?)s?\b")
+N3_REL = re.compile(r"(?i)\b(?:which|that|in\s+which|by\s+which|whereby|how|where|whether)\b")
+N3_BODY = re.compile(r"(?i)\b(?:jails?|prisons?|facilit(?:y|ies)|municipalit(?:y|ies)|localit(?:y|ies)|monitor|committee|trustees?|corporation|bank|fund|inspector|marshal|sheriff|registrar|examiner)s?\b")
+N3_MODAL = re.compile(r"(?i)\b(?:shall|must|may)\b")
+N4_BARE = re.compile(r"(?i)^(?:the\s+)?(?:department|division|bureau|agency|office)$")
+N4_NAMED = re.compile(r"(?i)^(?:the\s+)?(?:office|department|division|bureau|agency|commission)\s+of\s+[\w,&' -]{3,70}$")
+N4_BAD = re.compile(r"\d|\b(?:within|until|before|after|annually|january|february|march|april|june|july|august|september|october|november|december)\b", re.I)
+N5_SUBJ = re.compile(r"(?i)^\W*(?:all|any|each|every)\s+(?:new(?:ly\s+\w+)?\s+)?(?:(?:police|peace|correction|corrections)\s+)?(?:officers?|recruits?|trainees?|employees?|members?|students?|applicants?|candidates?|inspectors?|investigators?)\s+shall\s+(?:receive|complete|undergo|attend|be\s+trained|be\s+required\s+to\s+(?:complete|attend|receive))\b[^.]{0,80}?\b(?:training|instruction|course|curriculum|education)\b")
+
+
+def n1225_1(o, q, text):
+    """N1: the subject is the land / conveyance / deed / property; no government actor must act; a widened use stays."""
+    if o.get("extends_existing") is True or N1225_NOT.search(q):
+        return False
+    m = N1225_SUBJ.search(q)
+    if not m or not N1225_LAND_ACT.search(text or ""):
+        return False
+    lw = re.search(r"(?i)\b" + N1225_LANDW + r"\b", q)
+    if lw and GOV_ACTOR.search(q[:lw.start()]):
+        return False
+    return not N1225_ACTOR_AFTER.search(q[m.end():]) and not N1225_AGENT.search(q)
+
+
+def n1225_2(o, q, text):
+    """N2: a condition of a land transfer, when another stored record of the law is the conveyance power."""
+    if not (N2_UNLESS.search(q) or N2_SURVEY.search(q) or (N2_PROVISO.search(q) and N1225_LAND_ACT.search(q))):
+        return False
+    return any(pq and pq != q and not re.search(r"(?i)\bshall\s+not\b", pq) and N2_PARENT.search(pq) for pq in B163_CTX["quotes"])
+
+
+def n1225_3(o, q, text, span):
+    """N3: a list item whose first modal belongs to a non-government subject, under a content lead whose own duty is stored."""
+    if not span:
+        return False
+    lead = item_lead_full(span, text)
+    if not lead:
+        return False
+    ln = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", lead)).strip()
+    if not N3_LEAD.search(ln[-400:]) or re.search(r"(?i)\bmay\b", ln[-400:]):
+        return False
+    qq = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", q)).strip()
+    qq = re.sub(r"^\W*(?:\(?[a-zA-Z0-9]{1,4}[.)]\s+)?", "", qq)
+    mm = N3_MODAL.search(qq)
+    if not mm or mm.group(0).lower() != "may" or IMPERATIVE_ITEM.match(qq) or INFINITIVE_ITEM.match(qq) or re.match(r"(?i)^\W*(?:in\s+)?\w+ing\b", qq):
+        return False          # only an item whose own modal is 'may' (the parties' or the documents' may), never a gerund action item
+    pre = qq[:mm.start()]
+    cut = [x.end() for x in N3_REL.finditer(pre)]
+    clause = pre[cut[-1]:] if cut else pre
+    if not cut or GOV_ACTOR.search(re.sub(r"\b\w+-\w+\b", " ", pre)) or N3_BODY.search(pre):
+        return False          # no relative break before the modal, or a government subject: the item is a clause of its own
+    parent = b163_lead_stored(lead, B163_CTX["quotes"]) or any(N3_PARENT.search(re.sub(r"\{\{|\}\}", "", pq or "")) for pq in B163_CTX["quotes"])
+    return bool(parent)
+
+
+def n1225_4(o, q, sent):
+    """N4: every braced block pairs with a bracketed deletion and is a renamed office or a reword that keeps the same modal; no holder change."""
+    n = sent.count("{{")
+    pairs = list(NAME_SWAP_PAIR.finditer(sent))
+    if not n or len(pairs) != n or b110_keep(q):
+        return False
+    outside = re.sub(r"\{\{.*?\}\}|\[[^\[\]]*\]", " ", sent, flags=re.S)
+    for m in pairs:
+        old, new = (re.sub(r"^\W+|\W+$", "", x) for x in m.groups())
+        if N4_BAD.search(old + " " + new):
+            return False
+        if N4_BARE.match(old) and N4_NAMED.match(new):
+            continue
+        mo, mn = N3_MODAL.search(old), N3_MODAL.search(new)
+        if mo and mn and mo.group(0).lower() == mn.group(0).lower() and N3_MODAL.search(outside) and not GOV_ACTOR.search(old + " " + new):
+            continue
+        return False
+    return True
+
+
+def fixes_20261225(o, q, text, has_markers):
+    """Dec 25 2026 gates N1-N5: (rule, reason) when the record is dropped, else None. One switch per gate."""
+    q = q or ""
+    if APPLY_N1225_1 and n1225_1(o, q, text):
+        return "instrument_term", "a term of a land conveyance written with the land, conveyance, deed or property as subject ('The land shall be used exclusively ...', 'This property shall not be transferred ...'), no government actor must act (N1, criterion 1)"
+    if APPLY_N1225_2 and n1225_2(o, q, text):
+        return "condition_of_other_record", "a condition of a land transfer ('shall not transfer ... unless application is made'); the conveyance power itself is stored for the law (N2, criterion 1)"
+    if APPLY_N1225_5 and N5_SUBJ.search(q):
+        return "no_duty_or_power", "'All new officers shall receive such training': the trainee is the subject, the duty of the academy or council is recorded elsewhere (N5, criterion 1)"
+    if APPLY_N1225_3 or APPLY_N1225_4:
+        span = locate_span(q, text)
+        if APPLY_N1225_3 and n1225_3(o, q, text, span):
+            return "sub_item_of_parent", "a content item of a guidebook, report, notice or program whose own modal belongs to the parties or documents it describes; part of the parent record (Tal ruling 5, widened Dec 14 2026; N3)"
+        if APPLY_N1225_4 and span and has_markers and n1225_4(o, q, context_sentence(span, text)[0]):
+            return "reprinted_term_swap", "the sentence is existing text; the only new matter is a renamed office or a conforming reword that keeps its modal (Tal, Dec 14 2026, X-12; N4)"
+    return None
+
+
 def gate_record(o, text, has_markers):
     """Returns (rule, reason) when the record must be dropped, else None. Rules 1-3 of phase 3b."""
     if not o.get("quote_verified"):
@@ -3506,6 +3615,9 @@ def gate_record(o, text, has_markers):
     _f23 = fixes_20261223(o, q, text)          # Dec 23 2026 gate B206
     if _f23:
         return _f23
+    _f25 = fixes_20261225(o, q, text, has_markers)          # Dec 25 2026 gates N1-N5
+    if _f25:
+        return _f25
     if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):
         return "savings_clause", "a savings clause ('nothing in this section shall be construed to ...'): it limits the reach of the law and binds no actor"
     if APPLY_AE2 and consultee_only(o, text):
