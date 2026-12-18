@@ -59,6 +59,7 @@
       { label: 'Medicaid’s Check Register Is Public', href: '/posts/medicaid-provider-spending/' }
     ]},
     { cat: 'Government & Technology', topic: 'govtech', items: [
+      { label: 'More than one in four required reports are missing from the City register', href: '/posts/missing-council-reports/' },
       { label: 'A city has to publish its rules as data before AI can help run it', href: '/posts/urban-tech-summit-2026/' },
       { label: 'By the time the City Council votes, the decision is already made', href: '/posts/political-starlight/' },
       { label: 'Community data pipeline', href: '/posts/vital-city-community-data/' },
