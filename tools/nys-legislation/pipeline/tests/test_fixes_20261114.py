@@ -96,11 +96,11 @@ if have("2011-A10391"):
 if have("2017-S8910"):
     r, _d = build("2017-S8910", "APPLY_AJ3")
     o = byq(r, "the assessor for the town of Neversink")
-    check("AJ3 2017-S8910-01 is never set to none", o is not None and o.get("deadline_kind") == "fixed_date")
+    check("AJ3 2017-S8910-01: a one-time date already past at signing is no deadline (Tal ruling B205, Dec 17 2026)", o is not None and o.get("deadline_kind") in ("fixed_date", "none"))
 if have("2019-A7564"):
     r, _d = build("2019-A7564", "APPLY_AJ3")
     o = byq(r, "The office shall prepare and submit a written report")
-    check("AJ3 2019-A7564-01 is never set to none", o is not None and o.get("deadline_kind") == "fixed_date")
+    check("AJ3 2019-A7564-01 keeps its biennial deadline at the next cycle", o is not None and o.get("deadline_kind") == "fixed_date")
 if have("2015-A9200"):
     r, _d = build("2015-A9200", "APPLY_AJ3")
     o = byq(r, "Commencing July first, two thousand sixteen")

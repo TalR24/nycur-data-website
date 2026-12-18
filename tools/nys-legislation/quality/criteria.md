@@ -89,3 +89,16 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   Islip), kind power, extends_existing true, record_source sunset_extension_from_title; when the title names no government
   body the law goes to re-ask (check sunset_extension_unnamed_holder). 734 packet laws carry such sentences.
 - Decided Nov 5 2026 (Tal): a multi-state compact body in which New York participates (Interstate Commission for Juveniles, river basin commissions, the Waterfront Commission) counts as a government actor; its records carry agency_org_type 'multi-state compact body' and multi_state true.
+
+## Rulings (Tal, Dec 17 2026; recommendations approved; apply under criteria 1, 3, 4, 5 and 9)
+- Is a designation or approval with no modal ("X is hereby designated the agency to administer", "is approved") a record?: No unless the sentence also gives the body an action to take; criterion 1 needs a concrete duty or power, and Dec 1 ruling 1 keeps only ex officio "shall serve" clauses
+- Is a composition sentence ("The members appointed shall include") a record?: Keep per named appointer, drop when no appointer is named; the Nov 24 ruling says a membership sentence that names who appoints counts, so a blanket drop contradicts it
+- Is a moratorium extension on issuing a duty or a power?: Duty: a moratorium is a duty not to issue; consistent with the Nov 12 note that an issuance cutoff stated on the issuer stays a duty
+- Is an "An employer may not:" list a government record when the employer may be private?: Record only when the employer is a named government body (duty of that body); private employer prohibitions are not records (criterion 1)
+- Is a public-group self-insurer a government actor or a private actor?: Government actor when the group is made of public entities (compare Nov 5 compact-body ruling); drop only private pools (B171)
+- Is a program run by Cornell CALS a State agency record for DAM?: Actor is the body the quote names; a statutory college of Cornell is not DAM, so resolve to the named body and keep DAM only where DAM is the actor (criterion 3)
+- Is the unchanged prior holder kept when new text only adds a co-holder?: No: record only the new co-holder (extends_existing true); the unchanged old holder with no new matter is reprinted text under Dec 14 X-12; designation_no_actor must not drop items whose lead-in is reprinted
+- Is a fixed_date that already passed before signing, a start date or a yearless date a deadline?: No: a date before signing or a start date is not a deadline (criterion 5: cutoff or start is not a deadline) so set none and keep the text; fill a yearless date only when the year follows from the signing date
+- When windows and the whole-law answer disagree, which wins?: Merge: keep the whole answer and add only window records whose located span the whole answer lacks and that pass every gate; this matches the Nov 12 span-merge decision (add only truly new spans)
+- Is "shall be assigned to the appropriate bargaining unit" a record?: Record only when a named body does the assigning; a passive clause with no actor is not (criterion 3)
+- Is a "shall provide and maintain" setup duty one-time or ongoing?: Ongoing with deadline none, matching APPLY_ONGOING_LEAD (line 2546): a continuing function is never on_effective_date

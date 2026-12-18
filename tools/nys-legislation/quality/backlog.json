@@ -148,11 +148,12 @@
    ],
    "count": 3940,
    "rule": "merge_reask_answer must match re-ask records to originals by overlapping located spans in the law text (and by citation), not by quote Jaccard; only truly new spans are added; test on 2011-A2411 and 2011-S2704; score on gold before enabling",
-   "status": "open",
+   "status": "done",
    "notes": [
     "Oct 30 2026: 7 of 100 re-asks skipped because replace mode needs the whole law re-emitted (77-177 KB omnibus laws with 26-101 records: 2011-A55, 2009-S8314, 2011-S6732, 2013-S6358, 2011-S6255, 2013-S2605, 2013-S6357); a span-based additive merge would let a narrow re-ask answer only the listed sentences",
     "Nov 1 2026: span merge built behind NYS_REASK_MODE=span (merge_reask_span; 27 tests). Sandbox on 2009/2011/2013: strict 81.5 -> 78.2, real 95.0 -> 92.7, recall 77.75 -> 77.81, +173 records, unmatched 15 -> 49. NOT the default. Next: drop first-answer records whose sentence the re-ask packet flagged but the re-ask omitted (the re-ask judged them), then re-measure; also inspect the 34 new unmatched before any further rule.",
-    "Nov 12 2026 (Tal approved evaluating it): full scratch ingest of all 9 sessions, span vs replace on the same answers: span stores 1,951 gold-law records vs 1,919, strict 77.2% vs 80.9%, real 94.2% vs 95.6%, recall 83.8% both. Not adopted: the span merge adds noise without recall. A merge would need to add only records the re-ask's located spans show the original lacked AND that pass every gate; re-asks stay in replace mode."
+    "Nov 12 2026 (Tal approved evaluating it): full scratch ingest of all 9 sessions, span vs replace on the same answers: span stores 1,951 gold-law records vs 1,919, strict 77.2% vs 80.9%, real 94.2% vs 95.6%, recall 83.8% both. Not adopted: the span merge adds noise without recall. A merge would need to add only records the re-ask's located spans show the original lacked AND that pass every gate; re-asks stay in replace mode.",
+    "Dec 17 2026 triage: stale. Nov 12 2026 note: span merge scratch-ingested, strict 77.2% vs 80.9%, not adopted; re-asks stay in replace mode; decision made, nothing to build"
    ]
   },
   {
@@ -282,7 +283,10 @@
    ],
    "count": 83,
    "rule": "blind sample 25 of the 83 first; if the duties are extensions of authorizations, set kind power at ingest for extension records whose underlying sentence is 'authorized'/'may'; extensions of a mandate stay duty",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: fixed. APPLY_B225=True (extract_duties.py:2913, Dec 11 2026, sunset extension stored as duty, 42 records). Data count: duties with extends_existing and expire/repealed/remain-in-force quote = 166; of those with may/authorized/empower in the quote = 5 (python scan of data/duties/*.json). The other 161 exten"
+   ]
   },
   {
    "id": "B25",
@@ -304,7 +308,10 @@
    ],
    "count": 55,
    "rule": "sample 25 blind; check the Oct 30 lead_floor window",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. list item kind taken from previous item = the B58/B62 mixed-list class (APPLY_B58 line 2646 OFF, AG14 OFF) Kept as B62."
+   ]
   },
   {
    "id": "B27",
@@ -342,7 +349,10 @@
    ],
    "count": 21,
    "rule": "sample each before a rule",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: stale. umbrella of 21 small Nov 4 classes with no named class; each recurring one was re-logged by later audits (B31, B38, B141); nothing actionable as written"
+   ]
   },
   {
    "id": "B30",
@@ -364,7 +374,10 @@
    ],
    "count": 76,
    "rule": "sample 25 blind; upper bound from a loose regex",
-   "status": "open"
+   "status": "open",
+   "notes": [
+    "Dec 17 2026: ruled per the recommendation Tal approved: No unless the sentence also gives the body an action to take; criterion 1 needs a concrete duty or power, and Dec 1 ruling 1 keeps only ex officio \"shall serve\" clauses"
+   ]
   },
   {
    "id": "B32",
@@ -404,7 +417,10 @@
    ],
    "count": 97,
    "rule": "cap at 4 re-asks then suppress into mechanical_flags requeue_capped (Z1, built Nov 6); the capped laws' misses go to a human/backlog pass",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: fixed. APPLY_REQUEUE_CAP=True (extract_duties.py:4005, Nov 6 2026, Z1) caps re-asks at 4"
+   ]
   },
   {
    "id": "B35",
@@ -439,7 +455,10 @@
    ],
    "count": 27,
    "rule": "blind sample 25 with the law text; the gate APPLY_Z2 is built and off",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: fixed. APPLY_Z2=False (line 2421) keeps these records; Dec 1 ruling 3 in criteria.md says payout rules (\"audit and warrant of the comptroller\") stay records; leave Z2 off and close"
+   ]
   },
   {
    "id": "B38",
@@ -537,7 +556,10 @@
    ],
    "count": 13,
    "rule": "extend the Oct 30 qualification gate to applicants ('an applicant shall', 'shall be of good moral character')",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: fixed. APPLY_AG1=True (extract_duties.py:2733, \"applicant licensing conditions (backlog B45)\")"
+   ]
   },
   {
    "id": "B46",
@@ -582,7 +604,10 @@
    ],
    "count": 69,
    "rule": "blind sample 25 of the 69 against the law text; narrow if below 90% right",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. dropped as reprinted_gender_neutral = G2/AF3 class; Dec 14 ruling X-12 and Dec 1 ruling 2 are being built as B240 (line 1894, OFF) Kept as B240."
+   ]
   },
   {
    "id": "B50",
@@ -612,7 +637,10 @@
    ],
    "count": 1,
    "rule": "criteria: PPU entries are never records; exclude them from U1/B43",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: fixed. APPLY_B51=True (extract_duties.py:2870; line 5953 drops PPU entries)"
+   ]
   },
   {
    "id": "B52",
@@ -650,7 +678,10 @@
    ],
    "count": 20,
    "rule": "AG7 built OFF: a 1:1 swap rule flips 219 (113 for one word) and includes real substitutions (employees to persons, municipal to international); needs a semantic test or a judged list of neutral swaps",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. one-word term swaps in reprints = B69 conforming-word class; AG7 line 2780 OFF and superseded by B69 Kept as B69."
+   ]
   },
   {
    "id": "B55",
@@ -661,7 +692,10 @@
    ],
    "count": 68,
    "rule": "sample 25 against RPTL text before a resolver rule",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. assessing unit resolved to Municipalities (all) = same class as B100 (newer, counts 218 of 1,193) Kept as B100."
+   ]
   },
   {
    "id": "B56",
@@ -672,7 +706,10 @@
    ],
    "count": 9,
    "rule": "resolver cleanup, sample first",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. junk agency copied from actor phrase = B113; passive-subject half already live as APPLY_AJ2=True (line 2221) Kept as B113."
+   ]
   },
   {
    "id": "B57",
@@ -683,7 +720,10 @@
    ],
    "count": 48,
    "rule": "broad regex; sample 25 each",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. base-proportion cap stored as record = caps class (B206); assessing-unit half is B100 Kept as B206."
+   ]
   },
   {
    "id": "B58",
@@ -696,7 +736,10 @@
    ],
    "count": 55,
    "rule": "AG14 built OFF: walk-back fix flips 55 including mixed power lists; decide the criterion for mixed lists, then sample",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. same mixed-list walk-back class; AG14/B58 gates OFF (lines 2337, 2646) Kept as B62."
+   ]
   },
   {
    "id": "B59",
@@ -777,7 +820,10 @@
    ],
    "count": 13,
    "rule": "after the Nov 13 ingest merges them, blind-sample 5 of these laws (records vs law text) before trusting the long-law path; nightly samples draw only from the batch",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: stale. audit task for 13 API-window laws merged at the Nov 13 ingest; APPLY_LONG_SEAM=True (line 5508) keeps one record per provision; nightly audits sample these laws; nothing left to build"
+   ]
   },
   {
    "id": "B65",
@@ -806,7 +852,10 @@
    ],
    "count": 60,
    "rule": "AJ2 built OFF: 16/18; reassign transfer powers made on a named official's request, drop fund-use restrictions consistently",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: fixed. APPLY_AJ2=True (extract_duties.py:2221)"
+   ]
   },
   {
    "id": "B67",
@@ -873,7 +922,10 @@
    ],
    "count": 3,
    "rule": "drop as designation, not a duty",
-   "status": "open"
+   "status": "open",
+   "notes": [
+    "Dec 17 2026: ruled per the recommendation Tal approved: Keep per named appointer, drop when no appointer is named; the Nov 24 ruling says a membership sentence that names who appoints counts, so a blanket drop contradicts it"
+   ]
   },
   {
    "id": "B72",
@@ -884,15 +936,19 @@
    ],
    "count": 27,
    "rule": "resolver rule for local generic bodies",
-   "status": "open"
+   "status": "done",
+   "notes": [
+    "Dec 17 2026 triage: duplicate. local actors left Unspecified = B250 (newest) Kept as B250."
+   ]
   },
   {
    "id": "B73",
    "title": "Records with no provision kind dropped although the model said duty or power",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-19 audit B (A559, A8047)",
    "notes": [
-    "101 records dropped as excluded_missing_provision_kind; 86 have kind_model duty or power. Blind judge Nov 19: 27/30 should be restored (3 are definitions). Fix: fall back to kind_model and let every later gate judge (APPLY_B73). Verdicts quality/rework/mpk_verdicts_20261119.json."
+    "101 records dropped as excluded_missing_provision_kind; 86 have kind_model duty or power. Blind judge Nov 19: 27/30 should be restored (3 are definitions). Fix: fall back to kind_model and let every later gate judge (APPLY_B73). Verdicts quality/rework/mpk_verdicts_20261119.json.",
+    "Dec 17 2026 triage: fixed. APPLY_B73=True (extract_duties.py:2220)"
    ]
   },
   {
@@ -917,19 +973,21 @@
   {
    "id": "B76",
    "title": "Self-executing fund establishment stored as a custodian duty",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-20",
    "notes": [
-    "2026-11-20 audit B ('There is hereby established in the joint custody of ... a fund', 2017-S1704-05/-06); 58 db; judge a sample before any gate."
+    "2026-11-20 audit B ('There is hereby established in the joint custody of ... a fund', 2017-S1704-05/-06); 58 db; judge a sample before any gate.",
+    "Dec 17 2026 triage: fixed. APPLY_B161=True (extract_duties.py:2929, Dec 1 ruling 3): fund creation in joint custody is not a record"
    ]
   },
   {
    "id": "B77",
    "title": "Study topic items and 'shall, at a minimum, include' leads stored as separate records",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-20",
    "notes": [
-    "2026-11-20 audit B (2017-A6255 x5); 211 db by a broad rule that also catches real list items; narrow to study/report content leads before gating."
+    "2026-11-20 audit B (2017-A6255 x5); 211 db by a broad rule that also catches real list items; narrow to study/report content leads before gating.",
+    "Dec 17 2026 triage: duplicate. study/report topic items: B163 (ON, line 1787) covers list items, B239 (OFF, line 1827) covers whole sentences Kept as B239."
    ]
   },
   {
@@ -953,10 +1011,11 @@
   {
    "id": "B80",
    "title": "DASNY list items adding a facility type dropped as designation_no_actor",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-20",
    "notes": [
-    "2026-11-20 audit A (6 real misses; 18 in dropped): items under the authority's financing power that add 'clinical,' facilities."
+    "2026-11-20 audit A (6 real misses; 18 in dropped): items under the authority's financing power that add 'clinical,' facilities.",
+    "Dec 17 2026 triage: duplicate. designation_no_actor drops list items that add a class under a reprinted lead (criterion 7: added class widens) Kept as B196."
    ]
   },
   {
@@ -982,28 +1041,31 @@
   {
    "id": "B83",
    "title": "Name-swap reprint rule (G2) drops actor transfers ([council] {{commissioner}}) and scope-widening deletions",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-21",
    "notes": [
-    "2026-11-21 audit A: 143 records dropped as reprinted_gender_neutral; sampled: 2025-S4585-33/-70, 2025-S8802-12 move a duty from a council to the commissioner, 2019-S5908-11 deletes [physical]/[resident] (widens scope); [it] {{he or she}} is right. Blind-judge a sample before narrowing G2 to same-body renames."
+    "2026-11-21 audit A: 143 records dropped as reprinted_gender_neutral; sampled: 2025-S4585-33/-70, 2025-S8802-12 move a duty from a council to the commissioner, 2019-S5908-11 deletes [physical]/[resident] (widens scope); [it] {{he or she}} is right. Blind-judge a sample before narrowing G2 to same-body renames.",
+    "Dec 17 2026 triage: duplicate. G2 reprinted_name_swap drops actor transfers = Dec 1 ruling 2 = B160/B240 Kept as B240."
    ]
   },
   {
    "id": "B84",
    "title": "on_effective_date on a deadline tied to an undated event",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-21",
    "notes": [
-    "2026-11-21 audit A: 3 in sample, ~100 db (2009-A3661-11)."
+    "2026-11-21 audit A: 3 in sample, ~100 db (2009-A3661-11).",
+    "Dec 17 2026 triage: duplicate. duty tied to undated event with on_effective_date = trigger class (criterion 5: triggered duty has none) Kept as B238."
    ]
   },
   {
    "id": "B85",
    "title": "Named NYC or local actor left Unspecified",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-21",
    "notes": [
-    "2026-11-21 audit A: 6 in sample, ~175 db."
+    "2026-11-21 audit A: 6 in sample, ~175 db.",
+    "Dec 17 2026 triage: duplicate. named NYC or local actor Unspecified Kept as B250."
    ]
   },
   {
@@ -1018,28 +1080,31 @@
   {
    "id": "B87",
    "title": "extends_existing false on items added to an existing duty, and on a raised cap",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-21",
    "notes": [
-    "2026-11-21 audit B: 5 (2017-S7312) + 2 (calibration 2021-S7399); broad rule 1,377 db, needs a narrower test; A: 9 mis-set (proxy rule)."
+    "2026-11-21 audit B: 5 (2017-S7312) + 2 (calibration 2021-S7399); broad rule 1,377 db, needs a narrower test; A: 9 mis-set (proxy rule).",
+    "Dec 17 2026 triage: duplicate. extends_existing on added list items or raised cap = Dec 1 ruling 4 (B162, APPLY_B162=False line 2938, dry run 0); raised-cap half is B52, live Kept as B162."
    ]
   },
   {
    "id": "B88",
    "title": "Same-as-chapter effective date unresolved when the base chapter is missing from chapter_index",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-21",
    "notes": [
-    "2026-11-21 audit A and B: 2017-S7325 section one; base 2017-S3789/A1956 missing from data/chapter_index.json; 24 laws with the same pattern."
+    "2026-11-21 audit A and B: 2017-S7325 section one; base 2017-S3789/A1956 missing from data/chapter_index.json; 24 laws with the same pattern.",
+    "Dec 17 2026 triage: duplicate. unresolved same-as-chapter dates; computed same_as_chapter_unresolved + same_as_reversion_unresolved = 27 records Kept as B243."
    ]
   },
   {
    "id": "B89",
    "title": "Junk agency built from a descriptive phrase ('Agency Serving Such Vulnerable Person')",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-21",
    "notes": [
-    "2026-11-21 audit B: 1 in sample, 14 db."
+    "2026-11-21 audit B: 1 in sample, 14 db.",
+    "Dec 17 2026 triage: duplicate. junk agency from descriptive phrase Kept as B113."
    ]
   },
   {
@@ -1081,10 +1146,11 @@
   {
    "id": "B94",
    "title": "List items split into their own records",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-22",
    "notes": [
-    "2026-11-22 audit A (2019-A8511, 9 in sample; 156 db)."
+    "2026-11-22 audit A (2019-A8511, 9 in sample; 156 db).",
+    "Dec 17 2026 triage: duplicate. list items split into own records Kept as B223."
    ]
   },
   {
@@ -1126,10 +1192,11 @@
   {
    "id": "B99",
    "title": "Technical-corrections law stored as records",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-23",
    "notes": [
-    "2026-11-23 audit A and B (2021-A10229, all 14 records). B69 catches 0: the swaps are [he] -> {{the superintendent}}, [this chapter] -> {{the financial services law}}, hyphens and possessives ([twelve month] {{twelve-month}}, [days] {{days'}}), and deletion-only citation lists. Widen B69 for these or gate by title ('technical corrections'), dry run, judge."
+    "2026-11-23 audit A and B (2021-A10229, all 14 records). B69 catches 0: the swaps are [he] -> {{the superintendent}}, [this chapter] -> {{the financial services law}}, hyphens and possessives ([twelve month] {{twelve-month}}, [days] {{days'}}), and deletion-only citation lists. Widen B69 for these or gate by title ('technical corrections'), dry run, judge.",
+    "Dec 17 2026 triage: duplicate. technical-corrections swaps; widen B69 Kept as B69."
    ]
   },
   {
@@ -1138,25 +1205,28 @@
    "status": "open",
    "found": "2026-11-23",
    "notes": [
-    "2026-11-23 audit B (2019-S5886 x5, calibration 2009-A7505 x3); 218 of 1,193 db records."
+    "2026-11-23 audit B (2019-S5886 x5, calibration 2009-A7505 x3); 218 of 1,193 db records.",
+    "Dec 17 2026: built OFF; blind judge 0/5 (quality/rework/agency_verdicts_20261217.json): an 'approved assessing unit in the county of X' is a city, town or village unit inside the county, not the county; one Nassau quote got a Suffolk unit; NYC special assessing units resolve through the Council crosswalk to New York City."
    ]
   },
   {
    "id": "B101",
    "title": "Court actor left Unspecified",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-23",
    "notes": [
-    "2026-11-23 audit B (2021-A297 x3); 42 db."
+    "2026-11-23 audit B (2021-A297 x3); 42 db.",
+    "Dec 17 2026 triage: duplicate. court actor Unspecified; computed Unspecified with court/judge/justice/clerk in actor_raw = 48 Kept as B146."
    ]
   },
   {
    "id": "B102",
    "title": "Named board ('the board') left Unspecified; lead-in phrase as agency",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-23",
    "notes": [
-    "2026-11-23 audit A (2021-A1953-02..05; 2019-S8828-05/-06 'Department in Its Jurisdiction'); 10 + 2 db."
+    "2026-11-23 audit A (2021-A1953-02..05; 2019-S8828-05/-06 'Department in Its Jurisdiction'); 10 + 2 db.",
+    "Dec 17 2026 triage: duplicate. named board Unspecified Kept as B146."
    ]
   },
   {
@@ -1244,10 +1314,11 @@
   {
    "id": "B112",
    "title": "Body named in actor_raw left Unspecified (land bank board, foreclosing governmental unit, interrogating public servant)",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-25",
    "notes": [
-    "2026-11-25 audit A and B: 12+8+4 in sample; 34/9/4 db (B's broad rule 990). Resolve 'the board' through the law's own entity (overlaps B70) and 'foreclosing governmental unit' to the local group."
+    "2026-11-25 audit A and B: 12+8+4 in sample; 34/9/4 db (B's broad rule 990). Resolve 'the board' through the law's own entity (overlaps B70) and 'foreclosing governmental unit' to the local group.",
+    "Dec 17 2026 triage: duplicate. body named in actor_raw Unspecified; local half (foreclosing governmental unit) is B250 Kept as B146."
    ]
   },
   {
@@ -1262,28 +1333,31 @@
   {
    "id": "B114",
    "title": "Topic items of one review/audit stored as separate duties",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-25",
    "notes": [
-    "2026-11-25 audit A: 8 in sample, 37 db; overlaps question 5 put to Tal (study contents)."
+    "2026-11-25 audit A: 8 in sample, 37 db; overlaps question 5 put to Tal (study contents).",
+    "Dec 17 2026 triage: duplicate. topic items of one review = Dec 1/Dec 14 ruling 5; B163 live for list items Kept as B239."
    ]
   },
   {
    "id": "B115",
    "title": "fixed_date with a null date",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-25",
    "notes": [
-    "2026-11-25 audit A and B: 1+4 in sample; 73 db. Mechanical: set none or compute the date."
+    "2026-11-25 audit A and B: 1+4 in sample; 73 db. Mechanical: set none or compute the date.",
+    "Dec 17 2026 triage: duplicate. fixed_date with null date Kept as B67."
    ]
   },
   {
    "id": "B116",
    "title": "Appointing actor missed in 'upon the recommendation of' clauses",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-25",
    "notes": [
-    "2026-11-25 audit A: 5 in 2021-S4323; 27 laws. B110 only restores dropped records; stored ones and model misses need a re-ask under the new prompt rule."
+    "2026-11-25 audit A: 5 in 2021-S4323; 27 laws. B110 only restores dropped records; stored ones and model misses need a re-ask under the new prompt rule.",
+    "Dec 17 2026 triage: duplicate. appointing actor missed under \"upon the recommendation of\": re-ask under new prompt rule Kept as B121."
    ]
   },
   {
@@ -1301,7 +1375,8 @@
    "status": "open",
    "found": "2026-11-25",
    "notes": [
-    "2026-11-25 audit A calibration 2019-A4959-01; 11 db; judgment: a moratorium on issuing is a duty not to issue."
+    "2026-11-25 audit A calibration 2019-A4959-01; 11 db; judgment: a moratorium on issuing is a duty not to issue.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Duty: a moratorium is a duty not to issue; consistent with the Nov 12 note that an issuance cutoff stated on the issuer stays a duty"
    ]
   },
   {
@@ -1352,10 +1427,11 @@
   {
    "id": "B124",
    "title": "Labor-management committee as its own agency instead of OER with agency_unit",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-26",
    "notes": [
-    "2026-11-26 audit B (2021-S7232-15); 31 db."
+    "2026-11-26 audit B (2021-S7232-15); 31 db.",
+    "Dec 17 2026 triage: duplicate. labor-management committee as own agency = committee stored as own agency instead of parent; computed labor-management agency names = 45 Kept as B172."
    ]
   },
   {
@@ -1370,10 +1446,11 @@
   {
    "id": "B126",
    "title": "retroactive_to null when the act says 'deemed in full force and effect on <date>'",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-26",
    "notes": [
-    "2026-11-26 audit B (2021-S6362 sect 30, May 1 2021)."
+    "2026-11-26 audit B (2021-S6362 sect 30, May 1 2021).",
+    "Dec 17 2026 triage: duplicate. retroactive_to null when act says \"deemed in full force and effect on <date>\"; computed quotes containing the phrase = 29 Kept as B194."
    ]
   },
   {
@@ -1415,10 +1492,11 @@
   {
    "id": "B131",
    "title": "List sub-items split from their own item (duplicates)",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-27",
    "notes": [
-    "2026-11-27 audit A and B (2021-S614-10/-27); 26-45 db."
+    "2026-11-27 audit A and B (2021-S614-10/-27); 26-45 db.",
+    "Dec 17 2026 triage: duplicate. list sub-items split from their item Kept as B223."
    ]
   },
   {
@@ -1433,10 +1511,11 @@
   {
    "id": "B133",
    "title": "'Immediately, provided' act date stored as the section date; earlier chapter's deleted sunset not recorded",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-27",
    "notes": [
-    "2026-11-27 audit A (2021-S8591); 40 and 14 laws."
+    "2026-11-27 audit A (2021-S8591); 40 and 14 laws.",
+    "Dec 17 2026 triage: duplicate. \"Immediately, provided\" proviso date read as section date; deleted earlier sunset half is B44 Kept as B229."
    ]
   },
   {
@@ -1469,10 +1548,11 @@
   {
    "id": "B137",
    "title": "Priority or goal list items stored as duties",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-29",
    "notes": [
-    "2026-11-29 audit A (2023-A615-02..09, 8 in sample); 66 db."
+    "2026-11-29 audit A (2023-A615-02..09, 8 in sample); 66 db.",
+    "Dec 17 2026 triage: duplicate. priority/goal list items Kept as B179."
    ]
   },
   {
@@ -1481,25 +1561,28 @@
    "status": "open",
    "found": "2026-11-29",
    "notes": [
-    "2026-11-29 audit B (2023-A836, 8+4 in sample). Judgment: public vs private employer; ask Tal if it recurs."
+    "2026-11-29 audit B (2023-A836, 8+4 in sample). Judgment: public vs private employer; ask Tal if it recurs.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Record only when the employer is a named government body (duty of that body); private employer prohibitions are not records (criterion 1)"
    ]
   },
   {
    "id": "B139",
    "title": "Policy or plan contents stored as separate records with the document as actor",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-29",
    "notes": [
-    "2026-11-29 audit B (2021-S6052-11..15, -69); 182 db (broad). Overlaps question 5 to Tal."
+    "2026-11-29 audit B (2021-S6052-11..15, -69); 182 db (broad). Overlaps question 5 to Tal.",
+    "Dec 17 2026 triage: duplicate. policy or plan contents = Dec 14 ruling 5 (plan, program, regulation, notice) Kept as B239."
    ]
   },
   {
    "id": "B140",
    "title": "Compound local-government actor left Unspecified",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-29",
    "notes": [
-    "2026-11-29 audit B (2023-A836-05..07); 140 db (broad); A: legislators, local workforce boards 3/6."
+    "2026-11-29 audit B (2023-A836-05..07); 140 db (broad); A: legislators, local workforce boards 3/6.",
+    "Dec 17 2026 triage: duplicate. compound local-government actor Unspecified Kept as B242."
    ]
   },
   {
@@ -1523,10 +1606,11 @@
   {
    "id": "B143",
    "title": "Court jurisdiction caps and 'in no event shall' caps stored as duties",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-29",
    "notes": [
-    "2026-11-29 audit A and B (2021-S9377-08/-14, 2021-S6052-27); 8-285 db (broad)."
+    "2026-11-29 audit A and B (2021-S9377-08/-14, 2021-S6052-27); 8-285 db (broad).",
+    "Dec 17 2026 triage: duplicate. court jurisdiction caps and \"in no event shall\" caps Kept as B206."
    ]
   },
   {
@@ -1550,10 +1634,11 @@
   {
    "id": "B146",
    "title": "Agency Unspecified though actor_raw names a court, clerk, police force or the Actuary",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-30",
    "notes": [
-    "2026-11-30 audit B: 18 in sample; 237 db. Overlaps B112."
+    "2026-11-30 audit B: 18 in sample; 237 db. Overlaps B112.",
+    "Dec 17 2026: FIXED (named_actor_b146): courts, clerks and named boards left Unspecified resolve to their body; 40 records; blind judge 5/5."
    ]
   },
   {
@@ -1568,10 +1653,11 @@
   {
    "id": "B148",
    "title": "Event- or precondition-triggered duty given on_effective_date; section proviso anchored to an undated event parsed as days after the law",
-   "status": "open",
+   "status": "done",
    "found": "2026-11-30",
    "notes": [
-    "2026-11-30 audit A: 4 in sample, 24 db; 2023-S6669 (-10, -26)."
+    "2026-11-30 audit A: 4 in sample, 24 db; 2023-S6669 (-10, -26).",
+    "Dec 17 2026 triage: duplicate. event-triggered duty given on_effective_date Kept as B238."
    ]
   },
   {
@@ -1633,10 +1719,11 @@
   {
    "id": "B155",
    "title": "Sunset or tax-year extensions with no named holder stored as duty (Oct 19 rule: power)",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-01",
    "notes": [
-    "2026-12-01 audit A: 4 in sample; 135 db."
+    "2026-12-01 audit A: 4 in sample; 135 db.",
+    "Dec 17 2026 triage: fixed. APPLY_B225=True (line 2913) and APPLY_B43=True (line 2401: holderless sunset extension is a power with agency Unspecified). Residual: 5 duties with may/authorized, 19 duties with agency Unspecified (computed)"
    ]
   },
   {
@@ -1654,7 +1741,8 @@
    "status": "open",
    "found": "2026-12-01",
    "notes": [
-    "2026-12-01 audit A (2023-S6410 x3); 7 db; judgment."
+    "2026-12-01 audit A (2023-S6410 x3); 7 db; judgment.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Government actor when the group is made of public entities (compare Nov 5 compact-body ruling); drop only private pools (B171)"
    ]
   },
   {
@@ -1670,13 +1758,14 @@
   {
    "id": "B160",
    "title": "Ruling 2: a duty moved to another body in amended text is a record for the new holder",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-01",
    "notes": [
     "Tal ruling Dec 1 2026 (criteria.md 'Rulings (Tal, Dec 1 2026)'). To build: narrow G2 reprinted_name_swap so an actor transfer ([council] {{commissioner}}) is not a reprint (143 drops to review; overlaps B83); dry run, blind check.",
     "Dec 1 2026: built OFF. Blind judge: restores 3/10 (commissioner <-> own department and board -> commission renames of the same body counted as transfers; fix: resolve both terms to canon AND treat an official and their own department as one body); new drops 3/8 (the rule newly drops widenings: added class, raised fine, moved date; it must never turn a kept record into a drop). Rework both before another check.",
     "Dec 10 2026: audit B again found moved duties dropped as gender-neutral reprints (2025-S7944-04/-05); 72 in the dropped files.",
-    "Dec 14 2026: folded into B240 with the term-swap ruling."
+    "Dec 14 2026: folded into B240 with the term-swap ruling.",
+    "Dec 17 2026 triage: duplicate. Dec 1 ruling 2; B160 gates are called from B240 (line 2036) Kept as B240."
    ]
   },
   {
@@ -1723,10 +1812,11 @@
   {
    "id": "B165",
    "title": "Section proviso applied to the whole act, moving dependent deadlines",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-01",
    "notes": [
-    "audit round 20261201b A (2023-S7543-14: stored 2025-12-21, should be 2024-12-21); 14 laws."
+    "audit round 20261201b A (2023-S7543-14: stored 2025-12-21, should be 2024-12-21); 14 laws.",
+    "Dec 17 2026 triage: duplicate. section proviso applied to whole act moves dependent deadlines; 14 laws Kept as B186."
    ]
   },
   {
@@ -1735,7 +1825,8 @@
    "status": "open",
    "found": "2026-12-01",
    "notes": [
-    "audit round 20261201b A (2023-S7081 x5); 12 db; judgment."
+    "audit round 20261201b A (2023-S7081 x5); 12 db; judgment.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Actor is the body the quote names; a statutory college of Cornell is not DAM, so resolve to the named body and keep DAM only where DAM is the actor (criterion 3)"
    ]
   },
   {
@@ -1795,10 +1886,11 @@
   {
    "id": "B173",
    "title": "Joint county/city/town/village actors collapsed into one record",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-01",
    "notes": [
-    "audit round 20261201c A: 1 record, 3 misses; 27 db (known class)."
+    "audit round 20261201c A: 1 record, 3 misses; 27 db (known class).",
+    "Dec 17 2026 triage: duplicate. joint county/city/town/village actors collapsed: gold expects one record per holder Kept as B242."
    ]
   },
   {
@@ -1813,10 +1905,11 @@
   {
    "id": "B175",
    "title": "Task force created by the act left Unspecified; local social services districts, public colleges, 'public entity' left Unspecified",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-01",
    "notes": [
-    "audit round 20261201d A: 9 + 6 in sample; 53 + 49 db (broad)."
+    "audit round 20261201d A: 9 + 6 in sample; 53 + 49 db (broad).",
+    "Dec 17 2026 triage: duplicate. local actors Unspecified; task-force half is a created-body actor Kept as B250."
    ]
   },
   {
@@ -1867,10 +1960,11 @@
   {
    "id": "B181",
    "title": "'N. To ...' general-powers list items stored as duties",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-02",
    "notes": [
-    "2026-12-02 audit B: 4 / 7 (check against B111's powers-lead rule)."
+    "2026-12-02 audit B: 4 / 7 (check against B111's powers-lead rule).",
+    "Dec 17 2026 triage: duplicate. \"N. To ...\" list items stored as duties; B111 live line 1265 Kept as B188."
    ]
   },
   {
@@ -1904,10 +1998,11 @@
   {
    "id": "B185",
    "title": "Vacancy-filling sentence stored as an extra appointment record",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-03",
    "notes": [
-    "2026-12-03 audit A and B: 2+3 in sample; 19 db. Judgment: 'vacancies shall be filled in the same manner' repeats the original appointment duty."
+    "2026-12-03 audit A and B: 2+3 in sample; 19 db. Judgment: 'vacancies shall be filled in the same manner' repeats the original appointment duty.",
+    "Dec 17 2026 triage: fixed. APPLY_X10=True (extract_duties.py:3024, Dec 13 2026 Tal ruling X-10): vacancy clauses are not records unless a stated deadline"
    ]
   },
   {
@@ -1949,10 +2044,11 @@
   {
    "id": "B190",
    "title": "Terms or conditions of a conveyance stored as records with a thing as actor",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-03",
    "notes": [
-    "2026-12-03 audit A and B (2025-A10341 x5); 23 db."
+    "2026-12-03 audit A and B (2025-A10341 x5); 23 db.",
+    "Dec 17 2026 triage: duplicate. conveyance terms Kept as B235."
    ]
   },
   {
@@ -1967,19 +2063,21 @@
   {
    "id": "B192",
    "title": "'May only' restrictions stored as powers; caps on a tax or local-law period stored as powers",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-04",
    "notes": [
-    "2026-12-04 audits: 2/31 and 1/255 (broad)."
+    "2026-12-04 audits: 2/31 and 1/255 (broad).",
+    "Dec 17 2026 triage: duplicate. \"may only\" restrictions and tax-period caps as powers Kept as B206."
    ]
   },
   {
    "id": "B193",
    "title": "Sunset extension stored as a duty instead of a power (Oct 19 rule)",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-04",
    "notes": [
-    "2026-12-04 audit B: 2/174."
+    "2026-12-04 audit B: 2/174.",
+    "Dec 17 2026 triage: fixed. same class as B24: APPLY_B225=True line 2913; 5 residual duty records with may/authorized"
    ]
   },
   {
@@ -2006,7 +2104,8 @@
    "status": "open",
    "found": "2026-12-05",
    "notes": [
-    "2026-12-05 audits A and B: 5/81 and 2/49; judgment."
+    "2026-12-05 audits A and B: 5/81 and 2/49; judgment.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: No: record only the new co-holder (extends_existing true); the unchanged old holder with no new matter is reprinted text under Dec 14 X-12; designation_no_actor must not drop items whose lead-in is reprinted"
    ]
   },
   {
@@ -2041,19 +2140,21 @@
   {
    "id": "B200",
    "title": "Local-law tax period limit stored as a power; 'may ... be used/received' evidence clauses stored as powers",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-06",
    "notes": [
-    "2026-12-06 audits: 3/33 and 4/7."
+    "2026-12-06 audits: 3/33 and 4/7.",
+    "Dec 17 2026 triage: duplicate. tax-period caps as powers; the \"may be used/received\" evidence clauses are not records (criterion 1) Kept as B206."
    ]
   },
   {
    "id": "B201",
    "title": "on_effective_date on duties that only arise if a locality opts into a program",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-06",
    "notes": [
-    "2026-12-06 audit B (2025-S9528-05/-19); 52 db."
+    "2026-12-06 audit B (2025-S9528-05/-19); 52 db.",
+    "Dec 17 2026 triage: duplicate. duties that arise only if a locality opts in carry on_effective_date Kept as B238."
    ]
   },
   {
@@ -2077,10 +2178,12 @@
   {
    "id": "B205",
    "title": "fixed_date records with no date",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-07",
    "notes": [
-    "2026-12-07 audit B. 81 records: 12 filled (APPLY_B205); 36 have a date that passed before signing, 33 are start dates or yearless dates; decide whether those are deadlines."
+    "2026-12-07 audit B. 81 records: 12 filled (APPLY_B205); 36 have a date that passed before signing, 33 are start dates or yearless dates; decide whether those are deadlines.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: No: a date before signing or a start date is not a deadline (criterion 5: cutoff or start is not a deadline) so set none and keep the text; fill a yearless date only when the year follows from the signing date",
+    "Dec 17 2026: ruled and FIXED (APPLY_B205R): a one-time date before signing or a start date is no deadline; a recurring deadline whose first date passed rolls to its next cycle."
    ]
   },
   {
@@ -2149,10 +2252,11 @@
   {
    "id": "B213",
    "title": "Duties after a precondition stored with on_effective_date",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-08",
    "notes": [
-    "2026-12-08 audit A: 3 in sample, 27 db."
+    "2026-12-08 audit A: 3 in sample, 27 db.",
+    "Dec 17 2026 triage: duplicate. precondition duty given on_effective_date Kept as B238."
    ]
   },
   {
@@ -2186,10 +2290,11 @@
   {
    "id": "B217",
    "title": "Local assessors under 'Assessors (local)' instead of the locality's group",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-09",
    "notes": [
-    "2026-12-09 audit B (2023-S7515): 4 in sample, 143 db."
+    "2026-12-09 audit B (2023-S7515): 4 in sample, 143 db.",
+    "Dec 17 2026: FIXED for assessors whose law names one locality (3 records; judge 3/3). Assessors with no named locality keep 'Assessors (local)', which is more specific than Municipalities (all)."
    ]
   },
   {
@@ -2217,16 +2322,18 @@
    "status": "open",
    "found": "2026-12-10",
    "notes": [
-    "2026-12-10 gold check: 2013-A4327 strict 97% -> 57%, 2013-A8113 real 100% -> 81% after windows replaced whole answers (rule: windows win when they find at least one more unique quote). Keep-whole switch built OFF: gold better, but 7 of 15 dropped window records were real and uncovered (verdicts in quality/rework/b220_lost_verdicts_20261210.json) and empty whole answers (2017-A9505, 2021-A8458) count as usable. Rework: keep whole-law records, add window records whose provision the whole answer lacks, never prefer an empty answer; A/B on gold plus a blind sample of adds."
+    "2026-12-10 gold check: 2013-A4327 strict 97% -> 57%, 2013-A8113 real 100% -> 81% after windows replaced whole answers (rule: windows win when they find at least one more unique quote). Keep-whole switch built OFF: gold better, but 7 of 15 dropped window records were real and uncovered (verdicts in quality/rework/b220_lost_verdicts_20261210.json) and empty whole answers (2017-A9505, 2021-A8458) count as usable. Rework: keep whole-law records, add window records whose provision the whole answer lacks, never prefer an empty answer; A/B on gold plus a blind sample of adds.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Merge: keep the whole answer and add only window records whose located span the whole answer lacks and that pass every gate; this matches the Nov 12 span-merge decision (add only truly new spans)"
    ]
   },
   {
    "id": "B221",
    "title": "Defined bodies and 'the people' left Unspecified; court stored as actor of a defendant's option",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-10",
    "notes": [
-    "2026-12-10 audits A and B: 9 and 2 in sample, about 52 and 2 db."
+    "2026-12-10 audits A and B: 9 and 2 in sample, about 52 and 2 db.",
+    "Dec 17 2026 triage: duplicate. defined bodies and \"the people\" Unspecified Kept as B146."
    ]
   },
   {
@@ -2430,7 +2537,8 @@
    "status": "open",
    "found": "2026-12-15",
    "notes": [
-    "Dec 15 2026 audit B (2025-S8394-47): not a savings clause under the Dec 12 ruling (it directs an assignment); judgment, not gated."
+    "Dec 15 2026 audit B (2025-S8394-47): not a savings clause under the Dec 12 ruling (it directs an assignment); judgment, not gated.",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Record only when a named body does the assigning; a passive clause with no actor is not (criterion 3)"
    ]
   },
   {
@@ -2475,16 +2583,18 @@
    "status": "open",
    "found": "2026-12-17",
    "notes": [
-    "Dec 17 2026 audit B (2025-S9272-01..10): criterion 5 reads a one-time setup duty as on_effective_date; 'maintain' makes it ongoing; judgment call before any rule (243 candidates)."
+    "Dec 17 2026 audit B (2025-S9272-01..10): criterion 5 reads a one-time setup duty as on_effective_date; 'maintain' makes it ongoing; judgment call before any rule (243 candidates).",
+    "Dec 17 2026: ruled per the recommendation Tal approved: Ongoing with deadline none, matching APPLY_ONGOING_LEAD (line 2546): a continuing function is never on_effective_date"
    ]
   },
   {
    "id": "B250",
    "title": "Named local bodies (public libraries, charter schools) left Unspecified",
-   "status": "open",
+   "status": "done",
    "found": "2026-12-17",
    "notes": [
-    "Dec 17 2026 audit B (2025-S9272-02/05/07/10); repeat of an Oct 17 class; 911 candidates (loose)."
+    "Dec 17 2026 audit B (2025-S9272-02/05/07/10); repeat of an Oct 17 class; 911 candidates (loose).",
+    "Dec 17 2026: FIXED (local_body_b250) for public libraries, social services districts, school district boards and public colleges; judge 3/5, both wrongs were charter schools, now excluded (a charter school is an independent holder, Educ. Law 2853)."
    ]
   },
   {

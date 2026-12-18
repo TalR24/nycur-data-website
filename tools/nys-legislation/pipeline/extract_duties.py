@@ -1466,6 +1466,9 @@ def b104_employee_pay(q):
 APPLY_B195 = True          # Dec 5 2026 (B195): audit 20261205 A (2025-S10102-09..-11); 6 drops
 
 
+APPLY_B205R = True         # Dec 17 2026 (Tal ruling B205)
+B205_CYCLE = re.compile(r"(?i)\b(?:annually|biennially|each\s+year|every\s+(?:year|two\s+years))\s+thereafter\b|\band\s+(?:annually|biennially)\b")
+B205_START = re.compile(r"(?i)^\W*(?:commencing|beginning|starting|effective|on\s+and\s+after|from\s+and\s+after|as\s+of)\b")
 APPLY_B209 = True          # Dec 8 2026 (B209): audit 20261208 A (2025-S811-05); 4 records
 APPLY_B205 = True          # Dec 7 2026 (B205): audit 20261207 B (2009-A41011); 12 dates filled, 69 left for a ruling
 APPLY_B204 = True          # Dec 7 2026 (B204): audits 20261207 A and B (2025-S8383-04..-08); 5 records
@@ -5396,6 +5399,145 @@ def b144_nyc_actuary(o):
     return True
 
 
+APPLY_B250 = True          # Dec 17 2026 (B250): a named local body left Unspecified (public library, charter school, school district board, local social services district, public college) resolves to its group by actor_raw (criterion 3)
+APPLY_B146 = True          # Dec 17 2026 (B146): a court, court clerk, police department, the Actuary or a named locality board left Unspecified resolves to the existing court, NYCOA or locality group
+APPLY_B100 = False         # OFF Dec 17 2026: blind judge 0/5 (an "approved assessing unit in the county of X" is a city/town/village unit, not the county; NYC special assessing units go through the Council crosswalk). (B100): 'Municipalities (all)' whose actor or quote names a city, town, village or county takes that narrower group
+APPLY_B217 = True          # Dec 17 2026 (B217): 'Assessors (local)' is the assessor's locality group; Municipalities (all) when no locality is named (criterion 3)
+LOC_TYPES = {"city": "Cities", "town": "Towns", "village": "Villages", "county": "Counties"}
+LOC_STOP = {"in", "to", "and", "or", "shall", "of", "the", "for", "a", "that", "which", "who", "may", "must", "with", "is", "are", "by", "on", "at", "as", "from", "where", "when", "any", "such", "each", "if"}
+LOC_NYC = re.compile(r"(?i)new\s+york\s+city|city\s+of\s+new\s+york|population\s+of\s+(?:one\s+million|1,000,000)|\bone\s+million\b")
+LOC_NAME = re.compile(r"\b(town|city|village|county)\s+of\s+([A-Za-z][A-Za-z'.-]*(?:\s+[A-Za-z][A-Za-z'.-]*){0,2})", re.I)
+
+
+def _localities(text):
+    """Distinct 'Town of X' style names in a text, as (type, 'Type of Name'); lower-case names are read up to the first stop word."""
+    out = []
+    for m in LOC_NAME.finditer(text or ""):
+        words = []
+        for w in m.group(2).split():
+            if w.lower() in LOC_STOP or (m.group(2)[:1].isupper() and not w[:1].isupper()):
+                break
+            words.append(w[:1].upper() + w[1:].lower() if w.islower() else w)
+        if words and (m.group(1).lower(), " ".join(words)) not in [(a, b.split(" of ", 1)[1]) for a, b in out]:
+            out.append((m.group(1).lower(), m.group(1).capitalize() + " of " + " ".join(words)))
+    return out
+
+
+def _set_group(o, group, unit, source):
+    o.update(agency=group, agency_full=group, agency_matched=True, jurisdiction="local", agency_org_type="local government group",
+             agency_group=group, agency_unit=unit, agency_source=source)
+    return True
+
+
+B250_LIBRARY = re.compile(r"(?i)\b(?:public\s+librar(?:y|ies)|librar(?:y|ies)\s+systems?|library\s+boards?)\b")
+B250_LIB_DISTRICT = re.compile(r"(?i)\blibrary\s+districts?\b")
+B250_SCHOOL = re.compile(r"(?i)\b(?:(?:boards?\s+of\s+education|boards?\s+of\s+trustees|trustees)\s+of\s+(?:the\s+|a\s+|each\s+)?(?:(?:central|union\s+free|common|city)\s+)?school\s+districts?|school\s+district\s+boards?)\b")
+B250_SOCIAL = re.compile(r"(?i)\b(?:local\s+(?:commissioners?|departments?)\s+of\s+social\s+services|(?:county\s+and\s+city\s+)?(?:departments?|districts?)\s+of\s+social\s+services|social\s+services\s+(?:departments?|districts?))\b")
+B250_SUNY = re.compile(r"(?i)^\W*(?:the\s+)?(?:chancellor\s+of\s+the\s+)?state\s+university\s+of\s+new\s+york$|^\W*community\s+colleges?(?:\s+and\s+agricultural\s+and\s+technical\s+institutes)?$")
+B250_CUNY = re.compile(r"(?i)^\W*(?:the\s+)?(?:chancellor\s+of\s+the\s+)?city\s+university\s+of\s+new\s+york$")
+
+
+def b250_local_body(o):
+    """B250: an Unspecified record whose actor names a public library, charter school or school district board, local social services district or public college resolves to that group (SUNY or CUNY for the colleges)."""
+    raw = o.get("actor_raw") or ""
+    if not APPLY_B250 or o.get("agency") != "Unspecified" or not raw or LOC_NYC.search(raw) or re.search(r"(?i)\b(?:and|or)\b.*\b(?:counties|cities|towns|villages)\b", raw):
+        return False
+    for rx, group in ((B250_LIB_DISTRICT, "Library districts"), (B250_LIBRARY, "Public libraries"), (B250_SCHOOL, "School districts"), (B250_SOCIAL, "Social services districts")):
+        if rx.search(raw):
+            loc = _localities(raw)
+            return _set_group(o, group, loc[0][1] if len(loc) == 1 else None, "local_body_b250")
+    for rx, canon in ((B250_SUNY, "SUNY"), (B250_CUNY, "CUNY")):
+        if rx.search(raw) and canon in BY_CANON:
+            o.update(agency=canon, agency_full=BY_CANON[canon].get("full") or canon, agency_matched=True, jurisdiction="state",
+                     agency_org_type=BY_CANON[canon].get("org_type") or "public college", agency_group=None, agency_unit=None, agency_source="local_body_b250")
+            return True
+    return False
+
+
+B146_COURT = re.compile(r"(?i)\b(?:(?:city|town|village|county|family|criminal|civil|supreme|surrogate'?s?|district|appellate|problem[-\s]solving)\s+court|court\s+of\s+appeals|chief\s+judge|administrative\s+judge|presiding\s+(?:judge|justice))\b")
+B146_POLICE = re.compile(r"(?i)^\W*(?:the\s+)?police\s+(?:department|force)\s+of\s+(?:the\s+)?(?:(city|town|village|county)\s+of\s+)?([a-z'.-]+(?:\s+[a-z'.-]+){0,2})$")
+B146_BOARD = re.compile(r"(?i)^\W*(?:the\s+)?(?:(?:town|village|city)\s+(?:boards?|councils?)|(?:governing\s+)?bod(?:y|ies))\s+of\s+(?:the\s+)?(?:towns?|villages?|cities|city)\s+of\s+")
+B146_COUNTY_CLERK = re.compile(r"(?i)^\W*(?:the\s+)?county\s+clerks?$")
+
+
+def b146_named_actor(o):
+    """B146: an Unspecified record whose actor is a court or court clerk (Unified Court System), a city, town or village police department (that locality's group), the NYC Actuary, a county clerk or a town or village board of named localities."""
+    raw = (o.get("actor_raw") or "").strip()
+    if not APPLY_B146 or o.get("agency") != "Unspecified" or not raw:
+        return False
+    if B146_COURT.search(raw) and "Unified Court System" in BY_CANON and not re.search(r"(?i)\b(?:and|or)\b.*\b(?:counties|cities|towns|villages)\b", raw):
+        loc = re.search(r"(?i)\bcity\s+court\s+of\s+([a-z]+(?:\s+[a-z]+)?)\s*$", raw)
+        unit = ("City court of " + loc.group(1).title()) if loc else None
+        o.update(agency="Unified Court System", agency_full="Unified Court System", agency_matched=True, jurisdiction="state",
+                 agency_org_type=BY_CANON["Unified Court System"].get("org_type") or "judiciary", agency_group=None, agency_unit=unit, agency_source="named_actor_b146")
+        return True
+    if re.match(r"(?i)^\W*(?:the\s+)?actuary\W*$", raw) and B144_NYC_SYSTEM.search(o.get("quote") or ""):
+        o.update(agency="NYCOA", agency_full="New York City Office of the Actuary", agency_matched=True, jurisdiction="nyc", agency_org_type="Advisory or Regulatory Organization",
+                 agency_group=None, agency_unit=None, agency_source="named_actor_b146")
+        return True
+    m = B146_POLICE.match(raw)
+    if m and not LOC_NYC.search(raw) and (m.group(1) or "").lower() in LOC_TYPES:
+        name = " ".join(w.capitalize() for w in m.group(2).split())
+        return _set_group(o, LOC_TYPES[m.group(1).lower()], m.group(1).capitalize() + " of " + name, "named_actor_b146")
+    if B146_COUNTY_CLERK.match(raw):
+        return _set_group(o, "Counties", "County clerk", "named_actor_b146")
+    if B146_BOARD.match(raw) and not LOC_NYC.search(raw):
+        loc = _localities(raw)
+        types = {t for t, _ in loc}
+        if loc and len(types) == 1:
+            return _set_group(o, LOC_TYPES[loc[0][0]], "; ".join(u for _, u in loc), "named_actor_b146")
+    return False
+
+
+B100_HEAD = re.compile(r"(?i)\b(city|town|village|county)\b")
+
+
+def _b100_target(o):
+    """The narrower group and unit for a record whose agency is a catch-all municipal group, or None."""
+    raw, q = o.get("actor_raw") or "", o.get("quote") or ""
+    if LOC_NYC.search(raw + " " + q):
+        return None
+    unit = o.get("agency_unit") or ""
+    m = re.match(r"^(City|Town|Village|County) of [^;]+$", unit)
+    if m:
+        return LOC_TYPES[m.group(1).lower()], unit
+    types = {t.lower() for t in B100_HEAD.findall(raw)}
+    if len(types) != 1 or re.search(r"(?i)\bstate\b|\b(?:and|or|not|including|entity)\b", raw):
+        return None
+    t = types.pop()
+    loc = [u for tt, u in _localities(raw + " " + q) if tt == t]
+    return LOC_TYPES[t], (loc[0] if len(loc) == 1 else None)
+
+
+def b100_narrow_group(o):
+    """B100: 'Municipalities (all)' whose unit, actor or quote names one city, town, village or county takes that group."""
+    if not APPLY_B100 or o.get("agency") != "Municipalities (all)" or o.get("agency_source") in ("named_body", "crosswalk"):
+        return False
+    t = _b100_target(o)
+    return bool(t) and _set_group(o, t[0], t[1], "narrower_group_b100")
+
+
+def b217_assessor(o):
+    """B217: 'Assessors (local)' resolves to the locality group of the assessor (Municipalities (all) when no locality is named)."""
+    if not APPLY_B217 or o.get("agency") != "Assessors (local)":
+        return False
+    raw, q = o.get("actor_raw") or "", o.get("quote") or ""
+    if LOC_NYC.search(raw + " " + q):
+        return False
+    t = _b100_target(dict(o, agency_unit=None))
+    if not t:
+        loc = _localities(q)
+        if len({u for _, u in loc}) != 1:
+            return False          # Dec 17 2026 (orchestrator): with no named locality, 'Assessors (local)' is more specific than 'Municipalities (all)'; leave it
+        t = (LOC_TYPES[loc[0][0]], loc[0][1])
+    return _set_group(o, t[0], t[1], "assessor_locality_b217")
+
+
+def agency_folds_20261217(o):
+    """B250, B146, B100 and B217, in that order; the first that applies wins."""
+    return b250_local_body(o) or b146_named_actor(o) or b100_narrow_group(o) or b217_assessor(o)
+
+
 APPLY_B164 = True          # Dec 1 2026 (B164): 'the city school district of the city of New York' resolved to the BERS retirement board (6) or a long named body; it is NYC Public Schools (audit 20261201b A: 2023-S843-02..04)
 B164_NYC_SCHOOLS = re.compile(r"(?i)city\s+school\s+district\s+of\s+the\s+city\s+of\s+new\s+york|^(?:the\s+)?new\s+york\s+city\s+(?:school\s+district|board\s+of\s+education|department\s+of\s+education)\b")
 
@@ -5627,6 +5769,14 @@ def build_records(laws):
                 _dd = dated_deadline(o["deadline_text"], law["enactment_date"])      # B205 (Dec 7 2026): 'by April 15, 2011' was kept as fixed_date with no date
                 if _dd and _dd[0] >= law["enactment_date"]:
                     o["deadline_date"] = _dd[0]; bump("b205_fixed_date_filled")
+                elif APPLY_B205R and _dd and _dd[0] < law["enactment_date"] and B205_CYCLE.search(o["deadline_text"]):
+                    _y = 2 if re.search(r"(?i)biennial", o["deadline_text"]) else 1
+                    _nx = date.fromisoformat(_dd[0])
+                    while _nx.isoformat() < law["enactment_date"]:
+                        _nx = _nx.replace(year=_nx.year + _y)
+                    o["deadline_date"] = _nx.isoformat(); bump("b205_next_cycle")        # a recurring deadline whose first date passed: the next cycle is the deadline (2019-A7564)
+                elif APPLY_B205R and ((_dd and _dd[0] < law["enactment_date"]) or B205_START.match(o["deadline_text"])):
+                    o["deadline_kind"] = "none"; bump("b205_not_a_deadline")        # Tal ruling Dec 17 2026 (B205): a one-time date before signing or a start date is not a deadline
             cal = calendar_deadline(o, [res.get("effective_date"), eff.get("effective_date"), law["enactment_date"]])
             if cal:
                 o["deadline_date"] = cal; bump("m7_calendar_month_deadline")
@@ -5965,7 +6115,7 @@ def build_records(laws):
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
         if APPLY_B91:
             for o in law_d + law_p:
-                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b233_county_body(o) or b144_nyc_actuary(o) or b164_nyc_schools(o) or b169_city_of_million(o)
+                b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b233_county_body(o) or b144_nyc_actuary(o) or b164_nyc_schools(o) or b169_city_of_million(o) or agency_folds_20261217(o)
         if APPLY_B170:
             for o in law_d + law_p:
                 b170_defined_body(o, text)
