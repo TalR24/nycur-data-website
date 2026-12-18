@@ -378,6 +378,7 @@ B202_RETRO = re.compile(r"^\s*(?:§\s*\d+\.\s*)?This act shall take effect immed
 def b202_parse(text, signed_date, base=None):
     """parse_effective with B202. When the act's own clause is 'immediately; provided that section(s) X shall take effect on the same date as chapter N' and
     the amended chapter date was applied, the act keeps its own date (signing date) at the top and only section X carries the chapter's date."""
+    import effective_date as ed_mod
     e = parse_effective(text, signed_date, resolver=b202_resolver(text, base) if APPLY_B202 else (base or chapter_lookup.resolve))
     ref = e.get("reference") or {}
     m = B202_PARTIAL.match(e.get("raw_clause") or "")
@@ -388,6 +389,8 @@ def b202_parse(text, signed_date, base=None):
     if APPLY_B202 and m and e.get("rule") == "same_as_chapter" and (APPLY_B203 or ref.get("effective_source") == "amended_in_this_law"):
         # B203 (Dec 7 2026): the act's own "immediately" governs the rest of the act whether or not chapter N's date was amended (2025-S759, 17 laws)
         entry = {"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": e["effective_date"], "rule": "same_as_chapter", "effective_source": ref.get("effective_source") or "chapter_reference"}
+        if ed_mod.APPLY_B234 and ref.get("partial_proviso_date"):
+            entry["effective_date"], entry["effective_source"] = ref["partial_proviso_date"], "amended_in_this_law"      # B234 (Dec 21 2026): the chapter's own clause is partial; this act's sections take its proviso date (2025-S820)
         e["effective_date"], e["rule"] = signed_date, "immediately"
         e["section_dates"] = [entry] + [x for x in e["section_dates"] if x.get("applies_to") != entry["applies_to"]]
         e["other_dates"] = [entry] + [x for x in e["other_dates"] if x.get("applies_to") != entry["applies_to"]]
@@ -663,24 +666,29 @@ def locate(quote, text):
     return offs[i] if i >= 0 else None
 
 
-APPLY_B216 = False         # Dec 9 2026 (B216): OFF, blind judge 10/15 (act sections like "seven-a" and chapter-amended dates); rework on the backlog
+APPLY_B216 = True          # Dec 21 2026 (B216 v2): act sections run 1, 2, 3 ... (also '§ 2 .' and '§ 7-a.'); a new article's own '§ 1524.' code headings are not act sections (2025-S8827, 2025-S10643, 2025-S3294)
 
 
 def act_section_of(quote, text):
+    """The act section a quote sits in: an int, or a string like '7-a' for a lettered act section."""
     pos = locate(quote, text)
     if pos is None:
         return None
     last = None
     seq = 0
-    for m in re.finditer(r"(?m)^(?:§|Section)\s*(\d+)\.", text):
-        n = int(m.group(1))
+    for m in re.finditer(r"(?m)^(?:§|Section)\s*(\d+)(?:-([a-z]))?\s*\.", text):
+        n, sfx = int(m.group(1)), m.group(2)
         if APPLY_B216:
-            # B216 (Dec 9 2026): act sections run 1, 2, 3 ...; a new article's own '§ 1524.' headings are code sections (2025-S8827)
-            if n != seq + 1:
+            # B216 v2: the next act section is seq + 1, or a lettered one ('7-a') right after seq; anything else is a code heading inside an amendment
+            if sfx:
+                if n != seq:
+                    continue
+            elif n != seq + 1:
                 continue
-            seq = n
+            else:
+                seq = n
         if m.start() <= pos:
-            last = n
+            last = "%d-%s" % (n, sfx) if sfx else n
     return last
 
 
@@ -695,9 +703,11 @@ def _section_set(applies_to):
     out = set()
     from effective_date import words_to_int
     for part in re.split(r",|\band\b", m.group(1)):
-        n = words_to_int(part.strip()) if part.strip() else None
+        part = part.strip()
+        lm = re.match(r"^([\w\s]+?)-([a-z])$", part) if APPLY_B216 else None        # B216 v2: 'seven-a' is act section '7-a'
+        n = words_to_int(lm.group(1)) if lm else (words_to_int(part) if part else None)
         if n:
-            out.add(n)
+            out.add("%d-%s" % (n, lm.group(2)) if lm else n)
     return out
 
 
@@ -742,13 +752,41 @@ APPLY_V2_NEG = True      # Nov 7 2026 (coordinator V2): 'No <body> may ...' / 'n
 NEG_LEAD_MODAL = re.compile(r"^\W*(?:\{\{)?\s*no\b[^.;]{0,160}?\b(?:may|shall)\b", re.I)
 
 
-def grant_only(quote):
-    """A grant with no 'shall' aimed at the actor ('is hereby further authorized and empowered to ...', 'may ...')."""
+APPLY_B25 = True          # Dec 19 2026 (B25): grant_only flips a duty to power only when the may / authorized governs the sentence subject, never a 'may' inside a quoted requirement ('the following statement in prominent type "... MAY ..."')
+APPLY_B38 = False  # OFF Dec 18 2026, judge 0/2: "may do the following things" leads and applicant clauses;          # Dec 19 2026 (B38): 'as may be prescribed by' / 'as may be required' is not the main modal; kind comes from the main clause
+B38_AS_MAY = re.compile(r"\bas\s+may\s+be\s+(?:so\s+)?(?:prescribed|required|determined|provided|specified|necessary|directed|established|designated|approved|appropriate|needed|deemed|authorized|permitted|set|requested)\b", re.I)
+B25_QUOTED = re.compile(r'["\u201c][^"\u201d]*(?:["\u201d]|$)')
+
+
+def grant_only_v(quote, b25, b38):
     if APPLY_V2_NEG and NEG_LEAD_MODAL.search(quote or ""):
         return False
     q = GRANT_PHRASE.sub(" ", quote or "")
     q = re.sub(r"\b(?:which|that|who|whom|whose)\s+(?:\w+\s+){0,3}?(?:shall|must)\b", " ", q)
-    return bool(GRANT_WORD.search(quote or "")) and not MANDATORY.search(q)
+    gq = quote or ""
+    if b38:
+        gq = B38_AS_MAY.sub(" ", gq)
+    if b25:
+        gq = B25_QUOTED.sub(" ", gq)
+    return bool(GRANT_WORD.search(gq)) and not MANDATORY.search(q)
+
+
+def grant_only(quote):
+    """A grant with no 'shall' aimed at the actor ('is hereby further authorized and empowered to ...', 'may ...')."""
+    return grant_only_v(quote, APPLY_B25, APPLY_B38)
+
+
+def grant_flip_tag(quote, ctx):
+    """B25 / B38: the rule that stopped grant_only from flipping this duty to a power (None when the legacy rule would not have flipped it either)."""
+    old = grant_only_v(quote, False, False) or bool(ctx and grant_only_v(RELATIVE.sub(" ", ctx), False, False))
+    if not old:
+        return None
+    new = grant_only(quote) or bool(ctx and grant_only(RELATIVE.sub(" ", ctx)))
+    if new:
+        return None
+    if APPLY_B25 and not (grant_only_v(quote, True, False) or bool(ctx and grant_only_v(RELATIVE.sub(" ", ctx), True, False))):
+        return "b25"
+    return "b38"
 
 
 CAP_RE = re.compile(r"\b(?:shall not|may not|must not)\b[^.;]{0,100}\b(?:issue|exceed)\b|\baggregate principal amount exceeding\b|\bno\b[^.;]{0,60}\b(?:bonds?|notes?|obligations?)\b[^.;]{0,120}\b(?:on or after|after)\b", re.I)
@@ -5732,6 +5770,161 @@ def collapse_window_seams(lst, text, law_key=None):
     return gone
 
 
+APPLY_KIND_20261219 = True          # Dec 19 2026: the per-rule switches below (B103, B86, B252, B38, B59, B188, B248, B25) run only while this is on
+APPLY_B103 = True          # Dec 19 2026 (B103): '[may] {{shall}}' in the marked sentence: a may struck and a shall added makes the record a duty
+APPLY_B86 = False  # OFF Dec 18 2026, judge 1/2: "must file" binds the regulated party, not the commission;           # Dec 19 2026 (B86): 'will' or 'must' as the main modal of a government actor's clause is a duty
+APPLY_B252 = True          # Dec 19 2026 (B252): 'shall be enforced (concurrently) by X' is a duty of X (criterion 4)
+APPLY_B59 = True           # Dec 19 2026 (B59): a 'shall be authorized to' / 'is hereby authorized to' lead is a power lead, its items stay powers
+APPLY_B188 = True          # Dec 19 2026 (B188, keeper for B181): an item under a power lead stays a power even when a subordinate clause inside it holds 'shall'
+APPLY_B248 = False  # OFF Dec 18 2026, judge 6/9: an item under a "shall include ... the following" colon clause is a duty;          # Dec 19 2026 (B248): rescued_imperative_item keeps the model's power when the item has no mandatory word and its lead is not mandatory
+B103_MARK = re.compile(r"\[\s*may\s*\]\s*\{\{\s*(?:shall|must)\b", re.I)
+B86_SUBORD = re.compile(r"\b(?:that|which|who|whom|whose|if|unless|until|whether|so that|as|when|where|because|since|while|although|than|after|before)\b", re.I)
+B86_MODAL = re.compile(r"\b(?:will|must)\b(?!\s+be\b)", re.I)
+B252_RE = re.compile(r"\bshall\s+be\s+(?:concurrently\s+)?enforced\s+(?:concurrently\s+)?by\s+(?:the|a|an|each|such|any|[a-z]+\s+(?:attorney|officer|board|department))\b", re.I)
+B59_LEAD = re.compile(r"\b(?:shall\s+be|is|are)\s+(?:hereby\s+)?(?:authorized|empowered)(?:\s+(?:and|or)\s+(?:authorized|empowered))?\s+to\b[^:]{0,80}:\s*(?:\}\})?\s*$", re.I)
+B188_LEAD = re.compile(r"\bshall\s+have\s+(?:the\s+)?(?:following\s+|general\s+)?powers?\b(?!\s+and\s+(?:dut|respons))|\b(?:the\s+following\s+powers|powers\s+shall\s+include)\b(?!\s+and\s+(?:dut|respons))|\bmay(?:\s+(?:also|further))?\s*(?:,[^:]{0,80},)?\s*(?:\w+\s+){0,2}?:?\s*(?:\}\})?\s*$", re.I)
+B248_DUTY_LEAD = re.compile(r"\b(?:dut(?:y|ies)|responsibilit\w+)\b", re.I)
+
+
+B86_SUBJECT = re.compile(r"\b(?:the|a|an|each|such|any|every)\s+(?:[\w'-]+\s+){0,4}?(?:" + GOV_ACTOR.pattern[3:-3] + r")(?:\s+of\s+(?:the\s+)?[\w'-]+(?:\s+[\w'-]+){0,3}?)?\s*$", re.I)
+B86_NOT_SUBJECT = re.compile(r"\b(?:judgment|opinion|discretion|belief|view)\s*$", re.I)
+
+
+def b86_main_modal(quote):
+    """B86: the first 'will' / 'must' of the quote is the modal of a main clause whose subject is a government actor ('the board must file'), with no 'shall' or 'may' of its own."""
+    q = re.sub(r"\{\{|\}\}", "", quote or "")
+    if GRANT_WORD.search(B38_AS_MAY.sub(" ", q)) or re.search(r"\bshall\b", q, re.I):
+        return False
+    for m in B86_MODAL.finditer(q):
+        seg = re.split(r"[.;:]\s", q[:m.start()])[-1]
+        sg = seg.strip()[-90:]
+        sm = B86_SUBJECT.search(sg)
+        if not sm or B86_NOT_SUBJECT.search(sg[:sm.start()].strip()):
+            continue
+        before = sg[:sm.start()].strip().split()
+        if before and B86_SUBORD.fullmatch(before[-1].strip(",").lower()):
+            continue          # 'if the board must ...', 'that the board will ...': a subordinate clause
+        return True
+    return False
+
+
+def kind_fixes_20261219(o, kind, quote, ctx, sp, text):
+    """Dec 19 2026 kind rules, run after the older kind rules and before the cap rules. Returns the kind; sets o['kind_fix'] when it changed."""
+    def fix(k, tag):
+        o["kind_fix"] = tag; o["kind_adjusted"] = tag + "_kind"; bump(tag + "_kind")
+        return k
+    plain = re.sub(r"\{\{|\}\}", "", quote or "")
+    if kind == "power":
+        if APPLY_B103 and ctx and B103_MARK.search(ctx) and re.search(r"\b(?:shall|must)\b", plain, re.I):
+            return fix("duty", "b103")
+        if APPLY_B252 and B252_RE.search(plain) and not GRANT_WORD.search(strip_relative_may(B38_AS_MAY.sub(" ", plain))):
+            return fix("duty", "b252")
+        if APPLY_B86 and b86_main_modal(quote):
+            return fix("duty", "b86")
+        if APPLY_B38 and B38_AS_MAY.search(plain):
+            rest = RELATIVE.sub(" ", B38_AS_MAY.sub(" ", plain))
+            if not GRANT_WORD.search(rest) and MANDATORY.search(rest) and not AUTH_DIRECTED.search(plain):
+                return fix("duty", "b38")
+    elif kind == "duty" and (APPLY_B59 or APPLY_B188) and sp and (o.get("kind_list_item") or o.get("lead_in")) and not CAP_RE.search(quote) and not AUTH_DIRECTED.search(plain):
+        lead = re.sub(r"\{\{|\}\}", "", o.get("lead_in") or list_item_lead(sp, text) or "")
+        tail = re.sub(r"\s+", " ", lead).strip()[-300:]
+        own = RELATIVE.sub(" ", plain)
+        if tail and not AUTH_DIRECTED.search(tail) and not MANDATORY.search(own) and not B58_OWN_SHALL.search(plain):
+            if APPLY_B59 and B59_LEAD.search(tail):
+                return fix("power", "b59")
+            if APPLY_B188 and B188_LEAD.search(tail) and not lead_in_makes_duty_strict(tail):
+                return fix("power", "b188")
+    return kind
+
+
+def lead_in_makes_duty_strict(tail):
+    """B188: a power lead that still holds a bare mandatory modal outside the power phrase ('shall ... and may:') is not a clean power lead."""
+    t = B188_LEAD.sub(" ", tail)
+    return bool(MANDATORY.search(t)) and not B111_POWERS_LEAD.search(tail)
+
+
+APPLY_B135 = False  # OFF Dec 18 2026, judge 2/3: a statement applying each time an entity acts is as-needed;         # Dec 20 2026 (B135): a one-time setup duty (establish, create, develop, adopt, promulgate, prepare a plan) with deadline none and no trigger keeps on_effective_date
+APPLY_B238 = False  # OFF Dec 18 2026, judge 2/4: deadline cleared but recurrence left one-time;         # Dec 20 2026 (B238, keeper for B84/B148/B201/B213): a duty that arises only after an opt-in or precondition has deadline none
+APPLY_B48 = True          # Dec 20 2026 (B48): an appointment to a newly created seat with deadline none keeps on_effective_date
+APPLY_B122 = True         # Dec 20 2026 (B122): an offset deadline with a null date gets it computed from the section's effective date
+APPLY_B67 = True          # Dec 20 2026 (B67): a fixed_date with a null date takes the date from deadline_text when it parses after signing
+APPLY_B61 = True          # Dec 20 2026 (B61): 'on or before July first in the calendar year following the effective date' is a fixed date in the next calendar year
+APPLY_B125 = False  # OFF Dec 18 2026, judge 0/1: placement and maintenance is continuing, never on_effective_date;         # Dec 20 2026 (B125): signage installation and maintenance is ongoing
+APPLY_B182 = True         # Dec 20 2026 (B182): per-violation enforcement is ongoing
+
+B135_VERB = re.compile(r"\b(?:shall|must|is\s+directed\s+to|is\s+hereby\s+directed\s+to)\s+(?:(?:\w+ly|also|thereafter)\s+)?(?:establish|create|develop|adopt|promulgate|prepare|institute|set\s+up|designate|implement)\b", re.I)
+B135_ONGOING = re.compile(r"\b(?:maintain|administer|enforce|monitor|continu\w+|annual\w*|each\s+year|every\s+year|from\s+time\s+to\s+time|review|update|provide\s+and\s+maintain|operate|oversee)\b", re.I)
+B238_OPT_IN = re.compile(
+    r"\b(?:if|where|in\s+the\s+event\s+that|provided\s+that|once)\s+(?:a|an|any|the|such|each)\s+(?:[\w-]+\s+){0,4}?(?:elects?|opts?|chooses?|decides?|adopts?|enacts?|approves?|authorizes?)\b"
+    r"|\bupon\s+(?:the\s+)?adoption\s+of\s+(?:a\s+)?local\s+law\b|\bupon\s+receipt\s+of\b|\bin\s+the\s+event\s+that\b"
+    r"|\bafter\s+the\s+(?:commissioner|department|board|superintendent|director|secretary|governor|comptroller|legislative\s+body|governing\s+body)\s+(?:approves?|certifies|determines?|designates?|authorizes?)\b"
+    r"|\bmay\s+(?:elect|opt|choose)\s+to\b|\bany\s+(?:county|city|town|village|municipality|school\s+district)\s+(?:that|which)\s+(?:elects?|opts?|chooses?|adopts?)\b", re.I)
+B48_NEW_SEAT = re.compile(r"\bnewly\s+created\b|\bnew\s+(?:seat|position|member|office|judgeship|board|commission|council)\b|\badditional\s+(?:member|seat|judge|justice|position)s?\b|\bcreated\s+by\s+this\b", re.I)
+B48_VACANCY = re.compile(r"\bvacanc|\bexpir|\bsuccessor|\bunexpired\b|\bwithin\b|\bupon\b|\bafter\b|\bwhenever\b|\bpromptly\b|\bwhen\b|\bif\b", re.I)
+B61_RE = re.compile(r"\b(?:on\s+or\s+before|by|no\s+later\s+than|not\s+later\s+than)\s+(?:the\s+)?(" + efd.MONTH_RE + r")\s+(" + _DL_DAY + r")\s+(?:in|of)\s+the\s+calendar\s+year\s+(?:following|after|next\s+following)\s+(?:the\s+)?(?:effective\s+date|date\s+(?:on\s+which\s+)?this\s+\w+\s+(?:shall\s+)?takes?\s+effect|year\s+in\s+which\s+(?:this\s+\w+\s+(?:shall\s+)?takes?\s+effect))", re.I)
+B125_SIGN = re.compile(r"\b(?:install\w*|erect\w*|post\w*|place\w*|display\w*)\b[^.;]{0,120}\bmaint\w+|\bmaint\w+[^.;]{0,120}\b(?:install\w*|erect\w*|post\w*|display\w*)\b", re.I)
+B125_WORD = re.compile(r"\bsigns?\b|\bsignage\b|\bplaques?\b|\bnotices?\b", re.I)
+B182_VIOL = re.compile(r"\b(?:for\s+each|per|each|every|for\s+every)\s+(?:such\s+|separate\s+|single\s+|day\s+of\s+(?:such\s+|a\s+|the\s+)?)?violation\b|\bviolation\b[^.;]{0,60}\bfor\s+each\s+(?:day|offense|violation)\b", re.I)
+B182_ENFORCE = re.compile(r"\b(?:enforc\w+|penalt\w+|fine[sd]?|impos\w+|assess\w*)\b", re.I)
+
+
+def _prior_sentences(span, text, n=2):
+    """The n sentences before the quote's span, braces removed, within its paragraph."""
+    if not span or not text:
+        return ""
+    para_start = text.rfind("\n\n", 0, span[0]) + 1
+    before = re.sub(r"\{\{|\}\}", "", text[max(para_start, span[0] - 700):span[0]])
+    sents = [x for x in re.split(r"(?<=[.;])\s+", before) if x.strip()]
+    return " ".join(sents[-n:])
+
+
+def deadline_fixes_20261220(o, kind, quote, sp, text, sec_date, law, per_election, x4):
+    """Dec 20 2026 deadline and recurrence fixes (B238, B61, B122, B67, B135, B48, B125, B182). Each tags o['deadline_fix']. Powers never get a deadline."""
+    if kind != "duty":
+        if APPLY_B182 and o.get("recurrence") == "one-time" and B182_VIOL.search(quote) and B182_ENFORCE.search(quote):
+            o["recurrence"] = "ongoing"; o["deadline_fix"] = "b182"; bump("b182_per_violation_ongoing")
+        return
+    dk, dtext = o.get("deadline_kind"), (o.get("deadline_text") or "")
+    enact = law["enactment_date"]
+    base = sec_date or enact
+    if APPLY_B125 and o.get("recurrence") == "one-time" and B125_SIGN.search(quote) and B125_WORD.search(quote) and not CAP_RE.search(quote):
+        o["recurrence"] = "ongoing"; o["deadline_fix"] = "b125"; bump("b125_signage_ongoing")
+    if APPLY_B182 and o.get("recurrence") == "one-time" and B182_VIOL.search(quote) and B182_ENFORCE.search(quote):
+        o["recurrence"] = "ongoing"; o["deadline_fix"] = "b182"; bump("b182_per_violation_ongoing")
+    ctx = quote + " " + _prior_sentences(sp, text)
+    if APPLY_B238 and dk == "on_effective_date" and not per_election and B238_OPT_IN.search(ctx):
+        o["deadline_kind"], o["deadline_date"] = "none", None; o["deadline_fix"] = "b238"; bump("b238_opt_in_or_precondition_none")
+        return
+    if APPLY_B61 and dk in (None, "none", "on_effective_date", "days_after_effective", "days_after_enactment", "fixed_date") and base:
+        m = B61_RE.search(re.sub(r"\s+", " ", dtext + " " + quote))
+        if m:
+            try:
+                o["deadline_date"] = date(int(base[:4]) + 1, efd.MONTHS[m.group(1).lower()], _dl_day(m.group(2))).isoformat()
+                o["deadline_kind"] = "fixed_date"; o["deadline_fix"] = "b61"; bump("b61_next_calendar_year_date")
+                return
+            except (TypeError, ValueError, KeyError):
+                pass
+    if APPLY_B122 and dk in ("days_after_effective", "days_after_enactment") and not o.get("deadline_date") and dtext:
+        pd_ = period_deadline(dtext, sec_date, enact)
+        if pd_ and pd_[1] == dk:
+            o["deadline_date"] = pd_[0]; o["deadline_fix"] = "b122"; bump("b122_offset_date_computed")
+            return
+    if APPLY_B67 and dk == "fixed_date" and not o.get("deadline_date") and dtext:
+        dd = dated_deadline(dtext, base) or aj3_day_of_month(dtext, enact)
+        if dd and dd[0] >= enact and not B205_START.match(dtext) and not DL_CUTOFF.search(dtext):
+            o["deadline_date"] = dd[0]; o["deadline_fix"] = "b67"; bump("b67_fixed_date_from_text")
+            return
+    if o.get("deadline_kind") in (None, "none") and not o.get("deadline_date") and not per_election and not x4 and o.get("recurrence") == "one-time":
+        if (APPLY_B135 and B135_VERB.search(quote) and not B135_ONGOING.search(quote) and not TRIGGER.search(quote) and not EVENT_TIED.search(quote)
+                and not B16_EXTRA_TRIGGER.search(quote) and not CAP_RE.search(quote) and not PROHIBITION.search(quote) and not B238_OPT_IN.search(ctx)
+                and not af1_condition_context(quote, text) and (not dtext or B205_START.match(dtext) or AJ3_START.match(dtext)) and not DL_PERIOD.search(dtext)):
+            o["deadline_kind"] = "on_effective_date"; o["deadline_fix"] = "b135"; bump("b135_setup_on_effective_date")
+            return
+        if (APPLY_B48 and APPOINT_QUOTE.search(quote) and B48_NEW_SEAT.search(ctx) and not B48_VACANCY.search(quote) and not TRIGGER.search(quote)
+                and not CAP_RE.search(quote) and not dtext):
+            o["deadline_kind"] = "on_effective_date"; o["deadline_fix"] = "b48"; bump("b48_new_seat_on_effective_date")
+
+
 def build_records(laws):
     by_key = {l["key"]: l for l in laws}
     STATS.clear()
@@ -5893,6 +6086,9 @@ def build_records(laws):
                 o["kind_from_lead_in"] = "power"; bump("f2_item_own_may_stays_power")          # F2: '3. may waive ...' under a 'shall have the following powers and duties' lead is a power
             if o.get("kind_from_lead_in"):
                 kind = o["kind_from_lead_in"]
+                if (APPLY_B248 and kind == "duty" and o.get("rescued_imperative_item") and o.get("kind_model") == "power" and not o.get("x5_lead")
+                        and not MANDATORY.search(quote) and not MANDATORY.search(o.get("lead_in") or "") and not B248_DUTY_LEAD.search(o.get("lead_in") or "")):
+                    kind = "power"; o["kind_fix"] = "b248"; bump("b248_model_power_kept")          # B248: the model said power, the item has no mandatory word and its lead is not mandatory
             if (kind == "duty" and o.get("kind_model") == "power" and o.get("kind_list_item") and not o.get("kind_from_lead_in")
                     and not MANDATORY.search(quote) and not DEBT_WORDS.search(quote)):
                 kind = "power"; o["kind_adjusted"] = "model_power_kept"; bump("list_item_keeps_model_power")     # no mandatory verb aimed at the actor
@@ -5922,12 +6118,18 @@ def build_records(laws):
                 ctx = ctx2
             if kind == "duty" and (grant_only(quote) or (ctx and grant_only(RELATIVE.sub(" ", ctx)))) and not CAP_RE.search(quote) and not o.get("x5_lead") and not (sp and ac1_shall_before_quote(sp, text, quote)) and not ae4_subordinate_only(o, quote, ctx):
                 kind = "power"; o["kind_adjusted"] = "grant_only"; bump("grant_only_to_power")
+            elif kind == "duty" and (APPLY_B25 or APPLY_B38) and not CAP_RE.search(quote) and not o.get("x5_lead"):
+                _gt = grant_flip_tag(quote, ctx)
+                if _gt:
+                    o["kind_fix"] = _gt; bump(_gt + "_grant_kept_duty")
             if kind == "duty" and not o.get("x5_lead") and ae1_authority_power(quote):
                 kind = "power"; o["kind_adjusted"] = "authority_grant"; bump("ae1_authority_power")
             if APPLY_AC3 and kind == "duty" and o.get("kind_list_item") and sp and not MANDATORY.search(quote) and not o.get("kind_from_lead_in") and lead_modal_kind(sp, text) == "power":
                 kind = "power"; o["kind_adjusted"] = "permissive_lead"; bump("ac3_permissive_lead_power")
             if APPLY_M35 and kind == "power" and (o.get("kind_model") == "duty" or o.get("kind_adjusted") == "model_power_kept" or o.get("kind_list_item")) and AUTH_DIRECTED.search(quote):          # M35: the rules above must not override the model's duty
                 kind = "duty"; o["kind_adjusted"] = "authorized_and_directed"; bump("m35_authorized_and_directed_duty")
+            if APPLY_KIND_20261219:
+                kind = kind_fixes_20261219(o, kind, quote, ctx, sp, text)
             # 4. D3: bond caps and issuance cutoffs are duties (a prohibition on the actor) with no deadline
             if CAP_RE.search(quote) and kind in ("duty", "power") and not (kind == "power" and o.get("kind_model") == "power" and not DEBT_WORDS.search(quote)):
                 if kind != "duty":
@@ -6058,6 +6260,7 @@ def build_records(laws):
                 _b246 = b246_rebase(o, [law["enactment_date"], eff.get("effective_date")], sec_date)
                 if _b246:
                     o["deadline_date"] = _b246; bump("b246_section_based_deadline")   # B246 (Dec 16 2026): 'one year after the effective date of this subdivision' counts from the section's date (2025-A914-07)
+            deadline_fixes_20261220(o, kind, quote, sp0, text, sec_date, law, per_election, x4)
             if kind == "duty" and o.get("deadline_kind") == "on_effective_date":
                 if o.get("deadline_date") != sec_date:
                     bump("on_effective_date_filled")
