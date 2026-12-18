@@ -2797,6 +2797,8 @@ def sunset_shortened(q, text):
     m = re.search(r"\[([^\[\]]{2,})\]\s*\{\{([^{}]{2,})\}\}", seg)
     if not m or not re.search(r"\bshall\s+expire\b", seg, re.I):
         return False
+    if b117_relative(m.group(1)):          # B117: a relative deleted date ('thirty-nine years from 1977') is no earlier year
+        return False
     old, new = _marked_year(m.group(1)), _marked_year(m.group(2))
     return bool(old and new and new < old)
 
@@ -3058,6 +3060,194 @@ def b162_adjust(quote, text, cur):
     return None
 
 
+# ── Dec 18 2026 extension fixes (T/quality/backlog.json B207 B123 B167 B44 B47 B117 B162 B28 B35); each behind its own switch ──────────
+APPLY_B207 = True          # Dec 18 2026 (B207): a sunset extension whose extended chapter's holder is a government body is no private-holder drop (NYC water charges: the Water Board sets the rate)
+APPLY_B123 = False  # OFF Dec 18 2026, judge 0/3: holder taken from an unrelated clause of the reprinted chapter;          # Dec 18 2026 (B123): an unnamed sunset-extension holder comes from the reprinted section of the extended chapter when that text names one body
+APPLY_B167 = True          # Dec 18 2026 (B167): new matter that is only a definition cross-reference ('as defined in section 2 of this article') extends nothing
+APPLY_B44 = False  # OFF Dec 18 2026, judge 5/8: private holders and places taken as holders;           # Dec 18 2026 (B44): a deleted expiry sentence ('[and shall expire and be deemed repealed December 31, 2022]') makes the authority permanent: an extension record
+APPLY_B47 = True           # Dec 18 2026 (B47): an inserted 'subject to the approval of X' narrows a power: neither a record nor an extension
+APPLY_B117 = True          # Dec 18 2026 (B117): a deleted RELATIVE date ('[thirty-nine years from July first, 1977]') cannot be compared with the new year; the sunset_shortened gate keeps the extension
+APPLY_B28 = True           # Dec 18 2026 (B28): a stored quote over 60 words is cut to a 60-word window around the modal and the new matter (criterion 2), still a contiguous span of the law
+APPLY_B35 = True           # Dec 18 2026 (B35): 'appro- priated' (a line-wrap hyphen) is rejoined when the joined word is in the law text
+
+B207_WATER = re.compile(r"(?i)\bwater\s+(?:board|charges?|rates?|rents?|and\s+sewer|supply)\b")
+B207_GOV = re.compile(r"(?i)\b(?:public\s+authorit(?:y|ies)|authority\s+to|municipal\w*|local\s+governments?|school\s+districts?|counties|city\s+of|town\s+board|village\s+board|assessors?|localit(?:y|ies))\b")
+B207_PRIV = re.compile(r"(?i)\b(?:private|not-for-profit|nonprofit|insurers?|employers?|lenders?|taxpayers?|owners?|individuals?|operators?|manufacturers?|publishers?|licensees?|practitioners?|prescribers?|corporations?|entities|institutions|sellers?|dealers?)\b")
+
+
+def b207_public_holder(why):
+    """B207: for a 'private' sunset verdict, the government holder its reason names ('New York City Water Board' for water charges), '' when the reason names
+    a public body without a name that resolves, None when the reason points at a private party (the drop stands)."""
+    why = why or ""
+    if not APPLY_B207:
+        return None
+    if B207_WATER.search(why) and not re.search(r"(?i)\b(?:private\s+water|water\s+(?:company|companies|supplier))\b", why):
+        return "New York City Water Board" if re.search(r"(?i)\b(?:NYC|New York City)\b", why) else ""
+    if B207_GOV.search(why) and not B207_PRIV.search(why):
+        return ""
+    return None
+
+
+B123_SEC = re.compile(r"(?m)^\s*(?:§|Section)\s*\d+[\w-]*\.\s")
+
+
+def b123_section_holder(text, pos):
+    """B123: the single government body the reprinted section holding offset `pos` names (sunset_holder over the section with deleted matter removed), else None."""
+    if not APPLY_B123 or pos is None:
+        return None
+    starts = [m.start() for m in B123_SEC.finditer(text)]
+    lo = max([s for s in starts if s <= pos] or [0])
+    hi = min([s for s in starts if s > pos] or [len(text)])
+    if not re.search(r"(?i)\bchapter\s+\d+\s+of\s+the\s+laws\s+of\s+\d{4}", text[lo:lo + 500]):          # only a reprinted section of an earlier chapter speaks for that chapter
+        return None
+    sec = re.sub(r"\{\{|\}\}", "", re.sub(r"\[[^\[\]]*\]", " ", text[lo:hi]))
+    sec = re.sub(r"^[^\n]*\bis\s+amended\s+to\s+read\s+as\s+follows:", " ", sec, flags=re.S)          # the amending sentence is the amending law's, not the chapter's
+    return sunset_holder(sec)
+
+
+B167_DEF = re.compile(r"(?is)^\W*(?:\(\s*)?(?:(?:as|which)\s+(?:such\s+term\s+is\s+|that\s+term\s+is\s+|it\s+is\s+)?)?(?:defined|described)\s+(?:in|by|under|pursuant\s+to)\s+(?:the\s+)?(?:sections?|subdivisions?|paragraphs?|subparagraphs?|article|title|chapter|this\s+(?:section|article|title|chapter|subdivision))\b[^{}]{0,140}\W*$")
+
+
+def _braced_runs_in(span, text):
+    lo = max(0, span[0] - 1500)
+    seg = text[lo:span[1] + 600]
+    return [m.group(1) for m in re.finditer(r"\{\{(.*?)\}\}", seg, re.S) if lo + m.start() < span[1] and lo + m.end() > span[0]]
+
+
+def b167_definition_only(quote, text):
+    """B167: every braced run inside the quote is a definition cross-reference and there is at least one."""
+    if not (APPLY_B167 and quote):
+        return False
+    sp = locate_span(quote, text)
+    if not sp:
+        return False
+    runs = _braced_runs_in(sp, text)
+    return bool(runs) and all(B167_DEF.match(r) for r in runs)
+
+
+B47_APPROVAL = re.compile(r"(?is)^\W*(?:(?:,|and|or)\s+)?(?:subject\s+to|upon|with)\s+the\s+(?:prior\s+|written\s+)?(?:approval|consent)\s+of\b[^{}]{1,160}$")
+
+
+def b47_approval_only(quote, text):
+    """B47: every braced run inside the quote is an inserted 'subject to the approval of X' condition (at least one): the amendment narrows the power."""
+    if not (APPLY_B47 and quote):
+        return False
+    sp = locate_span(quote, text)
+    if not sp:
+        return False
+    runs = _braced_runs_in(sp, text)
+    return bool(runs) and all(B47_APPROVAL.match(r) and re.match(r"(?i)^\W*(?:(?:,|and|or)\s+)?subject\s+to\b", r) for r in runs)
+
+
+B117_REL = re.compile(r"(?i)\b(?:years?|months?|days?)\s+(?:from|after|following)\b|\bafter\s+(?:the\s+)?(?:effective\s+date|enactment|such\s+effective)\b")
+
+
+def b117_relative(old_text):
+    """B117: the deleted expiry date is relative ('thirty-nine years from July first, nineteen hundred seventy-seven'); no year can be compared."""
+    return bool(APPLY_B117 and B117_REL.search(old_text or ""))
+
+
+B44_DELETED = re.compile(r"\[([^\[\]]*?\b(?:shall\s+expire|expires?|be\s+deemed\s+repealed|deemed\s+repealed|remain\s+in\s+full\s+force\s+and\s+effect\s+until)\b[^\[\]]*)\](?!\s*\{\{)", re.I)
+
+
+def b44_deleted_expiry_pos(text):
+    """B44: [(quote, citation, offset)] for each bracketed expiry clause with no braced replacement after it (the law is made permanent). The quote is the
+    verbatim sentence around the deletion, at most 60 words, with the {{ }} markers removed and the [ ] of the deletion kept (they are law text)."""
+    out = []
+    if not APPLY_B44:
+        return out
+    for m in B44_DELETED.finditer(text):
+        a, b = m.start(), m.end()
+        sent, (sl, sr) = context_sentence((a, b), text)
+        if re.search(r"\{\{", text[a:b + 4]) or "{{" in text[b:sr]:          # a date swapped in the same sentence is the ordinary extension, not a deletion
+            continue
+        raw = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", text[sl:sr])).strip()
+        ca = raw.find("[" + re.sub(r"\s+", " ", m.group(1)).strip()[:20])
+        q = trim_to_window(raw, max(ca, 0), min(len(raw), max(ca, 0) + len(m.group(0)))) if ca >= 0 else raw
+        if len(q.split()) > MAX_RELOC_WORDS or not eo.quote_present(q, text):
+            continue
+        heads = [h for h in B123_SEC.finditer(text) if h.start() <= a]
+        sec = re.search(r"\d+[\w-]*", heads[-1].group(0)).group(0) if heads else "?"
+        out.append((q, "Act clause, § %s (expiry deleted)" % sec, a))
+    return out
+
+
+def quote_hygiene(quote, text):
+    """B35 then B28: (new quote, tags). B35 rejoins 'appro- priated' when the joined word is a word of the law; B28 cuts a quote over 60 words to a 60-word
+    window around the modal and the braced new matter (trim_to_window). The result must still pass the pipeline's quote check, else the quote is kept as is."""
+    q, tags = quote or "", []
+    if APPLY_B35 and re.search(r"[A-Za-z]-\s+[a-z]", q):
+        words = None
+        def rejoin(m):
+            nonlocal words
+            if words is None:
+                words = set(re.findall(r"[a-z]+", re.sub(r"\{\{|\}\}", "", text).lower()))
+            return m.group(1) + m.group(2) if (m.group(1) + m.group(2)).lower() in words else m.group(0)
+        nq = re.sub(r"\b([A-Za-z]{2,})-\s+([a-z]{2,})\b", rejoin, q)
+        if nq != q and eo.quote_present(nq, text):
+            q = nq; tags.append("b35_rejoined")
+    if APPLY_B28 and len(q.split()) > MAX_RELOC_WORDS:
+        mm = RELOC_MODAL.search(q)
+        a = mm.start() if mm else 0
+        b = mm.end() if mm else 0
+        sp = locate_span(q, text)
+        if sp:
+            runs = [r for r in _braced_runs_in(sp, text) if len(r.strip()) >= 3]
+            if runs:
+                k = re.sub(r"\s+", " ", runs[0]).strip()
+                j = re.sub(r"\s+", " ", q).find(k[:30]) if k else -1
+                if j >= 0 and q == re.sub(r"\s+", " ", q):
+                    a, b = min(a, j), max(b, j + len(k))
+        nq = trim_to_window(q, a, max(b, a + 1))
+        if nq != q and len(nq.split()) <= MAX_RELOC_WORDS and eo.quote_present(nq, text) and nq in q:
+            q = nq; tags.append("b28_trimmed")
+    return q, tags
+
+
+APPLY_B162V2 = False  # OFF Dec 18 2026, judge 0/8: 2009-2015 uppercase acronyms read as braced new matter;        # Dec 18 2026 (B162 v2, Tal ruling Dec 1 ruling 4): the v1 test read the whole quote (a full sentence, never 8 words and rarely starting with an item label), so it changed 0 records; v2 reads the braced runs inside the quote. APPLY_B162 (v1) stays as it was
+B162V2_LABEL = re.compile(r"^[\s,;]*(?:(?:and|or)\s+)?(?:\(\w{1,4}\)|\d{1,2}\.|[a-z]\.)?\s*(?:(?:and|or)\s+)?(?:to\s+)?")
+
+
+def b162v2_adjust(quote, text, cur):
+    """B162 v2: False when every braced run inside the quote is a NEW ACTION (an item that starts with its own verb) added to a list that already exists
+    outside the braces; True when every run is a short class, place or amount (no verb, no modal, 8 words or fewer) added to existing text; else None."""
+    if not (APPLY_B162V2 and quote):
+        return None
+    sp = locate_span(quote, text)
+    if not sp:
+        return None
+    lo = max(0, sp[0] - 1500)
+    runs = [(m.start(), m.end(), m.group(1)) for m in re.finditer(r"\{\{(.*?)\}\}", text[lo:sp[1] + 600], re.S) if lo + m.start() < sp[1] and lo + m.end() > sp[0]]
+    runs = [(lo + a, lo + b, c) for a, b, c in runs]
+    if not runs:
+        return None
+    kinds = []
+    for a, b, c in runs:
+        c = re.sub(r"\s+", " ", c).strip()
+        words = c.split()
+        before = text[max(0, a - 400):a]
+        outside = re.sub(r"\{\{.*?\}\}|\[[^\[\]]*\]", "", before, flags=re.S)
+        if len(re.findall(r"[A-Za-z]", outside)) < 20:          # a wholly new section or paragraph: no existing list
+            return None
+        body = B162V2_LABEL.sub("", c, count=1)
+        first = (body.split() or [""])[0].lower().strip(",;:")
+        if first in B162_VERB.pattern.strip("^()$").split("|") or B162_VERB.match(first):
+            if len(words) < 3 or not re.search(r"(?:[;,:]|\b(?:and|or))\s*$", outside.rstrip()):
+                return None
+            kinds.append("action")
+        elif (len(words) <= 8 and not B162_MODAL.search(c) and not re.search(r"\b[A-Z][a-z]+\s+[A-Z][a-z]+\b", c)
+              and sum(len(x[2]) for x in runs) <= 0.3 * (sp[1] - sp[0]) and B162_MODAL.search(re.sub(r"\{\{.*?\}\}", "", text[sp[0]:sp[1]], flags=re.S))
+              and not B162_MODAL.search(c) and not re.search(r"[.:]\s*$", c.rstrip("}")) and not re.match(r"^\W*(?:\(\w{1,4}\)|\d{1,2}\.)", c)):
+            kinds.append("added")
+        else:
+            return None
+    if all(k == "action" for k in kinds):
+        return False
+    if all(k == "added" for k in kinds):
+        return True
+    return None
+
+
 APPLY_B246 = True          # Dec 16 2026 (B246): audit 20261216 A calibration (2025-A914-07); 16 records
 
 
@@ -3141,7 +3331,7 @@ B179_LEAD = re.compile(r"(?i)(?:^|[.}]\s*|\d\.\s*)(?:the|its|such)\s+(?:purposes
 B179_LEAD_NOT = re.compile(r"(?i)\b(?:powers?|duties|functions|responsibilities)\b")
 B179_GOALV = r"(?:determine|ensure|reduce|increase|improve|promote|encourage|identify|assess|support|expand|enhance|facilitate|preserve|strengthen|protect)"
 B179_ITEM = re.compile(r"(?i)^\W*(?:\{\{)?\s*(?:[a-z0-9]{1,4}[.)]\s*)?(?:to\s+)?" + B179_GOALV + r"\b")
-APPLY_B145 = True          # Dec 22 2026 (B145): a retirement value sentence ('shall be amortized ..., as determined by the Actuary', 'an amount equivalent to ..., as determined by the Actuary') names no actor's act
+APPLY_B145 = False  # OFF Dec 18 2026, gold contradicts: Actuary amortization rules in 2013-A2296 are real records;          # Dec 22 2026 (B145): a retirement value sentence ('shall be amortized ..., as determined by the Actuary', 'an amount equivalent to ..., as determined by the Actuary') names no actor's act
 B145_ACTUARY = re.compile(r"(?i)\bas\s+determined\s+(?:to\s+be\s+appropriate\s+)?by\s+the\s+actuary\b")
 B145_VALUE_SHALL = re.compile(r"(?i)\bshall\s+(?:be\s+(?:the|an?|amortized|equal|credited|computed)\b|equal\b)")
 B145_ANY_MODAL = re.compile(r"(?i)\b(?:shall|must|may|will)\b")
@@ -3152,7 +3342,7 @@ B177_FRAGMENT = re.compile(r"(?i)^\W*(?:and|or)\s+(?:within|in|for|by|which|that
 B177_MODAL = re.compile(r"(?i)\b(?:shall|must|may|will|is\s+(?:hereby\s+)?(?:authorized|directed|empowered)|are\s+(?:hereby\s+)?(?:authorized|directed|empowered))\b")
 APPLY_B180 = True          # Dec 22 2026 (B180): judgeship counts and court composition ('there shall be nine family court judges')
 B180_JUDGES = re.compile(r"(?i)\bthere\s+shall\s+be\s+(?:an?|\w+)\s+(?:additional\s+)?(?:[a-z-]+\s+){0,3}?judges?\b|^\W*(?:\w+\s+)additional\s+judges?\s+of\s+the\b[^.]{0,120}\bshall\s+be\s+(?:elected|appointed)\b")
-APPLY_B134 = True          # Dec 22 2026 (B134): an appropriation reimbursement rate ('funds appropriated herein shall reimburse 29 percent of ...')
+APPLY_B134 = False  # OFF Dec 18 2026, gold contradicts: "funds appropriated herein shall reimburse 29 percent" payout rules are records (Dec 1 ruling 3); 2021-S6081;          # Dec 22 2026 (B134): an appropriation reimbursement rate ('funds appropriated herein shall reimburse 29 percent of ...')
 B134_RATE = re.compile(r"(?i)\bappro[-\s]*priated\s+here[-\s]*in\s+(?:shall|may)\s+(?:also\s+)?(?:be\s+used\s+to\s+)?reim[-\s]*burse\b[^.]{0,60}?\b(?:\d+|up\s+to\s+\d+)\s*(?:percent|per\s*centum)|\breimbursement\s+shall\s+be\s+at\s+the\s+rate\s+of\b")
 APPLY_B171 = True          # Dec 22 2026 (B171): a private insurance pool or association is not a government actor
 B171_POOL = re.compile(r"(?i)\bproperty\s+insurance\s+underwriting\s+association\b|\bNYPIUA\b|\binsurers'?\s+pool\b|\bjoint\s+underwriting\s+association\b|\bmedical\s+malpractice\s+insurance\s+association\b|\bautomobile\s+insurance\s+plan\b")
@@ -3328,6 +3518,8 @@ def gate_record(o, text, has_markers):
         return "private_actor", "the sentence subject is a private party; the government body appears only inside an approval phrase, or the actor is an indefinite 'an applicant'"
     if APPLY_P2 and private_actor_record(o, q, text):
         return "private_actor", "the acting party is a private body or person and the quote names no government actor before the modal"
+    if APPLY_B47 and b47_approval_only(q, text):          # B47: an inserted 'subject to the approval of X' narrows the power
+        return "approval_narrows", "the only new matter is 'subject to the approval of ...': it narrows an existing power, so it is neither a record nor an extension"
     ac2_keep = earlier_chapter_sunset(q, text)
     if ac2_keep and sunset_shortened(q, text):
         return "sunset_shortened", "an amendment that moves an earlier chapter's sunset to an earlier date: it shortens the authority, so no record is created"
@@ -5417,7 +5609,7 @@ def sunset_extension_records(law, text, eff, existing, res):
     sents, unnamed = [], None
     law_holder = sunset_holder(law.get("title"), law.get("act_clause"))
     multi_part = bool(part_starts(text))
-    for q, c, pos in sunset_extension_sentences_pos(text):
+    for q, c, pos in sunset_extension_sentences_pos(text) + (b44_deleted_expiry_pos(text) if APPLY_B44 else []):
         q, q_ok = clean_u1_quote(q, text)
         amend_desc = amending_description(text, pos) if APPLY_Q5 else None
         if any(overlap(q, r.get("quote") or "") >= 0.6 for r in existing):
@@ -5432,6 +5624,10 @@ def sunset_extension_records(law, text, eff, existing, res):
             holder = sunset_holder(amend_desc)
             if holder:
                 bump("q5_holder_from_amended_chapter")
+        if not holder and APPLY_B123:          # B123: the reprinted section of the extended chapter names the body
+            holder = b123_section_holder(text, pos)
+            if holder:
+                bump("b123_holder_from_chapter_text")
         if holder:
             sents.append((q, c, holder, q_ok))
         elif APPLY_B43:
@@ -5852,6 +6048,11 @@ def apply_holder_verdicts(law, text, lists):
             vid, v = hv
             HOLDER_VERDICTS_MATCHED.add(vid)
             verdict = v.get("verdict")
+            if verdict == "private" and APPLY_B207:          # B207: a government holder named in the reason keeps the extension
+                _h207 = b207_public_holder(v.get("why"))
+                if _h207 is not None:
+                    verdict, v = "government", {**v, "holder": _h207 or None}
+                    bump("b207_public_holder_kept")
             if verdict in ("private", "not_extension"):
                 o["matter_id"] = law["key"]
                 if verdict == "private":
@@ -6287,10 +6488,16 @@ def build_records(laws):
                 o["extends_existing"] = True; bump("m18_label_only_braces_extends")
             if not o["extends_existing"] and (PLACE_EXCEPTION.search(quote) or (sp0 and PLACE_EXCEPTION.search(re.sub(r"\{\{|\}\}", "", context_sentence(sp0, text)[0])))):          # M3: a 200-foot-rule place exception widens an existing authority
                 o["extends_existing"] = True; bump("m3_place_exception_extends")
+            if APPLY_B167 and o["extends_existing"] and b167_definition_only(quote, text):          # B167
+                o["extends_existing"] = False; bump("b167_definition_xref_not_extension")
             if APPLY_B162:
                 b162 = b162_adjust(quote, text, o["extends_existing"])
                 if b162 is not None and b162 != o["extends_existing"]:
                     o["extends_existing"] = b162; bump("b162_list_extends")
+            if APPLY_B162V2:
+                b162v = b162v2_adjust(quote, text, o["extends_existing"])
+                if b162v is not None and b162v != o["extends_existing"]:
+                    o["extends_existing"] = b162v; bump("b162v2_list_extends")
             if APPLY_X5 and not o.get("kind_from_lead_in") and INFINITIVE_ITEM.match(quote) and sp0:
                 ld5 = x5_infinitive_lead(sp0, text)          # X5 (Nov 3 2026): an infinitive item whose quote holds a 'may' skips the lead-in branch above and was kept a power
                 if ld5 and infinitive_lead_kind(ld5) == "duty" and MANDATORY_LEAD_X5.search(re.sub(r"\{\{|\}\}", "", ld5)):
@@ -6482,6 +6689,12 @@ def build_records(laws):
                 o["deadline_date"] = None
             if APPLY_B225 and kind == "duty" and o.get("extends_existing") and b225_sunset_only(quote or o.get("quote") or ""):
                 kind = "power"; o["kind_adjusted"] = "b225_sunset_extension_power"; o["deadline_kind"], o["deadline_date"] = "none", None; bump("b225_sunset_extension_power")   # Oct 19 / Nov 5 decisions: a sunset extension is a power
+            if APPLY_B28 or APPLY_B35:          # B28 / B35: quote hygiene at ingest, rechecked against the law text
+                _qh, _tags = quote_hygiene(o.get("quote") or "", text)
+                if _tags and _qh != o.get("quote"):
+                    o.setdefault("quote_original", o.get("quote")); o["quote"] = _qh; o["quote_verified"] = bool(eo.quote_present(_qh, text))
+                    for _t in _tags:
+                        bump(_t)
             rec = {**o, "kind": kind, "kind_rule": kind, "chapter": law["chapter_number"], "chapter_year": law["chapter_year"],
                    "session": law["session"], "print_no": law["print_no"], "law_number_display": law["law_number_display"],
                    "law_title": law["title"], "prime_sponsor": law["sponsor"], "enactment_date": law["enactment_date"],

@@ -20,7 +20,7 @@ def gate(q, actor="the board", agency="X", agency_full=None):
     g = ed.gate_record(o, q, False)
     return g[0] if g else None
 
-OFF_20261218 = {"B235", "B177", "B183", "B237"}          # turned off after the Dec 18 2026 blind judge (quality/rework/gatesA_verdicts_20261218.json)
+OFF_20261218 = {"B235", "B177", "B183", "B237", "B134", "B145"}          # turned off after the Dec 18 2026 blind judge (quality/rework/gatesA_verdicts_20261218.json)
 
 def hit(name, q, **kw):
     r = gate(q, **kw)

@@ -1,0 +1,642 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261218",
+  "laws": 11,
+  "stored_records": 25,
+  "correct": 16,
+  "wrong_fields": 4,
+  "not_real": 5,
+  "missed": 0,
+  "precision_strict": "16/25 = 64.0% (Wilson 95% 44.5-79.8)",
+  "precision_real": "20/25 = 80.0% (Wilson 95% 60.9-91.1)",
+  "recall": "18/20 = 90.0% (Wilson 95% 69.9-97.2) (18 blind items, all matched; +2 stored correct records my blind pass missed: 2025-S5257-02, 2025-S8044-02)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "2025-S372": {
+    "records": {
+     "2025-S372-01": {
+      "verdict": "not_real",
+      "criteria": [
+       "1",
+       "3"
+      ],
+      "fields": {},
+      "quote": "Any employer offering an employee or former employee a severance agreement shall notify such employee that:",
+      "note": "'\"Employer\" shall: ... (ii) include governmental agencies' with 'Any employer offering ... a severance agreement shall notify': employer may be private and no named government body; Dec 17 2026 ruling (employer list is a record only for a named government body); agency 'Unspecified'"
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2026-12-14",
+     "computed": "2026-12-14",
+     "verdict": "correct",
+     "note": "signed 2026-12-14; \"This act shall take effect immediately.\""
+    }
+   },
+   "2023-S857": {
+    "records": {
+     "2023-S857-01": {
+      "verdict": "wrong",
+      "criteria": [
+       "7"
+      ],
+      "fields": {
+       "extends_existing": true
+      },
+      "quote": "lawful recreational angling, however no commercial fishing or shellfishing, nor the taking of invertebrates for bait shall be permitted within the sanctuary;",
+      "note": "'{{e. lawful recreational angling ...}}' under the reprinted lead-in 'shall be managed as a long-term field laboratory ... to provide:' plus deletion of '[2. Hunting, fishing, trapping and the use of motor boats are not compatible]': new classes of use added to the existing management duty widen it (Dec 1 ruling 4); items e-g are one record (Dec 1 ruling 5 as widened Dec 14)"
+     },
+     "2023-S857-02": {
+      "verdict": "not_real",
+      "criteria": [
+       "9"
+      ],
+      "fields": {},
+      "quote": "lawful waterfowl hunting during the appropriate open season following receipt of a tidal wetlands access permit issued pursuant to department regulations; and",
+      "note": "'{{f. lawful waterfowl hunting during the appropriate open season ...}}' is one item of the same management-purposes list as -01; Dec 1 ruling 5 (contents of a program are one record)"
+     },
+     "2023-S857-03": {
+      "verdict": "not_real",
+      "criteria": [
+       "9"
+      ],
+      "fields": {},
+      "quote": "boating by sail, human propelled oar or paddle, or mechanically propelled vessels having a source of power less than ten horsepower.",
+      "note": "'{{g. boating by sail, human propelled oar or paddle ...}}' same list as -01; Dec 1 ruling 5"
+     }
+    },
+    "missed": [],
+    "effective_date": {
+     "stored": "2023-06-21",
+     "computed": "2023-06-21",
+     "verdict": "correct",
+     "note": "'same date ... as a chapter of the laws of 2022 ... S. 9140 and A. 10187' = chapter 759 of 2022 (signed 2022-12-23, 180th day = 2023-06-21, chapter_index bill:2021-A10187); not in force at signing 2023-03-24, so 2023-06-21 stands"
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "Conveyance use restrictions and instrument terms stored as duties with a passive subject ('The land', 'The conveyance', 'This property')",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-A9334-04",
+    "2025-A9334-05",
+    "2025-A9334-07"
+   ],
+   "rule": "re.match(r'(?i)^(the|this|such|said)\\s+(land|lands|property|premises|parcel|conveyance|transfer|closing)\\b', actor_raw)",
+   "db_matches": 55,
+   "db_examples": [
+    "2011-A10586-05",
+    "2011-A373-48",
+    "2011-A373-49"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Condition of a land transfer stored as its own record (known class: conditions precedent; recurrence)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-A9334-02",
+    "2025-A9334-03"
+   ],
+   "rule": "re.search(r'(?i)as a condition of (the|such) (transfer|conveyance)|shall not (transfer|convey)[^.]{0,80}unless', quote)",
+   "db_matches": 33,
+   "db_examples": [
+    "2009-A8329-03",
+    "2011-A10627-02",
+    "2011-A4163-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Public administrator left agency Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-A7894-02",
+    "2025-A7894-04"
+   ],
+   "rule": "re.search(r'(?i)public administrator', actor_raw) and agency == 'Unspecified'",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-A7894-04",
+    "2025-A7894-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Provide-and-maintain continuing duty given on_effective_date (Dec 17 2026 ruling, may be unbuilt)",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S5003-01"
+   ],
+   "rule": "deadline_kind == 'on_effective_date' and re.search(r'(?i)\\b(provide|install\\w*)\\b[^.]{0,60}\\bmainten?a(in|nce)', quote) (broad: includes some true setup duties)",
+   "db_matches": 271,
+   "db_examples": [
+    "2009-A10620-01",
+    "2009-A7692-01",
+    "2009-A7740-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Generic employer duty (employer may be private, 'includes governmental agencies') stored with agency Unspecified (Dec 17 2026 ruling)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-S372-01"
+   ],
+   "rule": "agency == 'Unspecified' and re.search(r'(?i)\\bemployer', quote + ' ' + actor_raw)",
+   "db_matches": 12,
+   "db_examples": [
+    "2009-A11144-26",
+    "2009-A11144-40",
+    "2009-A11144-41"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "List of program contents split one record per item (Dec 1 ruling 5)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2023-S857-02",
+    "2023-S857-03"
+   ],
+   "rule": "group by (matter_id, actor_raw, citation) records whose quote starts lowercase and ends ';', '; and' or '; or'; groups of 2+ (needs a human pass: some lists are separate duties)",
+   "db_matches": 122,
+   "db_examples": [
+    "2009-A10984-17",
+    "2009-A11308-03",
+    "2009-A11352-03"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "New content added to an existing notice/document duty flagged extends_existing false",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-A10312-01",
+    "2023-S857-01"
+   ],
+   "rule": "no mechanical rule (needs judging whether the lead-in action is reprinted)",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2025-A10312",
+    "2023-S857"
+   ]
+  }
+ ],
+ "2025-A9334": {
+  "records": {
+   "2025-A9334-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of general services is hereby authorized, subject to the consent of the New York state division of military and naval affairs, to transfer and convey to the county of Warren, the state land described in section two of this act",
+    "note": "'the commissioner of general services is hereby authorized ... to transfer and convey to the county of Warren' (s1)",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9334-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Warren County may submit to the commissioner of general services, for such commissioner's approval, an accurate survey and description of the lands to be conveyed, which may be used in the conveyance thereof.",
+    "note": "'As a condition of the transfer, Warren County may submit ... for such commissioner's approval, an accurate survey' (s3): a condition of record -01, not a separate power"
+   },
+   "2025-A9334-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The office of general services shall not transfer or convey the aforesaid land unless application is made to the office of general services by Warren County within 1 year after the effective date of this act.",
+    "note": "'shall not transfer or convey the aforesaid land unless application is made ... by Warren County within 1 year' (s4): condition precedent on the -01 power (known class, recurrence)"
+   },
+   "2025-A9334-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The land described in section two of this act shall be used exclusively for the public purposes set forth by the county of Warren, including, but not limited to, agency training, emergency communications, operational deployments, emergency response, and secure storage.",
+    "note": "'The land described in section two of this act shall be used exclusively for the public purposes' (s5(a)): use restriction of the conveyance, passive subject 'The land'"
+   },
+   "2025-A9334-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The conveyance of the land described in this act shall contain a covenant and restriction requiring that the land be used for the purposes set forth in subdivision (a) of this section.",
+    "note": "'The conveyance of the land ... shall contain a covenant and restriction' (s5(b)): term of the instrument, actor_raw 'The conveyance'; instrument_term gate did not catch it"
+   },
+   "2025-A9334-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "This property shall not be transferred to or conveyed at any time to any owner other than the county of Warren or the state of New York.",
+    "note": "'This property shall not be transferred to or conveyed at any time to any owner other than the county of Warren' (s5(d)): reverter restriction, passive subject"
+   },
+   "2025-A9334-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The conveyance described in this act requires the county of Warren to enter into an agreement with the New York State division of homeland security and emergency services to allow for the continued use, operation and maintenance of a state-owned antenna and communication equipment",
+    "note": "'requires the county of Warren to enter into an agreement with the New York State division of homeland security and emergency services' (s6)",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Warren"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\""
+  }
+ },
+ "2025-S5257": {
+  "records": {
+   "2025-S5257-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an application may be made by the attorney general in the name of the people of the state of New York to a court or justice having jurisdiction by a special proceeding to issue an injunction",
+    "note": "'an application may be made by the attorney general ... to issue an injunction' (GBL 398-h(8)(a))",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if it shall appear to the satisfaction of the court or justice that the respondent has, in fact, violated any provision of this section, an injunction may be issued by such court or justice, enjoining and restraining any further violation",
+    "note": "'an injunction may be issued by such court or justice' (8)(a); not on my blind list, accepted on review",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general is authorized to take proof and make a determination of the relevant facts and to issue subpoenas in accordance with the civil practice law and rules.",
+    "note": "'the attorney general is authorized to take proof ... and to issue subpoenas'",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever the court shall determine that a violation of any provision of this section has occurred, the court may impose a civil penalty of not more than ten thousand dollars for each violation.",
+    "note": "'the court may impose a civil penalty of not more than ten thousand dollars for each violation'",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S5257-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division of criminal justice services shall promulgate and enforce any rules and regulations necessary for the implementation of this act.",
+    "note": "'The division of criminal justice services shall promulgate and enforce any rules' (s2); setup duty keeps on_effective_date",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-12",
+   "computed": "2027-06-12",
+   "verdict": "correct",
+   "note": "signed 2026-12-14 + \"one hundred eightieth day after it shall have become a law\" = 2027-06-12"
+  }
+ },
+ "2025-A7620": {
+  "records": {
+   "2025-A7620-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the Tompkins county legislature is hereby authorized to appoint nine members to the county of Tompkins industrial development agency",
+    "note": "'the Tompkins county legislature is hereby authorized to appoint nine members': raised cap is a power, extends_existing true (Nov 12 ruling)",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Tompkins"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\""
+  }
+ },
+ "2025-S8609": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\" Penal Law changes only; no government duty or power; zero records correct."
+  }
+ },
+ "2025-A10312": {
+  "records": {
+   "2025-A10312-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "Such information shall also include an explanation of the ownership structure of the facility, including the current board of directors and members of the limited liability entity, and any contractors involved with major functions of the facility, including staffing, food, and linen service.",
+    "note": "'{{Such information shall also include an explanation of the ownership structure of the facility}}' adds a new class of content to the existing 'The commissioner shall require each residential health care facility to provide ... a separate document' duty: Dec 1 ruling 4 makes it true"
+   },
+   "2025-A10312-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall publish information related to the facility's ownership structure and contractors, as provided by such facility, on the New York state nursing home profiles website.",
+    "note": "'The commissioner shall publish information related to the facility's ownership structure and contractors ... on the New York state nursing home profiles website'",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\""
+  }
+ },
+ "2025-A6666": {
+  "records": {
+   "2025-A6666-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall make correctional facility water testing results accessible directly, upon request, to incarcerated individuals and correctional facility staff in such facilities and shall make such water testing results available to the public on the website of the department.",
+    "note": "'The commissioner shall make correctional facility water testing results accessible directly, upon request ... and ... available to the public on the website' one sentence, one record acceptable; -02 duplicate drop correct",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-03-14",
+   "computed": "2027-03-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14 + \"ninetieth day after it shall have become a law\" = 2027-03-14"
+  }
+ },
+ "2025-S5003": {
+  "records": {
+   "2025-S5003-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "The chairperson of the New York State Bridge Authority shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act",
+    "note": "'shall provide for the installation and maintenance of adequate signing': Dec 17 2026 ruling ('shall provide and maintain' is ongoing with deadline none); stored on_effective_date. Ruling may not be built yet."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\" s1 'shall be dedicated' has no actor: not a record (Dec 17 designation ruling)."
+  }
+ },
+ "2025-S7933": {
+  "records": {
+   "2025-S7933-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any local law, ordinance or resolution that allows for the registration of residential mortgages in default may impose a registration fee not exceeding three hundred dollars annually.",
+    "note": "'may impose a registration fee not exceeding [seventy-five] {{three hundred}} dollars annually': raised cap = power, extends_existing true (Nov 12 ruling); mortgagee sentence is private and reprinted",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\""
+  }
+ },
+ "2025-A7894": {
+  "records": {
+   "2025-A7894-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a chief fiscal officer of a county or a public administrator, when having the right to control the disposition of the remains of such decedent pursuant to this section and acting reasonably and in good faith, may, without civil liability, select cremation or natural organic reduction as the method of disposition for a decedent",
+    "note": "'a chief fiscal officer of a county ... may, without civil liability, select cremation or natural organic reduction'",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A7894-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties"
+    },
+    "quote": "a chief fiscal officer of a county or a public administrator, when having the right to control the disposition of the remains of such decedent pursuant to this section and acting reasonably and in good faith, may, without civil liability, select cremation or natural organic reduction as the method of disposition for a decedent",
+    "note": "'or a public administrator ... may ... select cremation': public administrator is a county office (SCPA art. 11; chief fiscal officer acts as public administrator outside NYC), stored agency 'Unspecified'"
+   },
+   "2025-A7894-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If cremation or natural organic reduction is selected as the method of disposition by the chief fiscal officer of a county or a public administrator, then such chief fiscal administrator of a county or a public administrator shall issue a public notice of the selection and allow forty-five days before proceeding.",
+    "note": "'shall issue a public notice of the selection and allow forty-five days before proceeding': event-triggered, deadline none",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A7894-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties"
+    },
+    "quote": "If cremation or natural organic reduction is selected as the method of disposition by the chief fiscal officer of a county or a public administrator, then such chief fiscal administrator of a county or a public administrator shall issue a public notice of the selection and allow forty-five days before proceeding.",
+    "note": "same notice duty 'or a public administrator ... shall issue a public notice'; agency 'Unspecified' should resolve"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\""
+  }
+ },
+ "2025-S8044": {
+  "records": {
+   "2025-S8044-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "One year after the effective date of this section, the state librarian, in consultation with the commissioner and any other group deemed necessary, shall provide guidance on evidence-based practices for literacy education",
+    "note": "'One year after the effective date of this section, the state librarian ... shall provide guidance': offset 1 year",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": "State Library"
+    }
+   },
+   "2025-S8044-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such guidance shall be distributed to every public library and association library in New York state.",
+    "note": "'Such guidance shall be distributed to every public library and association library': distinct action of the state librarian; not on my blind list, accepted on review",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State Library"
+    }
+   },
+   "2025-S8044-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state librarian shall update such guidance every two years and shall consider feedback from the public libraries and association libraries to which the guidance is distributed.",
+    "note": "'The state librarian shall update such guidance every two years': biennial",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State Library"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\" s2 guidance contents are one record with -01 (Dec 1 ruling 5)."
+  }
+ },
+ "2025-A11188": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "signed 2026-12-14; \"This act shall take effect immediately.\" 'all vessels shall pay ... per pilotage unit' binds private vessels; zero records correct."
+  }
+ }
+}
