@@ -3745,7 +3745,7 @@ def gate_record(o, text, has_markers):
         return gw
     if not f1_ext and benefit_entitlement(o, q) and not (APPLY_AG13 and ag13_layoff(q, text)):
         return "benefit_entitlement", "the subject is the beneficiary (it receives, is entitled to or is exempt from), not a government actor"
-    if APPLY_D1 and instrument_actor(o, q):
+    if APPLY_D1 and instrument_actor(o, q) and not (APPLY_B247 and b247_gov_subject(q)):          # B247: a government party that is the subject of its own shall/may is a record
         return "instrument_term", "the actor is a document or instrument (a lease, contract, permit, abatement), not a body; the sentence states a term of the instrument"
     if APPLY_U9 and RESIDENCY_EXCEPTION.search(q):
         return "residency_exception", "a residency-rule exception ('may appoint a stenographer residing in ...') grants no power of its own"
@@ -3858,6 +3858,8 @@ def gate_record(o, text, has_markers):
                     bump("b159_ex_officio_item_kept")          # B159 (Tal ruling 1): the official is the record's actor
                 elif b63b_designator_named(o, q):
                     bump("b63b_designator_named_kept")          # B63b: the designator is the record's actor
+                elif APPLY_B198 and b198_sunset_item(q, text, o.get("agency")):
+                    bump("b198_sunset_item_kept")          # B198: a sunset extension of a list item whose holder the law names
                 else:
                     if IMPERATIVE_B17.match(q):
                         bump("b17_imperative_exception_kept_dropped")
@@ -4149,6 +4151,8 @@ def dedupe_law(lst, text=None):
     for b in list(out):             # a deadline clause split off as its own duty
         if b not in out or not DEADLINE_ONLY.search(b.get("quote") or "") or b.get("deadline_kind") in (None, "none"):
             continue
+        if APPLY_B108 and b108_no_deadline(b.get("quote")):          # B108: 'shall be established within the department' names a place, not a deadline; no merge
+            bump("b108_establishing_not_merged"); continue
         keys = {w for w in _wset(b["quote"]) if len(w) >= 6} - STOP_KEYWORDS - {"effective", "january", "february", "december"}
         for a in out:
             if a is b or (a.get("agency"), a.get("agency_unit")) != (b.get("agency"), b.get("agency_unit")) or a.get("kind") != b.get("kind"):
@@ -4164,6 +4168,87 @@ def dedupe_law(lst, text=None):
 # ── Phase 3c: recall checks and the re-ask list ─────────────────────────────────────────────────────────────────────
 MODAL_SENT = re.compile(r"\b(?:shall|must|may|is authorized|are authorized|is hereby authorized|empowered|is required|are required)\b", re.I)
 GOV_ACTOR = re.compile(r"\b(department|commissioner|office|officer|board|commission|authority|agency|agencies|governor|comptroller|attorney general|court|judge|council|legislature|director|superintendent|secretary|division|bureau|trustees?|assessor|clerk|treasurer|mayor|supervisor|corporation|university|state|town|village|city|county|municipalit\w*|district|chair\w*|president|inspector|administrator|RJSCB|panel)\b", re.I)
+
+
+# ── Dec 18 2026 wrong-drop restores: B108, B247, B198 (one switch each; part1_restore is the in-memory dry run over data/dropped) ──────
+APPLY_B108 = True          # Dec 18 2026 (B108): the deadline_split merge needs a real time expression; 'shall be established within the department' is an establishing sentence
+APPLY_B247 = True          # Dec 18 2026 (B247): instrument_term does not drop a sentence whose subject is a government party with its own shall/may (2025-S8394 4(b)); N1 land drops stay dropped
+APPLY_B198 = True          # Dec 18 2026 (B198): designation_no_actor keeps a sunset extension of a list item ('f. alewife until December thirty-first, [2025] {{2028}}') when the law names the holder
+B108_TIME = re.compile(r"\b(?:days?|weeks?|months?|years?|hours?|january|february|march|april|may\s+\d|june|july|august|september|october|november|december|date|signing|thereafter|annually|quarterly|immediately|enactment)\b|\b(?:19|20)\d\d\b|\bwithin\s+(?:a\s+)?(?:reasonable\s+)?time\b", re.I)
+B247_HEAD_END = re.compile(r"\b(?:awarding|entering|entered|executing|issuing|that|which|who|pursuant|undertaking|making|having)\b|[,;]", re.I)
+B247_GOV = re.compile(r"\b(?:authorized\s+entit(?:y|ies)|contracting\s+(?:agency|entity|authority)|awarding\s+(?:agency|entity|authority)|public\s+(?:entity|owner)|state\s+agency|department|commissioner|office|board|commission|authority|agency|governor|comptroller|county|town|village|city|municipalit\w*|district|trustees?|university|corporation)\b", re.I)
+B247_BAD = re.compile(r"\b(?:persons?|entity,\s+or|contract|lease|agreement|license|permit|abatement|memorandum|land|property|premises|proposal|clause|provision|terms?)s?\b", re.I)
+
+
+def b108_no_deadline(q):
+    """B108: the quote matches the deadline-clause pattern only through a place word ('shall be established within the department'): no time expression anywhere in it."""
+    return bool(q and DEADLINE_ONLY.search(q) and not B108_TIME.search(q))
+
+
+def b247_gov_subject(q):
+    """B247: the first modal of the sentence belongs to a government party ('An authorized entity awarding a design-build contract ... may but shall not be required to use'); the subject head is no contract, lease or term, and the modal is not a negation."""
+    m = MODAL_SENT.search(q or "")
+    if not m or re.match(r"\s+not\b", q[m.end():], re.I):
+        return False
+    if re.match(r"\s*,?\s*but\s+shall\s+not\s+be\s+required\b", q[m.end():], re.I):          # audits disagree on 2025-S8394-28 (not real twice, real once): left dropped until Tal rules (Dec 18 2026)
+        return False
+    subj = re.sub(r"^\W*(?:\(?[a-z0-9]{1,3}[.)]\s*)?", "", q[:m.start()].strip(), flags=re.I)
+    he = B247_HEAD_END.search(subj)
+    head = subj[:he.start()] if he else subj
+    return bool(head.strip() and B247_GOV.search(head) and not B247_BAD.search(head) and not INSTRUMENT_SUBJECT.search(q))
+
+
+B198_UNTIL = re.compile(r"\b(?:until|through|expire\w*|remain\s+in\s+(?:full\s+)?(?:force|effect)|operative\s+only|effective\s+until)\b", re.I)
+
+
+# narrowed Dec 18 2026 after the blind judge (7/8): only "<name> (<scientific name>) until <date>" list items, not "for the period of ... until" ranges
+B198_ITEM = re.compile(r"(?:[a-z]{1,2}\.\s*)?[^.;]{3,90}?\([^)]+\)\s+until ")
+
+def b198_sunset_item(q, text, agency=None):
+    """B198: the sentence swaps a year inside an 'until ...' expiry ('until December thirty-first, two thousand [twenty-five] {{twenty-eight}}') with only date matter in the braces, and the holder is named: a resolved agency or one the act's opening names."""
+    if not B198_ITEM.match(q or ""):
+        return False
+    sp = locate_span(q, text or "")
+    if not sp or "{{" not in text:
+        return False
+    sent = context_sentence(sp, text)[0]
+    for m in re.finditer(r"\{\{(.*?)\}\}", sent, re.S):
+        if date_only_block(m.group(1), sent[:m.start()]) and B198_UNTIL.search(sent[:m.start()]) and re.search(r"\[[^\[\]]*\]\s*$", sent[:m.start()]):
+            return bool((agency and agency != "Unspecified") or sunset_holder(text[:1500]))
+    return False
+
+
+def b_new_matter(q, text):
+    """Dry run: the quote's sentence overlaps {{ }} new matter, or the law has no markers (wholly new)."""
+    if not text or "{{" not in text:
+        return True
+    sp = locate_span(q, text)
+    if not sp:
+        return False
+    return in_braces(*context_sentence(sp, text)[1], text)
+
+
+def part1_restore(d, text, stored, not_real):
+    """Dry run over one data/dropped row: 'B108' / 'B247' / 'B198' when the gate change would keep it, else None. `stored` = [(agency, quote)] of the law's stored records,
+    `not_real` = quotes of gold items with status not_real. A row needs a resolved government holder; B108 and B247 need an operative modal; none may repeat a stored record or a not_real verdict."""
+    q, ag, rule = d.get("quote") or "", d.get("agency"), d.get("rule")
+    if not q or not ag or ag == "Unspecified":
+        return None
+    if rule == "deadline_split" and APPLY_B108 and b108_no_deadline(q):
+        tag = "B108"
+    elif rule == "instrument_term" and "(N1" not in (d.get("reason") or "") and APPLY_B247 and b247_gov_subject(q) and not B247_BAD.search(ag):          # a holder that is a person or entity-or-person is private
+        tag = "B247"
+    elif rule == "designation_no_actor" and APPLY_B198 and b198_sunset_item(q, text, ag):
+        tag = "B198"
+    else:
+        return None
+    if tag != "B198" and not MODAL_SENT.search(q):
+        return None
+    if not b_new_matter(q, text):
+        return None
+    if any(a == ag and same_provision(q, sq) for a, sq in stored) or any(same_provision(q, nq) for nq in not_real):
+        return None
+    return tag
 # M11 (Oct 11 2026): "will" + report/submit/provide/publish/notify/post with a government noun as the subject is a duty modal
 WILL_DUTY = re.compile(r"\b(?:the|a|an|each|such)\s+(?:[\w'-]+\s+){0,3}?(?:" + GOV_ACTOR.pattern[3:-3] + r")(?:\s+of\s+(?:the\s+)?[\w'-]+(?:\s+[\w'-]+){0,3}?)?\s+will\s+(?:also\s+)?(?:report|submit|provide|publish|notify|post)\b", re.I)
 DEFINITIONAL = re.compile(r"^\W*(?:the term|as used in|for (?:the )?purposes of)\b", re.I)
