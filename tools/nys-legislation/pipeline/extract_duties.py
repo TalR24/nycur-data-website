@@ -3373,7 +3373,7 @@ def fixes_20261222(o, q, text):
         return "no_duty_or_power", "a judgeship count or court composition ('there shall be nine family court judges'): the court's size, no actor act (B180, criterion 1)"
     if APPLY_B134 and B134_RATE.search(q):
         return "amount_not_duty", "an appropriation reimbursement rate ('funds appropriated herein shall reimburse 29 percent'): an amount, no actor act (B134, criterion 1)"
-    if APPLY_B171 and B171_POOL.search((o.get("actor_raw") or "") + " " + (o.get("agency") or "") + " " + (o.get("agency_full") or "")):
+    if APPLY_B171 and not b157_public_group(o, q) and B171_POOL.search((o.get("actor_raw") or "") + " " + (o.get("agency") or "") + " " + (o.get("agency_full") or "")):
         return "private_actor", "a private insurance pool or association of insurers, not a government actor (B171, criterion 1)"
     if APPLY_B183 and B183_PLEDGE.search(q):
         return "state_pledge", "the State's pledge to bondholders not to limit or alter their rights, an existing-law term that binds no program duty (B183)"
@@ -3588,6 +3588,140 @@ def fixes_20261225(o, q, text, has_markers):
     return None
 
 
+# Dec 28 2026: nine rulings Tal approved on Dec 17 2026 (criteria.md, "Rulings (Tal, Dec 17 2026"); one switch per rule
+APPLY_B31 = True          # B31: a designation or approval with no modal ('any other person or entity designated or approved pursuant to regulations') is no record unless the sentence gives the body an action (criterion 1)
+APPLY_B71 = True          # B71: a composition sentence ('The members appointed shall include') is kept only when it names who appoints (Nov 24 2026 ruling)
+APPLY_B118 = True         # B118: a moratorium extension is a duty not to issue, never a power (criterion 4)
+APPLY_B138 = True         # B138: 'An employer may not:' prohibitions bind a generic, possibly private employer; record only a named government employer (criterion 1)
+APPLY_B157 = True         # B157: a public group self-insurer (a group of public entities) is a government actor; only private pools drop as private_actor (B171 stays)
+APPLY_B166 = True         # B166: a statutory college of Cornell named as the actor is that college's record, not the Department of Agriculture and Markets (criterion 3)
+APPLY_B196 = True         # B196: the unchanged old holder next to a braced co-holder is reprinted text (X-12); N5 widened to comma lists and longer blocks
+APPLY_B244 = True         # B244: 'shall be assigned to the appropriate bargaining unit' with no named body that assigns is a passive clause (criterion 3)
+APPLY_B249 = True         # B249: 'shall provide and maintain' is a standing duty: ongoing, deadline none (matches APPLY_ONGOING_LEAD)
+B31_MODAL = re.compile(r"\b(?:shall|must|may|can|will|authorizes?|authorized|directs?|directed|requires?|required|empowers?|empowered)\b", re.I)
+B31_DESIG = re.compile(r"\b(?:is|are)\s+(?:hereby\s+)?(?:designated|approved|recognized)\s+(?:as|to)\b|\b(?:is|are)\s+hereby\s+(?:designated|approved)\b|\b(?:person|persons|entity|entities|categor(?:y|ies))\s+designated\s+or\s+approved\b", re.I)
+B71_COMP = re.compile(r"^\W*(?:\(?\w{1,3}[.)]\s*)?(?:(?:the|such|all|these)\s+)?(?:(?:appointed|ex-?officio|additional|other|voting)\s+)?(?:members?|membership)\b(?:\s+(?:of|on|to)\s+(?:the\s+)?[\w\s,-]{1,50}?)?\s+(?:appointed\s+)?(?:shall|must)\s+(?:include|consist|comprise|be\s+composed|be\s+comprised)\b", re.I)
+B71_OFFICIALS = re.compile(r"\bex[\s-]*officio\b|\b(?:include|consist\s+of|composed\s+of|comprised\s+of)\s+(?:of\s+)?(?:the\s+)?(?:commissioners?|directors?|secretary|secretaries|comptroller|attorney\s+general|chairs?|superintendent|president|speaker|governor|mayor|heads?)\b", re.I)
+B71_APPOINTER = re.compile(r"\b(?:appointed|designated|selected|nominated|chosen|named|elected)\s+by\b|\bshall\s+(?:appoint|designate|select|nominate)\b|\bappoint(?:s|ed)?\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|\d)", re.I)
+B118_SUNSET_Q = re.compile(r"\b(?:remain\s+in\s+full\s+force\s+and\s+effect|shall\s+expire|expires?|until\s+(?:\w+\s+){1,3}\d{1,2},?\s+\d{4}|until\s+[A-Z][a-z]+\s+\d{1,2},?\s+\d{4})", re.I)
+B138_EMPLOYER = re.compile(r"\bit\s+shall\s+be\s+unlawful\s+for\s+(?:any|an)\s+employer\b|\b(?:an?|any|no)\s+employer\s+(?:may|shall)\s+not\b|\bno\s+employer\s+shall\b", re.I)
+B138_PUBLIC = re.compile(r"\b(?:public|state|municipal|county|city|local)\s+employers?\b|\b(?:department|agency|authority|commission|board|district)\s+(?:may|shall)\s+not\b", re.I)
+B157_PUBLIC_GROUP = re.compile(r"\bpublic\s+group\s+self-?insurers?\b", re.I)
+B166_COLLEGE = re.compile(r"\bcollege\s+of\s+(agriculture\s+and\s+life\s+sciences?|veterinary\s+medicine|human\s+ecology)\b", re.I)
+B244_ASSIGN = re.compile(r"\bshall\s+be\s+assigned\s+to\s+(?:the\s+)?appropriate\s+(?:collective\s+)?bargaining\s+unit\b", re.I)
+B244_ACTOR = re.compile(r"\b(?:board|commission|commissioner|director|department|office|agency|authority|council|comptroller|employer)\b[^.;]{0,60}\bshall\s+assign\b|\bassigned\s+to\s+(?:the\s+)?appropriate\s+(?:collective\s+)?bargaining\s+unit\s+by\b", re.I)
+B249_PROVIDE = re.compile(r"\b(?:shall|must)\s+(?:\w+\s+){0,2}?(?:provide|furnish|establish|operate|install)(?:\s*,\s*(?:and\s+)?|\s+and\s+)(?:\w+\s+){0,2}?maintain\b|\b(?:shall|must)\s+(?:\w+\s+){0,2}?maintain\s+and\s+(?:provide|operate|make\s+available)\b", re.I)
+
+
+def _b_plain(q):
+    return re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", q or ""))
+
+
+def b31_designation(q):
+    plain = _b_plain(q)
+    return bool(APPLY_B31 and B31_DESIG.search(plain) and not B31_MODAL.search(plain))
+
+
+def b71_composition(q):
+    plain = _b_plain(q)
+    return bool(APPLY_B71 and B71_COMP.search(plain) and not B71_APPOINTER.search(plain) and not B71_OFFICIALS.search(plain) and not b110_keep(q) and not b159_keep(q))
+
+
+def b118_moratorium(quote, sp, text):
+    """B118: a sunset sentence whose amended chapter is 'relating to moratoriums ...' extends a moratorium: a duty not to issue."""
+    if not (APPLY_B118 and sp and quote and B118_SUNSET_Q.search(quote)):
+        return False
+    return bool(re.search(r"moratori", text[max(0, sp[0] - 1500):sp[0]], re.I))
+
+
+B138_GOV = re.compile(r"\b(?:state|county|counties|city|cities|town|village|district|authority|authorities|department|commission|board|public|municipal\w*|government\w*|political\s+subdivision|school|agency|agencies|commissioner|office|bureau|council|comptroller|municipalit\w+)\b", re.I)
+
+
+def b138_employer(o, q, sp, text):
+    """B138: the quote or the lead-in above it is a generic employer prohibition ('An employer may not:') and the record's actor names no government body
+    (actor_raw has no government word and the agency is Unspecified); a record whose actor is a named government employer stays."""
+    if not APPLY_B138:
+        return False
+    if B138_GOV.search(o.get("actor_raw") or "") or o.get("agency") not in (None, "", "Unspecified"):
+        return False
+    plain = _b_plain(q)
+    lead = ""
+    if sp:
+        ld = list_lead_in(sp, text)
+        lead = _b_plain(ld)[-300:] if ld else ""
+    return any(B138_EMPLOYER.search(s) for s in (plain, lead)) and not (B138_PUBLIC.search(plain) or B138_PUBLIC.search(lead))
+
+
+def b157_public_group(o, q):
+    if not re.search(r"\b(?:shall|may|must)\b", q or "", re.I) or re.search(r"\bmay\b[^.;]{0,40}\bno\s+more\s+than\b", q or "", re.I):          # narrowed Dec 18 2026 after the blind judge (5/7): a term with no modal, or a cap on the group's own power, is not a record
+        return False
+    return bool(APPLY_B157 and B157_PUBLIC_GROUP.search(_b_plain(q) + " " + (o.get("actor_raw") or "")) and not re.search(r"\bprivate\b", q or "", re.I))
+
+
+def b166_college(o):
+    """B166: (agency, agency_full) when a Cornell statutory college is the actor but the record sits under DAM, else None."""
+    if not (APPLY_B166 and o.get("agency") == "DAM"):
+        return None
+    m = B166_COLLEGE.search(o.get("actor_raw") or "")
+    if not m or re.search(r"department\s+of\s+agriculture", o.get("actor_raw") or "", re.I):
+        return None
+    words = [w if w in ("and", "of") else w.capitalize() for w in m.group(1).lower().split()]
+    if words[-1] == "Science":
+        words[-1] = "Sciences"
+    return "New York State College of " + " ".join(words)
+
+
+B196_GOV = re.compile(r"\b(?:board|commission|commissioner|department|office|bureau|council|authority|agency|county|city|town|village|district|committee|division|director|comptroller|attorney general|governor|court|superintendent|secretary|corporation|trustees?)\b", re.I)
+
+
+def b196_old_holder(o, span, text):
+    """B196: 'the department {{, the office and the board}} shall ...': the braces only add co-holders ahead of the modal and the record's actor is the
+    unchanged old holder. Widens N5 (one 'and/or X' block right after the actor) to comma lists and blocks up to 120 characters."""
+    if not (APPLY_B196 and span):
+        return False
+    sent = context_sentence(span, text)[0]
+    blocks = list(re.finditer(r"\{\{(.*?)\}\}", sent, re.S))
+    mm = re.search(r"\b(?:shall|must|may)\b", sent)
+    if not blocks or not mm or not all(re.match(r"^\s*,?\s*(?:and|or)\s+(?:the\s+)?[A-Za-z' ,-]{3,120}$", b.group(1)) and b.end() <= mm.start() for b in blocks):
+        return False
+    actor = re.sub(r"^(?:the|a|an|such|each|any)\s+", "", (o.get("actor_raw") or "").strip().lower())
+    if len(actor) < 4 or not B196_GOV.search(actor) or not all(B196_GOV.search(b.group(1)) for b in blocks):
+        return False
+    outside = re.sub(r"\{\{.*?\}\}", " ", sent, flags=re.S).lower()
+    return actor in outside and not any(actor in b.group(1).lower() for b in blocks) and bool(re.search(re.escape(actor) + r"\s*\{\{\s*,?\s*(?:and|or)\s", sent, re.I))
+
+
+def b244_assign(q):
+    plain = _b_plain(q)
+    return bool(APPLY_B244 and B244_ASSIGN.search(plain) and not B244_ACTOR.search(plain))
+
+
+def b249_standing(o, quote):
+    """B249: 'shall provide and maintain' is a standing duty; True when the record still reads one-time or on_effective_date with no date."""
+    if not (APPLY_B249 and quote and B249_PROVIDE.search(_b_plain(quote))) or CAP_RE.search(quote):
+        return False
+    return bool(o.get("deadline_kind") in (None, "none", "on_effective_date") and not o.get("deadline_date") and (o.get("recurrence") in (None, "one-time") or o.get("deadline_kind") == "on_effective_date"))
+
+
+def fixes_20261228(o, q, text, span=None):
+    """Dec 28 2026 gates B31 B71 B138 B244 B196: (rule, reason) when the record is dropped, else None. One switch per gate."""
+    q = q or ""
+    if b31_designation(q):
+        return "designation_no_modal", "a designation or approval with no modal verb ('designated or approved pursuant to regulations'): no concrete duty or power (B31, Tal, Dec 17 2026, criterion 1)"
+    if b71_composition(q):
+        return "composition_no_appointer", "a composition sentence ('the members shall include') that names no appointer (B71, Tal, Dec 17 2026)"
+    if APPLY_B138 or APPLY_B196:
+        sp = span if span is not None else locate_span(q, text)
+        if b138_employer(o, q, sp, text):
+            return "private_employer_prohibition", "a prohibition on 'an employer' that names no government employer; a private employer's duty is no record (B138, Tal, Dec 17 2026, criterion 1)"
+        if b196_old_holder(o, sp, text):
+            return "reprinted_old_holder", "the actor stood in the sentence before the amendment; the braces only add co-holders, whose own records carry the new matter (B196, X-12)"
+    if b244_assign(q):
+        return "passive_no_actor", "'shall be assigned to the appropriate bargaining unit' with no named body that assigns (B244, Tal, Dec 17 2026, criterion 3)"
+    return None
+
+
+
 def gate_record(o, text, has_markers):
     """Returns (rule, reason) when the record must be dropped, else None. Rules 1-3 of phase 3b."""
     if not o.get("quote_verified"):
@@ -3620,6 +3754,9 @@ def gate_record(o, text, has_markers):
     _f25 = fixes_20261225(o, q, text, has_markers)          # Dec 25 2026 gates N1-N5
     if _f25:
         return _f25
+    _f28 = fixes_20261228(o, q, text)          # Dec 28 2026 gates B31 B71 B138 B196 B244
+    if _f28:
+        return _f28
     if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):
         return "savings_clause", "a savings clause ('nothing in this section shall be construed to ...'): it limits the reach of the law and binds no actor"
     if APPLY_AE2 and consultee_only(o, text):
@@ -3628,9 +3765,9 @@ def gate_record(o, text, has_markers):
         return None
     if APPLY_D7 and QUALIFICATION.search(q) and not b110_keep(q) and not b159_keep(q):
         return "qualification", "a qualification of an officer ('shall be a resident of', 'shall be at least N years of age'), not a duty or power"
-    if APPLY_D6 and d6_private(o, q):
+    if APPLY_D6 and not b157_public_group(o, q) and d6_private(o, q):
         return "private_actor", "the sentence subject is a private party; the government body appears only inside an approval phrase, or the actor is an indefinite 'an applicant'"
-    if APPLY_P2 and private_actor_record(o, q, text):
+    if APPLY_P2 and not b157_public_group(o, q) and private_actor_record(o, q, text):
         return "private_actor", "the acting party is a private body or person and the quote names no government actor before the modal"
     if APPLY_B47 and b47_approval_only(q, text):          # B47: an inserted 'subject to the approval of X' narrows the power
         return "approval_narrows", "the only new matter is 'subject to the approval of ...': it narrows an existing power, so it is neither a record nor an extension"
@@ -6577,6 +6714,9 @@ def kind_fixes_20261219(o, kind, quote, ctx, sp, text):
         return k
     plain = re.sub(r"\{\{|\}\}", "", quote or "")
     if kind == "power":
+        if APPLY_B118 and b118_moratorium(quote, sp, text):
+            o["action_summary"] = (o.get("action_summary") or "").replace("Continue the authority granted by an earlier chapter", "Continue the moratorium set by an earlier chapter")
+            return fix("duty", "b118")
         if APPLY_B103 and ctx and B103_MARK.search(ctx) and re.search(r"\b(?:shall|must)\b", plain, re.I):
             return fix("duty", "b103")
         if APPLY_B252 and B252_RE.search(plain) and not GRANT_WORD.search(strip_relative_may(B38_AS_MAY.sub(" ", plain))):
@@ -6814,6 +6954,9 @@ def build_records(laws):
                 drop(o, g[0], g[1])
                 continue
             reresolve_after_rescue(o, text, law)          # O4
+            _b166 = b166_college(o)
+            if _b166:
+                o["agency"] = o["agency_full"] = _b166; o["agency_fix"] = "b166"; bump("b166_college_not_dam")
             if aj2_passive(o):          # AJ2
                 nb = aj2_named_body(o, text)
                 if nb:
@@ -6999,6 +7142,8 @@ def build_records(laws):
             if (kind == "duty" and o.get("recurrence") == "one-time" and re.search(r"installation and maintenance", quote, re.I)
                     and re.search(r"\bsign(?:s|age)?\b", quote + " " + (law.get("title") or ""), re.I)):          # T7: a sign that is installed and maintained is a standing duty
                 o["recurrence"] = "ongoing"; bump("t7_signage_ongoing")
+            if kind == "duty" and b249_standing(o, quote):
+                o["deadline_kind"], o["deadline_date"], o["recurrence"] = "none", None, "ongoing"; o["deadline_fix"] = "b249"; bump("b249_provide_and_maintain_ongoing")
             if COST_BEARING.search(quote) and (o.get("deadline_kind") != "none" or o.get("recurrence") != "ongoing" or o.get("deadline_date")):
                 o["deadline_kind"], o["deadline_date"], o["recurrence"] = "none", None, "ongoing"; bump("m17_cost_bearing_ongoing")          # M17
             if (o.get("model_unit") and not o.get("agency_unit") and o.get("jurisdiction") == "state"
