@@ -1785,13 +1785,22 @@ B159_EX = re.compile(r"\bex[\s-]+officio\b|\bshall\s+(?:each\s+)?serve\s+as\s+(?
 B159_OFFICIAL = re.compile(r"\bthe\s+((?:" + B110_ACTOR + r")|(?:secretary|director|chair(?:person|man)?|superintendent|president|chancellor|executive\s+director)\s+of\s+(?:the\s+)?[a-z]+(?:\s+(?!and\b|or\b|shall\b|to\b|who\b)[a-z]+){0,3})", re.I)
 
 
-def b159_official(q):
-    """B159: the first government official an ex officio member clause names ('the commissioner of health, or his or her designee, shall serve as a member'), else None."""
-    if not APPLY_B159 or not q or not B159_EX.search(q) or QUALIFICATION.search(q):
+B159_LEAD = re.compile(r"\b(?:consist|composed|comprised|compris\w+|made\s+up|include|including|members?)\b[^.:;]{0,160}(?:including|following|as\s+follows|include|:)\s*:?\s*(?:\}\})?\s*$", re.I)
+B159_ITEM = re.compile(r"^\W*(?:\(?[a-z0-9]{1,3}[.)]\s*)?(?:\{\{\s*)?(?:the\s+)?[\w'-]+(?:\s+[\w'-]+){0,7}?(?:,\s*or\s+(?:his\s+or\s+her|her\s+or\s+his|a|the|their)\s+designee)?\s*(?:,?\s*who\s+shall\s+(?:serve\s+as|be\s+designated\s+as|be)\s+(?:the\s+)?(?:chair\w*|co-?chair\w*|vice[- ]chair\w*))?\s*[;,.]?\s*(?:\}\})?\s*(?:and|or)?\s*$", re.I)
+
+
+def b159_official(q, lead=None):
+    """B159: the first government official an ex officio member clause names ('the commissioner of health, or his or her designee, shall serve as a member'), else None.
+    Dec 23 2026 rework: a list item that is only an official (with an optional designee and 'who shall serve as chair') under a membership lead ('The board shall consist of the following members:') counts too."""
+    if not APPLY_B159 or not q or QUALIFICATION.search(q):
         return None
+    if not B159_EX.search(q):
+        if not (lead and B159_LEAD.search(re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", lead)).strip()[-260:]) and re.search(r"\bmember", lead[-260:], re.I)
+                and (B159_ITEM.match(q) or re.match(r"(?i)^\W*(?:\(?[a-z0-9]{1,3}[.)]\s*)?the\s+[^;]{1,120}?\bdesignee\b[^;]{0,60}(?:;|$)", q)) and not re.search(r"\b(?:shall|must|may)\s+(?!serve|be\s+designated)", q)):
+            return None
     for m in B159_OFFICIAL.finditer(q):
         phrase = re.sub(r"\s+", " ", m.group(1)).strip()
-        if re.fullmatch(B110_ACTOR, phrase, re.I) and not phrase.lower().startswith("commissioner"):
+        if re.fullmatch(B110_ACTOR, phrase, re.I) and (not phrase.lower().startswith("commissioner") or lead):
             return phrase
         canon, _ = eo.match_agency(phrase, LOOKUP, BY_CANON)
         if canon:
@@ -1799,9 +1808,9 @@ def b159_official(q):
     return None
 
 
-def b159_keep(q):
+def b159_keep(q, lead=None):
     """B159: the gates keep this quote (designation, qualification, membership-list item): an ex officio clause that names a resolvable official."""
-    return bool(b159_official(q))
+    return bool(b159_official(q, lead))
 
 
 def b159_official_actor(o, text):
@@ -1872,6 +1881,33 @@ B239_REST_BAD = re.compile(r"\b(?:shall|must|may|will)\b|\b(?:submit\w*|deliver\
 B239_PARENT_VERB = re.compile(r"\b(?:prepare|issue|adopt|submit|promulgate|develop|establish|publish|conduct|file|produce|complete|perform|undertake|create|deliver|make|provide|implement|administer)s?\b", re.I)
 
 
+APPLY_B239V2 = False        # Dec 23 2026 (B239 v2): OFF. The parent is the NEAREST preceding stored record in the same section that is a shall / must duty to prepare, issue, adopt or submit a report-type document, and its noun must be the sentence's noun (a blind judge found 7 of 8 wrongs linked to a different report of the law)
+B239_NEAR_VERB = re.compile(r"\b(?:shall|must)\s+(?:[\w,'-]+\s+){0,4}?(?:prepare|issue|adopt|submit|promulgate|develop|publish|produce)\s+(?:[\w,'-]+\s+){0,5}?(" + B239_NOUN + r")\b", re.I)
+
+
+def b239v2_parent(q, qq, noun, quotes, text):
+    """B239 v2: the nearest preceding same-section parent duty's quote when its noun is the sentence's noun, else None."""
+    sp = locate_span(q, text) if text else None
+    if not sp:
+        return None
+    sec = section_of_span(sp, text)[1]
+    stem = re.sub(r"(?:ies|y|es|s)$", "", noun)
+    best = None
+    for pq in quotes or []:
+        pn = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", pq or "")).strip()
+        if not pn or pn == qq or B239_SUBJ.match(pn):
+            continue
+        psp = locate_span(pq, text)
+        if not psp or psp[0] >= sp[0] or section_of_span(psp, text)[1] != sec:
+            continue
+        pm = B239_NEAR_VERB.search(pn)
+        if pm and (best is None or psp[0] > best[0]):
+            best = (psp[0], pn, pm.group(1).lower())
+    if best and re.sub(r"(?:ies|y|es|s)$", "", best[2]) == stem:
+        return best[1]
+    return None
+
+
 def b239_content_of_parent(q, quotes=None):
     """B239: (parent noun, parent quote) when quote q is a sentence that only lists the contents of a study / report / plan / notice / regulation whose own duty is stored for the law, else None."""
     if not APPLY_B239:
@@ -1886,6 +1922,9 @@ def b239_content_of_parent(q, quotes=None):
     noun = m.group(1).lower()
     stem = re.sub(r"(?:ies|y|es|s)$", "", noun)
     qs = B163_CTX["quotes"] if quotes is None else quotes
+    if APPLY_B239V2:
+        pn2 = b239v2_parent(q, qq, noun, qs, B110_CTX.get("text"))
+        return (noun, pn2) if pn2 else None
     for pq in qs or []:
         pn = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", pq or "")).strip()
         if not pn or pn == qq or B239_SUBJ.match(pn):
@@ -2048,7 +2087,7 @@ def v_item_rule(o, span, text, hdr, sec):
         return "cap_not_duty", "a condition inside a cap ('shall be limited to:'); it limits an amount and binds no actor"
     if b63a_keep(q, tail=tail):
         return None
-    if b110_keep(q):          # B110: an item that names its own appointing actor is that actor's record
+    if b110_keep(q) or b159_keep(q, lead=lead):          # B110: an item that names its own appointing actor is that actor's record; B159: an ex officio official
         return None
     if (b30 or (APPLY_V1 and CONTENT_LEAD.search(tail)) or (APPLY_P1 and CONTENT_LEAD_P1.search(tail)) or (APPLY_V1B and CRITERIA_LEAD.search(tail) and not CRITERIA_ITEM_MODAL.search(q))) and not CONTENT_LEAD_NOT.search(tail[-120:]):
         return "sub_item_of_parent", "a list item under a lead-in that describes the content of one deliverable; part of the parent record, not a record"
@@ -2609,6 +2648,7 @@ def ae1_authority_power(q):
     return bool(APPLY_AE1 and q and AE1_AUTHORITY.search(q) and not MANDATORY.search(AE1_AUTHORITY.sub(" ", q)) and not CAP_RE.search(q))
 
 
+APPLY_B46 = True   # Dec 23 2026 (B46): consultee_only never counts the acting subject (words between the last comma and the modal) as a consultee; AE2 itself stays OFF
 APPLY_AE2 = False   # Nov 9 2026: OFF after a blind sample (1/23 right): the consultee span swallows the main subject before the modal; rework as B46
 AE2_CONSULT = re.compile(r"\b(?:in|after)\s+consultation\s+with\b", re.I)
 def consultee_only(o, text):
@@ -2624,7 +2664,12 @@ def consultee_only(o, text):
     spans = []
     for m in AE2_CONSULT.finditer(flat):
         mm = MODAL_SENT.search(flat, m.end())
-        spans.append((m.end(), mm.start() if mm else len(flat)))
+        end = mm.start() if mm else len(flat)
+        if APPLY_B46:          # B46: the consultee list ends at the last comma before the modal; the words after it are the acting subject, never a consultee
+            lc = flat.rfind(",", m.end(), end)
+            if lc != -1 and flat[lc + 1:end].strip():
+                end = lc
+        spans.append((m.end(), end))
     hits = [m.start() for m in re.finditer(re.escape(actor), flat)]
     return bool(spans and hits and all(any(a_ <= h < b_ for a_, b_ in spans) for h in hits)) and bool(MODAL_SENT.search(flat))
 
@@ -3084,6 +3129,164 @@ B231_LABOR = re.compile(r"(?i)\bemploy|\bbargaining\b|\bcivil\s+service\b|\bwork
 B231_PRESERVED = re.compile(r"(?i)\bshall\s+(?:continue\s+to\s+)?be\s+preserved\s+and\s+protected\b|\ball\s+rights\s+or\s+benefits,\s+including\s+terms\s+and\s+conditions\s+of\s+employment\b")
 
 
+# ---- Dec 22 2026 gates (builder A): B235 B179 B145 B177 B180 B134 B171 B183 B237 B142 B149; criteria.md criterion 1 and Tal's rulings; each switch is its own ----
+APPLY_B235 = False  # OFF Dec 18 2026, judge 2/3: a widened land use caught;          # Dec 22 2026 (B235, keeper B190): terms of a land conveyance or lease written with the land, lease or conveyance as subject
+B235_TERMS = re.compile(
+    r"(?i)^\W*(?:(?:any|all|the|such)\s+)?(?:[a-z-]+\s+){0,3}?(?:lands?|real\s+property|property|premises|parcels?|easements?|conveyances?|leases?)\b"
+    r"(?:[^.;]{0,100}?\b(?:conveyed|transferred|described|leased|authorized|granted|received)\b[^.;]{0,100}?)?\s+shall\s+(?:only\s+)?"
+    r"(?:be\s+(?:used|subject|conditioned|restricted|limited)|not\s+be\s+(?:sold|used|transferred|leased|conveyed|assigned)|revert|contain|include)\b")
+B235_NOT = re.compile(r"(?i)\bproceeds\b|\brevenues?\b|\bshall\b[^.]*\b(?:may|attorney\s+general)\b")
+APPLY_B179 = True          # Dec 22 2026 (B179, keeper B137): a purpose or goal list item ('b. To determine ...') under a lead that states purposes, goals or objectives
+B179_LEAD = re.compile(r"(?i)(?:^|[.}]\s*|\d\.\s*)(?:the|its|such)\s+(?:purposes?|goals?|objectives?|aims?)\b[^:;.]{0,100}:\s*(?:\}\})?\s*$")
+B179_LEAD_NOT = re.compile(r"(?i)\b(?:powers?|duties|functions|responsibilities)\b")
+B179_GOALV = r"(?:determine|ensure|reduce|increase|improve|promote|encourage|identify|assess|support|expand|enhance|facilitate|preserve|strengthen|protect)"
+B179_ITEM = re.compile(r"(?i)^\W*(?:\{\{)?\s*(?:[a-z0-9]{1,4}[.)]\s*)?(?:to\s+)?" + B179_GOALV + r"\b")
+APPLY_B145 = True          # Dec 22 2026 (B145): a retirement value sentence ('shall be amortized ..., as determined by the Actuary', 'an amount equivalent to ..., as determined by the Actuary') names no actor's act
+B145_ACTUARY = re.compile(r"(?i)\bas\s+determined\s+(?:to\s+be\s+appropriate\s+)?by\s+the\s+actuary\b")
+B145_VALUE_SHALL = re.compile(r"(?i)\bshall\s+(?:be\s+(?:the|an?|amortized|equal|credited|computed)\b|equal\b)")
+B145_ANY_MODAL = re.compile(r"(?i)\b(?:shall|must|may|will)\b")
+B145_ACTOR_FIRST = re.compile(r"(?i)^\W*(?:the\s+)?actuary\b")
+APPLY_B177 = False  # OFF Dec 18 2026, judge 0/3: real pay and recommendation duties caught;          # Dec 22 2026 (B177): 'shall continue to have jurisdiction' carry-over, and a fragment that starts with 'and' / 'or' and holds no subject-and-modal of its own
+B177_CONTINUE = re.compile(r"(?i)\bshall\s+continue\s+to\s+have\s+(?:original\s+|exclusive\s+|concurrent\s+)?jurisdiction\b")
+B177_FRAGMENT = re.compile(r"(?i)^\W*(?:and|or)\s+(?:within|in|for|by|which|that|where|if|upon|after|before)\b")
+B177_MODAL = re.compile(r"(?i)\b(?:shall|must|may|will|is\s+(?:hereby\s+)?(?:authorized|directed|empowered)|are\s+(?:hereby\s+)?(?:authorized|directed|empowered))\b")
+APPLY_B180 = True          # Dec 22 2026 (B180): judgeship counts and court composition ('there shall be nine family court judges')
+B180_JUDGES = re.compile(r"(?i)\bthere\s+shall\s+be\s+(?:an?|\w+)\s+(?:additional\s+)?(?:[a-z-]+\s+){0,3}?judges?\b|^\W*(?:\w+\s+)additional\s+judges?\s+of\s+the\b[^.]{0,120}\bshall\s+be\s+(?:elected|appointed)\b")
+APPLY_B134 = True          # Dec 22 2026 (B134): an appropriation reimbursement rate ('funds appropriated herein shall reimburse 29 percent of ...')
+B134_RATE = re.compile(r"(?i)\bappro[-\s]*priated\s+here[-\s]*in\s+(?:shall|may)\s+(?:also\s+)?(?:be\s+used\s+to\s+)?reim[-\s]*burse\b[^.]{0,60}?\b(?:\d+|up\s+to\s+\d+)\s*(?:percent|per\s*centum)|\breimbursement\s+shall\s+be\s+at\s+the\s+rate\s+of\b")
+APPLY_B171 = True          # Dec 22 2026 (B171): a private insurance pool or association is not a government actor
+B171_POOL = re.compile(r"(?i)\bproperty\s+insurance\s+underwriting\s+association\b|\bNYPIUA\b|\binsurers'?\s+pool\b|\bjoint\s+underwriting\s+association\b|\bmedical\s+malpractice\s+insurance\s+association\b|\bautomobile\s+insurance\s+plan\b")
+APPLY_B183 = False  # OFF Dec 18 2026, judge 2/3: a city pledge power caught;          # Dec 22 2026 (B183): the state's non-impairment pledge to bondholders
+B183_PLEDGE = re.compile(r"(?i)\bthe\s+state(?:\s+of\s+new\s+york)?\s+(?:does\s+hereby\s+pledge\b|will\s+not\s+(?:in\s+any\s+way\s+)?(?:limit|alter|impair)\b)")
+APPLY_B237 = False  # OFF Dec 18 2026, judge 0/1: a raised penalty is a widened power;          # Dec 22 2026 (B237): a penalty amount sentence whose subject is the penalty or the violator
+B237_AMOUNT = re.compile(r"(?i)^\W*(?:the|such|a)\s+(?:civil\s+)?penalt(?:y|ies)\b[^.]{0,80}\bshall\s+be\s+(?:in\s+the\s+amount\s+of|not\s+(?:more|less|to\s+exceed)|an\s+amount|\$|\w+\s+dollars)|^\W*shall\s+be\s+subject\s+to\s+a\s+(?:civil\s+)?penalty\s+of\s+not\s+more\b")
+B237_ENFORCE = re.compile(r"(?i)\b(?:recover|brought|action|enforce|collect|assess|impose|levy)")
+APPLY_B142 = True          # Dec 22 2026 (B142, Tal Nov 24 ruling): appointee qualifications are not appointment duties
+B142_QUAL = re.compile(r"(?i)^\W*(?:(?:such|the|all|each|every|a\s+majority\s+of|at\s+least\s+\w+\s+of)\s+)*(?:appointed\s+)?(?:members?|appointees?|trustees?)\b[^.;]{0,50}?\bshall\s+(?:each\s+)?(?:be\s+(?:a\s+)?(?:residents?|citizens?)\s+of|have\s+(?:demonstrated\s+)?(?:experience|expertise|knowledge|background))")
+B142_APPOINT = re.compile(r"(?i)\bappoint|\bdesignat|\bnominat|\belect|\bnamed\b|\brecommend|\bselect")
+APPLY_B149 = True          # Dec 22 2026 (B149): an eligibility or certificate-exemption clause whose subject is a private party and which names no government actor
+B149_ELIG = re.compile(r"(?i)^\W*(?:(?:for|during)\s+[^,]{0,140},\s*)?(?:(?:any|an?|such|each|only|all)\s+)?(?:[a-z-]+\s+){0,3}?(?:persons?|individuals?|applicants?|employees?|residents?|owners?|taxpayers?|veterans?)\b[^.;]{0,100}?\bshall\s+(?:be\s+eligible\b|be\s+exempt\s+from\s+the\s+requirement|not\s+be\s+required\s+to\s+(?:obtain|hold|have)\s+a\s+(?:certificate|license|permit))")
+B149_GOV = re.compile(r"(?i)\b(?:commissioner|department|board|agency|authority|comptroller|superintendent|county|city|town|village|district|state|director|secretary|council|commission|court|governor|legislature)\b")
+
+
+def fixes_20261222(o, q, text):
+    """Dec 22 2026 gates: (rule, reason) when the record is dropped, else None. One switch per gate."""
+    if APPLY_B235 and B235_TERMS.search(q) and not B235_NOT.search(q):
+        return "instrument_term", "a term or condition of a land conveyance or lease written with the land, lease or conveyance as subject ('such lands shall be used only for park purposes'), not the agency's own act of conveying (B235, criterion 1)"
+    if APPLY_B145 and B145_ACTUARY.search(q) and not B145_ACTOR_FIRST.search(q) and (B145_VALUE_SHALL.search(q) or not B145_ANY_MODAL.search(q)):
+        return "amount_not_duty", "a retirement value sentence ('shall be amortized ..., as determined by the Actuary'): a computed amount, no actor act (B145, criterion 1)"
+    if APPLY_B177 and (B177_CONTINUE.search(q) or (B177_FRAGMENT.search(q) and not B177_MODAL.search(q))):
+        return "no_duty_or_power", "a 'shall continue to have jurisdiction' carry-over, or a fragment that starts with 'and' / 'or' and holds no subject and modal of its own (B177, criterion 1)"
+    if APPLY_B180 and B180_JUDGES.search(q):
+        return "no_duty_or_power", "a judgeship count or court composition ('there shall be nine family court judges'): the court's size, no actor act (B180, criterion 1)"
+    if APPLY_B134 and B134_RATE.search(q):
+        return "amount_not_duty", "an appropriation reimbursement rate ('funds appropriated herein shall reimburse 29 percent'): an amount, no actor act (B134, criterion 1)"
+    if APPLY_B171 and B171_POOL.search((o.get("actor_raw") or "") + " " + (o.get("agency") or "") + " " + (o.get("agency_full") or "")):
+        return "private_actor", "a private insurance pool or association of insurers, not a government actor (B171, criterion 1)"
+    if APPLY_B183 and B183_PLEDGE.search(q):
+        return "state_pledge", "the State's pledge to bondholders not to limit or alter their rights, an existing-law term that binds no program duty (B183)"
+    if APPLY_B237 and B237_AMOUNT.search(q) and not B237_ENFORCE.search(q):
+        return "amount_not_duty", "a penalty amount sentence whose subject is the penalty or the violator: an amount, no actor act (B237, criterion 1)"
+    if APPLY_B142 and B142_QUAL.search(q) and not B142_APPOINT.search(q):
+        return "qualification", "a qualification of appointees ('members shall be residents of'), not an appointment duty (Tal, Nov 24 2026)"
+    if APPLY_B149 and B149_ELIG.search(q) and not B149_GOV.search(re.sub(r"(?is)^.*?\bshall\b", "", q, count=1)):
+        return "eligibility_condition", "an eligibility or exemption clause whose subject is a private party, with no government actor (B149, criterion 1)"
+    if APPLY_B179 and B179_ITEM.search(q) and not re.search(r"(?i)\b(?:shall|must|may)\b|\bby\s+\w+ing\b", q):
+        sp = locate_span(q, text)
+        lead = list_lead_in(sp, text) if sp else None
+        if lead and B179_LEAD.search(re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", lead)).strip()[-220:]) and not B179_LEAD_NOT.search(re.sub(r"\s+", " ", lead)[-120:]):
+            return "sub_item_of_parent", "a program purpose or goal listed under a lead that states purposes, goals or objectives ('b. To determine ...'): a goal, not a duty (B179, criterion 1)"
+    return None
+
+
+APPLY_B128 = True          # Dec 23 2026 (B128, criterion 1): 'the commissioner shall not apply any cost of living adjustment' is a prohibition on a government actor, a duty, not an exemption
+B128_PROHIB = re.compile(r"^\W*(?:for\s+[^.;]{3,200}?\s+)?(?:the\s+)?(?:commissioners?|superintendent|directors?|department|board|secretary|comptroller|agency|authority|office|council)\b[^.;]{0,40}?\bshall\s+not\s+(?:apply|impose|adopt|approve|grant|allow|charge|collect)\s+(?:any|an?|the)\s+(?!provisions?\b|requirements?\b)", re.I)
+
+
+def b128_prohibition(q):
+    return bool(APPLY_B128 and q and B128_PROHIB.search(q))
+
+
+APPLY_B39 = True          # Dec 23 2026 (B39, criterion 1): a sentence whose MAIN clause carries its own modal for a government actor ('subject to the approval of X, the authority shall prescribe ...', 'a court shall recognize ...') is never a condition of another record
+B39_MODAL_ACTIVE = r"(?:shall|must|may)\s+(?!be\b|not\b)\w+"
+B39_ACTOR_SUBJ = r"(?:the\s+|a\s+|an\s+|each\s+|such\s+)?(?:[\w'&-]+\s+){0,7}?[\w'&-]+"
+B39_LEAD_COND = re.compile(r"^\W*(?:subject\s+to\b|except\s+(?:as|that)\b|notwithstanding\b)[^;]{1,260}?,\s*(" + B39_ACTOR_SUBJ + r"?)\s+" + B39_MODAL_ACTIVE, re.I)
+B39_EXCEPT_THAT = re.compile(r"^\W*except\s+that\s+(" + B39_ACTOR_SUBJ + r")\s+" + B39_MODAL_ACTIVE, re.I)
+B39_START_ACTOR = re.compile(r"^\W*(?:the\s+|a\s+|an\s+|each\s+)?((?:[\w'&,-]+\s+){0,8}?[\w'&-]+)\s+" + B39_MODAL_ACTIVE, re.I)
+B39_START_MODAL = re.compile(r"^\W*" + B39_MODAL_ACTIVE, re.I)
+B39_NOT_ACTOR = re.compile(r"\b(?:moneys?|funds?|tax|taxes|rates?|payments?|amounts?|permits?|licen[sc]es?|exemptions?|bonds?|notes?|contracts?|credits?|orders?|periods?|claims?|vouchers?)\b", re.I)
+
+
+def b39_main_modal(q):
+    """B39: True when the quote's main clause is a government actor's own 'shall / must / may <verb>' and the 'subject to' / 'except' / 'shall be subject to' wording is only a lead-in or an inner clause."""
+    if not APPLY_B39 or not q:
+        return False
+    q1 = re.sub(r"\s+", " ", q)
+    if re.match(r"^\W*(?:no\b|provided\b)", q1, re.I):
+        return False
+    m = B39_LEAD_COND.match(q1) or B39_EXCEPT_THAT.match(q1)
+    if m:
+        subj = m.group(1) or ""
+        return bool(GOV_ACTOR.search(subj)) and not B39_NOT_ACTOR.search(subj)
+    m = B39_START_ACTOR.match(q1)
+    if m and not re.match(r"^\W*subject\s+to\b", q1, re.I):
+        return bool(GOV_ACTOR.search(m.group(1))) and not B39_NOT_ACTOR.search(m.group(1)) and not re.search(r"\b(?:which|that|who)\b", m.group(1), re.I)
+    return bool(B39_START_MODAL.match(q1))          # a quote cut at its modal ('shall make regulations as reasonably necessary to require that ...')
+
+
+APPLY_B206 = False  # OFF Dec 18 2026, judge 0/4: court jurisdiction caps raised [$25,000] {{$50,000}} are widened powers (Nov 12 ruling), the raised-cap keeper missed the bracketed amount;          # Dec 23 2026 (B206, criterion 1; keeper for B57 B143 B192 B200): a cap or duration limit whose sentence has no actor doing anything ('in no event shall the amount exceed', 'shall not exceed N years', 'shall not be in effect for a period longer than', a court's jurisdictional ceiling) is a term of the cap, not a record. Kept: a cap on what an official may do (a power), issuance and bond caps (CAP_RE, DEBT_WORDS), a cap raised or lowered by this act
+B206_MODAL = re.compile(r"\b(?:shall|must|may|is\s+authorized|are\s+authorized|is\s+required|are\s+required|is\s+directed)\b", re.I)
+B206_CAP = re.compile(
+    r"\bin\s+no\s+event\s+(?:shall|may)\b[^.;]{0,100}?\b(?:exceed|be\s+(?:more|greater|longer)\s+than|be\s+in\s+excess\s+of)\b"
+    r"|\b(?:shall|may|must)\s+not\s+exceed\b[^.;]{0,50}?\b(?:years?|months?|days?|weeks?)\b"
+    r"|\b(?:shall|may)\s+not\s+(?:be|remain|continue)\s+in\s+(?:effect|force)\s+for\s+(?:a\s+period\s+)?(?:longer|more|greater)\s+than\b"
+    r"|\bjurisdiction\b[^.;]{0,120}?\b(?:shall|may)\s+not\s+exceed\b"
+    r"|\b(?:shall|may)\s+not\s+exceed\b[^.;]{0,60}?(?:\$|dollars|percent|per\s*cent)", re.I)
+B206_ACTOR_END = re.compile(r"\b(?:court|judges?|commissioners?|department|board|council|governor|comptroller|superintendent|agency|authority|legislature|legislative\s+body|county|city|town|village|district|director|secretary|commission|office|officer|mayor|supervisor|assessor|treasurer|clerk|corporation|trustees?|state)\s*$", re.I)
+B206_AMOUNT_SUBJ = re.compile(r"^\W*(?:provided\W+(?:further\s+|however\s+)?that\s+)?(?:the\s+)?(?:total|aggregate|maximum|amount|sum|number|percentage|rate|fee|penalty|payments?|term|period|duration|[\w'-]+\s+(?:rate|fee|payments?|term|period|amount|credit|abatement|exemption))\b", re.I)
+
+
+def b206_cap(q, sent=None):
+    """B206: True when q is a pure cap or duration limit that binds no actor (see APPLY_B206)."""
+    if not APPLY_B206 or not q:
+        return False
+    q1 = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", q))
+    m = B206_CAP.search(q1)
+    if not m or CAP_RE.search(q1) or DEBT_WORDS.search(q1) or B52_CAP.search(q1):
+        return False
+    pre, post = q1[:m.start()], q1[m.end():]
+    if B206_MODAL.search(pre) or B206_MODAL.search(post):
+        return False          # another clause with its own modal: an actor acts
+    if re.search(r"(?:\$|dollars|percent|per\s*cent)$", m.group(0), re.I) and not re.search(r"\bin\s+no\s+event\b|\bjurisdiction\b", m.group(0), re.I) and not B206_AMOUNT_SUBJ.match(pre + " x"):
+        return False          # a bare money cap needs an amount-type subject
+    if B206_ACTOR_END.search(re.sub(r"[\s,]+$", "", pre)) and not re.search(r"\bjurisdiction\b", m.group(0), re.I):
+        return False          # 'the court shall not exceed ...': a limit on what an official may do is a power
+    if sent and re.search(r"\[[^\[\]]*(?:\d|hundred|thousand|million|percent|year|month|day|week)[^\[\]]*\]", re.sub(r"\{\{.*?\}\}", "", sent, flags=re.S), re.I):
+        return False          # this act changes the number: a widened cap is a power (Nov 12 2026 ruling)
+    return True
+
+
+B206_JUR_ITEM = re.compile(r"\b(?:does|do)\s+not\s+exceed\s+(?:the\s+sum\s+of\s+)?\$\s*[\d,]+", re.I)
+
+
+def fixes_20261223(o, q, text):
+    """Dec 23 2026 gates: (rule, reason) when the record is dropped, else None."""
+    if APPLY_B206 and B206_JUR_ITEM.search(q or "") and not B206_MODAL.search(q):          # a court-jurisdiction list item ('an action ... where the price does not exceed $50,000;'): the ceiling of the court's jurisdiction, no modal of its own
+        sp0 = locate_span(q, text)
+        lead0 = item_lead_full(sp0, text) if sp0 else None
+        if lead0 and re.search(r"\bjurisdiction\b", lead0[-300:], re.I):
+            return "cap_not_duty", "a court's jurisdictional ceiling listed as an item under a jurisdiction lead ('where the agreed price does not exceed $50,000'): a term of the court's jurisdiction, no actor acts (B206, criterion 1)"
+    if APPLY_B206 and B206_CAP.search(q or ""):
+        sent = None
+        sp = locate_span(q, text)
+        if sp:
+            sent = context_sentence(sp, text)[0]
+        if b206_cap(q, sent):
+            return "cap_not_duty", "a cap or duration limit ('in no event shall the amount exceed', 'shall not exceed N years', 'shall not be in effect for a period longer than'): a term of the cap, binds no actor (B206, criterion 1)"
+    return None
+
+
+
 def gate_record(o, text, has_markers):
     """Returns (rule, reason) when the record must be dropped, else None. Rules 1-3 of phase 3b."""
     if not o.get("quote_verified"):
@@ -3107,6 +3310,12 @@ def gate_record(o, text, has_markers):
         return "board_procedure", "board procedure (vacancy filled in the same manner, members choosing their own chair, tenure), not a duty of the body; a vacancy with its own deadline stays a duty (Tal, Dec 13 2026, X-10)"
     if APPLY_B231 and (B231_SAVINGS.search(q) or B231_PRESERVED.search(q)) and B231_LABOR.search(q):          # B231, Tal ruling Dec 12 2026
         return "savings_clause_labor", "a savings clause protecting existing employees' rights, benefits or status ('shall not alter the rights or benefits'), binding no government body to act (Tal, Dec 12 2026)"
+    _f22 = fixes_20261222(o, q, text)          # Dec 22 2026 gates B235 B179 B145 B177 B180 B134 B171 B183 B237 B142 B149
+    if _f22:
+        return _f22
+    _f23 = fixes_20261223(o, q, text)          # Dec 23 2026 gate B206
+    if _f23:
+        return _f23
     if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):
         return "savings_clause", "a savings clause ('nothing in this section shall be construed to ...'): it limits the reach of the law and binds no actor"
     if APPLY_AE2 and consultee_only(o, text):
@@ -3243,7 +3452,7 @@ def gate_record(o, text, has_markers):
     if span and NOW_THEREFORE.search(text[max(0, span[0] - 40):span[0]]):          # H3 (Oct 28 2026)
         return "legislative_findings", "the 'Now, therefore' resolving sentence of the legislative findings; the enacted duty is codified in the later section"
     # 3. no-record classes
-    if STRONG_EXEMPT_RE.search(q) or (EXEMPT_RE.search(q) and not MANDATORY.search(EXEMPT_RE.sub(" ", q)) and not (APPLY_V1_ADOPT and V1_ADOPT_POWER.search(q)) and not (APPLY_B63B and B63B_MAY_EXEMPT.search(q))):
+    if not b128_prohibition(q) and (STRONG_EXEMPT_RE.search(q) or (EXEMPT_RE.search(q) and not MANDATORY.search(EXEMPT_RE.sub(" ", q)) and not (APPLY_V1_ADOPT and V1_ADOPT_POWER.search(q)) and not (APPLY_B63B and B63B_MAY_EXEMPT.search(q)))):
         return "exemption_or_applicability", "exemption, residency or refund-review applicability clause, binds no government actor"
     if span and has_markers:          # S5: the only new matter in the quoted sentence is a gender-neutral pronoun edit ('his or her', 'or she')
         sent0 = context_sentence(span, text)[0]
@@ -3339,6 +3548,8 @@ def gate_record(o, text, has_markers):
                 elif b17_rescue(o, q):
                     o["kind_from_lead_in"] = b17_rescue(o, q)
                     o["rescued_imperative_item"] = True; bump("b17_imperative_no_lead_in_rescue")
+                elif b159_keep(q, lead=lead):
+                    bump("b159_ex_officio_item_kept")          # B159 (Tal ruling 1): the official is the record's actor
                 elif b63b_designator_named(o, q):
                     bump("b63b_designator_named_kept")          # B63b: the designator is the record's actor
                 else:
@@ -3349,13 +3560,13 @@ def gate_record(o, text, has_markers):
             return "reprint_date_only", "the section's only new matter is a year or date; this record sits in reprinted text outside the sentence that holds the date"
         if APPLY_B163:
             lead163 = item_lead_full(span, text)
-            if lead163 and b163_item(q, lead163, o) and not b110_keep(q):
+            if lead163 and b163_item(q, lead163, o) and not b110_keep(q) and not b159_keep(q, lead=lead163):
                 return "sub_item_of_parent", "a list item under a study or report content lead ('the study shall examine:'); part of the lead's record, not a record (Tal ruling 5, Dec 1 2026)"
         if APPLY_D4:
             lead4 = item_lead_full(span, text)
-            if lead4 and d4_item(q, lead4[-220:]) and not b110_keep(q):
+            if lead4 and d4_item(q, lead4[-220:]) and not b110_keep(q) and not b159_keep(q, lead=lead4):
                 return "sub_item_of_parent", "a list item under a nested content lead ('Such procedures shall include:'); part of the parent record, not a record"
-            if APPLY_Q1 and lead4 and q1_item(q, lead4):
+            if APPLY_Q1 and lead4 and q1_item(q, lead4) and not b159_keep(q, lead=lead4):
                 return "sub_item_of_parent", "a list item under a membership, scope or report-content lead ('shall consist of ... as follows:'); part of the parent record, not a record"
         if APPLY_B30 and (IMPERATIVE_ITEM.match(q) or INFINITIVE_ITEM.match(q)):          # B30: an imperative item under a content lead ('the agreement shall, at a minimum:') is a term of that agreement
             vi = v_item_rule(o, span, text, hdr, sec)
@@ -3403,6 +3614,8 @@ def drop_conditions(lst):
             continue            # a proviso with its own grant or mandate aimed at the actor is a separate provision
         if APPLY_W1 and re.match(r"^\W*provided", q, re.I) and ms and W1_BODY_ACTOR.search(q[max(0, ms.start() - 220):ms.start()]):
             bump("w1_proviso_body_grant_kept"); continue          # W1 (Nov 5 2026): 'the governing body ... may waive' is a power of a named body (2017-A10355)
+        if b39_main_modal(q):
+            bump("b39_main_modal_kept"); continue          # B39: the main clause is a government actor's own modal
         own_modal = any(not re.match(r"\s+(?:also\s+)?be subject to\b", q[m.end():]) for m in re.finditer(r"\b(?:shall|must|may)\b", q))
         approval = bool(APPROVAL_COND_RE.search(q)) and not own_modal
         for o in out:
