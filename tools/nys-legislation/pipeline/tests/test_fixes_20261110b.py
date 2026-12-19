@@ -47,7 +47,7 @@ if (ed.TEXT_MARKED / "2009-A9706.txt").exists() and ed.EXTRACTED.exists():
     rec = {o["obligation_id"]: o for o in build("2019-A4959")}
     o = rec.get("2019-A4959-01")
     check("B43 W2B record kept with the flag", bool(o) and o.get("holder_unnamed") is True and o.get("agency") == "Unspecified" and o.get("holder_note") == "Holder not named in the amending law")
-    check("B43 W2B record ends as a power", o.get("kind") == "power")
+    check("B43 W2B record ends as a duty (a moratorium: B118, ruling Dec 17 2026)", o.get("kind") == "duty")
     check("B43 W2B no re-ask entry", "2019-A4959" not in ed.SUNSET_UNNAMED)
     # real law: the holder-unnamed sentence in 2009-A10213 / any with the record_source
     rec = build("2009-A2002")

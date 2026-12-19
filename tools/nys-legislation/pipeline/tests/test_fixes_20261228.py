@@ -35,6 +35,16 @@ T118 = ("Section 1. Section 6 of chapter 395 of the laws of 1978, relating to mo
 Q118 = "the provisions of this act shall remain in full force and effect in cities with a population of one million or more until April 1, 2027"
 check("B118 hit", ed.b118_moratorium(Q118, ed.locate_span(Q118, T118), T118))
 T118b = T118.replace("moratoriums on the issuance of certificates", "the siting of facilities")
+# data check (Dec 18 2026): the first build passed its unit test and dry run, yet two later rules (B43, B225) and the title path put all ten records back to power
+import json as _json, pathlib as _pl
+_data = _pl.Path(ed.__file__).resolve().parent.parent / "data"
+def _ids(kind, y):
+    f = _data / kind / (y + ".json")
+    d = _json.loads(f.read_text()) if f.exists() else []
+    rows = d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, list))
+    return {r.get("obligation_id") or r.get("id") for r in rows}
+for _i in ("2011-A108-01", "2019-A4959-01", "2021-S6173-01", "2021-S1453-20", "2025-A6317-01"):
+    check("B118 stored as a duty: " + _i, _i in _ids("duties", _i[:4]) and _i not in _ids("powers", _i[:4]))
 check("B118 near-miss (amended chapter is no moratorium)", not ed.b118_moratorium(Q118, ed.locate_span(Q118, T118b), T118b))
 
 # B138: a generic employer prohibition with no government actor

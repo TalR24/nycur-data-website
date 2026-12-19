@@ -17,8 +17,9 @@ recs = []
 for f in sorted(glob.glob(str(HERE.parent.parent / "data" / "duties" / "20*.json"))):
     recs += next(v for v in json.load(open(f)).values() if isinstance(v, list))
 if recs:
-    left = [r["obligation_id"] for r in recs if r.get("extends_existing") and ed.b225_sunset_only(r.get("quote") or "")]
-    check("B225 no sunset-only extension is stored as a duty", not left)
+    left = [r["obligation_id"] for r in recs if r.get("extends_existing") and ed.b225_sunset_only(r.get("quote") or "")
+            and "moratori" not in ((r.get("law_title") or "") + " " + (r.get("action_summary") or "")).lower()]          # B118 (ruling Dec 17 2026): a moratorium extension is a duty
+    check("B225 no sunset-only extension is stored as a duty, moratoriums aside: %s" % left[:5], not left)
 else:
     print("skipped: data absent")
 print(f"{P} passed, {F} failed")

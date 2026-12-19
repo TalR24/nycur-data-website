@@ -7099,7 +7099,7 @@ def build_records(laws):
                 if not o["extends_existing"]:
                     bump("b52_cap_extends")
                 o["extends_existing"] = True
-            if APPLY_B43 and o.get("holder_unnamed") and kind != "power":          # B43: a sunset extension is a power by decision, after every kind rule
+            if APPLY_B43 and o.get("holder_unnamed") and kind != "power" and not b118_moratorium(quote, sp, text):          # B43: a sunset extension is a power by decision, after every kind rule
                 kind = "power"; o["kind_adjusted"] = "b43_sunset_extension_power"; bump("b43_forced_power")
             if kind == "power":
                 o["deadline_kind"], o["deadline_date"] = "none", None
@@ -7225,7 +7225,7 @@ def build_records(laws):
                 o["deadline_date"] = sec_date
             elif o.get("deadline_kind") in (None, "none") and o.get("deadline_date") and o["deadline_date"] == res.get("effective_date"):
                 o["deadline_date"] = None
-            if APPLY_B225 and kind == "duty" and o.get("extends_existing") and b225_sunset_only(quote or o.get("quote") or ""):
+            if APPLY_B225 and kind == "duty" and o.get("extends_existing") and b225_sunset_only(quote or o.get("quote") or "") and not b118_moratorium(quote, sp, text):          # B118 (ruling Dec 17 2026): a moratorium extension stays a duty
                 kind = "power"; o["kind_adjusted"] = "b225_sunset_extension_power"; o["deadline_kind"], o["deadline_date"] = "none", None; bump("b225_sunset_extension_power")   # Oct 19 / Nov 5 decisions: a sunset extension is a power
             if APPLY_B28 or APPLY_B35:          # B28 / B35: quote hygiene at ingest, rechecked against the law text
                 _qh, _tags = quote_hygiene(o.get("quote") or "", text)
@@ -7276,7 +7276,11 @@ def build_records(laws):
                     else:
                         kept_sx.append(r)
                 sx_recs = kept_sx
-            law_p += sx_recs
+            for r in sx_recs:          # B118 (ruling Dec 17 2026): an extended moratorium is a duty not to issue
+                _m = b118_moratorium(r.get("quote") or "", locate_span(r.get("quote") or "", text), text)
+                if _m:
+                    r.update(kind="duty", kind_rule="duty", provision_kind="duty", kind_adjusted="b118_kind")
+                (law_d if _m else law_p).append(r)
             apply_holder_verdicts(law, text, (law_d, law_p))
             if sx_unnamed:
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
