@@ -452,6 +452,32 @@ def _amended_partial_date(text, ref):
     return None
 
 
+APPLY_N1231_9 = True   # Dec 31 2026 (N9): 'section N of part X of chapter C ... took effect' with C's section N stating 'immediately ... deemed in full force and effect on and after <date>' takes that date, not the chapter's signing date (2011-A8235)
+N9_SECTION_OF_PART = re.compile(r"(?i)\bsection\s+(\d+)\s+of\s+part\s+([A-Za-z]{1,2})\s+of\s+chapter\s+\d+")
+N9_DEEMED = re.compile(r"(?i)^\s*This act shall take effect immediately and shall be deemed to have been in full force and effect on and after\s+(" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})")
+
+
+def _n9_cited_section_date(clause, ref):
+    """N9: ISO date from the cited section's own clause in the referenced chapter's text, else None."""
+    m = N9_SECTION_OF_PART.search(clause or "")
+    if not m or not ref.get("bill") or ref.get("rule") != "immediately":
+        return None
+    import chapter_lookup
+    try:
+        ctext = open(chapter_lookup.TEXT_MARKED + "/" + ref["bill"] + ".txt").read()
+    except OSError:
+        return None
+    pm = re.search(r"(?i)\{\{Part\s+" + re.escape(m.group(2)) + r"\}\}", ctext)
+    if not pm:
+        return None
+    body = ctext[pm.end():]
+    nxt = re.search(r"\{\{Part\b", body)
+    body = body[:nxt.start()] if nxt else body
+    sm = re.search(r"(?m)^\s*(?:\{\{)?§\s*" + m.group(1) + r"\.\s*(.*)$", body)
+    dm = N9_DEEMED.match(re.sub(r"\{\{|\}\}", "", sm.group(1))) if sm else None
+    return date(int(dm.group(3)), MONTHS[dm.group(1).lower()], int(dm.group(2))).isoformat() if dm else None
+
+
 PART_OF_CHAPTER = re.compile(r"(?i:\bparts?)\s+([A-Z]{1,2})\s+of\s+(?:as\s+)?(?:a\s+chapter|chapter\s+\d+)")
 
 
@@ -673,6 +699,10 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
             refinfo = {"effective_date": None, "signed_date": None, **refinfo}
     if APPLY_B105 and refinfo and refinfo.get("effective_date") and refinfo.get("signed_date"):
         refinfo = _chapter_part_reference(clause, refinfo, resolver)
+    if APPLY_N1231_9 and refinfo and refinfo.get("effective_date") and refinfo.get("signed_date"):
+        _n9 = _n9_cited_section_date(clause, refinfo)
+        if _n9 and _n9 != refinfo["effective_date"]:
+            refinfo = {**refinfo, "effective_date": _n9, "original_effective_date": refinfo["effective_date"], "effective_source": "cited_section_n9"}
     if refinfo and refinfo.get("effective_date") and refinfo.get("signed_date"):
         refinfo = _amended_clause_reference(text, refinfo, signed)
         if refinfo.get("effective_source") != "amended_in_this_law" and not refinfo.get("amended_clause_ignored"):

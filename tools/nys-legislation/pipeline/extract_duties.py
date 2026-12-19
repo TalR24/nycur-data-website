@@ -3340,8 +3340,14 @@ X10_BOARD_PROCEDURE = re.compile(
 X10_DEADLINE = re.compile(r"(?i)\bwithin\s+(?:\d+|[a-z]+(?:[- ][a-z]+)?)\s+(?:days?|weeks?|months?|years?)\b|\b(?:no|not)\s+later\s+than\b")
 
 
+APPLY_N1231_5 = True          # Dec 31 2026 (N5, X-10): a group, body or panel choosing its own chair from among its members is board procedure; an appointing official choosing the chair stays a record
+N1231_CHAIR = re.compile(r"(?i)\b(?:group|body|panel|board|commission|council|committee|task force)\s+shall\s+(?:elect|select|choose|designate)\s+(?:a|its)\s+chair(?:person)?\s+from\s+among\s+(?:its|the)\s+members\b")
+
+
 def x10_board_procedure(q):
     """X-10: a sentence with one 'shall' that is board procedure and carries no deadline of its own."""
+    if APPLY_N1231_5 and N1231_CHAIR.search(q or "") and len(re.findall(r"(?i)\bshall\b", q or "")) == 1:
+        return True          # N5 (Dec 31 2026, X-10): 'The advisory group shall select a chair from among the members' (2019-S2385-11)
     if not X10_BOARD_PROCEDURE.search(q or "") or len(re.findall(r"(?i)\bshall\b", q or "")) != 1:
         return False
     return not (re.search(r"(?i)\bvacanc", q or "") and X10_DEADLINE.search(q or ""))          # Tal's X-10 carve-out: a VACANCY with a deadline stays a duty (Dec 17 2026: the guard had covered chair selection too)
@@ -7319,6 +7325,7 @@ def build_records(laws):
                         continue
                     _keep.append(o)
                 lst[:] = _keep
+        n1231_6_special_district(law_d + law_p)
         if APPLY_B236:          # B236 (Dec 14 2026): twins that a county fold made identical (2025-S8394: DPW and DOT copies of one provision)
             for lst in (law_d, law_p):
                 seen_k, kept_l = set(), []
@@ -7341,6 +7348,7 @@ def build_records(laws):
             for lst in (law_d, law_p):
                 collapse_window_seams(lst, text, law["key"])
         post_pass_20261230(law, law_d, law_p, text)
+        post_pass_20261231(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -7695,6 +7703,143 @@ def post_pass_20261230(law, law_d, law_p, text):
                         continue
                     if re.match(r"^\s*[;:,]?\s*\(?(?:[a-z]|\d{1,2}|[ivx]{1,4})[.)]\s", pb[len(core):], re.I):
                         lst.remove(b); drop(b, "duplicate_cumulative_lead_in", "a cumulative re-quote of a list lead-in plus the first items; the shorter record stands (B223)")
+    for lst in lists:
+        lst.sort(key=lambda o: o["obligation_id"])
+
+
+# ---- Dec 31 2026 (builder): N1231_1 .. N1231_9; each behind its own switch (N5 sits at x10_board_procedure, N9 in effective_date.py) ----
+APPLY_N1231_1 = True          # N1: an appointment record whose actor_raw is the body being filled takes the named appointer as actor_raw (agency unchanged)
+APPLY_N1231_2 = True          # N2: an item with no modal of its own under 'shall have the power and duty to:' is a duty
+APPLY_N1231_3 = True          # N3: an event-triggered duty has deadline none, not on_effective_date
+APPLY_N1231_4 = True          # N4: 'Such <noun> shall be adopted not later than <period> after the effective date' dates the duty whose quote holds the same noun
+APPLY_N1231_6 = True          # N6: 'a municipality, school district or district corporation': the district corporation is a third holder (Special districts)
+APPLY_N1231_7 = True          # N7: a one-time deadline date stated before the law's signing is not a deadline (none, text kept)
+APPLY_N1231_8 = True          # N8: 'all departments and agencies of the state' is State agencies; 'each participant in the plan shall pay ... county treasurer' is Municipalities (all)
+N1231_BODY = re.compile(r"(?i)^\W*(?:the|such|said)\s+(?:[\w-]+\s+){0,4}(?:task force|board|commission|council|committee|panel|group|body|authority)\W*$")
+N1231_LEAD = re.compile(r"(?i)shall\s+have\s+the\s+powers?\s+and\s+dut(?:y|ies)\s+(?:to\s*)?:\s*(?:\}\})?\s*$")
+N1231_ITEM = re.compile(r"^\W*(?:\{\{)?\s*\(?[a-z0-9]{1,4}[.)]\s")
+N1231_OWN_MODAL = re.compile(r"(?i)\b(?:shall|must|may|can|is\s+authorized|are\s+authorized|is\s+empowered|is\s+directed)\b")
+# "hearing thereon" removed as an N3 trigger Dec 19 2026: the blind judge found 2019-S2385-02 is a step with a one-year deadline
+N1231_NOTICE = re.compile(r"(?i)^\W*notice\s+of\s+(?:such|the)\b[^.;]{0,80}\b(?:hearings?|adoption|meetings?)\b")
+N1231_NOTIFY = re.compile(r"(?i)\bnotify\b[^.;]{0,100}\bof\s+the\s+appointment\b")
+N1231_BEFORE = re.compile(r"(?i)\bbefore\s+the\s+(?:plan|[a-z]+(?:\s+[a-z]+)?)\s+(?:joins|enters|becomes|begins|commences)\b")
+N1231_SUCH = re.compile(r"(?is)^(?:[^.\n]{0,400}\.)?\s*(?:\{\{)?\s*Such\s+([a-z-]+(?:\s+[a-z-]+)?)\s+shall\s+be\s+(?:adopted|issued|submitted|promulgated|established|completed|published|filed|developed|prepared)\s+((?:not|no)\s+later\s+than\s+[^.\n]*?after\s+the\s+effective\s+date\b[^.\n]*?)\s*\.")
+N1231_DATE = re.compile(r"(?i)\b(" + "|".join(efd.MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4})\b")
+N1231_ALL_DEPTS = re.compile(r"(?i)^\W*all\s+departments\s+and\s+agencies\s+of\s+the\s+state\b")
+N1231_PARTICIPANT = re.compile(r"(?i)\beach\s+participant\s+in\s+the\s+plan\s+shall\s+pay\b[^.;]*\bcounty\s+treasurer\b")
+
+
+def _n1231_sec_text(o, text):
+    sp = locate_span(o.get("quote") or "", text)
+    return sp
+
+
+def n1231_1_appointer(o):
+    """N1: ('the minority leader of the senate') when the record is an appointment clause whose actor_raw is the body being filled, else None."""
+    q = _plain_b(o.get("quote"))
+    if not N1231_BODY.match(o.get("actor_raw") or "") or not re.search(r"(?i)\b(?:appointed|designated|named)\s+by\b", q):
+        return None
+    if re.search(r"(?i)\bof\s+the\s+members\s+(?:appointed|designated|named)\s+by\b", q):          # Dec 19 2026 blind judge: describes sitting members, appoints no one (2015-A9317-05)
+        return None
+    ap = b110_appointers(q)
+    if len(ap) != 1:
+        return None
+    pre = "the " if re.search(r"(?i)\bby\s+the\s+" + re.escape(ap[0]), q) else ""
+    return pre + ap[0]
+
+
+def n1231_2_lead_is_power_and_duty(o, text):
+    """N2: True when the quote is an item under 'shall have the power and duty to:' (only items between) and carries no modal of its own."""
+    pq = _plain_b(o.get("quote"))
+    if N1231_OWN_MODAL.search(strip_relative_may(pq)):
+        return False
+    sp = locate_span(o.get("quote") or "", text)
+    if not sp:
+        return False
+    lines = text[:sp[0]].split("\n")
+    if not re.match(r"^\W*(?:\{\{)?\s*(?:\(?[a-z0-9]{1,4}[.)])?\s*$", lines[-1]):
+        return False
+    for ln in reversed(lines[:-1][-60:]):
+        if not ln.strip():
+            continue
+        if N1231_LEAD.search(ln):
+            return True
+        if not N1231_ITEM.match(ln):
+            return False
+    return False
+
+
+def n1231_4_deadline(o, text, law, eff):
+    """N4: (date, kind, phrase) from 'Such <noun> shall be adopted not later than one year after the effective date' right after the quote, same noun in the quote."""
+    sp = locate_span(o.get("quote") or "", text)
+    if not sp:
+        return None
+    clean = re.sub(r"\{\{|\}\}", "", text[sp[1]:sp[1] + 900])
+    m = N1231_SUCH.match(clean.lstrip(" ,;"))
+    if not m or not re.search(r"\b" + re.escape(m.group(1).split()[-1].lower()) + r"\b", _plain_b(o.get("quote")).lower()):
+        return None
+    try:
+        sec_date, _src = section_effective(o, text, eff)
+    except Exception:
+        sec_date = None
+    base = sec_date or (eff or {}).get("effective_date")
+    pd_ = period_deadline(re.sub(r"(?i)^(?:not|no)\s+later\s+than", "within", m.group(2)), base, law.get("enactment_date"))
+    return (pd_[0], pd_[1], m.group(2).strip()) if pd_ and pd_[1] == "days_after_effective" else None
+
+
+def n1231_6_special_district(recs):
+    """N6: a later copy of 'a municipality, school district or district corporation' that repeats another record's holder is the district corporation."""
+    if not APPLY_N1231_6:
+        return
+    for o in recs:
+        if not re.search(r"(?i)\bdistrict\s+corporations?\b", o.get("actor_raw") or "") or not re.search(r"(?i)\bschool\s+district|\bmunicipalit", o.get("actor_raw") or ""):
+            continue
+        same = [x for x in recs if x is not o and x.get("quote") == o.get("quote")]
+        if any(x.get("agency") == "Special districts" for x in same) or not any(x.get("agency") == o.get("agency") and x.get("obligation_id") < o.get("obligation_id") for x in same):
+            continue
+        if o.get("agency") not in ("Municipalities (all)", "School districts"):
+            continue
+        o.update(agency="Special districts", agency_full="Special districts", agency_matched=True, jurisdiction="local", agency_org_type="local government group", agency_group="Special districts", agency_unit=None, agency_source="n1231_6_district_corporation")
+        o["dup_fix"] = "N1231_6"; bump("n1231_6_district_corporation")
+
+
+def post_pass_20261231(law, law_d, law_p, text):
+    """Dec 31 2026: N1, N2 (kind), N4, N3, N7 (deadlines), N8 (holders). Runs after post_pass_20261230."""
+    lists = (law_d, law_p)
+    eff = EFFECTIVE.get(law["key"]) or {}
+    if APPLY_N1231_1:
+        for o in law_d + law_p:
+            ap = n1231_1_appointer(o)
+            if ap:
+                o["actor_raw_before_n1231"] = o.get("actor_raw"); o["actor_raw"] = ap; o["dup_fix"] = "N1231_1"; bump("n1231_1_appointer_actor")
+    if APPLY_N1231_2:
+        for o in list(law_p):
+            if n1231_2_lead_is_power_and_duty(o, text):
+                _set_kind_b(o, "duty", "N1231_2", lists)
+    if APPLY_N1231_4:
+        for o in law_d:
+            if o.get("deadline_kind") in (None, "none", "on_effective_date") and not o.get("deadline_date") or o.get("deadline_kind") == "on_effective_date":
+                nd = n1231_4_deadline(o, text, law, eff)
+                if nd:
+                    o["deadline_kind"], o["deadline_date"], o["deadline_text"] = nd[1], nd[0], nd[2]; o["dup_fix"] = "N1231_4"; bump("n1231_4_such_noun_deadline")
+    if APPLY_N1231_3:
+        for o in law_d:
+            pq = _plain_b(o.get("quote"))
+            if o.get("deadline_kind") == "on_effective_date" and (N1231_NOTICE.search(pq) or N1231_NOTIFY.search(pq) or N1231_BEFORE.search(pq)):
+                o["deadline_kind"], o["deadline_date"] = "none", None; o["dup_fix"] = "N1231_3"; bump("n1231_3_event_trigger")
+    if APPLY_N1231_7:
+        for o in law_d + law_p:
+            dm = [date(int(m.group(3)), efd.MONTHS[m.group(1).lower()], int(m.group(2))) for m in N1231_DATE.finditer(o.get("deadline_text") or "")]
+            if dm and o.get("deadline_kind") in ("on_effective_date", "fixed_date") and o.get("recurrence") in (None, "", "one-time") and max(dm).isoformat() < str(law.get("enactment_date"))[:10]:
+                o["deadline_kind"], o["deadline_date"] = "none", None; o["dup_fix"] = "N1231_7"; bump("n1231_7_date_before_signing")
+    if APPLY_N1231_8:
+        for o in law_d + law_p:
+            if o.get("agency") == "Unspecified" and N1231_ALL_DEPTS.match(o.get("actor_raw") or ""):
+                o.update(agency="State agencies", agency_full="State agencies", agency_matched=True, agency_unit=None, jurisdiction="state", agency_org_type="state agency group", agency_source="n1231_8_state_departments")
+                o.pop("actor_unresolved", None); o["dup_fix"] = "N1231_8"; bump("n1231_8_state_agencies")
+            elif o.get("agency") == "Counties" and N1231_PARTICIPANT.search(_plain_b(o.get("quote"))):
+                o.update(agency="Municipalities (all)", agency_full="Municipalities (all)", agency_matched=True, jurisdiction="local", agency_org_type="local government group", agency_group="Municipalities (all)", agency_source="n1231_8_plan_participant")
+                o["dup_fix"] = "N1231_8"; bump("n1231_8_plan_participant")
     for lst in lists:
         lst.sort(key=lambda o: o["obligation_id"])
 

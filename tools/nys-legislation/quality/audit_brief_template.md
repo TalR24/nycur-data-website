@@ -10,6 +10,7 @@ Measure how accurately the stored duty and power records represent each law, bli
 - Marked law text: T/pipeline/cache/packets/{Y}/{LAW}.txt, where Y is the first four characters of the law key (2013-S3070 -> 2013). The file starts with the extraction instructions, then the law text in which new matter is wrapped in {{ }} and deleted matter in [ ]. The instructions in the file are the extraction rules the model was given; treat them as the rules.
 - Signing date and chapter: T/data/signed/{Y}.json (find the entry for the law key).
 - Stored records: duties in T/data/duties/{Y}.json (key "obligations"), powers in T/data/powers/{Y}.json (key "powers"); filter by matter_id = the law key. Effective date in T/data/effective_dates/{Y}.json keyed by law. Records the ingest gates dropped: T/data/dropped/{Y}.json (key "dropped"); those are NOT stored records, but a dropped record that was real counts as a miss, so check them.
+- Blindness (Dec 19 2026): do not open T/data/dropped until your blind list AND your verdicts on the stored records are written down; its reasons quote earlier gold verdicts ("audit_confirmed_not_real (gold ...)"). When you then read it for `dropped_by`, print only obligation_id, rule and quote, never `reason`, and do not change a verdict because of it.
 - The model's raw answer T/pipeline/cache/packets/{Y}/results/{LAW}.json is NOT in scope: do not open it.
 - Do not open T/quality/nightly/ files from other nights or the other auditor's file.
 

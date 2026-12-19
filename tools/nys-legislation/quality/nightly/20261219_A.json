@@ -1,0 +1,1183 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261219",
+  "laws": 11,
+  "stored_records": 51,
+  "correct": 48,
+  "wrong_fields": 2,
+  "not_real": 1,
+  "missed": 2,
+  "precision_strict": "48/51 = 94.1% (Wilson 95% 84.1-98.0)",
+  "precision_real": "50/51 = 98.0% (Wilson 95% 89.7-99.7)",
+  "recall": "50/52 = 96.2% (Wilson 95% 87.0-98.9)",
+  "effective_dates": "10/11 correct",
+  "blind_list_changes": "Blind items set aside on comparison, not counted as misses: 2021-S598 ex officio members (Dec 17 ruling keeps only 'shall serve' clauses) and the recommendations sentence (covered by the reports); in the six hotel-tax laws the three-year assessment limit and the tax-period clause (conditions of the tax power under the gate condition_of_tax_power, which no numbered ruling in criteria.md states). In the calibration laws: 2025-S6247 section 4 (condition) and the 2013-A7430 state match (appropriation) and voucher approval (condition).",
+  "calibration": {
+   "2025-S6247": {
+    "records": {
+     "2025-S6247-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Said water district established pursuant to this act shall be funded, operated, expanded and otherwise controlled in accordance with the provisions of articles 12 and 12-A of the town law and the provisions of this act.",
+      "note": ""
+     },
+     "2025-S6247-02": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "The town is authorized to issue bonds or notes in the principal amount of $577,539 on behalf of Water District No. 14 for the purpose of reimbursing the general fund of the town from which moneys have been temporarily diverted since 2013",
+      "note": ""
+     },
+     "2025-S6247-03": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "In anticipation of such bonds, bond anticipation notes are hereby authorized.",
+      "note": "actor_raw is the passive subject 'bond anticipation notes'; the agency and unit are right."
+     }
+    }
+   },
+   "2013-A7430": {
+    "records": {
+     "2013-A7430-01": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "The commissioner shall include space on the personal income tax return to enable a taxpayer to make such contribution.",
+      "note": ""
+     },
+     "2013-A7430-02": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Notwithstanding any other provision of law all revenues collected pursuant to this section shall be credited to the homeless veterans assistance fund and used only for those purposes enumerated in section ninety-nine-v of the state finance law.",
+      "note": "actor_raw is the passive subject; DTF, which collects the revenue, is a sensible holder."
+     },
+     "2013-A7430-03": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "On or before the first day of February of each calendar year, the comptroller shall certify to the governor, the temporary president of the senate, the speaker of the assembly, the chair of the senate finance Committee and the chair of the assembly Ways and Means Committee",
+      "note": "First February 1 after the 2014-11-07 effective date is 2015-02-01."
+     },
+     "2013-A7430-04": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Moneys of the fund shall be expended only for the assistance and care of homeless veterans, for housing and housing-related expenses, as determined by the division of veterans affairs.",
+      "note": ""
+     },
+     "2013-A7430-05": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Moneys shall be paid out of the fund on the audit and warrant of the comptroller on vouchers approved and certified by the new york state director of veterans affairs.",
+      "note": ""
+     },
+     "2013-A7430-06": {
+      "verdict": "correct",
+      "criteria": [],
+      "fields": {},
+      "quote": "Any interest received by the comptroller on moneys on deposit in the homeless veterans assistance fund shall be retained in and become part of such fund.",
+      "note": ""
+     }
+    }
+   }
+  }
+ },
+ "_classes": [
+  {
+   "name": "deadline date before signing stored as on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-S598-03"
+   ],
+   "rule": "deadline_kind == 'on_effective_date' and a 'Month D, YYYY' date in deadline_text is earlier than enactment_date (spelled-out years are not caught)",
+   "db_matches": 9,
+   "db_examples": [
+    "2009-S66002-02",
+    "2013-S7857-02",
+    "2015-A10707-33"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "all agencies of the state left Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S598-06"
+   ],
+   "rule": "agency == 'Unspecified' and actor_raw (lowercased) matches \\b(departments?|agenc(y|ies))\\b.*\\bof (the|this) state\\b",
+   "db_matches": 11,
+   "db_examples": [
+    "2011-A55-53",
+    "2015-S6856-08",
+    "2017-S6754-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "tax-period clause kept as its own power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2009-A3123-07"
+   ],
+   "rule": "quote matches 'enactment of such (a )?local law may provide for the imposition' and not extends_existing (extensions of the date are real records; the matches are candidates, not each read)",
+   "db_matches": 20,
+   "db_examples": [
+    "2009-A3123-07",
+    "2009-A4718-11",
+    "2009-A7143-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "district corporation folded into Municipalities (all)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S900 b3"
+   ],
+   "rule": "actor_raw matches 'municipality, school district (or|and) district corporation' and agency == 'Municipalities (all)' (marks provisions with no separate district record)",
+   "db_matches": 23,
+   "db_examples": [
+    "2009-S4601-06",
+    "2009-S4601-09",
+    "2009-S4601-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "retroactive_to takes the chapter date when the clause cites a section of it",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2011-A8235"
+   ],
+   "rule": "effective_dates rule == 'same_as_chapter' and raw_clause contains 'same date and in the same manner as section' (counts laws, not records; candidates whose cited section needs reading)",
+   "db_matches": 23,
+   "db_examples": [
+    "2015-S4182",
+    "2015-A7219",
+    "2015-A7725"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sunset extension with no named holder leaves no record",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2011-A8235 b1"
+   ],
+   "rule": "law has no stored record and its packet text matches (expire|repealed)...[old year]{{new year}} (counts laws; candidates, not each read)",
+   "db_matches": 99,
+   "db_examples": [
+    "2009-A8660",
+    "2011-A10198",
+    "2011-A7279"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2025-A10443": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "No records is right: the new matter only says who may sue an insurer."
+  }
+ },
+ "2025-S900": {
+  "records": {
+   "2025-S900-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding the provisions of this subdivision, a municipality, school district or district corporation may require that such deposit be made as a condition precedent to the consideration of a bid for the bonds.",
+    "note": "Municipality half of a three-body provision; the district corporation is missing (see missed).",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S900-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding the provisions of this subdivision, a municipality, school district or district corporation may require that such deposit be made as a condition precedent to the consideration of a bid for the bonds.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "Notwithstanding the provisions of this subdivision, a municipality, school district or district corporation may require that such deposit be made as a condition precedent to the consideration of a bid for the bonds.",
+    "kind": "power",
+    "agency": "Special districts",
+    "dropped_by": "duplicate_same_holder",
+    "note": "The sentence names three bodies. The third, the district corporation, resolved to Municipalities (all) and was then dropped as a duplicate of 2025-S900-01. Criterion 3; joint actors need one record per body."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2021-S598": {
+  "records": {
+   "2021-S598-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such task force shall study the state of long-term care services, options and challenges for older New Yorkers and reimagine how the state can better meet the existing and projected needs of such New Yorkers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Reimagining Long-term Care Task Force"
+    }
+   },
+   "2021-S598-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In addition, the task force shall study the challenges and issues generated by the coronavirus pandemic, including, but not limited to, infection control protocols and enforcement, staffing shortages",
+    "note": "Kept apart from -01: a separate study sentence with its own report (section 5(1)), not a listed topic of one study.",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Reimagining Long-term Care Task Force"
+    }
+   },
+   "2021-S598-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The task force shall report the findings of its study with respect to the coronavirus pandemic to the governor, the temporary president of the senate and the speaker of the assembly, on or before December 1, 2021.",
+    "note": "The law says 'on or before December 1, 2021' but was signed 2021-12-22. Dec 17 2026 ruling: a date before signing is not a deadline, set none and keep the text. Stored on_effective_date 2021-12-22."
+   },
+   "2021-S598-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The task force shall report the findings of its full study to the governor, the temporary president of the senate and the speaker of the assembly, on or before May 1, 2022.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Reimagining Long-term Care Task Force"
+    }
+   },
+   "2021-S598-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director of the office for the aging, or his or her designee, shall serve as chairperson of the task force.",
+    "note": "Law-named chair stays a record (Dec 13 ruling). The recommendation sentence in section 2 is covered by the reports.",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S598-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies"
+    },
+    "quote": "All departments and agencies of the state or subdivisions thereof, and local governments of this state shall, at the request of the chairperson, provide the task force such facilities, assistance and data",
+    "note": "The actor is 'All departments and agencies of the state or subdivisions thereof', which is the State agencies group used for the same wording elsewhere in the database; stored Unspecified."
+   },
+   "2021-S598-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All departments and agencies of the state or subdivisions thereof, and local governments of this state shall, at the request of the chairperson, provide the task force such facilities, assistance and data",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S598-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(d) the commissioner of the office for people with developmental disabilities, or his or her designee;\n\n(e) two members appointed by the governor;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S598-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(e) two members appointed by the governor;\n\n(f) two members appointed by the temporary president of the senate;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S598-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(f) two members appointed by the temporary president of the senate;\n\n(g) two members appointed by the speaker of the assembly;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S598-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(g) two members appointed by the speaker of the assembly;\n\n(h) one member appointed by the minority leader of the senate;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S598-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(h) one member appointed by the minority leader of the senate;\n\n(i) one member appointed by the minority leader of the assembly;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-12-22",
+   "computed": "2021-12-22",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S8401": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-12-14",
+   "computed": "2027-12-14",
+   "verdict": "correct",
+   "note": "2026-12-14 plus one year. No records is right: the new matter sets applicant requirements."
+  }
+ },
+ "2009-A3123": {
+  "records": {
+   "2009-A3123-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the city of White Plains and shall be credited to and deposited in the general fund of the city.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of White Plains, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such city a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such tax may be collected and administered by the chief fiscal officer of the city of White Plains by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local laws.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the room for hire in the hotel or to the person entitled to be paid the rent or charge for the room for hire in the hotel occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "deposited in the general fund of the city. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "each enactment of such a local law may provide for the imposition of a hotel tax for a period to expire on December thirty-first, two thousand twelve.",
+    "note": "'each enactment of such a local law may provide for the imposition of a hotel tax for a period to expire on December thirty-first, two thousand twelve' only time-limits the power in 2009-A3123-01 (a condition of another record). The gate condition_of_tax_power drops the parallel three-year clause in 2009-A289 and the four 2015 laws, but misses this wording. Judgment call resting on that gate, not on a numbered Tal ruling."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-07-11",
+   "computed": "2009-07-11",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-A9691": {
+  "records": {
+   "2015-A9691-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of North Castle and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of North Castle"
+    }
+   },
+   "2015-A9691-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town of North Castle, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of North Castle"
+    }
+   },
+   "2015-A9691-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the town of North Castle by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of North Castle"
+    }
+   },
+   "2015-A9691-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of North Castle"
+    }
+   },
+   "2015-A9691-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of North Castle"
+    }
+   },
+   "2015-A9691-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of the town. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of North Castle"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-A9694": {
+  "records": {
+   "2015-A9694-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Port chester and shall be credited to and deposited in the general fund of such village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Port Chester"
+    }
+   },
+   "2015-A9694-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Port Chester, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Port Chester"
+    }
+   },
+   "2015-A9694-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the village of Port Chester by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Port Chester"
+    }
+   },
+   "2015-A9694-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Port Chester"
+    }
+   },
+   "2015-A9694-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Port Chester"
+    }
+   },
+   "2015-A9694-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of such village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Port Chester"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": "Expiry three years after 2016-12-31 = 2019-12-31, correct."
+  }
+ },
+ "2015-A9690": {
+  "records": {
+   "2015-A9690-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Tuckahoe and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Tuckahoe, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the village of Tuckahoe by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of the village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-A9693": {
+  "records": {
+   "2015-A9693-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Mamaroneck and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Mamaroneck, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the village of Mamaroneck by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefore to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of the village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": "Expiry three years after 2016-12-31 = 2019-12-31, correct."
+  }
+ },
+ "2009-A289": {
+  "records": {
+   "2009-A289-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the city of Rye and shall be credited to and deposited in the general fund of the city.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Rye"
+    }
+   },
+   "2009-A289-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of Rye, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such city a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Rye"
+    }
+   },
+   "2009-A289-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the city of Rye by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Rye"
+    }
+   },
+   "2009-A289-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the hotel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Rye"
+    }
+   },
+   "2009-A289-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Rye"
+    }
+   },
+   "2009-A289-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "deposited in the general fund of the city. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Rye"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-07-11",
+   "computed": "2009-07-11",
+   "verdict": "correct",
+   "note": "Expiry three years after 2009-07-11 = 2012-07-11, correct."
+  }
+ },
+ "2011-A8235": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "section fourteen of this act shall expire March 31, 2012 when upon such date the provisions of such section shall be deemed repealed",
+    "kind": "power",
+    "agency": "Unspecified",
+    "dropped_by": null,
+    "note": "The sunset of section 14 of part RR of chapter 57 of 2008 moves from [2011] to {{2012}}. Oct 19 2026 decision: a sunset extension that names no holder IS a record, extends_existing true. The title names no government body, so the holder cannot be read from this law; the decision sends it to re-ask, and the re-ask still left no stored or dropped record. Kind and holder unverified."
+   }
+  ],
+  "effective_date": {
+   "stored": "2011-06-23 (retroactive_to 2011-03-31)",
+   "computed": "2011-06-23 (retroactive_to 2011-04-01)",
+   "verdict": "wrong",
+   "note": "The effective date is right; retroactive_to is wrong. The act is deemed in effect 'on the same date and in the same manner as section 59 of part bb of chapter 58 of the laws of 2011 took effect'. That section (2011-S2808 cached text) reads 'shall be deemed to have been in full force and effect on and after April 1, 2011'. The pipeline used the chapter's signing date."
+  }
+ },
+ "2025-S6247": {
+  "records": {
+   "2025-S6247-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Said water district established pursuant to this act shall be funded, operated, expanded and otherwise controlled in accordance with the provisions of articles 12 and 12-A of the town law and the provisions of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Monroe"
+    }
+   },
+   "2025-S6247-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The town is authorized to issue bonds or notes in the principal amount of $577,539 on behalf of Water District No. 14 for the purpose of reimbursing the general fund of the town from which moneys have been temporarily diverted since 2013",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Monroe"
+    }
+   },
+   "2025-S6247-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In anticipation of such bonds, bond anticipation notes are hereby authorized.",
+    "note": "actor_raw is the passive subject 'bond anticipation notes'; the agency and unit are right.",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Monroe"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-09-11",
+   "computed": "2025-09-11",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A7430": {
+  "records": {
+   "2013-A7430-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall include space on the personal income tax return to enable a taxpayer to make such contribution.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7430-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding any other provision of law all revenues collected pursuant to this section shall be credited to the homeless veterans assistance fund and used only for those purposes enumerated in section ninety-nine-v of the state finance law.",
+    "note": "actor_raw is the passive subject; DTF, which collects the revenue, is a sensible holder.",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7430-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before the first day of February of each calendar year, the comptroller shall certify to the governor, the temporary president of the senate, the speaker of the assembly, the chair of the senate finance Committee and the chair of the assembly Ways and Means Committee",
+    "note": "First February 1 after the 2014-11-07 effective date is 2015-02-01.",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7430-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Moneys of the fund shall be expended only for the assistance and care of homeless veterans, for housing and housing-related expenses, as determined by the division of veterans affairs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DVS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7430-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Moneys shall be paid out of the fund on the audit and warrant of the comptroller on vouchers approved and certified by the new york state director of veterans affairs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7430-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any interest received by the comptroller on moneys on deposit in the homeless veterans assistance fund shall be retained in and become part of such fund.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-11-07",
+   "computed": "2014-11-07",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}
