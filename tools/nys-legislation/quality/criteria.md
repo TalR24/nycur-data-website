@@ -102,3 +102,13 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 - When windows and the whole-law answer disagree, which wins?: Merge: keep the whole answer and add only window records whose located span the whole answer lacks and that pass every gate; this matches the Nov 12 span-merge decision (add only truly new spans)
 - Is "shall be assigned to the appropriate bargaining unit" a record?: Record only when a named body does the assigning; a passive clause with no actor is not (criterion 3)
 - Is a "shall provide and maintain" setup duty one-time or ongoing?: Ongoing with deadline none, matching APPLY_ONGOING_LEAD (line 2546): a continuing function is never on_effective_date
+
+## Rulings (Tal, Dec 19 2026; apply under criteria 1 and 4) [X-13]
+- "The office of general services shall not transfer or convey the land unless an application is made within one year" is a duty of the
+  conveying agency: a prohibition on a government actor. What the recipient may or must submit to complete the sale ("the county may
+  submit a survey") stays a condition of the sale, not a record.
+- "All new officers shall receive such training ... at the state police academy or at municipal police academies" is a duty of the academy
+  that delivers the training.
+- "An authorized entity may but shall not be required to use the following types of contracts" is a power: the entity chooses.
+- A time limit set inside a new local tax power ("for a period to expire on December 31, 2012") is a condition of that power, not a
+  record. Moving the expiry date of an existing tax stays a record, as an extension (criterion 7).

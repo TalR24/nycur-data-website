@@ -1624,6 +1624,8 @@ REVIEWED_AS_IF = re.compile(r"shall\s+be\s+reviewed\s+as\s+if\s+(?:it|such\s+app
 _PRON = r"(?:his|her|hers|she|he|himself|herself|him|his or her|her or his|he or she|she or he|himself or herself|herself or himself|him or her|her or him)"
 GENDER_EDIT = re.compile(r"^[\s,;]*(?:(?:or|and|/)?\s*%s\b[\s,;]*)+$" % _PRON, re.I)
 # G1 (Oct 27 2026): provisos inside a section that grants a local tax power are conditions of the power, not records
+APPLY_X13_TAX = True          # X-13 (Tal, Dec 19 2026)
+X13_TAX_PERIOD = re.compile(r"\benactment\s+of\s+such\s+(?:a\s+)?local\s+law\s+may\s+provide\s+for\s+the\s+imposition\b[^.]{0,80}\btax\b[^.]{0,40}\bfor\s+a\s+period\s+to\s+expire\b", re.I)
 TAX_POWER_GRANT = re.compile(r"\bis\s+hereby\s+authorized\s+and\s+empowered\s+to\s+adopt\s+and\s+amend\s+local\s+laws?\s+imposing\b[^.]{0,200}\btax\b|\bare\s+hereby\s+authorized\s+and\s+empowered\s+to\s+adopt\s+and\s+amend\s+local\s+laws?\s+imposing\b[^.]{0,200}\btax\b", re.I)
 TAX_PROVISO = re.compile(r"shall\s+be\s+joined\s+as\s+a\s+party\s+in\s+any\s+action\s+or\s+proceeding\s+brought\s+to\s+collect\s+the\s+tax"
                          r"|each\s+enactment\s+of\s+such\s+a\s+local\s+law\s+may\s+provide\s+for\s+the\s+imposition\s+of\s+[^.]{0,80}?tax\s+for\s+a\s+period\s+of\s+time\s+no\s+longer\s+than\s+three\s+years", re.I)
@@ -3964,6 +3966,8 @@ def gate_record(o, text, has_markers):
         hdr1, sec1 = section_of_span(span, text)
         if sec1 and TAX_POWER_GRANT.search(re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", sec1))):
             return "condition_of_tax_power", "a proviso inside the section that grants a local tax power (joinder of the fiscal officer, three-year limit): a condition of the power, not a record"
+    if APPLY_X13_TAX and span and X13_TAX_PERIOD.search(q) and not re.search(r"\[[^\[\]]+\]", context_sentence(span, text)[0]):          # X-13 (Tal, Dec 19 2026): a moved expiry date ('[2024] {{2027}}') is an extension and stays
+        return "condition_of_tax_power", "a time limit inside a new local tax power ('for a period to expire on'): a condition of the power, not a record (X-13)"
     if APPLY_N5 and span and has_markers and existing_actor_only(o, span, text):
         return "reprinted_existing_actor", "the actor stood in the sentence before the amendment; the braces only add a second actor, whose own record carries the new duty"
     if span:
@@ -4377,8 +4381,6 @@ def b247_gov_subject(q):
     """B247: the first modal of the sentence belongs to a government party ('An authorized entity awarding a design-build contract ... may but shall not be required to use'); the subject head is no contract, lease or term, and the modal is not a negation."""
     m = MODAL_SENT.search(q or "")
     if not m or re.match(r"\s+not\b", q[m.end():], re.I):
-        return False
-    if re.match(r"\s*,?\s*but\s+shall\s+not\s+be\s+required\b", q[m.end():], re.I):          # audits disagree on 2025-S8394-28 (not real twice, real once): left dropped until Tal rules (Dec 18 2026)
         return False
     subj = re.sub(r"^\W*(?:\(?[a-z0-9]{1,3}[.)]\s*)?", "", q[:m.start()].strip(), flags=re.I)
     he = B247_HEAD_END.search(subj)

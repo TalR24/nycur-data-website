@@ -30,6 +30,9 @@ def main(argv=None):
         return 1
 
     if not a.skip_ingest:
+        rc, out = run(["quality/build_gold.py"])          # Dec 19 2026: the ingest pins audited not-real records from gold.json, so a ruling in gold_overrides.json must reach it first
+        if rc:
+            return fail("build gold (before the ingest)", out)
         for y in SESSIONS:
             rc, out = run(["pipeline/extract_duties.py", "--ingest", "pipeline/cache/packets/%d" % y, "--session", str(y), "--per-session"])
             if rc != 0:

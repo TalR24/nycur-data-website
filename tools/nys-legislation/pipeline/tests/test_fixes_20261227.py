@@ -15,7 +15,7 @@ check("B108 hit: 'established within the department' has no time expression", ed
 check("B108 near miss: a real deadline still merges", not ed.b108_no_deadline("The campaign shall begin no later than 90 days after the effective date."))
 check("B108 near miss: not a deadline pattern at all", not ed.b108_no_deadline("The commissioner shall issue a report."))
 # B247
-check("B247 near miss: 'may but shall not be required to' stays dropped (audits disagree, Dec 18 2026)", not ed.b247_gov_subject("An authorized entity awarding a design-build contract to a contractor offering the best value may but shall not be required to use the following types of contracts:"))
+check("B247 hit: 'may but shall not be required to' is a power (X-13, Dec 19 2026)", ed.b247_gov_subject("An authorized entity awarding a design-build contract to a contractor offering the best value may but shall not be required to use the following types of contracts:"))
 check("B247 hit: a department with its own shall", ed.b247_gov_subject("The department shall review each lease before it is signed."))
 check("B247 near miss: the contract is the subject", not ed.b247_gov_subject("Any contract entered into pursuant to this act shall include a clause requiring that professional services be stamped and sealed."))
 check("B247 near miss: a lease is the subject", not ed.b247_gov_subject("Such lease shall include an indemnity provision whereby the lessee promises to indemnify the lessor."))
@@ -45,7 +45,7 @@ if (c / "2025-A8658.txt").exists() and (c / "2025-S8394.txt").exists():
     t = (c / "2025-S8394.txt").read_text()
     a = {"obligation_id": "2025-S8394-33", "rule": "instrument_term", "reason": "the actor is a document or instrument", "agency": "Westchester County Department of Public Works", "kind_model": "power",
          "quote": "An authorized entity awarding a design-build contract to a contractor offering the best value may but shall not be required to use the following types of contracts:"}
-    check("B247 data: 2025-S8394 4(b) stays dropped while the audits disagree", ed.part1_restore(a, t, [], []) is None)
+    check("B247 data: 2025-S8394 4(b) power is restored (X-13)", ed.part1_restore(a, t, [], []) == "B247")
     b = dict(a, quote="Any contract entered into pursuant to this act shall include a clause requiring that any professional services regulated by articles 145, 147 and 148 of the education law shall be performed and stamped and sealed")
     check("B247 data near miss: the section 5 contract clause stays dropped", ed.part1_restore(b, t, [], []) is None)
 else:
