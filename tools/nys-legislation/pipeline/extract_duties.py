@@ -1526,10 +1526,16 @@ APPLY_B204 = True          # Dec 7 2026 (B204): audits 20261207 A and B (2025-S8
 B204_PAY = re.compile(r"(?i)^\W*(?:effective\s+[A-Z][a-z]+\s+\d{1,2},\s+\d{4},\s+)?(?:the\s+)?(?:minimum\s+)?(?:annual\s+|basic\s+annual\s+)?(?:stipends?|salar(?:y|ies)|wages?|hourly\s+rates?|compensation)\b[^.;]{0,120}?\bshall\s+(?:be\s+increased|increase|be\s+(?:\$|at\s+least\s+\$)|be\s+raised)")
 
 
+APPLY_B156_DEPOSIT = True     # B156 (2023-S9077-03/04/06): parallel fund-deposit shares are not benefit entitlements
+B156_DEPOSIT = re.compile(r"(?i)\b(?:revenues?|moneys?|funds?|proceeds|receipts)\b[^.;]{0,200}?\bshall\s+be\s+(?:credited\s+to\s+and\s+)?(?:deposited|paid)\s+(?:in|into)\b[^.;]{0,160}?\b(?:fund|account|treasury)\b")
+
+
 def benefit_entitlement(o, q):
     """M13 (Oct 11 2026). 'Eligible dwelling units ... shall receive a partial abatement', 'such property shall be exempt', 'the owner shall be
     entitled to': the grammatical subject is the beneficiary. Dropped when no government noun precedes the modal and the record's
     actor_raw does not appear in the quote."""
+    if APPLY_B156_DEPOSIT and B156_DEPOSIT.search(q or ""):
+        return False          # B156 (Dec 19 2026): 'revenues ... shall be credited to and deposited in a special fund' is a fund-deposit rule, not a beneficiary's entitlement
     if APPLY_B204 and B204_PAY.search(q or ""):
         return True           # B204 (Dec 7 2026, Tal ruling 6): 'the minimum stipend ... shall increase by three percent to $11,102' sets pay; no government actor
     if APPLY_B195 and re.search(r"(?i)\baudit\s+and\s+warrant\b|\bwarrant\s+of\s+the\s+(?:state\s+)?comptroller\b", q or ""):
@@ -7351,6 +7357,7 @@ def build_records(laws):
                 collapse_window_seams(lst, text, law["key"])
         post_pass_20261230(law, law_d, law_p, text)
         post_pass_20261231(law, law_d, law_p, text)
+        post_pass_b261(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -7844,6 +7851,90 @@ def post_pass_20261231(law, law_d, law_p, text):
                 o["dup_fix"] = "N1231_8"; bump("n1231_8_plan_participant")
     for lst in lists:
         lst.sort(key=lambda o: o["obligation_id"])
+
+
+# ---- Dec 19 2026 night 20270101 (builder): B261 / B258 deadlines; each behind its own switch ----
+APPLY_B261_WORDDATE = True    # B261: N7 widened to word-form dates ('July first, two thousand twenty-two') before signing
+APPLY_B261_APPLICANT = True   # B261 (2025-A9334-03): 'unless application is made ... within 1 year' is the applicant's period; the agency's prohibition has deadline none
+APPLY_B258_NEIGHBOR = False   # OFF Dec 19 2026 (blind judge 5 of 11 right; quality/rework/n0101_verdicts_20261219.json). B258: a fixed_date whose date is absent from the record's own sentence and sits in another stored record's sentence is cleared
+B261_ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12,
+            "thirteenth": 13, "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18, "nineteenth": 19, "twentieth": 20, "thirtieth": 30}
+B261_CARD = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+             "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+B261_DAYW = r"(?:twenty|thirty)[\s-]+(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|" + "|".join(sorted(B261_ORD, key=len, reverse=True))
+B261_WDATE = re.compile(r"(?i)\b(" + "|".join(efd.MONTHS) + r")\s+(" + B261_DAYW + r"),?\s+(?:in\s+the\s+year\s+)?two\s+thousand(?:\s+and)?(?:\s+((?:twenty|thirty|forty)(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?|"
+                        r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)))?\b")
+B261_APPLICANT = re.compile(r"(?i)\bunless\s+(?:an\s+|the\s+)?applications?\b[^.;]{0,120}?\bis\s+made\b[^.;]{0,160}?\bwithin\b")
+
+
+def b261_word_dates(s):
+    """B261: every 'Month <ordinal>, two thousand <year>' in s as an ISO date string."""
+    out = []
+    for m in B261_WDATE.finditer(s or ""):
+        d = m.group(2).lower().replace("-", " ").split()
+        day = B261_ORD[d[0]] if len(d) == 1 else B261_CARD[d[0]] + B261_ORD[d[1]]
+        yw = (m.group(3) or "").lower().replace("-", " ").split()
+        yr = 2000 + sum(B261_CARD[w] for w in yw)
+        try:
+            out.append(date(yr, efd.MONTHS[m.group(1).lower()], day).isoformat())
+        except ValueError:
+            pass
+    return out
+
+
+B258_MD = re.compile(r"(?i)\b(" + "|".join(sorted(efd.MONTHS, key=len, reverse=True)) + r")\.?\s+(\d{1,2}|" + B261_DAYW + r")\b(?:,?\s+(\d{4})\b)?")
+
+
+def b258_text_has_date(txt, iso):
+    """B258: True when txt names the date (ISO, or month and day in digits or ordinal words, with the year when one follows); a month and day with no year counts."""
+    y, mo, d = (int(x) for x in iso.split("-"))
+    if re.search(r"\b%s\b" % re.escape(iso), txt):
+        return True
+    for m in B258_MD.finditer(txt or ""):
+        w = m.group(2).lower().replace("-", " ").split()
+        day = int(w[0]) if w[0].isdigit() else (B261_ORD[w[0]] if len(w) == 1 else B261_CARD[w[0]] + B261_ORD[w[1]])
+        if efd.MONTHS[m.group(1).lower()] == mo and day == d and (not m.group(3) or int(m.group(3)) == y):
+            return True
+    return False
+
+
+def b258_neighbor_date(o, others, text):
+    """B258: True when o's fixed_date does not appear in o's own sentence but does appear in the sentence of a different stored record of the law."""
+    iso = o.get("deadline_date")
+    if o.get("deadline_kind") != "fixed_date" or not iso or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(iso)):
+        return False
+    own = _plain_b(o.get("quote")) + " " + (o.get("deadline_text") or "")
+    sp = locate_span(o.get("quote") or "", text)
+    if sp:
+        own += " " + _plain_b(context_sentence(sp, text)[0])
+    if b258_text_has_date(own, iso):
+        return False
+    for r in others:
+        if r is o or r.get("obligation_id") == o.get("obligation_id"):
+            continue
+        if b258_text_has_date(_plain_b(r.get("quote")), iso):
+            return True
+    return False
+
+
+def post_pass_b261(law, law_d, law_p, text):
+    """B261 / B258 deadline fixes. Runs after post_pass_20261231."""
+    enact = str(law.get("enactment_date"))[:10]
+    allr = law_d + law_p
+    if APPLY_B261_WORDDATE:
+        for o in allr:
+            dm = b261_word_dates(o.get("deadline_text") or "")
+            if dm and o.get("deadline_kind") in ("on_effective_date", "fixed_date") and o.get("recurrence") in (None, "", "one-time") and max(dm) < enact:
+                o["deadline_kind"], o["deadline_date"] = "none", None; o["dup_fix"] = "B261_WORDDATE"; bump("b261_word_date_before_signing")
+    if APPLY_B261_APPLICANT:
+        for o in law_d:
+            pq = _plain_b(o.get("quote"))
+            if o.get("deadline_kind") not in (None, "none") and B261_APPLICANT.search(pq) and re.search(r"(?i)\bshall\s+not\b", pq):
+                o["deadline_kind"], o["deadline_date"], o["deadline_text"] = "none", None, None; o["dup_fix"] = "B261_APPLICANT"; bump("b261_applicant_period")
+    if APPLY_B258_NEIGHBOR:
+        for o in allr:
+            if b258_neighbor_date(o, allr, text):
+                o["deadline_kind"], o["deadline_date"] = "none", None; o["dup_fix"] = "B258"; bump("b258_neighbor_date")
 
 
 def main():
