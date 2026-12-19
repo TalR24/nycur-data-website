@@ -130,6 +130,33 @@ def find_reference(clause):
     return None
 
 
+def _b219(low, signed, ref):
+    """B219 (Dec 18 2026): forms the main rule left unparsed. Returns (date, rule, ref) or None."""
+    DAY = r"(" + ORD_WORD + r"|\d+(?:st|nd|rd|th)?)"
+    m = re.search(r"(?:take|takes) effect (?:on )?(?:the )?" + DAY + r" day next (?:succeeding|following) the date on which (?:it|this act) shall have become a law", low)
+    if m:
+        n = words_to_int(m.group(1)) if not m.group(1)[0].isdigit() else int(re.sub(r"\D", "", m.group(1)))
+        if n:
+            return signed + timedelta(days=n), "nth_day_after_law", None
+    _u = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)"
+    _t = r"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)"
+    m = re.search(r"(?:take|takes) effect (?:on )?(" + MONTH_RE + r") " + DAY + r",? two thousand(?:\s+and)?(?:[\s-]+(" + _t + r"(?:[\s-]+" + _u + r")?|" + _u + r"))?(?=\s*(?:[.;,]|$|and\b))", low)
+    if m:
+        dd = words_to_int(m.group(2)) if not m.group(2)[0].isdigit() else int(re.sub(r"\D", "", m.group(2)))
+        yy = words_to_int(m.group(3)) if m.group(3) else 0
+        if dd and yy is not None:
+            try:
+                return date(2000 + yy, MONTHS[m.group(1)], dd), "fixed_date", None
+            except ValueError:
+                return None
+    m = re.search(r"(?:take|takes|took) effect (?:on )?the same (?:date|day) as chapter \d+ of the laws of \d{4}", low)
+    if m:
+        if not ref or not ref.get("effective_date"):
+            return None, "same_as_chapter_unresolved", ref
+        return _d(ref["effective_date"]), "same_as_chapter", ref
+    return None
+
+
 def _single(clause, signed, ref=None):
     """(effective_date, rule, reference_info) for the first 'shall take effect' statement of the clause."""
     c = re.sub(r"^\s*(?:§|Section|S)\s*\d+\.\s*", "", clause)
@@ -164,7 +191,9 @@ def _single(clause, signed, ref=None):
     # B15: a day of a named month. "the first of January, 2020" / "the first day of June 2021" is a fixed date; "the first day of January next
     # (succeeding)", "January first next succeeding" and "the fifteenth of December next succeeding the date on which it shall have become a law" are
     # the first such date after signing; "the first of the month next succeeding the date on which ..." is the first of the following month
-    if not re.search(r"following the (?:\w+ )?(?:first|\w+th|\w+) of ", low):         # "first of January following the first of September next succeeding ..." is a compound date
+    if APPLY_B219 and re.search(r"take effect immediately\s*(?:and\b|[;,.]|$)", low):          # B219: 'immediately and shall apply ... sixtieth day following the effective date of this act' is not a compound date
+        pass
+    elif not re.search(r"following the (?:\w+ )?(?:first|\w+th|\w+) of ", low):         # "first of January following the first of September next succeeding ..." is a compound date
         pass
     else:
         return None, "unparsed", None
@@ -226,6 +255,10 @@ def _single(clause, signed, ref=None):
         return date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2))), "fixed_date", None
     if re.search(r"take effect immediately", low):
         return signed, "immediately", None
+    if APPLY_B219:
+        b = _b219(low, signed, ref)
+        if b:
+            return b
     return None, "unparsed", None
 
 
@@ -234,6 +267,7 @@ RETRO = re.compile(r"(?:shall be |is |are )?deemed to have been in full force(?:
 COND = re.compile(r"if (?:this act|it) shall (not )?have become (?:a )?law (on or before|after) (" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})", re.I)
 
 
+COND_B96 = re.compile(r"if (?:this act|it) shall (not )?have become (?:a )?law (on or before|on or after|after) (" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})", re.I)
 AFTER_SUCH_DATE = re.compile(r"(?:if|in the event(?: that)?)\s+(?:this act|it) shall (?:have )?become (?:a )?law (?:after|subsequent to) such date,? (?:then )?(?:it|this act) shall take effect immediately", re.I)
 
 
@@ -244,11 +278,13 @@ def _retro(clause, signed):
     for m in (list(RETRO.finditer(clause)) + (list(RETRO_ON.finditer(clause)) if APPLY_B194 else [])):
         d = date(int(m.group(4)), MONTHS[m.group(2).lower()], int(m.group(3))) if False else date(int(m.group(3)), MONTHS[m.group(1).lower()], int(m.group(2)))
         before = clause[max(0, m.start() - 220):m.start()]
-        cs = list(COND.finditer(before))
+        cs = list(COND_B96.finditer(before)) if APPLY_B96 else list(COND.finditer(before))
         if cs:
             c = cs[-1]
             cd = date(int(c.group(5)), MONTHS[c.group(3).lower()], int(c.group(4)))
             holds = signed > cd          # "not law on or before D" and "law after D" both hold only if signed after D
+            if APPLY_B96 and not c.group(1) and c.group(2).lower() == "on or after":
+                holds = signed >= cd     # B96: "if this act shall have become a law on or after D" holds from D itself
             if not holds:
                 continue
         sect = re.search(r"(sections?\s+[a-z0-9 -]+?)\s+of this act\s+(?:shall be|is|are)\s*$", before.strip(), re.I) or \
@@ -302,7 +338,8 @@ def _act_expiry(clause, effective):
     for m in re.finditer(EXP_VERB + r"(?:\s+(?:on|upon))?(?:\s+and\s+after|\s+or\s+after)?\s+(?:(" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})|(" + NUM_WORDS + r"|\d+)\s+(years?|months?|days?)\s+(?:after|from)\s+(?:such\s+effective\s+date|such\s+date|the\s+effective\s+date|the\s+date\s+(?:on\s+which\s+)?this\s+act\s+(?:shall\s+have\s+)?(?:takes?|taken)\s+effect|this\s+act\s+(?:shall\s+have\s+)?taken\s+effect))", low):
         seg_start = max(low.rfind(";", 0, m.start()), low.rfind(". ", 0, m.start())) + 1
         prefix = low[seg_start:m.start()]
-        if "this act" not in prefix or SECT_SUBJ.search(prefix):
+        whole_act = bool(APPLY_B27 and re.search(r"\bthe\s+provisions\s+of\s+this\s+act\s*$", prefix) and not re.search(r"\b(?:sections?|subdivisions?|paragraphs?|articles?|parts?|amendments?)\b", prefix))
+        if "this act" not in prefix or (SECT_SUBJ.search(prefix) and not whole_act):
             continue
         if m.group(1):
             return date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2)))
@@ -596,6 +633,10 @@ def section_bound_expiry(clause, resolver=None, text=None):
 
 
 APPLY_B232 = True
+APPLY_B27 = True       # Dec 18 2026 (B27): 'provided that the provisions of this act shall expire and be deemed repealed <date>' is the act's own sunset (2021-A3988)
+APPLY_B32 = False  # OFF Dec 18 2026, judge 10/12: a section contingent on another state's law was dated (2019-S3595), and a law tied to a changed chapter moved (2023-S1349);       # Dec 18 2026 (B32): a comma-joined ', provided, however, sections X and Y of this act shall take effect <period>' is a section proviso like the ';' form
+APPLY_B96 = True       # Dec 18 2026 (B96): 'if this act shall have become a law on or after <date> ... deemed in full force on and after <date>' applies only when signed on or after that date (2019-A7788)
+APPLY_B219 = True      # Dec 18 2026 (B219): unparsed act clauses: 'Nth day next succeeding the date on which it shall have become a law', 'January first, two thousand twenty-two', 'same date as chapter N of the laws of Y takes effect', 'immediately and shall apply ... following the effective date of this act'
 
 
 def years_and_months(clause):
@@ -618,6 +659,9 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     raw0 = clause
     if APPLY_B232:
         clause = years_and_months(clause)          # B232 (Dec 13 2026): 'one year and six months' -> '18 months', counted on the calendar (2025-S766)
+    if APPLY_B32 and not re.search(r"same\s+(?:date|manner)", clause, re.I):
+        # B32 (Dec 18 2026): 'immediately, provided, however, sections one and two of this act shall take effect on the ninetieth day ...' reads like the ';' proviso
+        clause = re.sub(r",\s*provided(?:,?\s+however,?|,?\s+further,?)?,?\s+(?=(?:that\s+)?sections?\s+[\w,\s-]+?\s+of this act\s+shall take effect\b)", "; provided that ", clause, count=1, flags=re.I)
     refinfo = None
     if re.search(r"same date and|same manner|chapter\s+\d+\s+of the laws", clause, re.I):
         r = find_reference(clause)

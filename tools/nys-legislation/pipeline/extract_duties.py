@@ -713,6 +713,11 @@ def _section_set(applies_to):
     return out
 
 
+APPLY_B42 = True          # Dec 18 2026 (B42): 'subparagraph (ii) of paragraph (i) of subdivision 1 of section 440.10 ... shall take effect on the sixtieth day' reaches the record cited '§ 440.10(1)(i)(ii)' (2021-A459-01)
+B42_CITE = re.compile(r"§\s*([\w.-]+)\s*\((\w+)\)\s*\((\w+)\)\s*\((\w+)\)")
+B42_APPLIES = re.compile(r"(?i)\bsubparagraph\s*\(?(\w+)\)?\s+of\s+paragraph\s*\(?(\w+)\)?\s+of\s+subdivision\s*\(?(\w+)\)?\s+of\s+section\s+([\w.-]+)")
+
+
 def section_effective(o, text, eff):
     """The effective date that governs this record: a paragraph-level entry matching its citation, else the entry for the act
     section its quote sits in, else the law's own date (D1 in effective_date.py decides the values)."""
@@ -734,6 +739,12 @@ def section_effective(o, text, eff):
         pm = re.search(r"paragraph (\w+) of subdivision (\w+) of section ([\w-]+)", e["applies_to"], re.I)
         if pm and cit and (cit.group(1).lower(), cit.group(2).lower(), cit.group(3).lower()) == (pm.group(3).lower(), pm.group(2).lower(), pm.group(1).lower()):
             return e["effective_date"], "paragraph"
+    if APPLY_B42:
+        c4 = B42_CITE.search(o.get("citation") or "")
+        for e in eff.get("section_dates") or []:
+            pm4 = B42_APPLIES.search(e.get("applies_to") or "") if e.get("effective_date") and c4 else None
+            if pm4 and [x.lower() for x in c4.groups()] == [x.lower() for x in (pm4.group(4), pm4.group(3), pm4.group(2), pm4.group(1))]:
+                return e["effective_date"], "paragraph"
     for e in eff.get("section_dates") or []:
         if e.get("effective_date") and secno and secno in _section_set(e["applies_to"]):
             return e["effective_date"], "section"
@@ -2568,6 +2579,26 @@ B174_PASSIVE = re.compile(r"(?i)upon\s+the\s+election\s+of")
 X2_GRANT = re.compile(r"\b(?:elect|authorized|option|entitled|eligible)\w*", re.I)
 
 
+APPLY_B30_DLTEXT = False  # OFF Dec 18 2026, judge 3/7: the stored fixed_date belongs to a neighboring duty;          # Dec 18 2026 (B30): a next-sentence 'on or before <date>' fixed_date carries its phrase into deadline_text (2009-A8392-01/-02)
+B30_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+APPLY_B136 = True                # Dec 18 2026 (B136): a deadline 'from the enactment of this act' reprinted inside an amended earlier chapter counts from that chapter, not the amending law (2021-S6052-67/-68): deadline none, text kept
+B136_CITE = re.compile(r"(?i)^\s*chapter\s+\d+\s+of\s+the\s+laws\s+of\s+(\d{4})")
+
+
+def b136_reprinted_this_act(o, text, enact_year):
+    """B136: citation names an earlier chapter, the deadline text says 'this act', and that phrase sits in reprinted (not braced) text."""
+    m = B136_CITE.match(o.get("citation") or "")
+    dt = o.get("deadline_text") or ""
+    if not (APPLY_B136 and m and enact_year and int(m.group(1)) < int(enact_year) and re.search(r"(?i)\bthis act\b", dt)
+            and o.get("deadline_kind") not in (None, "none")):
+        return False
+    sp = locate_span(dt, text)
+    if not sp:
+        return False
+    pre = text[max(0, sp[0] - 1500):sp[0]]
+    return pre.rfind("{{") <= pre.rfind("}}") and "{{" not in text[sp[0]:sp[1]]
+
+
 def _x1_deadline(sent, eff_base, enact_base):
     """(date, kind, text) for a period ('within|no later than N units after the effective date') or 'on or before <date>' in one sentence."""
     s = X1_NOT_LATER.sub("within", re.sub(r"\s+", " ", sent or ""))
@@ -2578,7 +2609,8 @@ def _x1_deadline(sent, eff_base, enact_base):
     if re.search(r"\bon or before\b", s, re.I):
         dd = dated_deadline(s, eff_base or enact_base)
         if dd and dd[1] == "full":
-            return dd[0], "fixed_date", None
+            ph = re.search(r"(?i)\bon or before\s+(?:" + B30_MONTHS + r")\s+\d{1,2},?\s+\d{4}", s) if APPLY_B30_DLTEXT else None
+            return dd[0], "fixed_date", (ph.group(0) if ph else None)          # B30: carry the located phrase into deadline_text
     return None
 
 
@@ -5987,6 +6019,8 @@ def sunset_extension_records(law, text, eff, existing, res):
              "deliverable_type": "other", "citation": cit, "quote": q, "quote_verified": qv, "kind_rule": "power", "kind_model": "power",
              "kind_list_item": False, "deadline_kind": "none", "deadline_text": None, "deadline_date": None, "recurrence": "ongoing",
              "affected_groups": [], "extends_existing": True, "record_source": "sunset_extension_holder_unnamed" if unnamed_holder else "sunset_extension_from_title", "provision_kind": "power"}
+        if APPLY_B118 and b118_moratorium(q, locate_span(q, text), text):          # L1 (Dec 18 2026): the record is built here as a power and never passes kind_fixes_20261219, so the moratorium wording is set at construction
+            o["action_summary"] = o["action_summary"].replace("Continue the authority granted by an earlier chapter", "Continue the moratorium set by an earlier chapter")
         if unnamed_holder:
             o.update(holder_unnamed=True, holder_note=HOLDER_UNNAMED_NOTE)
             attach_jurisdiction(o)
@@ -6318,7 +6352,16 @@ def b217_assessor(o):
 
 def agency_folds_20261217(o):
     """B250, B146, B100 and B217, in that order; the first that applies wins."""
-    return b250_local_body(o) or b146_named_actor(o) or b100_narrow_group(o) or b217_assessor(o)
+    return b250_local_body(o) or b146_named_actor(o) or b100_narrow_group(o) or b217_assessor(o) or b157_agency(o)
+
+
+def b157_agency(o):
+    """L2 (Dec 18 2026): a public group self-insurer (a group of public entities, Dec 17 ruling) resolves to Municipalities (all) when no agency was found (2023-S6410-04, -06, -14, -16, -20)."""
+    if o.get("agency") not in (None, "", "Unspecified") or not B157_PUBLIC_GROUP.search(o.get("actor_raw") or ""):
+        return False
+    o.update(agency="Municipalities (all)", agency_full="Municipalities (all)", agency_matched=True, jurisdiction="local", agency_org_type="local government group",
+             agency_group="Municipalities (all)", agency_source="public_group_self_insurer")
+    return True
 
 
 APPLY_B164 = True          # Dec 1 2026 (B164): 'the city school district of the city of New York' resolved to the BERS retirement board (6) or a long named body; it is NYC Public Schools (audit 20261201b A: 2023-S843-02..04)
@@ -7173,6 +7216,8 @@ def build_records(laws):
                 _b246 = b246_rebase(o, [law["enactment_date"], eff.get("effective_date")], sec_date)
                 if _b246:
                     o["deadline_date"] = _b246; bump("b246_section_based_deadline")   # B246 (Dec 16 2026): 'one year after the effective date of this subdivision' counts from the section's date (2025-A914-07)
+            if b136_reprinted_this_act(o, text, str(law["enactment_date"])[:4]):
+                o["deadline_kind"], o["deadline_date"] = "none", None; bump("b136_reprinted_this_act")
             deadline_fixes_20261220(o, kind, quote, sp0, text, sec_date, law, per_election, x4)
             if kind == "duty" and o.get("deadline_kind") == "on_effective_date":
                 if o.get("deadline_date") != sec_date:
