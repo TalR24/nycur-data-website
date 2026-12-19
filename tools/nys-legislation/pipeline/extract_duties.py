@@ -3943,6 +3943,8 @@ def gate_record(o, text, has_markers):
                 o["kind_rule"] = mk
         elif b240_term_only(sent240) and not b110_keep(q):
             return "reprinted_term_swap", "the sentence is existing text; the only new matter is gender-neutral wording, a conforming term swap or a renumbered citation (Tal, Dec 14 2026)"
+    if span and has_markers and APPLY_B90 and b90_successor_only(context_sentence(span, text)[0]) and not b110_keep(q):          # B90 (Dec 2026)
+        return "reprinted_term_swap", "the sentence is existing text; the only braced matter is 'or successor agency' (a conforming term, Dec 14 X-12)"
     if span and has_markers and APPLY_AF3 and af3_trivial_reprint(context_sentence(span, text)[0]) and not b110_keep(q):
         return "reprinted_gender_neutral", "the sentence is existing text; the only braced matter is punctuation, a conjunction, a gender-neutral edit or a name swap"
     if span and has_markers:          # G2
@@ -4055,7 +4057,10 @@ def gate_record(o, text, has_markers):
                 return vi
         # 2. new matter
         if has_markers and hdr and AMENDED.search(hdr) and not in_braces(sl, sr, text) and not re.search(r"\[[^\[\]]{2,}\]", sent):
-            return "reprinted_existing_text", "amended section, no new matter in the quote's sentence"
+            if APPLY_B60 and b60_braced_elsewhere(q, text, (sl, sr)):          # B60: the same sentence is new matter at another occurrence (added for another county)
+                o["dup_fix"] = "B60"; bump("b60_braced_elsewhere_kept")
+            else:
+                return "reprinted_existing_text", "amended section, no new matter in the quote's sentence"
     return None
 
 
@@ -4312,8 +4317,16 @@ def dedupe_law(lst, text=None):
                     bump("dedupe_kept_distinct"); continue
                 if APPLY_B120 and b120_far_apart(a, b, text):
                     bump("b120_far_apart_kept"); continue
+                if APPLY_B176 and b176_distinct_appointers(a, b):          # B176 (Nov 24 ruling): one appointment record per appointing actor
+                    a["dup_fix"] = b["dup_fix"] = "B176"; bump("b176_appointers_kept"); continue
                 has_a, has_b = a.get("deadline_kind") not in (None, "none"), b.get("deadline_kind") not in (None, "none")
                 keep, lose = (a, b) if (has_a and not has_b) or (has_a == has_b and len(a["quote"]) >= len(b["quote"])) else (b, a)
+                if APPLY_B23 and has_a != has_b and len(a["quote"]) != len(b["quote"]):          # B23: the record with the longer quote wins; the shorter one's deadline moves over when the longer has none
+                    lng, sht = (a, b) if len(a["quote"]) > len(b["quote"]) else (b, a)
+                    if lng is not keep and eo.alnum(re.sub(r"\{\{|\}\}", "", sht["quote"])) in eo.alnum(re.sub(r"\{\{|\}\}", "", lng["quote"])):
+                        for k in ("deadline_kind", "deadline_date", "deadline_text"):
+                            lng[k] = sht.get(k)
+                        lng["dup_fix"] = "B23"; keep, lose = lng, sht; bump("b23_longer_quote_kept")
                 out.remove(lose); drop(lose, "duplicate_provision", "overlaps %s by 70%%+" % keep["obligation_id"])
                 if lose is a:
                     break
@@ -7327,6 +7340,7 @@ def build_records(laws):
         if APPLY_LONG_SEAM and (res.get("windows") or 1) > 1:
             for lst in (law_d, law_p):
                 collapse_window_seams(lst, text, law["key"])
+        post_pass_20261230(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -7535,6 +7549,154 @@ def emit_pilot_packets(root, todo, keys, version):
     chunks = nb.make_chunks(files, len(files) or 1, 400_000, 30)
     lists = nb.write_lists(chunks, root / "chunks") if chunks else []
     return len(files), lists, sum(f.stat().st_size for f in files), skipped
+
+
+# ── Dec 30 2026 fixes: B176, B23, B60, B90, B107, B97, B254, B109, B141, B223 (one switch each; skipped with a reason: B20, B74) ─────────────
+APPLY_B176 = False  # OFF, unfinished Dec 30 2026: no change in the real ingest (0 records restored). Was:       # B176 (Nov 24 ruling): the records of one appointment sentence that name different appointers stay one per appointer
+APPLY_B23 = False         # OFF Dec 30 2026: its swap dropped 1 gold-real record (2009-S4096-03); B23: when two records share a provision, the longer quote wins over the one with a stated deadline; the deadline moves over
+APPLY_B60 = True          # B60: the reprint drop checks every occurrence of the sentence; braced at another occurrence = new matter
+APPLY_B90 = False  # OFF, unfinished Dec 30 2026: no change in the real ingest (0 records dropped); was B90: a sentence whose only braced matter is 'or successor agency' is reprinted
+APPLY_B107 = False  # OFF, unfinished Dec 30 2026: 49 records moved; 2 correct gold items move off gold (2009-S4601-06, 2011-S6899-01). Was:       # B107 (Nov 12 ruling): a raised bond cap is a power with extends_existing true
+APPLY_B97 = False  # OFF Dec 18 2026, judge 3/5: officer discretion and a private program's ban read as the holder's duty;          # B97: 'X may not' (a prohibition on a government actor) is a duty; 'shall not prohibit X from' is a permission (power)
+APPLY_B254 = False  # OFF, unfinished Dec 30 2026: 7 records moved; 1 correct gold item moves off gold (2025-A6918-34). Was:       # B254 (Nov 24 ruling, Dec 1 ruling 8): 'appointed/designated by <actor>' in a shall sentence is that actor's duty
+APPLY_B109 = True         # B109: 'no less than three times each year' is 'three times a year', not annual
+APPLY_B141 = False        # OFF Dec 30 2026: 40 drops lost 4 gold-real items (2009-A7332-12, 2011-S6732-65, 2013-A4327-02, 2023-S6410-02); B141: the same quote stored as a duty and a power keeps the one the quote's modal gives (criterion 4)
+APPLY_B223 = False  # OFF Dec 18 2026, judge 6/12: distinct items and appointers dropped as re-quotes;         # B223: a record whose quote is a list lead-in plus the first items, repeated cumulatively, is dropped for the shortest one
+
+B176_APPT = re.compile(r"\bappointed\s+by\b|\bshall\s+(?:jointly\s+)?(?:re)?appoint\b|\bupon\s+the\s+recommendation\b|\bshall\s+designate\b", re.I)
+
+
+def _b176_actor(a):
+    return re.sub(r"\s+", " ", re.sub(r"^(?:the|a|an)\s+", "", (a.get("actor_raw") or "").strip().lower())).strip(" .,;")
+
+
+def b176_distinct_appointers(a, b):
+    """B176: two records of one appointment sentence whose actor_raw names two different appointers that both stand in the quote."""
+    q = re.sub(r"\{\{|\}\}", "", a.get("quote") or "").lower()
+    ra, rb = _b176_actor(a), _b176_actor(b)
+    return bool(B176_APPT.search(q) and ra and rb and ra != rb and len(ra) >= 4 and len(rb) >= 4 and ra in q and rb in q)
+
+
+def b60_braced_elsewhere(q, text, own):
+    """B60: True when the quote's sentence also stands in new matter ({{ }}) at another occurrence in the law text."""
+    masked = _mask_deleted(text)
+    flat, offs = [], []
+    for m in re.finditer(r"[A-Za-z0-9]", masked):
+        flat.append(m.group(0).lower()); offs.append(m.start())
+    flat = "".join(flat)
+    aq = eo.alnum(q)
+    if len(aq) < 20:
+        return False
+    i = flat.find(aq)
+    while i >= 0:
+        span = (offs[i], offs[i + len(aq) - 1] + 1)
+        _, rng = context_sentence(span, text)
+        if rng != tuple(own) and in_braces(span[0], span[1], text):
+            return True
+        i = flat.find(aq, i + 1)
+    return False
+
+
+B90_SUCC = re.compile(r"^[\s,;]*(?:or|and)?\s*(?:its\s+|their\s+|the\s+)?successors?(?:\s+(?:agenc(?:y|ies)|entit(?:y|ies)|bod(?:y|ies)|department|office))?[\s,;.]*$", re.I)
+
+
+def b90_successor_only(sent):
+    blocks = [m.group(1) for m in re.finditer(r"\{\{(.*?)\}\}", sent, re.S)]
+    return bool(blocks) and all(B90_SUCC.match(b) for b in blocks) and not re.search(r"\[[^\[\]]{2,}\]", sent)
+
+
+B107_CAP = re.compile(r"\baggregate\s+principal\s+amount\b[^.;]{0,160}\b(?:exceed(?:ing|s)?|not\s+to\s+exceed)\b|\b(?:bonds?|notes?)\b[^.;]{0,160}\bshall\s+not\s+exceed\b", re.I)
+B97_MAY_NOT = re.compile(r"\bmay\s+not\b", re.I)
+B97_NUMERIC = re.compile(r"\b(?:exceed\w*|more\s+than|less\s+than|greater\s+than|in\s+excess|at\s+least|no\s+more|no\s+less|fewer)\b", re.I)
+B97_NOT_PROHIBIT = re.compile(r"\bshall\s+not\s+(?:be\s+)?prohibit(?:ed)?\b[^.;]{0,120}\bfrom\b", re.I)
+B254_BY = re.compile(r"\b(?:appointed|designated|named)\s+by\s+(?:the\s+)?([a-z][a-z' -]{3,80}?)(?=[,.;:]|\s+(?:shall|must|and|or|to|for|from|upon|pursuant|within)\b|$)", re.I)
+B254_NOT = re.compile(r"\bas\s+used\s+in\b|\bshall\s+(?:mean|serve|consist|be\s+(?:composed|comprised|deemed))\b|\bat\s+the\s+pleasure\b", re.I)
+B109_THREE = re.compile(r"\b(?:no|not)\s+less\s+than\s+three\s+times\s+(?:a|per|each|in\s+each|every)\s+(?:full\s+)?(?:calendar\s+|school\s+)?year\b|\bat\s+least\s+three\s+times\s+(?:a|per|each|in\s+each|every)\s+(?:full\s+)?(?:calendar\s+)?year\b", re.I)
+
+
+def _plain_b(q):
+    return re.sub(r"\{\{|\}\}", "", q or "")
+
+
+def _set_kind_b(o, kind, tag, lists):
+    o["kind"] = o["kind_rule"] = kind
+    if "provision_kind" in o:
+        o["provision_kind"] = kind
+    o["kind_adjusted"] = tag + "_kind"; o["dup_fix"] = tag; bump(tag.lower() + "_kind")
+    src, dst = (lists[1], lists[0]) if kind == "duty" else (lists[0], lists[1])
+    if o in src:
+        src.remove(o); dst.append(o)
+
+
+def b141_kind_by_modal(q):
+    plain = _plain_b(q)
+    if AUTH_DIRECTED.search(plain):
+        return "duty"
+    mand = MANDATORY.search(RELATIVE.sub(" ", plain))
+    grant = GRANT_WORD.search(strip_relative_may(plain))
+    if mand and not grant:
+        return "duty"
+    if grant and not mand:
+        return "power"
+    return None
+
+
+def post_pass_20261230(law, law_d, law_p, text):
+    """Dec 30 2026: kind moves (B107, B97, B254), the B109 recurrence, then the duplicate drops (B141, B223). Runs after every other list pass."""
+    lists = (law_d, law_p)
+    if APPLY_B107:
+        for o in list(law_d):
+            pq = _plain_b(o.get("quote"))
+            if o.get("extends_existing") and B107_CAP.search(pq) and not re.search(r"\buntil\b|\bhearing\b", pq, re.I) and not b118_moratorium(o.get("quote"), None, text):
+                _set_kind_b(o, "power", "B107", lists)
+    if APPLY_B97:
+        for o in list(law_p):
+            pq = _plain_b(o.get("quote"))
+            if B97_MAY_NOT.search(pq) and not GRANT_WORD.search(pq) and not B97_NUMERIC.search(pq) and not o.get("extends_existing"):
+                _set_kind_b(o, "duty", "B97", lists)
+        for o in list(law_d):
+            if B97_NOT_PROHIBIT.search(_plain_b(o.get("quote"))):
+                _set_kind_b(o, "power", "B97", lists)
+    if APPLY_B254:
+        for o in list(law_p):
+            pq = _plain_b(o.get("quote"))
+            ra = _b176_actor(o)
+            m = B254_BY.search(pq)
+            if m and ra and len(ra) >= 4 and MANDATORY.search(pq) and not GRANT_WORD.search(strip_relative_may(pq)) and not B254_NOT.search(pq) and ra in m.group(1).lower():
+                _set_kind_b(o, "duty", "B254", lists)
+    if APPLY_B109:
+        for o in law_d + law_p:
+            if o.get("recurrence") == "annual" and B109_THREE.search(_plain_b(o.get("quote"))):
+                o["recurrence"] = "three times a year"; o["dup_fix"] = "B109"; bump("b109_three_times")
+    if APPLY_B141:
+        for d in list(law_d):
+            for p in list(law_p):
+                if (d.get("agency"), d.get("agency_unit")) != (p.get("agency"), p.get("agency_unit")):
+                    continue
+                if not (eo.alnum(d.get("quote") or "") == eo.alnum(p.get("quote") or "") or same_provision(d.get("quote"), p.get("quote"))):
+                    continue
+                k = b141_kind_by_modal(d.get("quote"))
+                if not k:
+                    continue
+                lose, lst = (p, law_p) if k == "duty" else (d, law_d)
+                if lose in lst:
+                    lst.remove(lose); drop(lose, "duplicate_kind_pair", "the same quote is stored as a duty and a power; the modal gives the kind (criterion 4), the other copy is dropped (B141)")
+    if APPLY_B223:
+        for lst in lists:
+            for a in list(lst):
+                core = _plain_b(a.get("quote")).strip().rstrip(";:,. ").strip()
+                if a not in lst or len(eo.alnum(core)) < 40:
+                    continue
+                for b in list(lst):
+                    if b is a or b not in lst:
+                        continue
+                    pb = _plain_b(b.get("quote")).strip()
+                    if (a.get("agency"), a.get("agency_unit"), a.get("kind")) != (b.get("agency"), b.get("agency_unit"), b.get("kind")) or not pb.startswith(core) or len(pb) <= len(core) + 3:
+                        continue
+                    if re.match(r"^\s*[;:,]?\s*\(?(?:[a-z]|\d{1,2}|[ivx]{1,4})[.)]\s", pb[len(core):], re.I):
+                        lst.remove(b); drop(b, "duplicate_cumulative_lead_in", "a cumulative re-quote of a list lead-in plus the first items; the shorter record stands (B223)")
+    for lst in lists:
+        lst.sort(key=lambda o: o["obligation_id"])
 
 
 def main():

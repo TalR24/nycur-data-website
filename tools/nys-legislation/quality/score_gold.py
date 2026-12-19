@@ -13,6 +13,7 @@ sys.path.insert(0, HERE)
 from gold_lib import SCORED_FIELDS, agency_code, agency_equal, is_act_clause, is_sunset_extension, quote_score, quotes_match, wilson
 
 T = os.path.dirname(HERE)
+APPLY_B19 = os.environ.get("NYS_SCORE_B19", "0") == "1"          # OFF Dec 18 2026 (B19): it credited a wrong-agency record with its sibling's gold item (2021-S4471), raising the score by 3 without a data fix; rework as one-to-one matching
 
 
 def load(p):
@@ -44,6 +45,16 @@ def _candidates(rec, items, quote_only=False):
     if not quote_only:
         for it in items:
             if it["source"].get("obligation_id") == rec["obligation_id"] and (it["quote"] is None or any(quotes_match(q, it["quote"]) for q in qs)):
+                if APPLY_B19 and it["quote"]:
+                    # B19: records and gold items that share one quote are matched on quote AND agency first; a same-id item whose expected agency differs
+                    # from the record's yields to a sibling with the same quote whose expected agency equals it
+                    ea = (it.get("expected_fields") or {}).get("agency")
+                    if ea and not agency_equal(norm(rec.get("agency")), norm(ea), rec.get("agency_full")):
+                        alt = [x for x in items if x is not it and x["quote"] and (x.get("expected_fields") or {}).get("agency")
+                               and quote_score(it["quote"], x["quote"]) >= 0.9
+                               and agency_equal(norm(rec.get("agency")), norm(x["expected_fields"]["agency"]), rec.get("agency_full"))]
+                        if alt:
+                            return [(alt[0], 1.0)]
                 return [(it, 1.0)]
     out = []
     for it in items:
