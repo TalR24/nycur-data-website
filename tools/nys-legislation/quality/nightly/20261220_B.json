@@ -1,0 +1,1500 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261220",
+  "laws": 11,
+  "stored_records": 78,
+  "correct": 71,
+  "wrong_fields": 6,
+  "not_real": 1,
+  "missed": 8,
+  "precision_strict": "71/78 = 91.0% (Wilson 95% 82.6-95.6)",
+  "precision_real": "77/78 = 98.7% (Wilson 95% 93.1-99.8)",
+  "recall": "73/84 = 86.9% (Wilson 95% 78.1-92.5)",
+  "effective_dates": "11/11 correct"
+ },
+ "_classes": [
+  {
+   "name": "appointer's actor_raw overwritten by the lead-in subject",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A8783-04",
+    "2017-A8783-05"
+   ],
+   "rule": "rescued_imperative_item and actor_raw_before_rescue and actor_raw == lead_in_actor and quote ~ /appointed by|appointee of/i; fix: restore actor_raw_before_rescue (dup_fix N1231_1 already did this for 2021-A4328-09/-10)",
+   "db_matches": 2,
+   "db_examples": [
+    "2017-A8783-04",
+    "2017-A8783-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "ongoing duty with on_effective_date deadline",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-A4328-11",
+    "2011-S6531-01"
+   ],
+   "rule": "recurrence == 'ongoing' and deadline_kind == 'on_effective_date' (Dec 17 ruling); 2011-S6531-01 is a calibration record",
+   "db_matches": 631,
+   "db_examples": [
+    "2009-A10620-01",
+    "2009-A2311-02",
+    "2009-A3661-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "highway-signing 'installation and maintenance' duty stored one-time",
+   "criteria": [
+    "5",
+    "6"
+   ],
+   "instances": [
+    "2025-S8861-02"
+   ],
+   "rule": "quote ~ /installation and maintenance of adequate signing/i and recurrence == 'one-time'; instance is a calibration record",
+   "db_matches": 66,
+   "db_examples": [
+    "2009-A8252-01",
+    "2009-S6237-01",
+    "2009-S6459-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "event-triggered duty given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-S6410-08",
+    "2023-S6410-11"
+   ],
+   "rule": "deadline_kind == 'on_effective_date' and quote ~ /\\b(upon|on) the (insolvency|dissolution|default|termination|assumption)\\b|\\bthe chair shall assume the administration\\b|\\bresume administration\\b/i. Low recall: in both instances the trigger sits in an earlier clause or sentence outside the quote, so the real check must read the whole source sentence and the one before it",
+   "db_matches": 2,
+   "db_examples": [
+    "2023-S6410-08",
+    "2023-S6410-11"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "Economic Development Law s.100 list item stored as a power",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2021-A4328-15"
+   ],
+   "rule": "citation startswith 'Economic Development Law \u00a7 100(' and kind == 'power' and quote ~ /^\\W*to [a-z]/ (bare infinitive item with no modal of its own)",
+   "db_matches": 2,
+   "db_examples": [
+    "2021-A4328-15",
+    "2025-A432-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "cap on a member's amount stored as a duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S6410-23"
+   ],
+   "rule": "kind == 'duty' and quote ~ /(amount|contributions?|deductible)[^.;]{0,160} may not exceed/i; needs a look at whether the subject is a government body",
+   "db_matches": 5,
+   "db_examples": [
+    "2011-S50002-28",
+    "2021-S9467-06",
+    "2023-S6410-23"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "three-year bar on additional tax assessments dropped",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2015-A9690:b5",
+    "2015-A9693:b5",
+    "2015-A10033:b5",
+    "2009-A3123:b5"
+   ],
+   "rule": "data/dropped: rule == 'condition_of_tax_power' and quote ~ /no assessment of additional tax/i (count is of dropped records; no stored record in any session carries the sentence)",
+   "db_matches": 99,
+   "db_examples": [
+    "2015-A10033-07",
+    "2015-A10302-07",
+    "2015-A2008-06"
+   ],
+   "needs_judgment": true,
+   "note": "Needs a ruling: prohibition on the locality, or a condition of the tax power as the gate has it. If the latter, these 4 misses go away."
+  },
+  {
+   "name": "shared-quote second holder dropped as duplicate_provision",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-S6410:b24"
+   ],
+   "rule": "data/dropped: rule == 'duplicate_provision' and quote ~ /\\bwho shall\\b/i: a relative clause giving a second body its own duty",
+   "db_matches": 8,
+   "db_examples": [
+    "2023-A6063-05",
+    "2023-S6410-31",
+    "2025-A7765-23"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "'nothing shall preclude X from' power dropped as savings_clause",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S6410:b14"
+   ],
+   "rule": "data/dropped: rule == 'savings_clause' and quote ~ /preclude the (chair|commissioner|superintendent|department|board|director)[^.;]{0,40} from/i",
+   "db_matches": 6,
+   "db_examples": [
+    "2019-A3675-10",
+    "2023-S6410-15",
+    "2021-S6870-17"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "new matter inside a reprinted power list, or a sunset with no named holder, yields no record",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2011-A8235:b1",
+    "2023-S6410:b25"
+   ],
+   "rule": "no mechanical rule run; laws affected: 2011-A8235, 2023-S6410",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2025-A1062": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately on signing 2026-12-14"
+  }
+ },
+ "2015-A9690": {
+  "records": {
+   "2015-A9690-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Tuckahoe, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the village of Tuckahoe by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Tuckahoe and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   },
+   "2015-A9690-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of the village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Tuckahoe"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "no assessment of additional tax shall be made after the expiration of more than three years from the date of the filing of a return",
+    "kind": "duty",
+    "agency": "Villages / Village of Tuckahoe",
+    "dropped_by": "condition_of_tax_power",
+    "note": "A prohibition on the taxing locality in new matter (compare the Dec 19 X-13 prohibition ruling). The sentence is passive and names no actor, so it may deserve a ruling."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": "immediately on signing; expires 2019-09-01"
+  }
+ },
+ "2015-A9693": {
+  "records": {
+   "2015-A9693-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Mamaroneck, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes may be collected and administered by the chief fiscal officer of the village of Mamaroneck by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any taxes imposed shall be paid by the person liable therefore to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Mamaroneck and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   },
+   "2015-A9693-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of the village. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mamaroneck"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "no assessment of additional tax shall be made after the expiration of more than three years from the date of the filing of a return",
+    "kind": "duty",
+    "agency": "Villages / Village of Mamaroneck",
+    "dropped_by": "condition_of_tax_power",
+    "note": "A prohibition on the taxing locality in new matter (compare the Dec 19 X-13 prohibition ruling). The sentence is passive and names no actor, so it may deserve a ruling."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": "immediately; expires three years after, 2019-12-31"
+  }
+ },
+ "2015-A10033": {
+  "records": {
+   "2015-A10033-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village of Mount Kisco, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such village a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mount Kisco"
+    }
+   },
+   "2015-A10033-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such taxes May be collected and administered by the chief fiscal officer of the village of Mount Kisco by such Means and in such manner as other taxes which are now collected and administered by such officer or as otherwise May be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mount Kisco"
+    }
+   },
+   "2015-A10033-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws May provide that any taxes imposed shall be paid by the person liable therefor to the owner of the room for hire in the tourist home, inn, club, hotel, motel or other similar place of public accommodation occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mount Kisco"
+    }
+   },
+   "2015-A10033-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws May provide for the filing of returns and the payment of the taxes on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mount Kisco"
+    }
+   },
+   "2015-A10033-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the village of Mount Kisco and shall be credited to and deposited in the general fund of the village.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mount Kisco"
+    }
+   },
+   "2015-A10033-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "general fund of the village. Such revenues May be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Mount Kisco"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "no assessment of additional tax shall be made after the expiration of more than three years from the date of the filing of a return",
+    "kind": "duty",
+    "agency": "Villages / Village of Mount Kisco",
+    "dropped_by": "condition_of_tax_power",
+    "note": "A prohibition on the taxing locality in new matter (compare the Dec 19 X-13 prohibition ruling). The sentence is passive and names no actor, so it may deserve a ruling."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-12-31",
+   "computed": "2016-12-31",
+   "verdict": "correct",
+   "note": "immediately on signing; expires 2019-09-01"
+  }
+ },
+ "2009-A3123": {
+  "records": {
+   "2009-A3123-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the city of White Plains, in the county of westchester, is hereby authorized and empowered to adopt and amend local laws imposing in such city a tax, in addition to any other tax authorized and imposed pursuant to this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such tax may be collected and administered by the chief fiscal officer of the city of White Plains by such Means and in such manner as other taxes which are now collected and administered by such officer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the room for hire in the hotel or to the person entitled to be paid the rent or charge for the room for hire in the hotel occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the city of White Plains and shall be credited to and deposited in the general fund of the city.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   },
+   "2009-A3123-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "deposited in the general fund of the city. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of White Plains"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "no assessment of additional tax shall be made after the expiration of more than three years from the date of the filing of a return",
+    "kind": "duty",
+    "agency": "Cities / City of White Plains",
+    "dropped_by": "condition_of_tax_power",
+    "note": "A prohibition on the taxing locality in new matter (compare the Dec 19 X-13 prohibition ruling). The sentence is passive and names no actor, so it may deserve a ruling."
+   }
+  ],
+  "effective_date": {
+   "stored": "2009-07-11",
+   "computed": "2009-07-11",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ },
+ "2011-A8235": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "section fourteen of this act shall expire March 31, 2012 when upon such date the provisions of such section shall be deemed repealed",
+    "kind": "power",
+    "agency": "holder not determinable from the packet",
+    "dropped_by": null,
+    "note": "Sunset '[2011] {{2012}}' of section 14 of part RR, chapter 57 of 2008: an extension record (criterion 7, Oct 16 and Oct 19 decisions). The title names no government body, so the Oct 19 rule sends the law to re-ask; section 14's own text is not in the packet."
+   }
+  ],
+  "effective_date": {
+   "stored": "2011-06-23",
+   "computed": "2011-06-23",
+   "verdict": "correct",
+   "note": "Cited section's chapter (signed 2011-03-31, in force 2011-04-01) was already in force at signing, so signing date with retroactive_to 2011-04-01 (Dec 7 ruling). The 2011-04-01 date comes from the stored reference; the cited chapter is not in the packet."
+  }
+ },
+ "2025-A11057": {
+  "records": {
+   "2025-A11057-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department, in consultation with the department of health, shall develop informational materials on type 1 diabetes.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11057-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such informational materials shall be made available through the department's website to each school district, board of cooperative educational services, charter school, and any other school providing elementary education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11057-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of education or trustees of each school district and the governing body of each charter school shall provide the type 1 diabetes informational materials to the parent or guardian of each student enrolled in the school district or school.",
+    "note": "Covers the 'Thereafter ... each new student' sentence in its summary; the charter school co-holder is named in the quote (debatable government actor, not counted as a miss).",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ },
+ "2025-S900": {
+  "records": {
+   "2025-S900-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding the provisions of this subdivision, a municipality, school district or district corporation may require that such deposit be made as a condition precedent to the consideration of a bid for the bonds.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S900-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding the provisions of this subdivision, a municipality, school district or district corporation may require that such deposit be made as a condition precedent to the consideration of a bid for the bonds.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S900-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding the provisions of this subdivision, a municipality, school district or district corporation may require that such deposit be made as a condition precedent to the consideration of a bid for the bonds.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ },
+ "2017-A8783": {
+  "records": {
+   "2017-A8783-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The task force shall consist of nine members as follows: a. three members appointed by the governor;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A8783-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The task force shall consist of nine members as follows: a. three members appointed by the governor; b. two members appointed by the temporary president of the senate;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A8783-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The task force shall consist of nine members as follows: a. three members appointed by the governor; b. two members appointed by the temporary president of the senate; c. two members appointed by the speaker of the assembly;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A8783-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the minority leader of the senate"
+    },
+    "quote": "c. two members appointed by the speaker of the assembly; d. one member appointed by the minority leader of the senate; and",
+    "note": "'d. one member appointed by the minority leader of the senate': stored actor_raw is the lead-in subject 'The task force', which appoints nobody (agency State Legislature is right; actor_raw_before_rescue held the right name)."
+   },
+   "2017-A8783-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the minority leader of the assembly"
+    },
+    "quote": "d. one member appointed by the minority leader of the senate; and e. one member appointed by the minority leader of the assembly.",
+    "note": "'e. one member appointed by the minority leader of the assembly': stored actor_raw is the lead-in subject 'The task force'."
+   },
+   "2017-A8783-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before December 15, 2020, the task force shall submit to the governor, the temporary president of the senate and the speaker of the assembly a report containing, but not limited to, the following information based on available data:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Digital Currency Task Force",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A8783-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The task force may consult with any organization, government entity, or person, in the development of its report required under section three of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Digital Currency Task Force",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2018-12-21",
+   "computed": "2018-12-21",
+   "verdict": "correct",
+   "note": "immediately on signing; expires 2020-12-15"
+  }
+ },
+ "2021-A4328": {
+  "records": {
+   "2021-A4328-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall study and designate areas, territories and sites within the state which constitute geoparks and other sites which have geological significance.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "For each area, territory and site designated pursuant to subdivision two of this section, the commissioner, in cooperation with the commissioners of transportation and economic development, shall: a. establish a management plan designed to foster socio-economic development that is sustainable;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "b. establish methods for conserving and enhancing its geological heritage; and c. establish best practices for conservation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "b. establish methods for conserving and enhancing its geological heritage; and c. establish best practices for conservation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, in cooperation with the commissioners of transportation and economic development, shall establish a state geological trail to include the areas, territories and sites designated by the commissioner pursuant to subdivision two of section 49-0501 of this title.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In developing and approving such trail, the commissioner shall ensure that proposed trail routes do not conflict with existing scenic byways designated pursuant to section three hundred forty-nine-dd of the highway law or wine trails designated pursuant to section three hundred forty-three-k of the highway law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There shall be established within the department the state geological planning and management board. The board shall be composed of ten members as follows:",
+    "note": "Not on the blind list; setup duty 'There shall be established within the department'.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "e. two members appointed by the governor, of whom: (1) one shall have been or is engaged in trail planning and/or management, and (2) one shall teach geology or be a geology professional;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "f. two members appointed by the temporary president of the senate, having expertise in the field of ecology, conservation or trail planning; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "g. two members appointed by the speaker of the assembly, having expertise in the field of ecology, conservation or trail planning.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A4328-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The commissioner, or his or her designee, shall be the chair of the board.",
+    "note": "'The commissioner, or his or her designee, shall be the chair of the board': a continuing function (recurrence ongoing) is never on_effective_date (Dec 17 ruling)."
+   },
+   "2021-A4328-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall meet not less than three times each calendar year, and more frequently at the call of the chair of the board.",
+    "note": "Not on the blind list (read as procedure); 'shall meet not less than three times each calendar year' is a fixed statutory minimum, not how often a board 'chooses to meet' (X-10), so kept.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "State Geological Planning and Management Board"
+    }
+   },
+   "2021-A4328-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "criteria for signage on the state geological trail, including means of providing information about geological features associated with each particular portion of such trail.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "State Geological Planning and Management Board"
+    }
+   },
+   "2021-A4328-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "state geological trail publications, guidelines for interpretive programs and themes relating to portions of the state geological trail, and an internet website providing directional information on educational institutions that have programs relating to the geological and conservation aspects of the portions of the state geological trail.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "State Geological Planning and Management Board"
+    }
+   },
+   "2021-A4328-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "to cooperate with and provide assistance to the commissioners of environmental conservation and transportation to implement the provisions of title five of article forty-nine of the environmental conservation law.",
+    "note": "'to cooperate with and provide assistance to the commissioners ...' is a bare item of EDL s.100, the department's list of functions, powers and duties; the sibling item 2021-A9649-05 in the same section is stored as a duty. The lead-in is not reprinted in this packet, so this rests on the sibling records."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-12-22",
+   "computed": "2021-12-22",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ },
+ "2023-S6410": {
+  "records": {
+   "2023-S6410-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may adopt a plan for self-insurance, as a group, for the payment of compensation under this chapter to their employees",
+    "note": "Record fields audited are right; citation is mis-built: stored 's. 5(2)(a-1)', law is WCL s. 50(3-a)(2)(a-1).",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is not itself a public group self-insurer and is not itself subject to the requirements of this section, but may join a public group self-insurer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if it does so, shall assume all of the obligations of its participants to the public group self-insurer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A public group self-insurer shall comply with all of the requirements of this subdivision, including any obligations imposed upon a group administrator",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the chair determines that a public group self-insurer has become insolvent, the chair shall pay the compensation and benefits that would otherwise have been required to be paid by the members of the public group self-insurer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "WCB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon the insolvency of a public group self-insurer, each member shall assume responsibility for the continued administration and payment of all claims against it",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the public group self-insurer shall, within thirty days, turn its assets over to the chair",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "the chair shall assume the administration and cost of the claims of the public group self-insurer for a period not to exceed one year",
+    "note": "'Upon the insolvency of a public group self-insurer ... the chair shall assume the administration and cost of the claims': triggered by an insolvency, not by the effective date."
+   },
+   "2023-S6410-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each member of the public group self-insurer shall secure the services of a licensed claims administrator",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the chair shall segregate the claims obligations of the insolvent public group self-insurer by member, and, if necessary segregate an adequate claim reserve for any claims of defunct or insolvent members",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "WCB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "each member of the insolvent public group self-insurer shall resume administration of its own claims",
+    "note": "'Not later than one year from the assumption of the administration of the claims ..., each member ... shall resume administration of its own claims': the clock runs from an undated event."
+   },
+   "2023-S6410-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the chair shall return to each member whatever pro rata share of the public group self-insurer's assets remain after the period of chair administration",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "WCB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chair shall be reimbursed for any payment made under this paragraph by the public group self-insurer itself and, if the public group self-insurer is unable to reimburse the chair fully for payments made by the chair, then by the member of the public group self-insurer against which the claim is asserted.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chair shall be reimbursed for any payment made under this paragraph by the public group self-insurer itself and, if the public group self-insurer is unable to reimburse the chair fully for payments made by the chair, then by the member of the public group self-insurer against which the claim is asserted.",
+    "note": "Second reimbursing party, not split out on the blind list.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chair shall require any member that has pending claims but has failed to secure the services of a licensed claims administrator to resume administration of the claims to pay to the chair any expenses the chair incurs in administering and paying those claims.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "WCB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A public group self-insurer may offer a deductible in accordance with paragraph (h) of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the public group self-insurer shall be fully-funded as defined in subparagraph (b) of paragraph two of subdivision three-a of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if, after offering deductible policies, the public group self-insurer ceases to be fully funded as so defined, the public group self-insurer may not permit any new member to elect the deductible option until the public group self-insurer becomes fully funded",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "if the member was self-insured prior to joining the public group self-insurer, the member's deductible amount during the member's first year of membership in the public group self-insurer may not exceed the amount of the member's reinsurance retention level",
+    "note": "'the member's deductible amount during the member's first year ... may not exceed the amount of the member's reinsurance retention level': a cap on an amount, item (11) of the standards that condition the (h) deductible power; no body is directed to act."
+   },
+   "2023-S6410-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each member which has elected the deductible option shall: (i) maintain in a dedicated account held by the public group self-insurer an amount actuarially determined to be sufficient to pay the portion of each compensation claim that is within the deductible amount for the succeeding three months",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(ii) maintain in its own dedicated reserve account or in its own undesignated fund balance, the actuarially-determined amount that the member will be required to pay for all of the member's claims below the deductible amount",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the public group self-insurer shall provide to all members of the public group self-insurer an annual statement identifying the contributions provided by and the reserves attributable to the members which have elected a deductible",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "must provide to each member of the public group self-insurer which has elected the deductible option an annual actuarial analysis of the member's open claims, stating the amounts the public group self-insurer anticipates that the member will be required to pay for the life of each claim",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The committee or administrator, subject to the approval of the board of supervisors, may on behalf of the plan join a public group self-insurer established under subdivision three-a of section fifty of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the committee or administrator shall establish, before the plan joins the public group self-insurer, a method, which may be amended annually thereafter, by which to apportion among the participants in the plan the cost of its membership in the public group self-insurer and all claims made after the date on which the plan joins the public group self-insurer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S6410-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each participant in the plan shall pay its respective share of the cost to the county treasurer, who shall pay the public group self-insurer on behalf of all plan participants.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b14",
+    "quote": "nothing herein shall preclude the chair from directing that an underfunded public group self-insurer levy an assessment on its members as part of a plan for achieving fully funded status",
+    "kind": "power",
+    "agency": "WCB",
+    "dropped_by": "savings_clause",
+    "note": "New matter; the same sentence also gives the chair 'approval or modification' of the assessment."
+   },
+   {
+    "blind": "b24",
+    "quote": "each participant in the plan shall pay its respective share of the cost to the county treasurer, who shall pay the public group self-insurer on behalf of all plan participants",
+    "kind": "duty",
+    "agency": "Counties",
+    "dropped_by": "duplicate_provision",
+    "note": "The county treasurer's own duty to pay; record -30 holds only the participants' duty."
+   },
+   {
+    "blind": "b25",
+    "quote": "workers' compensation, volunteer firefighter and volunteer ambulance worker benefits, including participation in a public group self-insurer, and other similar benefits",
+    "kind": "power",
+    "agency": "Municipalities (all)",
+    "dropped_by": null,
+    "note": "General Municipal Law s.119-o(2)(b): widens what a joint-service agreement may cover (extends_existing true). The holder is in the unreprinted lead-in."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-09-15",
+   "computed": "2023-09-15",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ },
+ "2011-S6531": {
+  "records": {
+   "2011-S6531-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as designated pursuant to section one of this act.",
+    "note": "'shall provide for the installation and maintenance of adequate signing': ongoing provide-and-maintain duty takes deadline none (Dec 17 ruling)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2012-07-18",
+   "computed": "2012-07-18",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ },
+ "2025-S8861": {
+  "records": {
+   "2025-S8861-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "6"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null,
+     "recurrence": "ongoing"
+    },
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as dedicated pursuant to section one of this act, provided that such signing shall state \"Bridge Dedicated to Robert Bornt\"",
+    "note": "'shall provide for the installation and maintenance of adequate signing': provide-and-maintain duty is ongoing with deadline none (Dec 17 ruling)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-07-31",
+   "computed": "2026-07-31",
+   "verdict": "correct",
+   "note": "immediately on signing"
+  }
+ }
+}

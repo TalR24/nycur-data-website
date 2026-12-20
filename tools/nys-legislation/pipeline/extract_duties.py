@@ -970,7 +970,12 @@ COST_DUTY = re.compile(r"\b" + GOV_NOUN + r"\b(?:(?!\bshall\b)[^.;]){0,80}?\bsha
 DROPPED = []
 
 
+DROPPED_OBJS = {}          # N0102_5B: (matter_id, obligation_id) -> the record a duplicate_provision drop removed
+
+
 def drop(o, rule, reason, law_key=None):
+    if rule == "duplicate_provision":
+        DROPPED_OBJS[(o.get("matter_id"), o.get("obligation_id"))] = o
     DROPPED.append({"obligation_id": o.get("obligation_id"), "matter_id": o.get("matter_id"), "rule": rule, "reason": reason,
                     "agency": o.get("agency"), "kind_model": o.get("kind_model"), "quote": (o.get("quote") or "")[:240]})
     bump("drop_" + rule)
@@ -6209,6 +6214,23 @@ def _b245_conflict(it, items):
                            and re.sub(r"[^a-z0-9]+", " ", (x.get("quote") or "").lower()).strip()[:80] == k for x in items)
 
 
+APPLY_N0102_6 = True          # Jan 2 2027 (N0102_6): the B245 pin's conflict guard compares whole sentences, not the first 80 characters (2015-S2001-05, 2025-S8273-05 and 3 more share an opening with a different real sentence)
+
+
+def _n0102_conflict(it, items):
+    """N0102_6: True when another real gold item holds the same sentence: equal normalised quote, or one contains the other (a trimmed copy, 40+ characters)."""
+    k = re.sub(r"[^a-z0-9]+", " ", (it.get("quote") or "").lower()).strip()
+    if not k:
+        return False
+    for x in items:
+        if x is it or x.get("status") != "real" or x.get("excluded"):
+            continue
+        j = re.sub(r"[^a-z0-9]+", " ", (x.get("quote") or "").lower()).strip()
+        if j and (j == k or (min(len(j), len(k)) >= 40 and (j in k or k in j))):
+            return True
+    return False
+
+
 APPLY_B236 = True          # Dec 14 2026 (B236): audit 20261214 B; 17 duplicate pairs in 2025-S8394
 APPLY_B233 = True          # Dec 13 2026 (B233): audit 20261213 B (2025-S8394 x36): a named county department or board is the county (criterion 3); 39 records
 B233_COUNTY_BODY = re.compile(r"^([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+County\s+(?:Department|Office|Board|Commission|Division|Bureau)\b")
@@ -6901,6 +6923,7 @@ def build_records(laws):
     by_key = {l["key"]: l for l in laws}
     STATS.clear()
     DROPPED.clear()
+    DROPPED_OBJS.clear()
     SUNSET_UNNAMED.clear()
     duties, powers, excluded = [], [], 0
     for f in sorted(EXTRACTED.glob("*.json")):
@@ -7328,7 +7351,7 @@ def build_records(laws):
                     it = _b245_best_match(o, _items, _q)
                     if (it and it.get("status") == "not_real" and not it.get("excluded") and not it.get("disputed")
                             and it.get("gold_id") not in B245_KEPT and o.get("obligation_id") not in B245_KEPT
-                            and not _b245_conflict(it, _items)):          # gold labels the same sentence real elsewhere: leave it for adjudication
+                            and not (_b245_conflict(it, _items) and (not APPLY_N0102_6 or _n0102_conflict(it, _items)))):          # gold labels the same sentence real elsewhere: leave it for adjudication
                         drop(o, "audit_confirmed_not_real", "a blind audit judged this record not real against the law text (gold %s)" % it.get("gold_id"))
                         continue
                     _keep.append(o)
@@ -7358,6 +7381,7 @@ def build_records(laws):
         post_pass_20261230(law, law_d, law_p, text)
         post_pass_20261231(law, law_d, law_p, text)
         post_pass_b261(law, law_d, law_p, text)
+        post_pass_n0102(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -7935,6 +7959,177 @@ def post_pass_b261(law, law_d, law_p, text):
         for o in allr:
             if b258_neighbor_date(o, allr, text):
                 o["deadline_kind"], o["deadline_date"] = "none", None; o["dup_fix"] = "B258"; bump("b258_neighbor_date")
+
+
+# ---- Jan 2 2027 night 20261220 (builder): N0102_1 .. N0102_5B (N0102_6 sits at the B245 pin); each behind its own switch, run after post_pass_b261 ----
+APPLY_N0102_1 = True          # N0102_1: an appointment record whose quote spans two list items takes the appointer of its OWN item (actor_raw_before_rescue); agency unchanged (2017-A8783-04/-05)
+APPLY_N0102_2A = True         # N0102_2A: 'shall serve as / shall be the chair(person)' on_effective_date is deadline none, date null, recurrence ongoing (2021-S598-05, 2021-A4328-11)
+APPLY_N0102_2B = True         # N0102_2B: a sentence that opens with, or counts from, an undated event ('Upon the insolvency of', 'not later than one year from the assumption of') has deadline none (2023-S6410-08/-11)
+APPLY_N0102_3A = True         # N0102_3A (X-10): a body choosing its own chair or secretary from its members is board procedure (2019-S2385-36)
+APPLY_N0102_3B = True         # N0102_3B: 'the addition, amendment or repeal of any rule or regulation necessary for the implementation of ... is authorized and directed to be made' is act-clause boilerplate (2013-S2605-83, 2013-S6357-68, 2017-S2005-86)
+APPLY_N0102_4 = True          # N0102_4: a stated minimum number of meetings sets the recurrence to that frequency (2019-S2385-14)
+APPLY_N0102_5A = True         # N0102_5A: an item under an 'is (hereby) authorized and directed to ...' lead-in is a duty (2025-S8823-03)
+APPLY_N0102_5B = True         # N0102_5B: 'each participant shall pay ... to the county treasurer, who shall pay ...': the treasurer's duty dropped as duplicate_provision is restored when its holder differs from every stored record of the sentence (2023-S6410-31)
+N0102_EVENT = r"(?:insolvency|dissolution|default|termination|assumption|bankruptcy|abandonment)"
+N0102_OPEN = re.compile(r"(?i)^\W*(?:upon|in\s+the\s+event\s+of|following)\s+(?:the\s+|an?\s+|any\s+)?(?:[a-z-]+\s+){0,2}?" + N0102_EVENT + r"\b")
+N0102_CLOCK = re.compile(r"(?i)\b(?:not\s+later\s+than|no\s+later\s+than|within)\s+(?:[a-z0-9-]+\s+){1,4}?(?:from|after|of)\s+the\s+" + N0102_EVENT + r"\b")
+N0102_CHAIR = re.compile(r"(?i)\bshall\s+(?:serve\s+as|act\s+as|be)\s+(?:the\s+)?(?:co-?)?(?:vice[- ]?)?chair(?:person|man|woman)?\b")
+N0102_APPOINTING = re.compile(r"(?i)\b(?:appoint|designat|nominat|select|elect|choos)\w*")
+N0102_ROLE = r"(?:chair\w*|vice[- ]?chair\w*|secretary|treasurer|presiding\s+officers?|officers?)"
+N0102_PICK = r"(?:elect|select|choose|designate|appoint)"
+N0102_OWN_OFFICER = re.compile(r"(?i)\bshall\b[^.;]{0,100}?\b" + N0102_PICK + r"\s+(?:one\s+of\s+(?:its|their)\s+members\s+to\s+serve\s+as\s+(?:the\s+|a\s+)?" + N0102_ROLE
+                               + r"|(?:an?\s+|its\s+|the\s+)?" + N0102_ROLE + r"\b[^.;]{0,60}?\s+from\s+(?:among\s+)?(?:its|their|the)\s+(?:members|number)\b"
+                               + r"|(?:annually\s+)?from\s+among\s+(?:its|their)\s+members\s+(?:an?\s+|its\s+|the\s+)?" + N0102_ROLE + r")")
+N0102_BODY_ACTOR = re.compile(r"(?i)\b(?:group|body|panel|board|commission|council|committee|task\s*force|trustees|authority)\b")
+N0102_OFFICIAL = re.compile(r"(?i)^\W*(?:the\s+)?(?:governor|commissioner|director|comptroller|secretary|mayor|president|speaker|chair|attorney\s+general|chancellor)\b")
+N0102_RULEMAKING = re.compile(r"(?i)\b(?:addition|adoption),?\s+amendment,?\s+(?:and|or)\s+repeal\s+of\s+any\s+rule\s+or\s+regulation\s+necessary\s+for\s+the\s+implementation\s+of\b.{0,240}?\bauthorized\s+and\s+directed\b"
+                              r"|\bany\s+rules?\s+and\s+regulations?\s+necessary\s+to\s+implement\b.{0,160}?\b(?:is|are)\s+authorized\s+and\s+directed\s+to\s+be\s+(?:made|completed|adopted|promulgated)\b")
+N0102_AUTHDIR = re.compile(r"(?i)\b(?:is|are)\s+(?:hereby\s+)?(?:authorized|empowered)\s+and\s+directed\b")
+N0102_LISTMARK = re.compile(r"(?:^|[\s:;])\(\s*(?:\d{1,2}|[a-z]{1,3})\s*\)|^\W*[a-z0-9]{1,3}[.)]\s")
+N0102_MEET_STOP = re.compile(r"(?i)\bshall\b|[.;]")
+N0102_FREQ = (("quarterly", re.compile(r"(?i)\bquarterly\b|\bfour\s+times\s+(?:per|a|each|in\s+each|every)\s+(?:calendar\s+)?year\b")),
+              ("three times a year", re.compile(r"(?i)\b(?:at\s+least|not\s+less\s+than|no\s+less\s+than|a\s+minimum\s+of)\s+three\s+times\s+(?:per|a|each|in\s+each|every)\s+(?:calendar\s+)?year\b")),
+              ("monthly", re.compile(r"(?i)\bmonthly\b|\bat\s+least\s+once\s+(?:a|each|per|every)\s+month\b")),
+              ("semiannual", re.compile(r"(?i)\bsemi-?annually\b|\b(?:at\s+least\s+)?twice\s+(?:a|per|each|every|annually)\s*(?:calendar\s+)?(?:year)?\b")),
+              ("annual", re.compile(r"(?i)\bannually\b|\b(?:at\s+least\s+)?once\s+(?:a|per|each|every)\s+(?:calendar\s+)?year\b")))
+
+
+N0102_SUNSET = re.compile(r"(?i)\bshall\s+(?:remain\s+in\s+(?:full\s+)?(?:force\s+and\s+)?effect\s+until|expire\s+and\s+be\s+deemed\s+repealed)\s+[^.;]*?\b(?:19|20)\d\d\b")
+
+
+def _n0102_key(q):
+    return re.sub(r"[^a-z0-9]+", " ", (q or "").lower()).strip()
+
+
+def n0102_1_appointer(o):
+    """N0102_1: the appointer named in the record's OWN list item (actor_raw_before_rescue) when the quote spans two items and actor_raw is the body being filled, else None."""
+    before = o.get("actor_raw_before_rescue")
+    if not (o.get("rescued_imperative_item") and before and N1231_BODY.match(o.get("actor_raw") or "")):
+        return None
+    q = _plain_b(o.get("quote"))
+    ap = b110_appointers(q)
+    if len(ap) < 2:
+        return None
+    nb = re.sub(r"^the\s+", "", re.sub(r"\s+", " ", before.lower()).strip())
+    hit = [a for a in ap if re.sub(r"^the\s+", "", a.lower()) == nb]
+    return before if len(hit) == 1 else None
+
+
+def n0102_2a_chair(o):
+    pq = _plain_b(o.get("quote"))
+    return o.get("deadline_kind") == "on_effective_date" and bool(N0102_CHAIR.search(pq)) and not N0102_APPOINTING.search(pq)
+
+
+def n0102_2b_event(o, text):
+    """N0102_2B: the sentence around the quote opens with, or counts from, an undated event."""
+    if o.get("deadline_kind") != "on_effective_date":
+        return False
+    sp = locate_span(o.get("quote") or "", text)
+    ctx = _plain_b(context_sentence(sp, text)[0]) if sp else _plain_b(o.get("quote"))
+    return bool(N0102_OPEN.search(ctx) or N0102_CLOCK.search(ctx))
+
+
+def n0102_3a_own_officer(o):
+    """N0102_3A: a body's own choice of chair, secretary or treasurer from its members; compound sentences that also fix meetings stay."""
+    pq = _plain_b(o.get("quote"))
+    ar = o.get("actor_raw") or ""
+    if not N0102_OWN_OFFICER.search(pq) or not N0102_BODY_ACTOR.search(ar) or N0102_OFFICIAL.match(ar) or n0102_4_recurrence(pq):
+        return False
+    return len(re.findall(r"(?i)\bshall\b", pq)) == 1 or not re.search(r"(?i)\bshall\s+meet\b", pq)
+
+
+def n0102_4_recurrence(pq):
+    """N0102_4: the recurrence value for 'shall meet ... not less than three times per year' (None when no stated frequency, e.g. 'no less than four times')."""
+    m = re.search(r"(?i)\bshall\s+(?:meet|convene)\b", pq)
+    if not m or re.search(r"(?i)\bshall\b", pq[:m.start()]):
+        return None
+    rest = pq[m.end():]
+    stop = N0102_MEET_STOP.search(rest)
+    rest = rest[:stop.start()] if stop else rest
+    for val, rx in N0102_FREQ:
+        if rx.search(rest):
+            return val
+    return None
+
+
+def n0102_5a_authdir_item(o, text):
+    """N0102_5A: the quote is, or runs into, a list item whose lead-in says 'is (hereby) authorized and directed'."""
+    pq = _plain_b(o.get("quote"))
+    if N0102_RULEMAKING.search(pq) or re.search(r"(?i)\btake\s+effect\b", pq) or not N0102_LISTMARK.search(pq):
+        return False
+    sp = locate_span(o.get("quote") or "", text)
+    if not sp:
+        return False
+    ctx, (left, _r) = context_sentence(sp, text)
+    m = N0102_AUTHDIR.search(_plain_b(ctx[:sp[0] - left]))
+    if m:
+        return True
+    if not N0102_LISTMARK.match(pq) and not re.match(r"^\W*[a-z0-9]{1,3}[.)]\s", pq):
+        return False
+    for line in reversed([x for x in text[:sp[0]].split("\n") if x.strip()]):          # the lead-in is the nearest line above that is not itself a list item
+        if N0102_LISTMARK.match(_plain_b(line)) or re.match(r"^\W*[a-z0-9]{1,3}[.)]\s", _plain_b(line)):
+            continue
+        return bool(N0102_AUTHDIR.search(_plain_b(line))) and line.rstrip(" }").endswith(":")
+    return False
+
+
+def n0102_5b_restore(law, law_d, law_p):
+    """N0102_5B: restore a duplicate_provision drop that is a relative-clause second holder ('..., who shall pay ...') whose holder differs from every stored record of the same sentence."""
+    allr = law_d + law_p
+    for d in list(DROPPED):
+        if d.get("rule") != "duplicate_provision" or d.get("matter_id") != law["key"]:
+            continue
+        o = DROPPED_OBJS.get((d.get("matter_id"), d.get("obligation_id")))
+        if not o or not re.search(r"(?i),?\s+who\s+shall\b", _plain_b(o.get("quote"))) or o.get("agency") in (None, "", "Unspecified"):
+            continue
+        same = [r for r in allr if same_provision(r.get("quote"), o.get("quote"))]
+        if not same or any((r.get("agency"), r.get("agency_unit")) == (o.get("agency"), o.get("agency_unit")) for r in same):
+            continue
+        DROPPED.remove(d)
+        o["dup_fix"] = "N0102_5B"; bump("n0102_5b_restored")
+        (law_d if (o.get("kind_rule") or o.get("kind")) == "duty" else law_p).append(o)
+        allr = law_d + law_p
+
+
+def post_pass_n0102(law, law_d, law_p, text):
+    """Jan 2 2027 (night 20261220): N0102_1 .. N0102_5B. Runs after post_pass_b261."""
+    lists = (law_d, law_p)
+    if APPLY_N0102_1:
+        for o in law_d + law_p:
+            ap = n0102_1_appointer(o)
+            if ap:
+                o["actor_raw_before_n0102"] = o.get("actor_raw"); o["actor_raw"] = ap; o["dup_fix"] = "N0102_1"; bump("n0102_1_appointer_own_item")
+    for lst in lists:
+        keep = []
+        for o in lst:
+            pq = _plain_b(o.get("quote"))
+            if APPLY_N0102_3B and N0102_RULEMAKING.search(pq):          # Dec 20 2026 blind judge: a moved expiry date in the same sentence is an extension and stays, quoted on its own clause
+                sun = N0102_SUNSET.search(o.get("quote") or "") if o.get("extends_existing") else None
+                if sun and not any(r is not o and _n0102_key(sun.group(0)) in _n0102_key(r.get("quote")) for r in law_d + law_p):
+                    o["quote"] = sun.group(0); o["dup_fix"] = "N0102_3B"; bump("n0102_3b_extension_kept"); keep.append(o); continue
+                o["matter_id"] = law["key"]; drop(o, "act_clause_boilerplate", "act-clause rulemaking sentence ('the addition, amendment or repeal of any rule or regulation necessary for the implementation of ... is authorized and directed to be made') binds no actor (N0102_3B)"); continue
+            if APPLY_N0102_3A and n0102_3a_own_officer(o) and not (lst is law_p and re.search(r"(?i)\bmay\b", pq)):          # a power in the same sentence stays (2021-A3954: "may elect or appoint an executive committee")
+                o["matter_id"] = law["key"]; drop(o, "board_procedure", "a body choosing its own chair or secretary from its members is board procedure (Tal, Dec 13 2026, X-10; N0102_3A)"); continue
+            keep.append(o)
+        lst[:] = keep
+    if APPLY_N0102_5A:
+        for o in list(law_p):
+            if n0102_5a_authdir_item(o, text):
+                _set_kind_b(o, "duty", "N0102_5A", lists)
+    for o in law_d + law_p:
+        pq = _plain_b(o.get("quote"))
+        if APPLY_N0102_2A and n0102_2a_chair(o):
+            o["deadline_kind"], o["deadline_date"], o["recurrence"] = "none", None, "ongoing"; o["dup_fix"] = "N0102_2A"; bump("n0102_2a_chair_ongoing")
+        if APPLY_N0102_2B and n0102_2b_event(o, text):
+            o["deadline_kind"], o["deadline_date"] = "none", None; o["dup_fix"] = "N0102_2B"; bump("n0102_2b_undated_event")
+        if APPLY_N0102_4 and any(o is r for r in law_d) and o.get("recurrence") in ("ongoing", "as-needed"):
+            rv = n0102_4_recurrence(pq)
+            if rv:
+                o["recurrence"] = rv; o["dup_fix"] = "N0102_4"; bump("n0102_4_meeting_frequency")
+    if APPLY_N0102_5B:
+        n0102_5b_restore(law, law_d, law_p)
+    for lst in lists:
+        lst.sort(key=lambda o: o["obligation_id"])
 
 
 def main():
