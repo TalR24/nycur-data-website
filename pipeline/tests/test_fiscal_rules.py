@@ -615,6 +615,22 @@ check("narrative_says_capital_but_capital_null: capital cost that cannot be dete
       _nscn({"matter_id": "x", "impact_narrative_expenditure": "The Council also anticipates an additional impact on capital expenditures, but the actual capital costs cannot be determined at this time, as it depends on the number of projects with construction costs over $3 million.", "total_capital": None}) is None)
 check("narrative_says_capital_but_capital_null: per-unit capital prices pass (Int 0009-2018)",
       _nscn({"matter_id": "x", "impact_narrative_expenditure": "Capital costs for such traffic control devices ranges from $160 for stop signs to $160,000 for traffic signals.", "total_capital": None}) is None)
+check("narrative_says_capital_but_capital_null: 'capital funding' with a dollar figure flags (Int 0862-2026 before the override)",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "It is estimated that to assist at least 600 households per year, an additional $11.2 million in capital funding would be needed in Fiscal 2027, $23.3 million in Fiscal 2028, $27.5 million in Fiscal 2029, and $36.5 million in Fiscal 2030.", "total_capital": None, "total_expenditure": 36856366}) is not None)
+check("narrative_says_capital_but_capital_null: 'capital expenditures' with a dollar figure flags",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "It is anticipated that DOT will require $315,000 in one-time capital expenditures to build a new feature.", "total_capital": None}) is not None)
+check("narrative_says_capital_but_capital_null: OMB's capital estimate passes (Int 0910-2024)",
+      _nscn({"matter_id": "x", "impact_narrative_expenditure": "The Council\u2019s estimate differs from OMB\u2019s estimate, which assumes additional capital expenditures of $425 million annually, but does not provide an explanation.", "total_capital": None}) is None)
+_i862 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
+         if r["matter_id"] == "7998304"][0]
+check("Int 0862-2026 (7998304) stores $36.5M capital and $356,366 expenditure, net unchanged",
+      _i862["total_capital"] == 36500000 and _i862["total_expenditure"] == 356366 and _i862["net_fiscal_impact"] == -36856366,
+      str({k: _i862.get(k) for k in ("total_capital", "total_expenditure", "net_fiscal_impact")}))
+_i861 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
+         if r["matter_id"] == "7998302"][0]
+check("Int 0861-2026 (7998302) breakdown lines sum to the table total of $145,144",
+      sum(b["amount"] for b in _i861["program_breakdowns"]) == _i861["total_expenditure"] == 145144,
+      str([b["amount"] for b in _i861["program_breakdowns"]]))
 _i846 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
          if r["matter_id"] == "7984667"][0]
 check("Int 0846-2026 (7984667) stores $8M capital, no expenditure, and its override figure_note",

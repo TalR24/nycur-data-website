@@ -148,12 +148,15 @@ def narrative_multi_year_total(r: dict, overrides: dict | None = None) -> str | 
     return None
 
 
-_CAPITAL_PHRASE = re.compile(r"capital\s+(?:budget|costs?)\b", re.I)
+# "capital funding" and "capital expenditure(s)" added Dec 20 2026 (Int 0862-2026:
+# "$36.5 million in capital funding" sat under expenditure and passed the check).
+_CAPITAL_PHRASE = re.compile(r"capital\s+(?:budget|costs?|funding|funds|expenditures?)\b", re.I)
 # A sentence that names capital and a dollar figure but prices no capital cost:
 # the cost "cannot be determined" (the dollar figure is a project threshold,
 # Int 0910-2024) or is quoted per unit ("ranges from $160 for stop signs",
-# Int 0009-2018). Dec 11 2026.
-_CAPITAL_NOT_PRICED = re.compile(r"cannot be (?:determined|estimated)|undeterminable|ranges? from \$[\d,.]+(?:\s*(?:million|billion|thousand))? for |\bper (?:unit|sign|signal|device)\b", re.I)
+# Int 0009-2018), Dec 11 2026, or the figure is OMB's estimate, which the
+# Council's own figure replaces (Int 0910-2024, Dec 20 2026).
+_CAPITAL_NOT_PRICED = re.compile(r"cannot be (?:determined|estimated)|undeterminable|\bOMB[\u2019']s estimate\b|ranges? from \$[\d,.]+(?:\s*(?:million|billion|thousand))? for |\bper (?:unit|sign|signal|device)\b", re.I)
 
 
 def narrative_says_capital_but_capital_null(r: dict) -> str | None:
