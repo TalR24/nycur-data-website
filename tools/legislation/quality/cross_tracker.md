@@ -25,6 +25,7 @@ How to use it (read before adding):
 | X-11 | Months and years in computed dates follow the calendar (6 months after Oct 10 is Apr 10) | NYC | live (Dec 12 2026, `calendar_dates.py`; replaced 30/365-day counting) | live (`effective_date.add_months`) |
 | X-12 | A reprinted duty whose only change is a renamed term, gender-neutral wording or a renumbered citation is not a record; a change of holder stays one (X-02 ruling 2) | NYS | open (Tal ruled for NYS; consider for the Council) | gate off (B240, Dec 14 2026) |
 | X-13 | "Shall not convey unless an application is made" and "officers shall receive training" at an academy are duties; "may but shall not be required to" is a power; a time limit inside a new tax power is a condition | NYS | open (Tal ruled for NYS; consider for the Council) | live (Dec 19 2026) |
+| X-14 | A three-year limit on extra tax assessments is a condition of the tax power; "installation and maintenance of adequate signing" is ongoing with no deadline | NYS | open (Tal ruled for NYS; consider for the Council) | live (Dec 20 2026) |
 
 ## Lessons and checks (no criteria tag)
 

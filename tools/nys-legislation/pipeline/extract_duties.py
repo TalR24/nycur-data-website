@@ -7382,6 +7382,7 @@ def build_records(laws):
         post_pass_20261231(law, law_d, law_p, text)
         post_pass_b261(law, law_d, law_p, text)
         post_pass_n0102(law, law_d, law_p, text)
+        post_pass_x14(law_d)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8130,6 +8131,19 @@ def post_pass_n0102(law, law_d, law_p, text):
         n0102_5b_restore(law, law_d, law_p)
     for lst in lists:
         lst.sort(key=lambda o: o["obligation_id"])
+
+
+APPLY_X14_SIGNING = True          # X-14 (Tal, Dec 20 2026): highway signing is a continuing duty with no deadline
+X14_SIGNING = re.compile(r"(?i)\bshall\s+provide\s+for\s+the\s+installation\s+and\s+maintenance\s+of\s+adequate\s+sign(?:ing|s|age)\b")
+
+
+def post_pass_x14(law_d):
+    """X-14: 'shall provide for the installation and maintenance of adequate signing' is ongoing with deadline none. Runs last."""
+    if not APPLY_X14_SIGNING:
+        return
+    for o in law_d:
+        if X14_SIGNING.search(_plain_b(o.get("quote"))) and (o.get("deadline_kind") != "none" or o.get("deadline_date") or o.get("recurrence") != "ongoing"):
+            o["deadline_kind"], o["deadline_date"], o["recurrence"] = "none", None, "ongoing"; o["dup_fix"] = "X14"; bump("x14_signing_ongoing")
 
 
 def main():

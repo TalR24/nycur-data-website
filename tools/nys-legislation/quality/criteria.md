@@ -112,3 +112,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 - "An authorized entity may but shall not be required to use the following types of contracts" is a power: the entity chooses.
 - A time limit set inside a new local tax power ("for a period to expire on December 31, 2012") is a condition of that power, not a
   record. Moving the expiry date of an existing tax stays a record, as an extension (criterion 7).
+
+## Rulings (Tal, Dec 20 2026; apply under criteria 1 and 5) [X-14]
+- "No assessment of additional tax shall be made after the expiration of more than three years from the date of the filing of a return",
+  inside a section that grants a local tax power, is a condition of that power, not a record and not a miss.
+- "The commissioner of transportation shall provide for the installation and maintenance of adequate signing" is a continuing duty:
+  recurrence ongoing, deadline none, never on_effective_date (follows the Dec 17 "provide and maintain" ruling).
