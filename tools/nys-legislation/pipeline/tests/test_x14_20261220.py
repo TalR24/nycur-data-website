@@ -23,4 +23,8 @@ if sig:
     check("every stored signing duty is ongoing with no deadline", all(r["deadline_kind"] == "none" and r["recurrence"] == "ongoing" for r in sig))
 else:
     print("skipped: data absent")
+g = HERE.parent.parent / "quality" / "gold.json"
+if g.exists():
+    items = [i for l in json.loads(g.read_text())["laws"].values() for i in l["items"] if ed.X14_SIGNING.search(i.get("quote") or "")]
+    check("no gold label still expects a date on a signing duty", all(i["expected_fields"].get("deadline_kind") in (None, "none") and not i["expected_fields"].get("deadline_date") for i in items if i["status"] == "real"))
 print(f"{P} passed, {F} failed")

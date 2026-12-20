@@ -382,6 +382,25 @@ def main(argv=None):
         for _, it in kept_m:
             law_bucket(law)["items"].append(it)
 
+    # Dec 20 2026: a ruling that covers one wording everywhere relabels gold by quote (only fields the label already expects) or excludes it
+    for rl in ov.get("quote_rulings") or []:
+        rx = re.compile(rl["regex"], re.I)
+        n_rl = 0
+        for g_ in gold_laws.values():
+            for it in g_["items"]:
+                if not rx.search(it.get("quote") or "") or it.get("excluded") or it.get("status") != "real":
+                    continue
+                if rl.get("exclude"):
+                    it["excluded"] = "ruling: " + rl["ruling"]
+                    n_rl += 1
+                    continue
+                for k, v in (rl.get("fields") or {}).items():
+                    if k in it["expected_fields"] and it["expected_fields"][k] != v:
+                        it["expected_fields"][k] = v
+                        it["ruling"] = rl["ruling"]
+                        n_rl += 1
+        counts["quote_ruling_" + rl["ruling"] + ("_excluded" if rl.get("exclude") else "_fields")] = n_rl
+
     merged_all = []
     for law, g_ in gold_laws.items():
         g_["items"], m_ = dedupe_items(g_["items"])
