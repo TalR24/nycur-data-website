@@ -631,6 +631,13 @@ _i861 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/leg
 check("Int 0861-2026 (7998302) breakdown lines sum to the table total of $145,144",
       sum(b["amount"] for b in _i861["program_breakdowns"]) == _i861["total_expenditure"] == 145144,
       str([b["amount"] for b in _i861["program_breakdowns"]]))
+_capfix = {r["matter_id"]: r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
+           if r["matter_id"] in ("6565854", "1687976", "7879334")}
+for _mid, _cap, _exp, _net in (("6565854", 315000, 0, -315000), ("1687976", 1712501, 249401, -1961902), ("7879334", 59200000, 0, -59200000)):
+    _r = _capfix[_mid]
+    check(f"{_r['legistar_file']} ({_mid}) stores its capital under total_capital, net unchanged (Dec 20 2026)",
+          _r["total_capital"] == _cap and (_r["total_expenditure"] or 0) == _exp and _r["net_fiscal_impact"] == _net,
+          str({k: _r.get(k) for k in ("total_capital", "total_expenditure", "net_fiscal_impact")}))
 _i846 = [r for r in json.loads((Path(__file__).resolve().parents[2] / "tools/legislation/fiscal/data/fiscal_impacts.json").read_text())["records"]
          if r["matter_id"] == "7984667"][0]
 check("Int 0846-2026 (7984667) stores $8M capital, no expenditure, and its override figure_note",
