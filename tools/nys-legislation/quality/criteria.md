@@ -118,3 +118,12 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   inside a section that grants a local tax power, is a condition of that power, not a record and not a miss.
 - "The commissioner of transportation shall provide for the installation and maintenance of adequate signing" is a continuing duty:
   recurrence ongoing, deadline none, never on_effective_date (follows the Dec 17 "provide and maintain" ruling).
+
+## Rulings (Tal, Dec 21 2026; apply under criteria 1 and 6) [X-15]
+- A meeting minimum the law sets ("shall meet not less than three times per year", "at least one meeting annually shall be held jointly
+  with ...") is a duty with that recurrence; X-10 covers only how often a board chooses to meet.
+- Officials named in a composition list ("the council shall include the commissioner; ...", "the board shall be composed of ten members as
+  follows: a. the commissioner ...") are not separate ex officio duties; X-01 covers "shall serve as a member" clauses only. Appointers named
+  in the list stay records (Dec 17).
+- "Such local laws may provide for the filing of returns ..." and "may provide that any tax imposed shall be paid by the person liable" are
+  separate powers of the locality, not contents of the local tax law.
