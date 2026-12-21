@@ -382,6 +382,10 @@ def main(argv=None):
         for _, it in kept_m:
             law_bucket(law)["items"].append(it)
 
+    for g_ in gold_laws.values():          # Dec 21 2026: claimed misses waiting on a ruling stay out of gold until Tal answers
+        for it in g_["items"]:
+            if it["gold_id"] in (ov.get("pending_gold_ids") or {}) and not it.get("excluded"):
+                it["excluded"] = "pending: " + ov["pending_gold_ids"][it["gold_id"]]
     # Dec 20 2026: a ruling that covers one wording everywhere relabels gold by quote (only fields the label already expects) or excludes it
     for rl in ov.get("quote_rulings") or []:
         rx = re.compile(rl["regex"], re.I)

@@ -2149,6 +2149,14 @@ def reprinted_name_swap(sent):
 
 
 # P5 (Oct 29 2026)
+APPLY_N0103_1 = True          # N0103_1: a catch-all 'do any and all things necessary or convenient to carry out ...' clause is not a record (2019-S2385-12, 2021-A7805-32)
+APPLY_N0103_2 = True          # N0103_2: N1231_8 skips a record whose actor_raw is 'the county treasurer' (agency stays Counties; 2023-S6410-32)
+APPLY_N0103_3 = False         # OFF Dec 21 2026 (blind judge 16 of 29: two printed versions of one subsection read as separate; quality/rework/n0103_verdicts_20261221.json). N0103_3: a duplicate_provision drop whose span sits in a different act section from every stored record it duplicates is restored (2017-A10220-01/-02)
+APPLY_N0103_4 = True          # N0103_4: 'nothing herein shall preclude <named officer> from directing ...' is that officer's power, not a savings clause (2023-S6410-15)
+APPLY_N0103_5 = True          # N0103_5: '<actors> shall remain liable ... for claims made prior to ...' keeps existing liability and is not a record (2023-S6410-29)
+APPLY_N0103_6 = True          # N0103_6: 'which may be amended annually thereafter' inside a one-time duty does not make it annual (2023-S6410-30)
+N0103_4_OFFICER = re.compile(r"^\W*(?:\{\{)?\s*nothing\b(?:\s+(?:contained\s+)?(?:in|herein)\b[^.;]{0,60}?)?\s+shall\s+preclude\s+(?:the\s+)?(?:chair(?:man|person)?|commissioner|comptroller|governor|director|secretary|superintendent|attorney\s+general|president|executive\s+director|administrator)\b[^.;]{0,40}?\s+from\s+(?:directing|ordering|requiring)\b", re.I)
+N0103_TREASURER = re.compile(r"(?i)\bcounty\s+treasurer\b")
 SAVINGS_CLAUSE = re.compile(r"^\W*(?:\{\{)?\s*nothing\s+(?:contained\s+)?(?:in|herein)\b[^.;]{0,60}?\bshall\s+(?:be\s+)?(?:deemed|construed|interpreted|held|read)\s+to\b", re.I)
 APPLY_AE3 = True          # Nov 9 2026 (coordinator AE3): 'Nothing [in this section] shall preclude / prevent / prohibit X from ...' is a savings clause; 'No agency shall ...' is not matched
 AE3_NOTHING_PRECLUDE = re.compile(r"^\W*(?:\{\{)?\s*nothing\b(?:\s+(?:contained\s+)?(?:in|herein)\b[^.;]{0,60}?)?\s+shall\s+(?:preclude|prevent|prohibit)\b", re.I)
@@ -3808,7 +3816,7 @@ def gate_record(o, text, has_markers):
     _f28 = fixes_20261228(o, q, text)          # Dec 28 2026 gates B31 B71 B138 B196 B244
     if _f28:
         return _f28
-    if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q))):
+    if APPLY_P5 and (SAVINGS_CLAUSE.search(q) or (APPLY_AE3 and AE3_NOTHING_PRECLUDE.search(q) and not (APPLY_N0103_4 and N0103_4_OFFICER.search(q)))):
         return "savings_clause", "a savings clause ('nothing in this section shall be construed to ...'): it limits the reach of the law and binds no actor"
     if APPLY_AE2 and consultee_only(o, text):
         return "consultee_only", "the body appears in the sentence only as a consultee ('in consultation with X'); the body that acts carries the record"
@@ -7383,6 +7391,7 @@ def build_records(laws):
         post_pass_b261(law, law_d, law_p, text)
         post_pass_n0102(law, law_d, law_p, text)
         post_pass_x14(law_d)
+        post_pass_n0103(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -7871,7 +7880,7 @@ def post_pass_20261231(law, law_d, law_p, text):
             if o.get("agency") == "Unspecified" and N1231_ALL_DEPTS.match(o.get("actor_raw") or ""):
                 o.update(agency="State agencies", agency_full="State agencies", agency_matched=True, agency_unit=None, jurisdiction="state", agency_org_type="state agency group", agency_source="n1231_8_state_departments")
                 o.pop("actor_unresolved", None); o["dup_fix"] = "N1231_8"; bump("n1231_8_state_agencies")
-            elif o.get("agency") == "Counties" and N1231_PARTICIPANT.search(_plain_b(o.get("quote"))):
+            elif o.get("agency") == "Counties" and N1231_PARTICIPANT.search(_plain_b(o.get("quote"))) and not (APPLY_N0103_2 and N0103_TREASURER.search(o.get("actor_raw") or "")):
                 o.update(agency="Municipalities (all)", agency_full="Municipalities (all)", agency_matched=True, jurisdiction="local", agency_org_type="local government group", agency_group="Municipalities (all)", agency_source="n1231_8_plan_participant")
                 o["dup_fix"] = "N1231_8"; bump("n1231_8_plan_participant")
     for lst in lists:
@@ -8144,6 +8153,99 @@ def post_pass_x14(law_d):
     for o in law_d:
         if X14_SIGNING.search(_plain_b(o.get("quote"))) and (o.get("deadline_kind") != "none" or o.get("deadline_date") or o.get("recurrence") != "ongoing"):
             o["deadline_kind"], o["deadline_date"], o["recurrence"] = "none", None, "ongoing"; o["dup_fix"] = "X14"; bump("x14_signing_ongoing")
+
+
+N0103_CATCHALL = re.compile(r"(?i)^\W*(?:\d+\.\s*|[a-z]\.\s*)?(?:to\s+)?do\s+any\s+and\s+all\s+(?:acts\s+and\s+)?things\s+(?:that\s+are\s+)?necessary\s+(?:or|and)\s+(?:convenient|proper|appropriate)\s+to\s+carry\s+out\b")
+N0103_LIABLE = re.compile(r"(?i)\bshall\s+remain\s+liable\b[^.;]{0,120}?\bfor\s+claims\s+made\s+prior\s+to\b")
+N0103_ANNUAL_AMEND = re.compile(r"(?i)\bwhich\s+may\s+be\s+amended\s+(?:annually|each\s+year|yearly)\s+thereafter\b")
+N0103_SECHEAD = re.compile(r"(?m)^\s*(?:§|Section)\s+(\d+)\.\s")
+
+
+def n0103_act_sections(text):
+    """[(offset, number)] of the act's own section headings: line-start '§ N.' / 'Section N.' counted only when N follows the last accepted number (so a code section such as '§ 1503.' inside amended text is not taken)."""
+    out, last = [], 0
+    for m in N0103_SECHEAD.finditer(text):
+        n = int(m.group(1))
+        if n == last + 1:
+            out.append((m.start(), n)); last = n
+    return out
+
+
+def n0103_section_at(secs, pos):
+    cur = None
+    for off, n in secs:
+        if off <= pos:
+            cur = n
+        else:
+            break
+    return cur
+
+
+def n0103_gold_not_real(law, o):
+    """True when a gold item for this law with the record's id or sentence is labelled not_real."""
+    k = re.sub(r"[^a-z0-9]+", " ", (o.get("quote") or "").lower()).strip()
+    for it in ((B245_GOLD.get("laws") or {}).get(law["key"]) or {}).get("items", []):
+        if it.get("status") != "not_real" or it.get("excluded"):
+            continue
+        j = re.sub(r"[^a-z0-9]+", " ", (it.get("quote") or "").lower()).strip()
+        if it.get("gold_id") == o.get("obligation_id") or (j and k and (j == k or (min(len(j), len(k)) >= 40 and (j in k or k in j)))):
+            return True
+    return False
+
+
+def n0103_3_restore(law, law_d, law_p, text):
+    """N0103_3: restore a duplicate_provision drop whose located span is in a different act section from the span of every stored record it duplicates."""
+    secs = n0103_act_sections(text)
+    if len(secs) < 2:
+        return
+    allr = law_d + law_p
+    for d in list(DROPPED):
+        if d.get("rule") != "duplicate_provision" or d.get("matter_id") != law["key"]:
+            continue
+        o = DROPPED_OBJS.get((d.get("matter_id"), d.get("obligation_id")))
+        if not o:
+            continue
+        sp = locate_span(o.get("quote") or "", text)
+        same = [r for r in allr if same_provision(r.get("quote"), o.get("quote"))]
+        if not sp or not same:
+            continue
+        so = n0103_section_at(secs, sp[0])
+        if so is None:
+            continue
+        ok = True
+        for r in same:
+            sr = locate_span(r.get("quote") or "", text)
+            if not sr or n0103_section_at(secs, sr[0]) in (None, so):
+                ok = False; break
+        if not ok:
+            continue
+        if n0103_gold_not_real(law, o):          # never revive a record an audit judged not real (2025-S8383-07)
+            continue
+        DROPPED.remove(d)
+        o["dup_fix"] = "N0103_3"; bump("n0103_3_restored")
+        (law_d if (o.get("kind_rule") or o.get("kind")) == "duty" else law_p).append(o)          # allr stays the records stored before any restore: -01 and -02 both duplicate -03/-04 only
+
+
+def post_pass_n0103(law, law_d, law_p, text):
+    """Jan 3 2027 (night 20261221): N0103_1, _3, _5, _6 (N0103_2 and _4 sit in N1231_8 and gate_record). Runs after post_pass_x14."""
+    for lst in (law_d, law_p):
+        keep = []
+        for o in lst:
+            pq = _plain_b(o.get("quote"))
+            if APPLY_N0103_1 and N0103_CATCHALL.search(pq):
+                o["matter_id"] = law["key"]; drop(o, "catch_all_clause", "a catch-all 'do any and all things necessary or convenient to carry out ...' names no concrete duty or power (N0103_1, criterion 1)"); continue
+            if APPLY_N0103_5 and N0103_LIABLE.search(pq):
+                o["matter_id"] = law["key"]; drop(o, "existing_liability_kept", "'shall remain liable ... for claims made prior to ...' keeps existing liability in place and directs no body to act (N0103_5, criterion 1)"); continue
+            keep.append(o)
+        lst[:] = keep
+    if APPLY_N0103_6:
+        for o in law_d:
+            if o.get("recurrence") == "annual" and N0103_ANNUAL_AMEND.search(_plain_b(o.get("quote"))):
+                o["recurrence"] = "one-time"; o["dup_fix"] = "N0103_6"; bump("n0103_6_optional_amendment")
+    if APPLY_N0103_3:
+        n0103_3_restore(law, law_d, law_p, text)
+    for lst in (law_d, law_p):
+        lst.sort(key=lambda o: o["obligation_id"])
 
 
 def main():
