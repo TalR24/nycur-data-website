@@ -131,3 +131,28 @@ def test_twin_adds_stay_separate_in_the_built_data():
                 assert have[(mid, agency, pre)] >= len(distinct), (mid, agency, pre)
     assert checked >= 7
 
+
+def test_a_report_can_also_be_read_under_a_later_listed_law():
+    for name, laws in brf.ALSO_UNDER.items():
+        assert name == " ".join(name.lower().split())
+        assert all(l.startswith("Local Law ") for l in laws)
+
+
+def test_cadence_mismatch_needs_a_near_full_name_match():
+    assert 0.75 < brf._MISMATCH_MIN_SCORE <= 1.0
+    assert not brf.cadence_ok("annual", "Once")
+
+
+def test_no_one_time_report_is_held_by_a_recurring_duty_on_a_weak_match():
+    """A second blind sample (Dec 22 2026) found one-time plans held by
+    recurring contents clauses at scores of 0.5 or less."""
+    import json
+    root = HERE.parents[2]
+    f = json.loads((root / "data" / "report_filings.json").read_text())["filings"]
+    obs = {o["obligation_id"]: o for o in json.loads((root / "data" / "obligations.json").read_text())["obligations"]}
+    bad = [i for i, v in f.items() if v.get("doris_name") and i in obs
+           and not brf.cadence_ok(obs[i].get("recurrence"), v.get("frequency"))
+           and (v.get("match_confidence") or 0) < brf._MISMATCH_MIN_SCORE
+           and not any(brf.pinned_match(obs[i], v.get("doris_name")) for _ in (0,))]
+    assert not bad, bad[:5]
+

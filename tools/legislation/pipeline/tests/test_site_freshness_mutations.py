@@ -58,33 +58,47 @@ import json
 _S = json.loads((T / "implementation/data/summary.json").read_text(encoding="utf-8"))
 D, D1 = "{:,}".format(_S["duties"]), "{:,}".format(_S["duties"] + 1)
 L, L_OTHER = "{:,}".format(_S["laws"]), "{:,}".format(_S["laws_with_duties"])
+# (name, page, old, new, text a new FAIL line must hold)
 MUTATIONS = [
-    ("filled number off by one (aw-obs +1)", "implementation/agency-workload", ">\n%s\n<!-- static:aw-obs:end" % D, ">\n%s\n<!-- static:aw-obs:end" % D1),
-    ("frozen number added to prose", "council-members", "<main>", "<main><p>The tracker covers 1,234 laws.</p>"),
-    ("number swapped to another real value (home-laws -> the laws-with-duties count)", "implementation", ">\n%s\n<!-- static:home-laws:end" % L, ">\n%s\n<!-- static:home-laws:end" % L_OTHER),
-    ("dead internal link", "implementation/deadline-timeline", 'href="../law/?law=', 'href="../lawz/?law='),
-    ("dead link built inside a JS string (row link)", "implementation/obligations-table", 'href="../law/?law=\' + encodeURIComponent(o.matter_id)', 'href="../lawz/?law=\' + encodeURIComponent(o.matter_id)'),
-    ("dead JS-built data path (fetch)", "implementation/obligations-table", "loadFolded('../data/obligations.json'", "loadFolded('../datax/obligations.json'"),
-    ("CSV link added", "fiscal", "<!-- TABLE -->", '<a href="/members/bills.csv">Download CSV</a><!-- TABLE -->'),
-    ("download button added", "council-members", "<main>", '<main><button class="c-action-btn">Download data</button>'),
-    ("mismatched ?v= of multiselect.js", "implementation/agency-workload", "multiselect.js?v=3", "multiselect.js?v=2"),
-    ("emptied marker", "implementation", "<!-- static:home-agency:start -->", "<!-- static:home-agency:start --><!-- static:home-agency:end -->\n<!-- static:home-agency:start -->", ),
-    ("unbalanced marker (end comment removed)", "implementation/powers", "<!-- static:pw-powers:end -->", ""),
-    ("span bound to the wrong key", "implementation/methodology", 'data-sum="never"', 'data-sum="overdue"'),
-    ("DORIS relabelled-laws fill edited (69 -> 70)", "implementation/methodology", "<!-- static:meth-doris-relabelled:start -->\n69\n", "<!-- static:meth-doris-relabelled:start -->\n70\n"),
-    ("stale data number next to a year in prose", "implementation", "</body>", "<p>The tracker holds 8,303 duties from laws enacted since 2014.</p></body>"),
-    ("stale number inside a backtick JS template literal", "implementation", "</body>", "<script>function f() { return `The tracker now lists 8,303 duties for every agency`; }</script></body>"),
-    ("made-up dollar total in fiscal prose", "fiscal", "</body>", "<p>Council bills would cost the city $4.5 billion a year in total.</p></body>"),
-    ("old tracker name back in prose", "implementation", "</body>", "<p>See the Obligations Tracker for the full list.</p></body>"),
-    ("old tracker word in a JS-built label", "implementation/agency-workload", "</body>", "<script>function g(n) { return n + ' obligations due'; }</script></body>"),
-    ("old tracker word in a meta description", "implementation/powers", "</head>", '<meta name="twitter:description" content="Every obligation a law places on an agency."></head>'),
-    ("cross-page: hub duties differ from the workload page", ".", ">\n%s\n<!-- static:hub-obl-duties:end" % D, ">\n%s\n<!-- static:hub-obl-duties:end" % D1),
-    # (name, page, old, new, text the new FAIL line must hold)
+    ("filled number off by one (aw-obs +1)", "implementation/agency-workload", ">\n%s\n<!-- static:aw-obs:end" % D, ">\n%s\n<!-- static:aw-obs:end" % D1, 'block aw-obs holds'),
+    ("frozen number added to prose", "council-members", "<main>", "<main><p>The tracker covers 1,234 laws.</p>", 'frozen number 1,234'),
+    ("number swapped to another real value (home-laws -> the laws-with-duties count)", "implementation", ">\n%s\n<!-- static:home-laws:end" % L, ">\n%s\n<!-- static:home-laws:end" % L_OTHER, 'block home-laws holds'),
+    ("dead internal link", "implementation/deadline-timeline", 'href="../law/?law=', 'href="../lawz/?law=', 'dead internal link ../lawz/'),
+    ("dead link built inside a JS string (row link)", "implementation/obligations-table", 'href="../law/?law=\' + encodeURIComponent(o.matter_id)', 'href="../lawz/?law=\' + encodeURIComponent(o.matter_id)', '../lawz/'),
+    ("dead JS-built data path (fetch)", "implementation/obligations-table", "loadFolded('../data/obligations.json'", "loadFolded('../datax/obligations.json'", 'dead JS-built path ../datax/'),
+    ("CSV link added", "fiscal", "<!-- TABLE -->", '<a href="/members/bills.csv">Download CSV</a><!-- TABLE -->', "data download or CSV link 'Download CSV'"),
+    ("download button added", "council-members", "<main>", '<main><button class="c-action-btn">Download data</button>', "data download or CSV link 'Download data'"),
+    ("mismatched ?v= of multiselect.js", "implementation/agency-workload", "multiselect.js?v=3", "multiselect.js?v=2", 'multiselect.js?v=2'),
+    ("emptied marker", "implementation", "<!-- static:home-agency:start -->", "<!-- static:home-agency:start --><!-- static:home-agency:end -->\n<!-- static:home-agency:start -->", 'static marker home-agency is empty'),
+    ("unbalanced marker (end comment removed)", "implementation/powers", "<!-- static:pw-powers:end -->", "", 'static marker pw-powers unbalanced'),
+    ("span bound to the wrong key", "implementation/methodology", 'data-sum="never"', 'data-sum="overdue"', 'span data-sum=overdue is bound'),
+    ("DORIS relabelled-laws fill edited (69 -> 70)", "implementation/methodology", "<!-- static:meth-doris-relabelled:start -->\n69\n", "<!-- static:meth-doris-relabelled:start -->\n70\n", 'block meth-doris-relabelled holds'),
+    ("stale data number next to a year in prose", "implementation", "</body>", "<p>The tracker holds 8,303 duties from laws enacted since 2014.</p></body>", 'frozen number 8,303'),
+    ("stale number inside a backtick JS template literal", "implementation", "</body>", "<script>function f() { return `The tracker now lists 8,303 duties for every agency`; }</script></body>", 'frozen number 8,303'),
+    ("made-up dollar total in fiscal prose", "fiscal", "</body>", "<p>Council bills would cost the city $4.5 billion a year in total.</p></body>", 'frozen number 4.5'),
+    ("old tracker name back in prose", "implementation", "</body>", "<p>See the Obligations Tracker for the full list.</p></body>", 'old tracker word'),
+    ("old tracker word in a JS-built label", "implementation/agency-workload", "</body>", "<script>function g(n) { return n + ' obligations due'; }</script></body>", 'old tracker word'),
+    ("old tracker word in a meta description", "implementation/powers", "</head>", '<meta name="twitter:description" content="Every obligation a law places on an agency."></head>', 'old tracker word'),
+    ("cross-page: hub duties differ from the workload page", ".", ">\n%s\n<!-- static:hub-obl-duties:end" % D, ">\n%s\n<!-- static:hub-obl-duties:end" % D1, 'hub-obl-duties'),
     ("semicolon in visible copy", "council-members", "<main>", "<main><p>Members are listed below; pick one.</p>", "semicolon, em dash"),
     ("em dash in a JS reader string", "implementation", "</body>", "<script>function h() { return 'Duties due \u2014 listed by agency'; }</script></body>", "semicolon, em dash"),
     ("required methodology phrase removed", "implementation/methodology", "is not a deadline", "is a deadline", "ruling X-06 is not stated"),
     ("new ruling tag in criteria.md", None, None, "\n- A new ruling [X-99].\n", "ruling X-99 is in neither"),
     ('"every" in a meta description', "implementation/agency-workload", "</head>", '<meta name="description" content="We check every clause."></head>', "We check every clause."),
+    ('semicolon in a script below a whole-line // comment', "implementation", "</body>", "<script>\n// helper\nfunction h() { return 'Duties due; listed by agency'; }</script></body>", 'Duties due; listed by agency'),
+    ("semicolon in the card copy beside a quoted law", "implementation/deadline-timeline", '<div class="tl-action">', '<div class="tl-action">Report; then publish. ', "Report; then publish"),
+    ("em dash between two HTML elements", "implementation", "</body>", "<p><strong>Duties</strong> &mdash; <em>late</em></p></body>", "semicolon, em dash"),
+    ('em dash joining two JS values', "implementation", "</body>", "<script>function h(a, b) { return a + ' — ' + b; }</script></body>", "' — '"),
+    ('unspaced em dash glued between two JS values', "implementation", "</body>", "<script>function h(a, b) { return a + '—' + b; }</script></body>", "'—'"),
+    ('JS prose that looks like CSS', "implementation", "</body>", "<script>function h() { return 'Filed: on time; Missing: never sent'; }</script></body>", 'Filed: on time'),
+    ('semicolon inside a template ternary', "implementation", "</body>", "<script>function h(n) { return `Duties ${n ? 'due; late' : ''}`; }</script></body>", "'due; late'"),
+    ('semicolon in a title attribute in a JS string', "implementation", "</body>", '<script>function h() { return \'<span title="Due; late">x</span>\'; }</script></body>', 'Due; late'),
+    ('semicolon after an escaped apostrophe', "implementation", "</body>", "<script>function h() { return 'The agency\\'s duties; all'; }</script></body>", 'duties; all'),
+    ("two ruling tags in one bracket", None, None, "\n- A new ruling [X-01, X-98].\n", "ruling X-98 is in neither"),
+    ("ruling tag with a letter suffix", None, None, "\n- A new ruling [X-97a].\n", "ruling X-97a is in neither"),
+    ("semicolon in a single-quoted meta description", "implementation", "</head>", "<meta name='description' content='One; two.'></head>", "One; two."),
+    ("semicolon in a single-quoted aria-label", "implementation", "</body>", "<a aria-label='One; two'>x</a></body>", "One; two"),
+    ("\"every\" in an h1 split by <br>", "implementation", "</body>", "<h1>We read<br>every law</h1></body>", "We read every law"),
 ]
 
 
@@ -102,7 +116,7 @@ def main():
     finally:
         shutil.rmtree(s, ignore_errors=True)
     failures = 0
-    for name, page, old, new, *expect in MUTATIONS:
+    for name, page, old, new, expect in MUTATIONS:
         s = scratch()
         try:
             if name.startswith("emptied marker"):
@@ -120,8 +134,8 @@ def main():
                 mutate(s, page, old, new)
             code, out = run(s)
             added = list((fails(out) - base).elements())   # only failures the clean copy does not already have
-            caught = code == 1 and any(not expect or expect[0] in l for l in added)
-            print("%-62s -> %s %s" % (name, "caught" if caught else "MISSED", (added or [""])[0][:110]))
+            caught = code == 1 and any(expect in l for l in added)
+            print("%-62s -> %s %s" % (name, "caught" if caught else "MISSED", next((l for l in added if expect in l), (added or [""])[0])[:110]))
             failures += caught
         finally:
             shutil.rmtree(s, ignore_errors=True)

@@ -105,3 +105,10 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 - **[X-12] A swap that changes what the agency must do is new matter (Tal, Dec 22 2026).** Local Law 29 of 2026 changes "provide opioid antagonists" to "provide access to opioid antagonists": the record stays a new duty dated to the effective date, as the Nov 2 tiebreak read it.
 - **Two override adds of one law and agency that open with the same words are separate records when the rest of the sentence differs** (Dec 22 2026, two blind readers on seven groups, 16 sentences, all separate: each sat in its own section or subdivision with its own deliverable). [X-02] still merges topics listed inside one report.
 - **Fiscal agency with no breakdown table (Tal, Dec 22 2026):** the agency that grants a tax break or waives a fee the statement prices is assigned; an agency that only carries out the bill with existing resources is not.
+
+## Class sweep of Dec 22 2026 (570 never-judged records, one blind reader each, every proposed change read blind a second time)
+
+- **Stored conventions the readers were told to apply, pending Tal's confirmation:** a standing duty or prohibition with no stated deadline keeps deadline_kind none (4,333 records are stored this way), and the effective date is used only when the sentence makes the agency do a specific thing on or by that date. A reprinted record (existing_code true) carries no deadline_date. First readers proposed the opposite on 33 and 15 records and none was changed.
+- **A one-time date the law states that had already passed when the law was enacted** (budget and extender laws, 9 records) stays blank until Tal rules.
+- **[X-12] "extension" changed to "amendment" in a trigger is new matter** (two readers, Local Law 85 of 2024), and a changed report date makes the sentence new matter.
+

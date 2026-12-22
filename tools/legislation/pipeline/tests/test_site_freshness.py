@@ -541,11 +541,62 @@ def blank(m):
     return " " * len(m.group(0))   # same length, so offsets still give line numbers
 
 
+# one JS token: comment, string, template opener, regex candidate, brace, word, or any other character
+JS_TOKEN = re.compile(r"""(?P<comment>//[^\n]*|/\*.*?(?:\*/|\Z))|(?P<str>'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")"""
+                      r"""|(?P<tick>`)|(?P<word>[\w$]+)|(?P<space>\s+)|(?P<other>.)""", re.S)
+JS_REGEX = re.compile(r"/(?:[^/\\\[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+/[a-z]*")
+BEFORE_REGEX = set("(,=:[!&|?{};+-*%<>^~}") | {"", "return", "typeof", "case", "in", "of", "else", "do", "void", "delete", "new"}
+
+
+def js_scan(js, i, out, nested):
+    """Walk code from i, appending (offset, literal) to out; inside a ${...} (nested) stop after its closing brace."""
+    last, depth = "", 0
+    while i < len(js):
+        if js[i] == "/" and js[i + 1: i + 2] not in ("/", "*") and last in BEFORE_REGEX:
+            rx = JS_REGEX.match(js, i)
+            if rx:
+                i, last = rx.end(), ")"
+                continue
+        m = JS_TOKEN.match(js, i)
+        kind, tok, i = m.lastgroup, m.group(0), m.end()
+        if kind in ("comment", "space"):
+            continue
+        if kind == "str":
+            out.append((m.start(), tok[1:-1]))
+        elif kind == "tick":
+            i = js_template(js, i, out)
+        elif tok == "{":
+            depth += 1
+        elif tok == "}":
+            if nested and not depth:
+                return i
+            depth -= 1
+        last = ")" if kind in ("str", "tick") else tok
+    return i
+
+
+def js_template(js, i, out):
+    """A template literal from just after its backtick: its own text (each ${...} becomes a space), then what is nested."""
+    start, parts = i - 1, []
+    while i < len(js) and js[i] != "`":
+        if js[i] == "\\":
+            parts.append(js[i: i + 2])
+            i += 2
+        elif js.startswith("${", i):
+            parts.append(" ")
+            i = js_scan(js, i + 2, out, True)
+        else:
+            parts.append(js[i])
+            i += 1
+    out.append((start, "".join(parts)))
+    return i + 1
+
+
 def js_literals(js):
-    """(offset, literal) for every string literal in a script, whole-line and block comments blanked."""
-    js = re.sub(r"(?m)^\s*//.*$|/\*.*?\*/", blank, js, flags=re.S)
-    for m in re.finditer(r"'([^'\n]*)'|\"([^\"\n]*)\"|`([^`]*)`", js):
-        yield m.start(), m.group(1) or m.group(2) or m.group(3) or ""
+    """(offset, literal) for every string literal in a script; comments and regex literals are skipped."""
+    out = []
+    js_scan(js, 0, out, False)
+    return sorted(out)
 
 
 PLAIN = re.compile(r"[\w./#?=&:%+-]*")   # identifiers, paths, keys: not reader-facing
@@ -626,50 +677,100 @@ PUNCT = re.compile("[;\u2014]|--")
 DESCRIPTIONS = ("description", "og:description", "twitter:description")
 
 
+ATTR = r"""\b(?:%s)=(?:"([^"]*)"|'([^']*)')"""
+COPY_ATTR = re.compile(ATTR % "title|placeholder|aria-label|alt")
+
+
 def meta_descriptions(body):
     """(offset, decoded content) of every description meta tag."""
     for m in re.finditer(r"<meta\b[^>]*>", body):
-        key = re.search(r'\b(?:name|property)="([^"]*)"', m.group(0))
-        val = re.search(r'\bcontent="([^"]*)"', m.group(0))
-        if key and val and key.group(1) in DESCRIPTIONS:
-            yield m.start(), html.unescape(val.group(1))
+        key = re.search(ATTR % "name|property", m.group(0))
+        val = re.search(ATTR % "content", m.group(0))
+        if key and val and (key.group(1) or key.group(2)) in DESCRIPTIONS:
+            yield m.start(), html.unescape(val.group(1) or val.group(2) or "")
 
 
 def punctuated(s):
-    """True when a piece of copy (entities decoded) holds banned punctuation; URLs and a lone "\u2014" cell are not copy."""
-    s = re.sub(r"https?://\S+", " ", s).strip()
-    return s != "\u2014" and bool(PUNCT.search(s))
+    """True when a piece of copy (entities decoded) holds banned punctuation; URLs are not copy."""
+    return bool(PUNCT.search(re.sub(r"https?://\S+", " ", s)))
+
+
+def placeholder(before, part, after):
+    """True for a "\u2014" that is the only content of its element or string (an empty value). before and after are the
+    tags on either side, None at an end of the string."""
+    if part.strip() != "\u2014":
+        return False
+    if before is None and after is None:
+        return part == "\u2014"   # " \u2014 " is a separator between two values
+    opened = re.match(r"<([\w-]+)", before or "")
+    return bool(opened and after and re.match(r"</%s\s*>" % opened.group(1), after))
+
+
+def markup_hits(s):
+    """(offset, text) for each run of text between tags that holds banned punctuation."""
+    tags = list(re.finditer(r"<[^>]*>", s))
+    before, start = None, 0
+    for tag in tags + [None]:
+        seg = s[start: tag.start() if tag else len(s)]
+        part = html.unescape(seg)
+        if punctuated(part) and not placeholder(before, part, tag.group(0) if tag else None):
+            yield start + len(seg) - len(seg.lstrip()), seg.strip()
+        if tag:
+            before, start = tag.group(0), tag.end()
+
+
+CSS_PROP = (r"(?:--[\w-]+|(?:align|animation|background|border|bottom|box|color|cursor|display|fill|flex|float|font|gap|grid|"
+            r"height|justify|left|letter|line|list|margin|max|min|opacity|outline|overflow|padding|pointer|position|right|"
+            r"stroke|text|top|transform|transition|vertical|visibility|white|width|word|z)(?:-[a-z]+)*)")
+# whole declarations, or the fragment a concatenation leaves: a value's tail ("%;background:", ";color:", 'px;">')
+CSS = re.compile(r"""\s*(?:(?:[\d.]*(?:%%|px|em|rem|vh|vw|s|deg)?|\))\s*;)?(?:\s*%s\s*:[^;:<>"]*(?:;|$|(?=")))*\s*(?:["']\s*/?>(?:</?[\w-]+>)*)?\s*""" % CSS_PROP)
+CSS_TAIL = re.compile(r"\s*(?:%|px|\))\s*;")
+# the same fragment when it closes its tag and reader text follows (';font-weight:600">Overdue</span>')
+CSS_LEAD = re.compile(r"""\s*(?:(?:[\d.]*(?:%%|px|em|rem|vh|vw|s|deg)?|\))\s*;)?(?:\s*%s\s*:[^;:<>"]*(?:;|(?=")))*\s*["']\s*/?>""" % CSS_PROP)
+
+
+def js_copy_hit(lit):
+    """True when a JS string literal shows a reader banned punctuation."""
+    s = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), lit)
+    s = re.sub(r"""\\(['"`\\])""", r"\1", s)
+    s = re.sub(r"""<code\b.*?</code>|style=(?:"[^"]*"?|'[^']*'?)|var\(--[\w-]+\)""", " ", s)
+    if any(punctuated(v) and v != "\u2014" for v in (html.unescape(m.group(1) or m.group(2) or "") for m in COPY_ATTR.finditer(s))):
+        return True
+    if CSS.fullmatch(s) and (":" in s or CSS_TAIL.match(s)):
+        return False
+    lead = CSS_LEAD.match(s)
+    if lead and (":" in lead.group(0) or CSS_TAIL.match(s)):
+        s = s[lead.end():]
+    return next(markup_hits(s), None) is not None
 
 
 def check_copy_punctuation():
     for pg in PAGES:
         text = pg.read_text(encoding="utf-8")
-        body = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+        # a law's own words, printed by a snapshot builder in a quote element, are not our copy
+        body = BLOCK.sub(lambda b: re.sub(r'<div class="(?:tl|ob|detail)-quote">[^<]*</div>', blank, b.group(0)), text)
+        body = re.sub(r"<!--.*?-->", blank, body, flags=re.S)
         body = re.sub(r"<(script|style|title|code)\b.*?</\1>", blank, body, flags=re.S)
-        hits = [(pos, s) for pos, s in meta_descriptions(body) if punctuated(s)]
-        for m in re.finditer(r'\b(?:title|placeholder|aria-label|alt)="([^"]*)"', body):
-            if punctuated(html.unescape(m.group(1))):
-                hits.append((m.start(), m.group(1)))
-        start = 0
-        for tag in list(re.finditer(r"<[^>]*>", body)) + [None]:
-            seg = body[start: tag.start() if tag else len(body)]
-            if punctuated(html.unescape(seg)):
-                hits.append((start + len(seg) - len(seg.lstrip()), seg.strip()))
-            start = tag.end() if tag else start
+        hits = [(pos, s) for pos, s in meta_descriptions(body) if punctuated(s) and s != "\u2014"]
+        for m in COPY_ATTR.finditer(body):
+            v = html.unescape(m.group(1) or m.group(2) or "")
+            if punctuated(v) and v != "\u2014":
+                hits.append((m.start(), v))
+        hits += markup_hits(body)
         for sm in re.finditer(r"<script\b([^>]*)>(.*?)</script>", text, re.S):
             if "ld+json" in sm.group(1):
                 continue
-            for pos, lit in js_literals(sm.group(2)):
+            js = sm.group(2)
+            for pos, lit in js_literals(js):
                 at = sm.start(2) + pos
                 if PLAIN.fullmatch(lit.strip()):
                     continue
                 if text[text.rfind("\n", 0, at) + 1: at].lstrip().startswith("document.title"):
                     continue   # a title separator
-                s = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), lit)
-                s = re.sub(r'\$\{[^}]*\}|<code\b.*?</code>|style=\\?"[^"]*"?|var\(--[\w-]+\)', " ", s)
-                if re.fullmatch(r"\s*(?:[\w-]+\s*:[^;]*;\s*)+(?:[\w-]+\s*:[^;]*)?", s):
-                    continue   # CSS declarations
-                if any(punctuated(html.unescape(part)) for part in re.split(r"<[^>]*>", s)):
+                # a bare dash string glued between two values ("a + '\u2014' + b") is not an empty-value placeholder
+                joined = (lit in ("\u2014", "\\u2014") and js[:pos].rstrip().endswith("+")
+                          and js[pos + len(lit) + 2:].lstrip().startswith("+"))
+                if joined or js_copy_hit(lit):
                     hits.append((at, lit))
         if hits:
             for pos, s in hits:
@@ -702,9 +803,13 @@ def check_methodology_covers_rulings():
         else:
             fail(path, 1, "ruling %s is not stated: phrase %r missing" % (tag, phrase))
     crit = (T / "quality/criteria.md").read_text(encoding="utf-8")
-    new = sorted(set(re.findall(r"\[(X-\d+)\]", crit)) - set(REQUIRED_METHODOLOGY_PHRASES) - NOT_READER_FACING)
+    tags = {}   # tag -> offset; one bracket may hold several ("[X-17, X-18]")
+    for group in re.finditer(r"\[[^\[\]\n]*X-\d+[^\[\]\n]*\]", crit):
+        for tag in re.findall(r"X-\d+[a-z]?", group.group(0)):
+            tags.setdefault(tag, group.start())
+    new = sorted(set(tags) - set(REQUIRED_METHODOLOGY_PHRASES) - NOT_READER_FACING)
     for tag in new:
-        fail("tools/legislation/quality/criteria.md", line_of(crit, crit.index("[%s]" % tag)),
+        fail("tools/legislation/quality/criteria.md", line_of(crit, tags[tag]),
              "ruling %s is in neither REQUIRED_METHODOLOGY_PHRASES nor NOT_READER_FACING" % tag)
     if not new:
         ok()
@@ -745,7 +850,7 @@ def check_absolute_claims():
         body = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
         copy = list(meta_descriptions(body))
         for m in re.finditer(r"<h1\b[^>]*>(.*?)</h1>", body, re.S):
-            copy.append((m.start(), html.unescape(re.sub(r"<[^>]+>", "", m.group(1)))))
+            copy.append((m.start(), html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\b[^>]*>", " ", m.group(1))))))
         for sm in re.finditer(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', body, re.S):
             copy += [(sm.start(), d) for d in ld_descriptions(json.loads(sm.group(1)))]
         bad = False

@@ -176,6 +176,9 @@ REJECTED_MATCHES = {
     ("2949779", "where the interagency coordinating council fails to hold such meetings", "annual report of public hearing"),
     ("6509496", "within 60 days after the end of each fiscal year, acs shall post", "quarterly demographic data for detention placements"),
     ("6555128", "no later than 1 year following the conclusion of the truth and reconciliation", "plan for the truth and reconciliation process"),
+    # second blind sample of 40 (Dec 22 2026), both readers
+    ("5971636", "each disaggregated by community school district, eligibility for the f", "annual report on special education services"),
+    ("2170478", "the commissioner shall post a report every 60 days, on the department ", "quarterly report on inmates awaiting transfer"),
     # a one-time assessment that took the three-year plan once its own duty moved to the annual report
     ("2735477", "by may 15, 2017, the office of the language services coordinator shall", "language access implementation plan/local law 30 of 2017 report"),
 }
@@ -187,6 +190,7 @@ REJECTED_MATCHES = {
 # same sentence, and the interagency encampment report is named for a word
 # its sentence never uses). Same key as REJECTED_MATCHES.
 PINNED_MATCHES = {
+    ("3927504", "the department shall submit to the speaker of the council and post on its website a report regarding the following: a. for each community school district, school within s", "report on student demographics in grades k - 8"),
     ("3927504", "the department shall submit to the speaker of the council and post on its website a report regarding the following: a. for each public high school, the total number of st", "annual report on student demographics in high schools"),
     ("3927504", "the department shall submit to the speaker of the council and post on its website a report regarding the following: a. for each school that offers a pre-kindergarten prog", "annual report on demographics of students in pre-kindergarten programs operated by the department"),
     ("6305639", "no later than 1 month after the effective date of the local law that added this section, and quarterly thereafter, the commissioner, in consultation with the police commi", "quarterly interagency reporting on encampment cleanups and aided removals"),
@@ -225,6 +229,7 @@ def rejected_match(o: dict, name: str | None) -> bool:
 
 
 _EITHER_CADENCE = {"as-needed", "multiple schedules"}
+_MISMATCH_MIN_SCORE = 0.8
 
 
 def cadence_ok(recurrence: str | None, freq: str | None) -> bool:
@@ -303,6 +308,16 @@ REPORT_LAW_ALIASES = {
     # The CURE report cites the same Charter section 20-d(e)(2) and Admin.
     # Code section 14-185 as the MARCH report: one duty, two DORIS names.
     ("Local Law 152 of 2023", "coordinating a united resolution with establishments (cure) report"): "Local Law 220 of 2019",
+}
+
+
+# DORIS lists every law that touched a report and this tracker reads it under
+# the first. A report whose submitting duty sits in a later-listed law is also
+# read under that law (Dec 22 2026: the K-8 demographics report is listed
+# under Local Law 57 of 2024, which added contents to it, while the duty to
+# submit it is Local Law 223 of 2019's).
+ALSO_UNDER = {
+    "report on student demographics in grades k - 8": ("Local Law 223 of 2019",),
 }
 
 
@@ -494,6 +509,9 @@ def main() -> None:
         law = law_of(m.get("local_law"), m.get("name"))
         if law:
             by_law[law].append(m)
+            for extra in ALSO_UNDER.get(" ".join((m.get("name") or "").lower().split()), ()):
+                if extra != law:
+                    by_law[extra].append(m)
 
     out: dict[str, dict] = {}
     matched_mandates = 0
@@ -579,7 +597,14 @@ def main() -> None:
                 # incompatible one. Incompatible ones stay as the fallback:
                 # DORIS and the law disagree on cadence for some reports that
                 # match by full name, and dropping those lost real matches.
-                fits = score >= 0.34 and cadence_ok(o.get("recurrence"), m.get("frequency"))
+                cad = cadence_ok(o.get("recurrence"), m.get("frequency"))
+                fits = score >= 0.34 and cad
+                # A once-versus-recurring mismatch is kept only on a near-full
+                # name match (Dec 22 2026: in a second blind sample three of
+                # six wrong pairs were a one-time plan held by a recurring
+                # contents clause at a score of 0.5 or less).
+                if not cad and score < _MISMATCH_MIN_SCORE:
+                    continue
                 if (fits, rank) > (best_fits, best_rank):
                     best, best_score, best_fits, best_rank = i, score, fits, rank
             # A single agency-matched mandate under a single-report law needs
