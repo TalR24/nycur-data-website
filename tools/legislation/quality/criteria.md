@@ -108,7 +108,8 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 
 ## Class sweep of Dec 22 2026 (570 never-judged records, one blind reader each, every proposed change read blind a second time)
 
-- **Stored conventions the readers were told to apply, pending Tal's confirmation:** a standing duty or prohibition with no stated deadline keeps deadline_kind none (4,333 records are stored this way), and the effective date is used only when the sentence makes the agency do a specific thing on or by that date. A reprinted record (existing_code true) carries no deadline_date. First readers proposed the opposite on 33 and 15 records and none was changed.
-- **A one-time date the law states that had already passed when the law was enacted** (budget and extender laws, 9 records) stays blank until Tal rules.
+- **A standing duty or prohibition with no stated deadline carries no deadline (Tal, Dec 22 2026).** "The department shall maintain", "no agency shall": deadline_kind none. The effective date is used only when the sentence makes the agency do a specific thing on or by the date the law takes effect. [X-14] still gives the effective date to a duty to start providing or maintaining something when the law takes effect. The line between the two is a judgment call and the stored data is mixed (352 ongoing duties carry the effective date, 2,139 carry none), so a reader flags only a clear case.
+- **A reprinted record (existing_code true) carries no deadline_date, even when the reprinted sentence states one (Tal, Dec 22 2026).**
+- **A one-time date that had already passed when the law was enacted is left blank (Tal, Dec 22 2026):** budget and extender laws state dates a few days before enactment, and a date before enactment would show as past due from the first day.
 - **[X-12] "extension" changed to "amendment" in a trigger is new matter** (two readers, Local Law 85 of 2024), and a changed report date makes the sentence new matter.
 
