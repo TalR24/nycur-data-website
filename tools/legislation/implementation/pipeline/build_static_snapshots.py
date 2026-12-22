@@ -427,7 +427,7 @@ def build_obligations_table(obl):
         h += '<td class="deadline-cell %s">%s</td><td class="recur-cell">%s</td></tr>' % (dl_class, dl_text, esc(o.get("recurrence")))
     put(p, "ot-rows", h)
     notes = ["Duties a law only reprints are listed under the law that created them, or marked as existing code."]
-    tracked = [o for o in obs if o.get("filing")]
+    tracked = [o for o in obs if o.get("filing") and o["filing"].get("status") != "unknown"]
     if tracked:
         miss = sum(1 for o in tracked if o["filing"].get("status") in ("never filed", "overdue"))
         notes.append(
