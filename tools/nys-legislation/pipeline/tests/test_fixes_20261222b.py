@@ -13,7 +13,10 @@ def rec(i, actor, q, agency="Counties", unit="County of Schoharie"):
     return {"obligation_id": i, "matter_id": "2099-S1", "actor_raw": actor, "quote": q, "agency": agency, "agency_unit": unit, "agency_group": "Counties",
             "kind": "duty", "deadline_kind": "none", "deadline_date": None, "recurrence": "ongoing"}
 law = {"key": "2013-S6181"}
-text = (HERE.parent / "cache" / "text_marked" / "2013-S6181.txt").read_text()
+_tp = HERE.parent / "cache" / "text_marked" / "2013-S6181.txt"
+if not _tp.exists():          # CI has no law-text cache
+    print("0 passed, 0 failed (skipped: cache/text_marked is not present here)"); sys.exit(0)
+text = _tp.read_text()
 # N1222_1
 a = rec("2013-S6181-04", "The Authority", "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest.")
 b = rec("2013-S6181-02", "the board of directors of said Authority", "the date of dissolution shall not occur prior to the termination of the service Agreement")
