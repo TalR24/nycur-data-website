@@ -127,3 +127,13 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   in the list stay records (Dec 17).
 - "Such local laws may provide for the filing of returns ..." and "may provide that any tax imposed shall be paid by the person liable" are
   separate powers of the locality, not contents of the local tax law.
+
+## Rulings (Tal, Dec 22 2026; apply under criteria 1, 4 and 7) [X-16]
+- An approval clause ("shall be approved by", "subject to the approval of") is the approver's duty when approving is that body's only
+  action on the item; when it only gates another stored record, it is a condition of that record and not its own record.
+- X-12 scope: a reprinted duty whose only new matter is a clarifying word ("one {{additional}}") or a successor-office rename is not a
+  record; a swap that changes the object or the trigger of the duty is a record.
+- "Such regulations may establish ..." is a separate power only when the clause lets the agency go beyond what the statute itself sets;
+  otherwise it is content of the regulation the law directs (X-02).
+- Content added to an existing report or study is extends_existing true.
+- A private party's own determination (an insurer determining its costs) is not a record, even inside a government program.
