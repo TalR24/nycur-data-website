@@ -82,3 +82,52 @@ def test_fiscal_excluded_bill_closes_its_earlier_entries(monkeypatch):
     out = sg.score_fiscal()
     assert out["unmatched"] == 1                                   # bill 8 only
     assert [r["type"] for r in out["regressions"]] == ["gold_bill_missing"]
+
+
+def test_exact_frequency_is_recognised():
+    assert brf.same_frequency("annual", "Every 1 Year")
+    assert brf.same_frequency("semiannual", "Every 6 Months")
+    assert brf.same_frequency("quarterly", "Every 3 Months")
+    assert not brf.same_frequency("annual", "Every 3 Months")
+    assert not brf.same_frequency("one-time", "Once")
+    assert not brf.same_frequency("annual", None)
+
+
+def test_pinned_match_is_keyed_to_law_quote_and_report():
+    mid, pre, name = next(iter(brf.PINNED_MATCHES))
+    o = {"matter_id": mid, "quote": pre.upper() + " and the rest of the sentence"}
+    assert brf.pinned_match(o, name.title())
+    assert not brf.pinned_match(o, "some other report")
+    assert not brf.pinned_match({**o, "matter_id": "1"}, name)
+
+
+def test_no_pair_is_both_pinned_and_rejected():
+    assert not (brf.PINNED_MATCHES & brf.REJECTED_MATCHES)
+
+
+def test_twin_adds_stay_separate_in_the_built_data():
+    """Two adds that share their first 80 characters and differ afterwards are
+    two records (two blind readers, Dec 22 2026)."""
+    import json
+    from collections import Counter
+    root = HERE.parents[2]
+    ov = json.loads((root / "pipeline" / "record_overrides.json").read_text())
+    sys.path.insert(0, str(root / "pipeline"))
+    from extract_obligations import normalize_quote
+    rows = json.loads((root / "data" / "obligations.json").read_text())["obligations"]
+    rows += json.loads((root / "data" / "powers.json").read_text())["powers"]
+    have = Counter((r["matter_id"], r["agency"], normalize_quote(r["quote"])[:80]) for r in rows)
+    checked = 0
+    for mid, m in ov.items():
+        groups = {}
+        for e in m.get("add", []):
+            groups.setdefault((e.get("agency"), normalize_quote(e.get("quote", ""))[:80]), set()).add(
+                normalize_quote(e["quote"]))
+        for (agency, pre), quotes in groups.items():
+            distinct = [q for q in quotes
+                        if not any(o != q and o.startswith(q) for o in quotes)]
+            if len(distinct) > 1:
+                checked += 1
+                assert have[(mid, agency, pre)] >= len(distinct), (mid, agency, pre)
+    assert checked >= 7
+

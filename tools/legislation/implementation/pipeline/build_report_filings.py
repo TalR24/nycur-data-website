@@ -176,7 +176,45 @@ REJECTED_MATCHES = {
     ("2949779", "where the interagency coordinating council fails to hold such meetings", "annual report of public hearing"),
     ("6509496", "within 60 days after the end of each fiscal year, acs shall post", "quarterly demographic data for detention placements"),
     ("6555128", "no later than 1 year following the conclusion of the truth and reconciliation", "plan for the truth and reconciliation process"),
+    # a one-time assessment that took the three-year plan once its own duty moved to the annual report
+    ("2735477", "by may 15, 2017, the office of the language services coordinator shall", "language access implementation plan/local law 30 of 2017 report"),
 }
+
+
+# Pairings read against the law text and pinned, for duties whose wording
+# shares too few words with the DORIS name for the token score to find them
+# (Dec 22 2026: the school demographics reports of one law open with the
+# same sentence, and the interagency encampment report is named for a word
+# its sentence never uses). Same key as REJECTED_MATCHES.
+PINNED_MATCHES = {
+    ("3927504", "the department shall submit to the speaker of the council and post on its website a report regarding the following: a. for each public high school, the total number of st", "annual report on student demographics in high schools"),
+    ("3927504", "the department shall submit to the speaker of the council and post on its website a report regarding the following: a. for each school that offers a pre-kindergarten prog", "annual report on demographics of students in pre-kindergarten programs operated by the department"),
+    ("6305639", "no later than 1 month after the effective date of the local law that added this section, and quarterly thereafter, the commissioner, in consultation with the police commi", "quarterly interagency reporting on encampment cleanups and aided removals"),
+}
+
+
+def _keyed(o: dict, name: str | None, table: set) -> bool:
+    q = " ".join((o.get("quote") or "").lower().split())
+    n = " ".join((name or "").lower().split())
+    return any(str(o.get("matter_id")) == mid and q.startswith(pre) and n == nm
+               for mid, pre, nm in table)
+
+
+def pinned_match(o: dict, name: str | None) -> bool:
+    return _keyed(o, name, PINNED_MATCHES)
+
+
+_RECURRENCE_DAYS = {"monthly": 30, "quarterly": 91, "semiannual": 182,
+                    "annual": 365, "biennial": 730}
+
+
+def same_frequency(recurrence: str | None, freq: str | None) -> bool:
+    """The duty's cadence equals the DORIS schedule (annual and "Every 1
+    Year"). Used only to break near ties between two reports of one law
+    (Dec 22 2026: an annual and a biannual transport report of one section
+    were each held by the other's duty)."""
+    d, want = freq_days(freq), _RECURRENCE_DAYS.get(recurrence or "")
+    return bool(d and want and abs(d - want) <= 0.1 * want)
 
 
 def rejected_match(o: dict, name: str | None) -> bool:
@@ -262,6 +300,9 @@ AMENDING_ONLY_LAWS = {"Local Law 152 of 2023"}
 REPORT_LAW_ALIASES = {
     ("Local Law 152 of 2023", "annual report of the office of nightlife"): "Local Law 178 of 2017",
     ("Local Law 152 of 2023", "report on multi-agency response to community hotspots (march)"): "Local Law 220 of 2019",
+    # The CURE report cites the same Charter section 20-d(e)(2) and Admin.
+    # Code section 14-185 as the MARCH report: one duty, two DORIS names.
+    ("Local Law 152 of 2023", "coordinating a united resolution with establishments (cure) report"): "Local Law 220 of 2019",
 }
 
 
@@ -484,7 +525,8 @@ def main() -> None:
                 mt = tokens(m.get("name"))
                 if mt and agency_ok(oc, doris_canon(m.get("agency"))):
                     fit = cadence_ok(o.get("recurrence"), m.get("frequency"))
-                    best = max(best, len(mt & ot) / len(mt) + (1.0 if fit else 0.0))
+                    pin = 2.0 if pinned_match(o, m.get("name")) else 0.0
+                    best = max(best, len(mt & ot) / len(mt) + (1.0 if fit else 0.0) + pin)
             return best
         obs = sorted(obs, key=_best_possible, reverse=True)   # stable: ties keep file order
         for o in obs:
@@ -513,7 +555,7 @@ def main() -> None:
             our_raw = f"{o.get('action_summary') or ''} {o.get('quote') or ''}"
             ours_tok = tokens(our_raw)
             own_obs = obs_by_agency.get(ours_canon, 0)
-            best, best_score, best_fits = None, 0.0, False
+            best, best_score, best_fits, best_rank = None, 0.0, False, 0.0
             for i in agency_cands:
                 m = cands[i]
                 if i in used and len(agency_cands) >= own_obs:
@@ -521,6 +563,9 @@ def main() -> None:
                 mt = tokens(m.get("name"))
                 if not mt or rejected_match(o, m.get("name")):
                     continue
+                if pinned_match(o, m.get("name")):
+                    best, best_score, best_fits = i, 1.0, True
+                    break
                 overlap = mt & ours_tok
                 if not overlap:
                     continue
@@ -528,13 +573,15 @@ def main() -> None:
                 if any(_polarity(name_raw, a) != _polarity(our_raw, a) for a in overlap):
                     continue
                 score = len(overlap) / len(mt)
+                # an exact cadence match settles a near tie, never a clear lead
+                rank = score + (0.15 if same_frequency(o.get("recurrence"), m.get("frequency")) else 0.0)
                 # A cadence-compatible mandate that clears the bar beats any
                 # incompatible one. Incompatible ones stay as the fallback:
                 # DORIS and the law disagree on cadence for some reports that
                 # match by full name, and dropping those lost real matches.
                 fits = score >= 0.34 and cadence_ok(o.get("recurrence"), m.get("frequency"))
-                if (fits, score) > (best_fits, best_score):
-                    best, best_score, best_fits = i, score, fits
+                if (fits, rank) > (best_fits, best_rank):
+                    best, best_score, best_fits, best_rank = i, score, fits, rank
             # A single agency-matched mandate under a single-report law needs
             # no name evidence. Everywhere else demand real overlap: an audit
             # found a record paired with a same-law mandate it did not match,

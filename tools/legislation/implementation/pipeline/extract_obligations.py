@@ -1142,13 +1142,17 @@ def apply_record_overrides(records: list[dict], matter_id: str,
         full = normalize_quote(fields.get("quote", ""))
         prefix = full[:80]
         agency = fields.get("agency")
-        # An add marked "distinct" shares its first 80 characters with another
-        # add of the law and is still its own record (6860235: the section
-        # 467-b and 467-c transfer notices), so the whole quote decides.
-        # Dec 22 2026: the 467-b notice had been merged into its twin since
-        # Sep 27. Eight more adds merge the same way and are unjudged (some
-        # are list items of one report), so the marker is explicit.
-        twins = bool(entry.get("distinct"))
+        # Two adds of one law and agency that share their first 80 characters
+        # are two records when their whole quotes differ, so between them the
+        # whole quote decides (Dec 22 2026: ten judged records in eight laws
+        # had been merged into a sibling since September, among them the
+        # section 467-b transfer notice of 6860235; two blind readers found
+        # every one a separate duty in its own section). "distinct": true on
+        # an add forces the same comparison against an extracted record.
+        twins = bool(entry.get("distinct")) or sum(
+            1 for e in ov.get("add", [])
+            if e.get("agency") == agency
+            and normalize_quote(e.get("quote", ""))[:80] == prefix) > 1
 
         def _same(o):
             q = normalize_quote(o.get("quote", ""))

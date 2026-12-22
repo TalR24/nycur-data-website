@@ -29,6 +29,7 @@ def test_other_laws_untouched():
 def test_doris_report_read_under_its_creating_law():
     assert brf.law_of("LL 152/2023", "Annual Report of the Office of Nightlife") == "Local Law 178 of 2017"
     assert brf.law_of("LL 152/2023", "Report on Multi-Agency Response to  Community Hotspots (MARCH)") == "Local Law 220 of 2019"
+    assert brf.law_of("LL 152/2023", "Coordinating a United Resolution with Establishments (CURE) Report") == "Local Law 220 of 2019"
     assert brf.law_of("LL 152/2023", "Some untraced report") is None
     assert brf.law_of("LL 152/2023") is None
     assert brf.law_of("LL 12/2023", "anything") == "Local Law 12 of 2023"
@@ -43,7 +44,7 @@ def test_crosscheck_drops_the_amending_law_gap():
             "obligations": [{"law_number_display": "Local Law 178 of 2017", "deliverable_type": "report"}]}
     from datetime import date
     mandates = [{"local_law": "LL 152/2023", "name": "Annual Report of the Office of Nightlife"},
-                {"local_law": "LL 152/2023", "name": "Coordinating a United Resolution with Establishments (CURE) Report"}]
+                {"local_law": "LL 152/2023", "name": "A report with no traced creating law"}]
     out = brf.law_crosscheck(mandates, ours, date(2026, 12, 22))
     assert out["coverage_gaps"] == []
     assert out["laws_in_both"] == 1
