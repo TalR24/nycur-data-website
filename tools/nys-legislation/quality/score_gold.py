@@ -42,6 +42,9 @@ def quote_only_law(law_recs, items):
 def _candidates(rec, items, quote_only=False):
     """Gold items that match a stored record: same-generation id first (skipped when quote_only), else every item with quote overlap >= 0.5."""
     qs = [q for q in (rec.get("quote"), rec.get("quote_original")) if q]
+    for it in items:                       # Dec 21 2026: a re-check link pairs a claimed miss with the stored record that holds it
+        if it.get("linked") and it["source"].get("obligation_id") == rec["obligation_id"]:
+            return [(it, 1.0)]
     if not quote_only:
         for it in items:
             if it["source"].get("obligation_id") == rec["obligation_id"] and (it["quote"] is None or any(quotes_match(q, it["quote"]) for q in qs)):

@@ -406,6 +406,26 @@ def main(argv=None):
                         n_rl += 1
         counts["quote_ruling_" + rl["ruling"] + ("_excluded" if rl.get("exclude") else "_fields")] = n_rl
 
+    # Dec 21 2026: the blind re-check of every field mismatch and claimed miss against the law text (recheck_field_fixes: gold label was stale;
+    # recheck_links: a claimed miss that a stored record already holds, matched to that record by id)
+    n_ff = n_ln = 0
+    for g_ in gold_laws.values():
+        for it in g_["items"]:
+            ff = (ov.get("recheck_field_fixes") or {}).get(it["gold_id"])
+            if ff:
+                for k, v in ff["fields"].items():
+                    if k in it["expected_fields"] and it["expected_fields"][k] != v:
+                        it["expected_fields"][k] = v
+                        it["ruling"] = "recheck_20261221"
+                        n_ff += 1
+            ln = (ov.get("recheck_links") or {}).get(it["gold_id"])
+            if ln and not it.get("excluded"):
+                it.setdefault("source", {})["obligation_id"] = ln
+                it["linked"] = True
+                n_ln += 1
+    counts["recheck_field_fixes"] = n_ff
+    counts["recheck_links"] = n_ln
+
     merged_all = []
     for law, g_ in gold_laws.items():
         g_["items"], m_ = dedupe_items(g_["items"])

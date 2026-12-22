@@ -74,9 +74,9 @@ check("M5 unit_title small words", ed.unit_title("division of the budget") == "D
 check("M5 local groups excluded", "Towns" in ed.STATE_UNIT_EXCLUDED and "Boards of elections" in ed.STATE_UNIT_EXCLUDED and "Governor" not in ed.STATE_UNIT_EXCLUDED)
 duties = DATA / "duties" / "2013.json"
 if duties.exists():
-    for r in json.load(open(duties))["obligations"]:
-        if r["obligation_id"] == "2013-A8113-05" and r.get("model_unit"):
-            check("M5 2013-A8113-05 stored unit", r["agency_unit"] == "Start-up NY Approval Board")
+    _m5 = [r for r in json.load(open(duties))["obligations"] if r["matter_id"] == "2013-A8113" and r.get("model_unit") == "start-up ny approval board"]
+    if _m5:          # Dec 22 2026: matched by the model's unit, since the window re-read renumbered the law's records
+        check("M5 2013-A8113 stored unit", all(r["agency_unit"] == "Start-up NY Approval Board" for r in _m5))
 
 # M6. quote moved onto the new matter
 t = law_text("2015-A7631")

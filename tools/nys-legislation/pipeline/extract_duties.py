@@ -970,6 +970,7 @@ COST_DUTY = re.compile(r"\b" + GOV_NOUN + r"\b(?:(?!\bshall\b)[^.;]){0,80}?\bsha
 DROPPED = []
 
 
+DROPPED_ALL = []          # N1222_4: every (drop entry, record) pair, so an audit-confirmed miss can be put back
 DROPPED_OBJS = {}          # N0102_5B: (matter_id, obligation_id) -> the record a duplicate_provision drop removed
 
 
@@ -978,6 +979,7 @@ def drop(o, rule, reason, law_key=None):
         DROPPED_OBJS[(o.get("matter_id"), o.get("obligation_id"))] = o
     DROPPED.append({"obligation_id": o.get("obligation_id"), "matter_id": o.get("matter_id"), "rule": rule, "reason": reason,
                     "agency": o.get("agency"), "kind_model": o.get("kind_model"), "quote": (o.get("quote") or "")[:240]})
+    DROPPED_ALL.append((DROPPED[-1], o))
     bump("drop_" + rule)
 
 
@@ -6666,6 +6668,78 @@ def apply_holder_verdicts(law, text, lists):
         lst[:] = keep
 
 
+APPLY_RECHECK_FIXES = True          # Dec 21 2026: data/recheck_record_fixes.json, 660 blind-verified field corrections and drops to stored records, matched by law + quote + actor_raw (ids renumber on re-ask)
+RECHECK_FIXES_FILE = DATA / "recheck_record_fixes.json"
+RECHECK_BY_LAW = {}
+RECHECK_LOADED = [False]
+RECHECK_AGENCY_KEYS = ("agency", "agency_full", "agency_matched", "agency_group", "jurisdiction", "agency_org_type")
+
+
+def load_recheck_fixes():
+    if RECHECK_LOADED[0]:
+        return RECHECK_BY_LAW
+    RECHECK_LOADED[0] = True
+    if RECHECK_FIXES_FILE.exists():
+        for fid, v in json.load(open(RECHECK_FIXES_FILE)).get("records", {}).items():
+            RECHECK_BY_LAW.setdefault(v["law"], []).append((fid, v))
+    return RECHECK_BY_LAW
+
+
+def _rc_key(quote, actor):
+    return (_hv_norm(quote)[:200], re.sub(r"\s+", " ", (actor or "").strip().lower()))
+
+
+def apply_recheck_fixes(law, text, lists):
+    """Match each stored-record correction by law + quote + actor_raw (siblings share a quote, so the holder keeps them apart); a drop removes the record, a fix sets the fields (an agency fix carries its derived fields), a kind fix moves the record between the duty and power lists. Each correction is used once."""
+    if not APPLY_RECHECK_FIXES or law["key"] not in load_recheck_fixes():
+        return
+    pool = {}
+    for fid, v in load_recheck_fixes()[law["key"]]:
+        pool.setdefault(_rc_key(v.get("quote"), v.get("actor_raw")), []).append((fid, v))
+    moves = []
+    for li, lst in enumerate(lists):
+        keep = []
+        for o in lst:
+            cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw")))
+            if not cands:
+                keep.append(o); continue
+            fid, v = cands.pop(0)
+            if v.get("drop"):
+                o["matter_id"] = law["key"]
+                drop(o, "recheck_not_real", "blind recheck judged this record not real (%s)" % (v.get("why") or "")[:160])
+                bump("recheck_drop")
+                continue
+            for k, val in (v.get("fixes") or {}).items():
+                if k == "agency" and isinstance(val, dict):
+                    for ak in RECHECK_AGENCY_KEYS:
+                        if ak in val:
+                            o[ak] = val[ak]
+                    o.pop("holder_unnamed", None); o.pop("holder_note", None); o.pop("actor_unresolved", None)
+                elif k == "kind":
+                    o["kind"] = o["kind_rule"] = val
+                    o["kind_adjusted"] = "recheck_kind"
+                    if val == "power" and "deadline_kind" not in (v.get("fixes") or {}):     # Dec 22 2026: a power carries no deadline (validate hard check)
+                        o["deadline_kind"], o["deadline_date"] = "none", None
+                else:
+                    o[k] = val
+            o["recheck_fix"] = fid
+            bump("recheck_fix_applied")
+            if (v.get("fixes") or {}).get("kind") and (v["fixes"]["kind"] == "power") != (li == 1):
+                moves.append((li, o)); continue
+            keep.append(o)
+        lst[:] = keep
+    for li, o in moves:
+        lists[1 - li].append(o)
+        lists[1 - li].sort(key=lambda r: r["obligation_id"])
+    for cands in pool.values():
+        for fid, v in cands:
+            bump("recheck_unmatched")
+            RECHECK_UNMATCHED.append(fid)
+
+
+RECHECK_UNMATCHED = []
+
+
 APPLY_X5 = True          # Nov 3 2026: live-path fix for 'shall have the following powers and duties: 1. to ...' items (2011-S4376)
 MANDATORY_LEAD_X5 = re.compile(r"\bshall\s+have\s+(?:the\s+)?following\s+powers\s+and\s+(?:duties|responsibilities)\b", re.I)
 
@@ -6931,7 +7005,7 @@ def build_records(laws):
     by_key = {l["key"]: l for l in laws}
     STATS.clear()
     DROPPED.clear()
-    DROPPED_OBJS.clear()
+    DROPPED_OBJS.clear(); DROPPED_ALL.clear()
     SUNSET_UNNAMED.clear()
     duties, powers, excluded = [], [], 0
     for f in sorted(EXTRACTED.glob("*.json")):
@@ -7342,6 +7416,7 @@ def build_records(laws):
             apply_holder_verdicts(law, text, (law_d, law_p))
             if sx_unnamed:
                 SUNSET_UNNAMED[law["key"]] = sx_unnamed
+        apply_recheck_fixes(law, text, (law_d, law_p))          # Dec 21 2026: after the holder verdicts, before the agency folds
         if APPLY_B91:
             for o in law_d + law_p:
                 b91_court_clerk(o) or b98_housed_body(o) or b127_county_clerk(o) or b233_county_body(o) or b144_nyc_actuary(o) or b164_nyc_schools(o) or b169_city_of_million(o) or agency_folds_20261217(o)
@@ -7392,6 +7467,7 @@ def build_records(laws):
         post_pass_n0102(law, law_d, law_p, text)
         post_pass_x14(law_d)
         post_pass_n0103(law, law_d, law_p, text)
+        post_pass_n1222(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8244,6 +8320,140 @@ def post_pass_n0103(law, law_d, law_p, text):
                 o["recurrence"] = "one-time"; o["dup_fix"] = "N0103_6"; bump("n0103_6_optional_amendment")
     if APPLY_N0103_3:
         n0103_3_restore(law, law_d, law_p, text)
+    for lst in (law_d, law_p):
+        lst.sort(key=lambda o: o["obligation_id"])
+
+APPLY_N1222_1 = True          # N1222_1: 'the Authority' / 'the board of directors of said Authority' is the one public authority the act names, not the local group the model filed it under (2013-S6181)
+APPLY_N1222_2 = True          # N1222_2: 'one member upon the recommendation of X' is X's duty under the Nov 24 2026 one-record-per-appointing-actor ruling (2021-S4323-03..07)
+APPLY_N1222_4 = True          # N1222_4: data/restore_confirmed_misses.json, 53 audit-confirmed misses a gate dropped; the dropped record is kept (restored_by audit_confirmed_miss)
+RESTORE_MISSES_FILE = DATA / "restore_confirmed_misses.json"
+RESTORE_BY_LAW = {}
+RESTORE_LOADED = [False]
+APPLY_N1222_3 = True          # N1222_3: a court- or agency-appointed receiver, mediator, appraiser or arbitrator named alone as the actor is a private appointee, not a government body (2013-S6181-13, -34)
+N1222_AUTH_ACTOR = re.compile(r"^\s*(?P<board>(?:the\s+)?board\s+of\s+directors\s+(?:of\s+)?)?(?:said\s+|the\s+)?authority\s*$", re.I)
+N1222_AUTH_DEF = re.compile(r"\bknown\s+as\s+the\s+((?:[A-Za-z][\w\-]*,?\s+){1,12}?authority)\b", re.I)
+N1222_AUTH_CAPS = re.compile(r"\b(?:[A-Z][\w\-]*,?\s+){1,8}Authority\b")
+N1222_LOCAL_GROUPS = ("Counties", "Towns", "Cities", "Villages", "Local agencies and authorities", "School districts", "Municipalities (all)")
+N1222_RECOMMEND = re.compile(r"\b(?:members?|appoint\w*)\b[^.;]{0,80}?\bupon\s+(?:the\s+)?recommendations?\s+of\s+(?:the\s+)?(?P<who>[^,.;]{3,80})", re.I)
+N1222_PRIVATE = re.compile(r"^\s*(?:the\s+|said\s+|a\s+|an\s+)?(?:receiver|mediator(?:\s+(?:or|and/or|and)\s+appraiser)?|appraisers?|arbitrators?|trustee\s+in\s+bankruptcy)\s*$", re.I)
+N1222_GOV_RECEIVER = re.compile(r"(?is)\bsuperintendent\b[^.]{0,160}\b(?:receiver|liquidator|rehabilitator)\b|\b(?:receiver|liquidator)\b[^.]{0,160}\bsuperintendent\b|\bdelinquency\s+proceedings?\b")          # an insurance receiver is the superintendent of financial services
+
+
+def load_restore_misses():
+    if not RESTORE_LOADED[0]:
+        RESTORE_LOADED[0] = True
+        if RESTORE_MISSES_FILE.exists():
+            for it in json.load(open(RESTORE_MISSES_FILE)):
+                RESTORE_BY_LAW.setdefault(it["law"], []).append(it)
+    return RESTORE_BY_LAW
+
+
+def n1222_4_restore(law, law_d, law_p, text):
+    """N1222_4: put back a dropped record whose gate and quote match an audit-confirmed miss (gold quote_score >= 0.6); each item restores one record."""
+    items = load_restore_misses().get(law["key"])
+    if not items:
+        return
+    sys.path.insert(0, str(HERE.parent / "quality"))
+    import gold_lib
+    used = set()
+    for entry, o in list(DROPPED_ALL):
+        if entry.get("matter_id") not in (None, law["key"]) or entry not in DROPPED:
+            continue
+        for it in items:
+            if it["gold_id"] in used or entry.get("rule", "").split()[0] != it["dropped_by"].split()[0]:
+                continue
+            if gold_lib.quote_score(o.get("quote") or "", it["quote"]) < 0.6:
+                continue
+            used.add(it["gold_id"])
+            DROPPED.remove(entry)
+            o["matter_id"] = law["key"]; o["restored_by"] = "audit_confirmed_miss"; o["restore_item"] = it["gold_id"]
+            ef = it.get("expected_fields") or {}
+            o.setdefault("kind", o.get("kind_rule") or o.get("kind_model"))          # Dec 22 2026: an early gate drop has no kind yet
+            if ef.get("kind") in ("duty", "power"):
+                o["kind"] = o["kind_rule"] = ef["kind"]
+            if it["dropped_by"].split()[0] == "cap_not_duty":          # Dec 22 2026: a raised cap the gate dropped is a widened power (Nov 12 2026 ruling)
+                o["kind"] = o["kind_rule"] = "power"; o["extends_existing"] = True
+            if o.get("kind") not in ("duty", "power"):          # Dec 22 2026: a model 'neither' (2023-A7200-02, a widened cap): the sentence's modal decides
+                o["kind"] = o["kind_rule"] = "power" if re.search(r"\b(?:may|is|are)\s+(?:hereby\s+)?(?:authorized|empowered)\b|\bmay\b", _plain_b(o.get("quote")) or "") else "duty"
+            if "extends_existing" not in o:
+                o["extends_existing"] = bool(ef["extends_existing"]) if "extends_existing" in ef else bool(o.get("extends_existing_model") or o.get("model_extends_existing"))
+            if o.get("kind") == "power":
+                o["deadline_kind"], o["deadline_date"] = "none", None
+            if ef.get("agency"):
+                t = holder_resolves({k: o[k] for k in ("obligation_id", "matter_id", "kind", "citation", "chapter", "session") if k in o}, ef["agency"], text, law)
+                if t:
+                    for k in ("agency", "agency_full", "agency_matched", "agency_group", "jurisdiction", "agency_org_type", "agency_unit"):
+                        if k in t:
+                            o[k] = t[k]
+            # Dec 22 2026: a record dropped by an early gate never got the per-law fields; take them from a stored sibling, else from the law
+            sib = next(iter(law_d + law_p), None)
+            base = {"chapter": law.get("chapter_number"), "chapter_year": law.get("chapter_year"), "session": law.get("session"), "print_no": law.get("print_no"),
+                    "law_number_display": law.get("law_number_display"), "law_title": law.get("title"), "prime_sponsor": law.get("sponsor"),
+                    "enactment_date": law.get("enactment_date"), "openleg_url": law.get("openleg_url")}
+            for k in ("chapter", "chapter_year", "session", "print_no", "law_number_display", "law_title", "prime_sponsor", "enactment_date",
+                      "effective_date", "effective_rule", "law_expires_date", "openleg_url", "extraction_model"):
+                if k not in o:
+                    o[k] = sib[k] if sib is not None and k in sib else base.get(k)
+            (law_d if (o.get("kind_rule") or o.get("kind")) != "power" else law_p).append(o)
+            bump("n1222_4_restored")
+            break
+
+
+def n1222_authority_name(text):
+    """The one public authority an act names (a 'known as the X authority' definition outside deleted matter, no other capitalised '... Authority' name); None when zero or several."""
+    masked = _mask_deleted(text)
+    defs = {re.sub(r"\s+", " ", m.group(1)).strip().lower() for m in N1222_AUTH_DEF.finditer(masked)}
+    if len(defs) != 1:
+        return None
+    name = next(iter(defs))
+    others = {re.sub(r"\s+", " ", m.group(0)).strip().lower() for m in N1222_AUTH_CAPS.finditer(masked)}
+    if any(o != name and not name.endswith(o) and not o.startswith(("the ", "said ")) for o in others if o != "authority"):
+        return None
+    return name
+
+
+def post_pass_n1222(law, law_d, law_p, text):
+    """Dec 22 2026 (night 20261222): N1222_1 (authority actor), _2 (recommendation is a duty), _3 (private appointee actor)."""
+    if APPLY_N1222_3 and not N1222_GOV_RECEIVER.search(_mask_deleted(text)):
+        for lst in (law_d, law_p):
+            keep = []
+            for o in lst:
+                if N1222_PRIVATE.match(o.get("actor_raw") or ""):
+                    o["matter_id"] = law["key"]; drop(o, "private_appointee_actor", "'%s' is a private appointee (receiver, mediator, appraiser, arbitrator), not a government body (N1222_3)" % (o.get("actor_raw") or "")[:60]); continue
+                keep.append(o)
+            lst[:] = keep
+    if APPLY_N1222_1:
+        name = n1222_authority_name(text)
+        if name:
+            for lst in (law_d, law_p):
+                for o in lst:
+                    m = N1222_AUTH_ACTOR.match(o.get("actor_raw") or "")
+                    if not m or o.get("agency") not in N1222_LOCAL_GROUPS:
+                        continue
+                    t = holder_resolves({k: o[k] for k in ("obligation_id", "matter_id", "kind", "citation", "chapter", "session") if k in o}, name, text, law)          # the stored quote and the model's actor must not steer the agency fixes ('the counties of ...')
+                    if not t or t.get("agency") in N1222_LOCAL_GROUPS:
+                        bump("n1222_1_unresolved"); continue
+                    before = o.get("agency")
+                    for k in ("agency", "agency_full", "agency_matched", "agency_group", "jurisdiction", "agency_org_type"):
+                        if k in t:
+                            o[k] = t[k]
+                        else:
+                            o.pop(k, None)
+                    o["agency_unit"] = "Board of Directors" if m.group("board") else None
+                    o["dup_fix"] = "N1222_1"; bump("n1222_1_authority_named")
+    if APPLY_N1222_2:
+        moved = []
+        for o in law_p:
+            m = N1222_RECOMMEND.search(_plain_b(o.get("quote")))
+            ar = re.sub(r"^(?:the\s+)", "", (o.get("actor_raw") or "").strip().lower())
+            if m and ar and ar in m.group("who").lower():
+                o["kind"] = o["kind_rule"] = "duty"; o["kind_adjusted"] = "n1222_2_recommendation_duty"; o["dup_fix"] = "N1222_2"; bump("n1222_2_recommendation_duty")
+                moved.append(o)
+        if moved:
+            law_p[:] = [o for o in law_p if not any(o is x for x in moved)]
+            law_d.extend(moved)
+    if APPLY_N1222_4:
+        n1222_4_restore(law, law_d, law_p, text)
     for lst in (law_d, law_p):
         lst.sort(key=lambda o: o["obligation_id"])
 

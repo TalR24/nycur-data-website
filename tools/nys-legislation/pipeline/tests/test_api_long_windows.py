@@ -30,7 +30,9 @@ def check(name, cond):
 tmp = Path(tempfile.mkdtemp())
 KEY = "2015-A7645"
 cands_all = nb.long_candidates()
-cands = [c for c in cands_all if c["key"] == KEY] or cands_all[:1]
+# Dec 22 2026: pick a law with no window answered yet; restarted re-asks can be part answered in the live cache
+_fresh = lambda c: [i for _, _, i, _ in al.pick_windows([c], None, tmp / "probe")] == list(range(1, len(ed.split_long(c["text"])) + 1))
+cands = [c for c in cands_all if c["key"] == KEY and _fresh(c)] or [c for c in cands_all if _fresh(c)][:1]
 if not cands:          # Dec 15 2026: every long law has been read window by window, so there is no candidate to build a packet for
     print("skipped: no long-law candidates left")
     print("0 passed, 0 failed")

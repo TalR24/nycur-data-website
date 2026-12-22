@@ -52,7 +52,7 @@ def have(key): return (ed.EXTRACTED / (key + ".json")).exists()
 
 if have("2013-A9021"):
     r, _d = build("2013-A9021", "APPLY_B70")
-    for oid in ("2013-A9021-06", "2013-A9021-08", "2013-A9021-10", "2013-A9021-15"):
+    for oid in [k for k, o in r.items() if (o.get("actor_raw") or "").strip().lower() == "the agency"]:          # Dec 22 2026: by holder, since the re-ask renumbered the law
         if oid in r:
             check("B70 %s 'the agency' resolves to the Medical Care Facilities Finance Agency" % oid, "Medical Care Facilities Finance Agency" in (r[oid].get("agency") or ""))
     check("B70 2013-A9021 no record still resolves to State agencies", not any(o.get("agency") == "State agencies" and (o.get("actor_raw") or "").strip().lower() == "the agency" for o in r.values()))

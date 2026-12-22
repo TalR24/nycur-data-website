@@ -103,8 +103,14 @@ def agency_code(s):
     """Canonical key for an agency string, or None when it is not a known agency/alias."""
     if not s:
         return None
-    c = _build_index().get(_plain(s))
-    return _plain(c) if c else None
+    idx = _build_index()
+    p = _plain(s)
+    for v in (p, re.sub(r"^nyc\b", "new york city", p), re.sub(r"\s+of the city of new york$", "", p),          # Dec 21 2026: spelling variants in gold hints
+              re.sub(r"\s+of the city of new york$", "", re.sub(r"^nyc\b", "new york city", p))):
+        c = idx.get(v)
+        if c:
+            return _plain(c)
+    return None
 
 
 def agency_equal(stored, expected, stored_full=None):
@@ -117,7 +123,9 @@ def agency_equal(stored, expected, stored_full=None):
     if ek:
         return ek in {agency_code(stored), agency_code(stored_full)}
     cand = [stored, stored_full]
-    return _plain(stored) == _plain(expected) or any(c and jaccard(_plain(c), _plain(expected)) >= 0.6 for c in cand)
+    # Dec 21 2026: a shared "of the city of new york" tail made different city bodies (BERS vs TRS) overlap past 0.6; compare without it
+    _t = lambda x: re.sub(r"\s+of the city of new york$", "", _plain(x))
+    return _plain(stored) == _plain(expected) or any(c and jaccard(_t(c), _t(expected)) >= 0.6 for c in cand)
 
 
 def is_act_clause(quote):

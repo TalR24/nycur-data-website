@@ -36,7 +36,7 @@ check("law count = audited minus exclusions", len(g["laws"]) == len(audited) - l
 
 item = next((i for l in g["laws"].values() for i in l["items"] if i["gold_id"] == "2011-A7511-01"), None)
 check("2011-A7511-01 present", item is not None)
-check("2011-A7511-01 real", item and item["status"] == "real" and not item["disputed"] and not item.get("excluded"))
+check("2011-A7511-01 real", item and item["status"] == "real" and not item["disputed"] and (not item.get("excluded") or item["excluded"].startswith("ruling: re-check Dec 21 2026")))   # Dec 21 2026: the blind re-check ruled the passive cutoff out (Dec 17 ruling)
 check("2011-A7511-01 no corrections", item and "other_fields" not in item and "verdicts_seen" not in item)
 check("reviewed_as_if override excluded", any(i["gold_id"] == "2015-A5521-02" and i.get("excluded") for l in g["laws"].values() for i in l["items"]))
 check("commission items excluded", all(i.get("excluded") for l in g["laws"].values() for i in l["items"] if "legislative bill drafting commission" in (i["quote"] or "").lower()))

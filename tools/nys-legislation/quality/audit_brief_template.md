@@ -25,6 +25,9 @@ Your law list file also has a "calibration" block: 2 extra gold laws for you (al
 - Compute precision_strict = correct / stored, precision_real = (correct + wrong) / stored, recall = (blind items matched by a stored record, correct or wrong) / (blind items + stored correct records your blind pass missed). Give Wilson 95% intervals (python is fine).
 - For each error CLASS (two or more instances, or one instance you expect to recur) write a detection rule that can run over every record in T/data/duties/*.json and T/data/powers/*.json (a field condition or regex on actor_raw, quote, deadline_kind, agency, etc.), run it with python over all nine sessions, and report the count of matching records and 3 example obligation_ids. A class with no mechanical rule is marked "needs_judgment" with the law keys it affects.
 
+## Budget (Dec 21 2026)
+You have about 40 tool calls. Read several laws per call (one python script that prints each law's marked text, then one that prints the stored records for all your laws), write your blind list for all laws in one call, and save the output file every three laws. Keep 5 calls for the final scoring and report.
+
 ## 6. What not to do
 - Do not edit any file under T except your own output file. Do not run the pipeline scripts. Do not open the model's raw results or other audit files. Do not re-derive the rules from the Council trackers; the rules are sections 3 and 4 here plus the instructions in the packet file.
 

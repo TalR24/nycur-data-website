@@ -64,7 +64,7 @@ if all((HERE / "cache" / "extracted" / (k + ".json")).exists() and (HERE / "cach
     recs, _ = run(["2009-A3661"], APPLY_B58=True)
     grants = [r for r in recs.values() if r[1]["quote"].startswith("Provide grants")]
     check("A3661 'Provide grants' under 'The commissioner shall:' is a duty", len(grants) == 1 and grants[0][0] == "duty")
-    recs0, _ = run(["2009-A3661"], APPLY_B58=False)
+    recs0, _ = run(["2009-A3661"], APPLY_B58=False, APPLY_RECHECK_FIXES=False)   # Dec 22 2026: the re-check fix also sets -09 to duty; isolate B58
     grants0 = [r for r in recs0.values() if r[1]["quote"].startswith("Provide grants")]
     check("A3661 flag off keeps the old power", len(grants0) == 1 and grants0[0][0] == "power")
 

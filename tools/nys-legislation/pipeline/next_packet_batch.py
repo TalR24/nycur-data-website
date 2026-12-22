@@ -115,6 +115,40 @@ def defer_too_long(keys, deferred_path=None):
     return new
 
 
+def restart_long_windows(keys, tag, packets_dir: Path | None = None) -> list[str]:
+    """Dec 21 2026: a re-ask too long for one pass is a fresh whole answer, so it gets a fresh window pass. For each key whose windows were
+    already all answered (an earlier read, already ingested), move the window answers to packets/{Y}/long/results_prev/{tag}/ (kept, never deleted)
+    so long_state sees the law unanswered and the draw re-emits it. Laws with no or partly answered windows are left alone. Returns the keys restarted."""
+    import extract_duties as ed
+    packets_dir = packets_dir or PACKETS
+    out = []
+    for k in keys:
+        n, done = ed.long_state(k, packets_dir)
+        if not n or len(done) != n:
+            continue
+        d = ed.long_dir(k, packets_dir)
+        prev = d / "results_prev" / tag
+        prev.mkdir(parents=True, exist_ok=True)
+        for name in ed.window_names(k, n):
+            f = d / "results" / (name + ".json")
+            if f.exists():
+                f.rename(prev / f.name)
+        out.append(k)
+    return out
+
+
+def long_route(reason: str, packet_bytes: int | None, text_chars: int, flag: bool = True) -> str:
+    """Which path a deferred or re-ask law takes: "long" (windows), "fix_text" (truncated or empty text: windows cannot help) or "normal"."""
+    import extract_duties as ed
+    if LONG_NOT_FIXABLE.search(reason or ""):
+        return "fix_text"
+    if flag and packet_bytes is not None and REASK_MAX_BYTES and packet_bytes > REASK_MAX_BYTES and text_chars > ed.LONG_MIN:
+        return "long"
+    if text_chars > ed.MAX_CHARS or re.search(r"too long", reason or ""):
+        return "long"
+    return "normal"
+
+
 def reask_candidates(skip: set[str], data_dir: Path | None = None, packets_dir: Path | None = None,
                      sessions: tuple | None = None) -> list[tuple[str, dict]]:
     """Laws in data/reask/{Y}.json that can still be re-asked, in reask_priority order. A law whose only reasons are mechanical checks is not a candidate.
@@ -437,7 +471,8 @@ def main() -> None:
     ap.add_argument("--reask", type=int, metavar="N", help="draw up to N laws from data/reask/*.json as re-ask packets (Max path; default 250 with --extract since Nov 12 2026); their chunks come first")
     ap.add_argument("--extract", action="store_true", help="with --reask: also fill the remaining chunks with never-answered laws")
     ap.add_argument("--long", action=argparse.BooleanOptionalAction, default=True, help="with --extract: also draw the windows of long laws (deferred_long, deferred_skipped) after the re-asks and new laws; --no-long turns it off (Nov 12 2026)")
-    ap.add_argument("--long-limit", type=int, default=LONG_LIMIT, help="long laws drawn this run")
+    ap.add_argument("--long-limit", type=int, default=LONG_LIMIT, help="long laws drawn this run (nightly default 5; raise it for a one-off run)")
+    ap.add_argument("--long-reask", action=argparse.BooleanOptionalAction, default=False, help="OFF Dec 22 2026 (B272: a full window re-read lost 36 gold matches for 11 gained; re-ask long laws by span instead). re-asks over %d bytes go to the window path as a fresh window pass (their old window answers move to long/results_prev/); --no-long-reask only defers them (Dec 21 2026)" % REASK_MAX_BYTES)
     ap.add_argument("--long-reserve", type=int, default=6, help="chunks held back from the re-asks for new laws and long-law windows (default 6 since Nov 12 2026: room for the last new laws and 5 long laws a night; 250 re-asks alone would fill 25 chunks)")
     ap.add_argument("--no-prepare", action="store_true", help="skip fetching texts and emitting packets for newly signed laws")
     ap.add_argument("--prepare-only", action="store_true", help="prepare, print, and stop: no draw, no batch consumed")
@@ -467,8 +502,12 @@ def main() -> None:
     all_paths, reask_chunks, reask_laws, reask_left = [], [], 0, None
     if a.reask:
         cands = reask_candidates(skip)
-        for k in defer_too_long(REASK_TOO_LONG):
+        newly = defer_too_long(REASK_TOO_LONG)
+        for k in newly:
             print("deferred (re-ask too long for one pass): " + k, file=sys.stderr)
+        if a.long_reask and a.long and a.extract:
+            for k in restart_long_windows(newly, tag):
+                print("long re-ask: windows restarted for " + k, file=sys.stderr)
         picks = cands[:a.reask]
         packets = write_reask_packets(picks, tag)
         reask_chunks = make_chunks(packets, a.chunks - (a.long_reserve if a.long and a.extract else 0), a.max_bytes, a.max_laws)

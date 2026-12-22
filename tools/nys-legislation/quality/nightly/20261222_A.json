@@ -1,0 +1,1828 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261222",
+  "laws": 11,
+  "stored_records": 112,
+  "correct": 69,
+  "wrong_fields": 17,
+  "not_real": 26,
+  "missed": 9,
+  "precision_strict": "69/112 = 61.6% (Wilson 95% 52.4-70.1)",
+  "precision_real": "86/112 = 76.8% (Wilson 95% 68.2-83.6)",
+  "recall": "65/74 = 87.8% (Wilson 95% 78.5-93.5) [numerator = 58 blind items matched + 7 stored real records the blind pass lacked; denominator = 67 blind items + 7; 1 weak blind item (2011-S3914 '(c)/(d) by regulation' deletion) not counted]",
+  "effective_dates": "11/11 correct",
+  "_calibration_note": "2025-S8777 and 2025-A1934 audited below, excluded from these totals: 2 records, 2 correct, 0 missed, effective dates 2/2"
+ },
+ "_classes": [
+  {
+   "name": "named public authority resolved to Counties via a county name in the authority's title",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-S6181-01",
+    "2013-S6181-03",
+    "2013-S6181-04",
+    "2013-S6181-08",
+    "2013-S6181-14",
+    "2013-S6181-21",
+    "2013-S6181-25",
+    "2013-S6181-26"
+   ],
+   "rule": "re.search(r'\\bauthority\\b', actor_raw, re.I) and agency in ('Counties','Cities','Towns','Villages')",
+   "db_matches": 90,
+   "db_examples": [
+    "2009-A9466-01",
+    "2009-A9466-03",
+    "2009-A9466-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "appointment-by-recommendation clauses stored as powers (Nov 24 ruling: duties)",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2021-S4323-03",
+    "2021-S4323-04",
+    "2021-S4323-05",
+    "2021-S4323-06",
+    "2021-S4323-07"
+   ],
+   "rule": "kind=='power' and deliverable_type=='designation or staffing' and re.search(r'upon (the )?recommendation of|appointed by|shall appoint', quote, re.I)",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-S8350-01",
+    "2013-S7004-06",
+    "2017-S7170-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "gate cap_not_duty drops a raised or widened local tax-rate cap (Nov 12: widened power)",
+   "criteria": [
+    "1",
+    "4",
+    "7"
+   ],
+   "instances": [
+    "2023-A7200-02 (dropped)",
+    "2023-A7200-03 (dropped)"
+   ],
+   "rule": "over data/dropped/*.json: rule=='cap_not_duty' and re.search(r'rates? of (such|the) tax', quote, re.I)",
+   "db_matches": 37,
+   "db_examples": [
+    "2009-A4718-02",
+    "2009-A7143-02",
+    "2009-A8145-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "gate instrument_term drops lease/contract covenants the government body must require (MWBE, labor law)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-S6854-04 (dropped)",
+    "2013-S6854-05 (dropped)",
+    "2013-S6854-10 (dropped)"
+   ],
+   "rule": "over data/dropped/*.json: rule=='instrument_term' and re.search(r'shall require|shall include', quote, re.I)",
+   "db_matches": 40,
+   "db_examples": [
+    "2009-A11171-24",
+    "2009-S8221-04",
+    "2011-A340-06"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "duplicate records: same law, agency, unit, kind and quote (after stripping a list marker)",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2011-S3914-13",
+    "2011-S3914-14",
+    "2021-S8715-09"
+   ],
+   "rule": "group by (matter_id, agency, agency_unit, kind, quote with leading '(ii) ' style marker and trailing ';.' stripped); every member after the first",
+   "db_matches": 939,
+   "db_examples": [
+    "2009-A10507-08",
+    "2009-A10681-18",
+    "2009-A11100-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "private appointee (mediator, appraiser, receiver) stored as a government actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2013-S6181-13",
+    "2013-S6181-34"
+   ],
+   "rule": "re.search(r'\\b(receiver|mediator|appraiser|arbitrator)\\b', actor_raw, re.I)",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A9466-08",
+    "2013-A10097-04",
+    "2015-A8139-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "separate powers for the contents of a regulation the law already directs (X-02 widened Dec 14)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2011-A5318-02",
+    "2011-A5318-03"
+   ],
+   "rule": "re.match(r'(such|the) (rules and )?regulations (may|shall) (establish|include|provide)', quote, re.I)",
+   "db_matches": 13,
+   "db_examples": [
+    "2009-A40012-37",
+    "2011-S3953-08",
+    "2011-S5524-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "meeting or hearing duties given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-S4323-14"
+   ],
+   "rule": "re.search(r'shall (convene|meet|hold)\\b', quote, re.I) and deadline_kind=='on_effective_date'",
+   "db_matches": 35,
+   "db_examples": [
+    "2011-A8496-20",
+    "2011-A8869-12",
+    "2013-S2320-22"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted duty whose only new matter is a trivial word or conforming office rename (X-12)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2011-S3914-01",
+    "2011-S3914-02",
+    "2011-S3914-03",
+    "2011-S3914-05",
+    "2011-A5318-14"
+   ],
+   "rule": "needs_judgment (narrow probe: re.search(r'appoint one additional', quote) matches 3, all 2011-S3914)",
+   "db_matches": 3,
+   "db_examples": [
+    "2011-S3914-01",
+    "2011-S3914-02",
+    "2011-S3914-03"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "private insurer as passive actor_raw resolved to the comptroller (known passive-subject class, recurrence)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2021-S4308-05",
+    "2021-S4308-06"
+   ],
+   "rule": "re.search(r'\\binsurers?\\b', actor_raw, re.I)",
+   "db_matches": 14,
+   "db_examples": [
+    "2021-S4308-05",
+    "2021-S4308-06",
+    "2023-S6410-04"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2021-A968": {
+  "records": {
+   "2021-A968-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of labor or his or her designee; nine members appointed by the governor; the president of the Fireman's Association of the State of New York or his or her designee",
+    "note": ""
+   },
+   "2021-A968-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": ""
+   },
+   "2021-A968-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": ""
+   },
+   "2021-A968-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": ""
+   },
+   "2021-A968-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": ""
+   },
+   "2021-A968-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": ""
+   },
+   "2021-A968-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The feasibility and necessity of creation of a bureau within the office of fire prevention and control responsible for recruitment and retention of volunteer firefighters;",
+    "note": "X-02/X-07: item 3 of the report contents ('The {{feasibility and necessity of}} creation of a [dedicated] bureau') is report content; the report duty itself is reprinted, so a content edit is not its own record"
+   },
+   "2021-A968-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed April 1, 2022.",
+    "note": "earlier chapter's sunset sentence quoted inside the amendment: '[December 31, 2021] {{April 1, 2022}}' is an extension record (Oct 16)",
+    "fields_at_audit": {
+     "agency": "Office of Fire Prevention and Control",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Volunteer Firefighter Recruitment and Retention Task Force"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-01-28",
+   "computed": "2021-01-28",
+   "verdict": "correct",
+   "note": "referenced 2020 chapter already in force (retroactive_to 2020-11-11): signing date (Dec 7)"
+  }
+ },
+ "2013-S6181": {
+  "records": {
+   "2013-S6181-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "4",
+     "5"
+    ],
+    "fields": {
+     "kind": "duty",
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2014-10-01"
+    },
+    "quote": "shall be dissolved on a date established by resolution adopted upon a vote of a majority of the board of directors of said Authority.",
+    "note": "'shall be dissolved on a date established by resolution adopted upon a vote of a majority of the board of directors' is mandatory (shall), the actor is the named public authority, not Counties/Schoharie, and the resolution date may be no 'later than October first, two thousand fourteen'"
+   },
+   "2013-S6181-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "the date of dissolution shall not occur prior to the termination of the \"service Agreement\" dated as of may first, nineteen eighty-nine, as amended by amendment no. 1 dated as of may first, two thousand ten, by and between the counties of Montgomery, Otsego and Schoharie and the Authority, nor later than October first, two thousand fourteen.",
+    "note": "'the date of dissolution shall not occur prior to ... nor later than October first, two thousand fourteen' is a condition (date window) of the dissolution resolution in -01, not its own record"
+   },
+   "2013-S6181-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Upon the adoption of such resolution, the board of directors shall make provision for the winding down of the business and affairs of the Authority, and shall distribute the assets and liabilities of the Authority to the member counties",
+    "note": "'the board of directors shall make provision for the winding down' is the Authority's board; a named public authority keeps its own name (criterion 3), never Counties/County of Schoharie"
+   },
+   "2013-S6181-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "'The Authority shall convey' - named public authority, not Counties"
+   },
+   "2013-S6181-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "'the authority shall convey' fixtures - named public authority, not Counties"
+   },
+   "2013-S6181-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On the written request of any of the counties, made not later than fifteen days after the first of the conveyances described in paragraph (a) of this subdivision, the authorities budget office shall designate a mediator and/or an appraiser to examine the distribution of moveable fixtures and equipment at each of the transfer stations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Authorities Budget Office",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S6181-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "which mediator or appraiser shall be authorized to order a more equitable distribution of such moveable fixtures and equipment, to ensure that each such transfer station is functionally capable of continuing operations after the Authority ceases provision of solid waste services.",
+    "note": "'which mediator or appraiser shall be authorized to order a more equitable distribution' - the mediator/appraiser is a private person designated by the ABO, not a government body"
+   },
+   "2013-S6181-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "'The Authority shall convey ... the landfills' - named public authority, not Counties"
+   },
+   "2013-S6181-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From and after the transfer of title to the landfills from the Authority to the counties, the Authority shall have no future obligation and responsibility under said Post Closure Monitoring and Maintenance Agreement, which responsibilities shall be assumed by the counties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From and after the transfer of title to the landfills from the Authority to the counties, the Authority shall have no future obligation and responsibility under said Post Closure Monitoring and Maintenance Agreement, which responsibilities shall be assumed by the counties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From and after the transfer of title to the landfills from the Authority to the counties, the Authority shall have no future obligation and responsibility under said Post Closure Monitoring and Maintenance Agreement, which responsibilities shall be assumed by the counties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "'the authority shall convey' landfill fixtures - named public authority, not Counties"
+   },
+   "2013-S6181-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-25": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Upon the completion of the property transfers set forth in paragraphs (a), (b), (c) and (d) of this subdivision, but in any event not later than October first, two thousand fourteen, all other assets of the Authority, including all operating and reserve funds, shall be distributed to the member counties",
+    "note": "'all other assets of the Authority ... shall be distributed to the member counties' - the Authority distributes; named public authority, not Counties"
+   },
+   "2013-S6181-26": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "the board of directors of the Authority shall be authorized to set aside such funds as are necessary and proper to settle, pay, and otherwise resolve all outstanding accounts, claims, and other liabilities of the Authority prior to the date of dissolution",
+    "note": "'the board of directors of the Authority shall be authorized to set aside such funds' - named public authority, not Counties"
+   },
+   "2013-S6181-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the event that any funds set aside by the board of directors to resolve outstanding accounts, claims, and other liabilities of the Authority are insufficient for such purpose, the counties shall be responsible for the payment of any lawful obligations, accounts, claims and liabilities of the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the event that any funds set aside by the board of directors to resolve outstanding accounts, claims, and other liabilities of the Authority are insufficient for such purpose, the counties shall be responsible for the payment of any lawful obligations, accounts, claims and liabilities of the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the event that any funds set aside by the board of directors to resolve outstanding accounts, claims, and other liabilities of the Authority are insufficient for such purpose, the counties shall be responsible for the payment of any lawful obligations, accounts, claims and liabilities of the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the books and records of the Authority shall be delivered to the custody of the county of Schoharie, and shall be made available, at reasonable times, to any receiver appointed pursuant to this subdivision and to authorized representatives of the counties of Montgomery, Otsego and Schoharie on request",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-31": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The finances and accounts of the Authority as of the date of dissolution shall be the subject of a final audit, which shall be subject to the review and approval of the Authorities budget office",
+    "note": "'shall be the subject of a final audit, which shall be subject to the review and approval of the Authorities budget office' - 'subject to the approval of' is a condition; the approver is not an actor (packet rule); on_effective_date deadline would also be wrong"
+   },
+   "2013-S6181-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any accounts payable and receivable, and any claims, obligations or other liabilities remaining unsettled or unresolved at the date of dissolution shall be assigned to a receiver to be appointed by the Authorities budget office",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Authorities Budget Office",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S6181-33": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Unless otherwise agreed by the counties and the Authorities budget office, such receiver shall be selected from a list of qualified persons maintained by the office of court administration",
+    "note": "'such receiver shall be selected from a list of qualified persons maintained by the office of court administration' is a condition on how the ABO appoints the receiver (-32), not its own record"
+   },
+   "2013-S6181-34": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Said receiver shall be authorized to pay, collect, settle or resolve all such accounts, claims, obligations and liabilities in accordance with law, and to defend and maintain actions at law with respect thereto in the name of the Authority.",
+    "note": "'Said receiver shall be authorized to pay, collect, settle' - a court-list receiver is a private appointee, not a government body"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-04-11",
+   "computed": "2014-04-11",
+   "verdict": "correct",
+   "note": "immediately; signed 2014-04-11"
+  }
+ },
+ "2021-S4308": {
+  "records": {
+   "2021-S4308-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The designated insurer or insurers upon audit and warrant of the comptroller for employees of the state university and by the appropriate fiscal officer for employees of an electing employer shall thereafter deduct from the retirement allowance of such electing employee the amount of membership dues",
+    "note": "Dec 1 ruling 3: payout rules on the 'audit and warrant of the comptroller' stay records; deductions for SUNY ORP retirees. My blind pass did not list it.",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4308-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The designated insurer or insurers upon audit and warrant of the comptroller for employees of the state university and by the appropriate fiscal officer for employees of an electing employer shall determine the cost of administering deductions for voluntary contributions to the political committee",
+    "note": "'The designated insurer or insurers ... shall determine the cost of administering deductions' - the insurer (private) determines cost; the comptroller's audit and warrant does not make the comptroller the actor of the cost determination"
+   },
+   "2021-S4308-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The designated insurer or insurers upon audit and warrant of the comptroller for employees of the state university and by the appropriate fiscal officer for employees of an electing employer shall thereafter deduct from the retirement allowance of such electing employee the amount of membership dues",
+    "note": "same deduction provision for 'the appropriate fiscal officer for employees of an electing employer'; Unspecified acceptable (employer not determinable). Blind pass did not list it.",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4308-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The designated insurer or insurers upon audit and warrant of the comptroller for employees of the state university and by the appropriate fiscal officer for employees of an electing employer shall determine the cost of administering deductions for voluntary contributions to the political committee",
+    "note": "cost determination is the private insurer's ('shall determine the cost of administering deductions')"
+   },
+   "2021-S4308-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The designated insurer or insurers upon audit and warrant of the comptroller shall thereafter deduct from the retirement allowance of such member the amount of membership dues and such amounts required to be paid by such member for such authorized employee organization-sponsored benefit plans, and shall transmit the sum so deducted to said retiree organization.",
+    "note": "\u00a7 6257(1) 'upon audit and warrant of the comptroller shall thereafter deduct' (Dec 1 ruling 3). Blind pass did not list it.",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4308-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The designated insurer or insurers upon audit and warrant of the comptroller shall determine the cost of administering deductions for voluntary contributions to the political committee and the cost incurred for administering such contributions shall be paid from the funds of the political committee.",
+    "note": "\u00a7 6257(2) cost determination is the private insurer's"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-12-10",
+   "computed": "2022-12-10",
+   "verdict": "correct",
+   "note": "one year after signing 2021-12-10"
+  }
+ },
+ "2013-S6854": {
+  "records": {
+   "2013-S6854-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state university trustees are hereby authorized to lease without any public bidding a portion of the lands of the state university of New York at Stony Brook generally described in this act to the university foundation of such university at Stony Brook",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S6854-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No such contract or lease for the design and construction only of such addition shall provide for a fee simple conveyance of the underlying land.",
+    "note": "prohibition on the trustees' lease ('No such contract or lease ... shall provide for a fee simple conveyance'); a prohibition on a government actor is a duty. Blind pass treated it as a condition.",
+    "fields_at_audit": {
+     "agency": "SUNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S6854-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the terms and conditions of the trustees' lease or contract may provide for leasing construction, reconstruction, rehabilitation, improvement and provisions of services and assistance for the design and construction only of such addition",
+    "note": "'By way of example and not limitation, the terms and conditions of the trustees' lease or contract may provide for' lists contents of the lease power in -01, not a separate power; agency Unspecified would also be wrong (SUNY)"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "Any contract or lease entered into by the trustees of the state university of New York for the design and construction only of this addition pursuant to this act shall require the lessee or contracting not-for-profit corporation to comply with the requirements of article 15-a of the executive law.",
+    "kind": "duty",
+    "agency": "SUNY",
+    "dropped_by": "instrument_term",
+    "note": "duty of the trustees to require MWBE (art. 15-a) compliance in the lease"
+   },
+   {
+    "blind": "b3",
+    "quote": "any contract or lease for construction, rehabilitation, or other improvement authorized by section five of this act entered into by the trustees shall require the lessee or contractor and/or subcontractor to comply with the requirements of sections 220, 240 and 241 of the labor law, where applicable.",
+    "kind": "duty",
+    "agency": "SUNY",
+    "dropped_by": "instrument_term",
+    "note": "duty of the trustees to require prevailing-wage/labor law compliance"
+   },
+   {
+    "blind": "b4",
+    "quote": "The lease shall include an indemnity provision whereby the lessee or sublessee promises to indemnify, hold harmless and defend the lessor against all claims",
+    "kind": "duty",
+    "agency": "SUNY",
+    "dropped_by": "instrument_term",
+    "note": "weak: lease covenant on the trustees"
+   }
+  ],
+  "effective_date": {
+   "stored": "2014-07-22",
+   "computed": "2014-07-22",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-A7728": {
+  "records": {
+   "2021-A7728-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "for certified service-disabled veteran-owned business enterprises, projects to provide financing necessary to carry out a procurement contract with an agency or authority or other entity of the state or federal government.",
+    "note": "adds a class to the existing linked deposit program: '{{(f) for certified service-disabled veteran-owned business enterprises, projects to provide financing'; a new class added to an existing action is extends_existing true (Dec 1 ruling 4)"
+   },
+   "2021-A7728-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "any certified service-disabled veteran-owned business enterprises seeking financing necessary to carry out a procurement contract with an agency or authority or other entity of the state or federal government.",
+    "note": "'(h) any certified service-disabled veteran-owned business enterprises seeking financing' is the same SDVOB class extension of the same program as -01 (eligible business vs eligible project definitions), a duplicate"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-11-10",
+   "computed": "2022-11-10",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-A7200": {
+  "records": {
+   "2023-A7200-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the commissioner of finance of the county of Ulster by such means and in such manner as other taxes which are now collected and administered by such officer",
+    "note": "holder change '[county treasurer] {{commissioner of finance}}' (Dec 1 ruling 2)",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Ulster"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "The rates of such tax imposed upon persons occupying hotel or motel rooms shall not exceed four per cent of the per diem rental rate for each room",
+    "kind": "power",
+    "agency": "Counties (County of Ulster)",
+    "dropped_by": "cap_not_duty",
+    "note": "Nov 12 kind ruling: raising a cap on what a body may do ('[two] {{four}} per cent') widens a power, extends_existing true"
+   },
+   {
+    "blind": "b2",
+    "quote": "The rates of such tax imposed upon persons occupying short-term rentals shall not exceed four per cent of the per diem rental rate for each room, provided, however, such tax shall not be applicable to a permanent resident of such short-term rental.",
+    "kind": "power",
+    "agency": "Counties (County of Ulster)",
+    "dropped_by": "cap_not_duty",
+    "note": "new taxable class (short-term rentals) added to the county's hotel tax power, extends_existing true"
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-11-14",
+   "computed": "2023-11-14",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-A5318": {
+  "records": {
+   "2011-A5318-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Department shall promulgate regulations to implement a permitting program for Water withdrawals equal to or greater than the threshold volume consistent with the requirements of this section which shall establish:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Department is authorized to consolidate existing Water supply permits for a Public Water supply system into one permit, and may require submission of an application for Such permit",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Information on Water usage and Water Conservation measures shall be posted on the department's website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Department shall establish a Water Conservation and efficiency program with the goals of (a) ensuring improvement of the waters and Water dependent natural resources, (b) protecting and restoring the hydrologic and ecosystem integrity of watersheds throughout the state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Department shall issue an initial permit, subject to appropriate terms and conditions as required under this Article, to any person not exempt from the permitting requirements of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall continue to publish and distribute a Water Conservation manual that includes beneficial near term and long range water conservation procedures which reflect local water resource needs and conditions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Department may cooperate with state soil and Water Conservation districts for the preparation and distribution of informational materials to persons who withdraw Water for agricultural purposes",
+    "note": "\u00a7 15-1504 is section 4 of the act, effective immediately 2011-08-16: stored effective date right",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Information on interbasin diversions shall be posted on the department's website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "fair and reasonable amounts and rates shall be, after due hearings thereon, fixed by the Public Service Commission.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-A5318-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such regulations may establish quantitative standards that maintain stream flows protective of aquatic life, consistent with the policy objectives of this Article and any other conditions, limitations and restrictions that the Department, in consultation with the Department of Health, determines are necessary",
+    "note": "'Such regulations may establish quantitative standards' is content of the regulation in -01 (Dec 1 ruling 5 widened Dec 14: contents of a regulation are one record)"
+   },
+   "2011-A5318-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The regulations may establish exemptions from permitting requirements in addition to those exemptions specified in this section.",
+    "note": "'The regulations may establish exemptions' is content of the regulation in -01 (X-02 widened); actor_raw 'The regulations' is a passive subject"
+   },
+   "2011-A5318-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "The need for all or part of the proposed Water withdrawal cannot be reasonably avoided through the efficient use and Conservation of existing Water supplies;"
+    },
+    "quote": "the proposed Water withdrawal takes proper consideration of other sources of supply that are or may become available",
+    "note": "quote lands on item A, whose only new matter is the renamed term '{{Water withdrawal}}'; the widening new matter is the added determinations D-H"
+   },
+   "2011-A5318-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "On any application for a new or increased withdrawal of Water for a Public water supply system, the department may require or authorize the applicant to make provisions for the supply and to supply water to any area of the state",
+    "note": "'the department may require or authorize [any] {{the}} applicant' is reprinted; new matter only re-terms the class ('[additional] {{increased withdrawal of Water for a Public}} water supply') (X-12), which narrows rather than widens"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b10",
+    "quote": "Any such agreement or determination of the Public Service Commission may from time to time be modified by further agreement between the parties affected thereby or by the further order of the Commission.",
+    "kind": "power",
+    "agency": "Public Service Commission",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "holder change '[department] {{Commission.}}' is a record for the new holder (Dec 1 ruling 2), not a gender-neutral reprint"
+   }
+  ],
+  "effective_date": {
+   "stored": "2012-02-15",
+   "computed": "2012-02-15",
+   "verdict": "correct",
+   "note": "fixed date; section 4 immediately 2011-08-16 recorded in section_dates"
+  }
+ },
+ "2021-S4323": {
+  "records": {
+   "2021-S4323-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "Appointments shall be made within 60 days of the effective date of this act. Vacancies in the advisory council shall be filled in the same manner.",
+    "note": "'Appointments shall be made within 60 days' is the same governor appointment duty as -02 (same actor, same deadline); quote also carries the X-10 vacancy clause"
+   },
+   "2021-S4323-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The advisory council shall consist of the following members appointed by the governor as follows: three members representing the various state agencies and authorities, two members upon the recommendation of the speaker of the assembly",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "one member upon recommendation of the minority leader of the assembly",
+    "note": "'one member upon recommendation of the minority leader of the assembly' - Nov 24 ruling: appointment/recommendation clauses are duties"
+   },
+   "2021-S4323-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "two members upon the recommendation of the speaker of the assembly",
+    "note": "'two members upon the recommendation of the speaker of the assembly' - appointment clause is a duty (Nov 24)"
+   },
+   "2021-S4323-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "two members upon the recommendation of the temporary president of the senate",
+    "note": "'two members upon the recommendation of the temporary president of the senate' - duty (Nov 24)"
+   },
+   "2021-S4323-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "one member upon the recommendation of the minority leader of the senate",
+    "note": "'one member upon the recommendation of the minority leader of the senate' - duty (Nov 24)"
+   },
+   "2021-S4323-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "one member upon the recommendation of the comptroller, three members representing general contractors",
+    "note": "'one member upon the recommendation of the comptroller' - duty (Nov 24)"
+   },
+   "2021-S4323-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "which shall consider and advise on matters concerning the improvement of the current public works contracting process in New York state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Construction Industry Advisory Council on Public Contracting Reform",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The advisory council shall first meet no later than 30 days after the last member has been appointed and shall have the power to convene public meetings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Construction Industry Advisory Council on Public Contracting Reform",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The advisory council shall first meet no later than 30 days after the last member has been appointed and shall have the power to convene public meetings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Construction Industry Advisory Council on Public Contracting Reform",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The advisory council may also consult with other state agencies and authorities, contractor and subcontractor trade associations and their representatives, related professional trade associations, and other experts and consultants in the construction industry",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Construction Industry Advisory Council on Public Contracting Reform",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any state or local government agency or authority that engages in construction, construction financing or construction project ownership or oversight shall cooperate in good faith with an inquiry or request of the advisory council on matters germane to its work.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "The advisory council shall convene not less than 3 regional meetings on issues relating to the public contracting process, with a sole focus on the following subject matters, without exception:",
+    "note": "'shall convene not less than 3 regional meetings' is not a setup duty; no stated deadline and not a one-time setup, so not on_effective_date"
+   },
+   "2021-S4323-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than 365 days after the effective date of this act, the advisory council shall issue a report of its findings, including any recommendations for legislative, executive or regulatory action as it may deem necessary and appropriate",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Construction Industry Advisory Council on Public Contracting Reform",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S4323-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The advisory council shall submit along with its report such legislative, executive or regulatory proposals as it deems necessary to implement its recommendations with respect to the subject matters specified in section eight of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Construction Industry Advisory Council on Public Contracting Reform",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-12-22",
+   "computed": "2021-12-22",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-S3914": {
+  "records": {
+   "2011-S3914-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The governor, the speaker of the assembly and the temporary president of the senate shall each appoint one additional representative to serve on the board.",
+    "note": "X-12: 'shall each appoint one {{additional}} representative' - the appointment duty is reprinted; the only new word does not change who appoints or how many"
+   },
+   "2011-S3914-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The governor, the speaker of the assembly and the temporary president of the senate shall each appoint one additional representative to serve on the board.",
+    "note": "X-12: same reprinted appointment sentence, only '{{additional}}' new"
+   },
+   "2011-S3914-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The governor, the speaker of the assembly and the temporary president of the senate shall each appoint one additional representative to serve on the board.",
+    "note": "X-12: same reprinted appointment sentence, only '{{additional}}' new"
+   },
+   "2011-S3914-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each regional planning council shall transmit to the board a report containing any recommendations specific to its region on a schedule determined by the board to be appropriate for consideration of Such report in the development of the draft energy plan.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Energy Planning Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Regional Planning Councils"
+    }
+   },
+   "2011-S3914-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Staff services shall be performed by personnel of the department of public service, the department of environmental conservation, the department of transportation, the department of economic development, the division of homeland security and emergency services and the New York state energy research and development authority, as directed by the board.",
+    "note": "X-12: 'the [state emergency management office] {{division of homeland security and emergency services}}' is a conforming rename of the same office in a reprinted staff sentence; also passive 'Staff services shall be performed by personnel'"
+   },
+   "2011-S3914-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "forecasts for A minimum period of ten years, and for Such other periods as the board may determine, of: (i) demand for electricity, natural gas, coal, petroleum products, including heating and transportation fuels, and alternate fuels",
+    "note": "forecast periods widened: 'A {{minimum period}} of ten years, {{and for Such other periods as the board may determine,}}' extension of the plan duty",
+    "fields_at_audit": {
+     "agency": "State Energy Planning Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-S3914-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "the elements of the state energy plan as enumerated in subdivision two of this section shall be provided on a statewide basis",
+    "note": "plan contents (X-02 widened) and the quote 'shall be provided on a statewide basis' omits the actual new matter '{{and as determined feasible and necessary by the board,}}'"
+   },
+   "2011-S3914-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Public comment hearings, with at least three in each region described in subdivision two of section 6-102 of this article and provide an opportunity to submit written comments, subsequent to the issuance of a draft plan",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Energy Planning Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-S3914-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to adopting any proposed amendment to an element of the plan identified in subdivision two of section 6-104 of this article, the board shall hold Public comment hearings and may hold evidentiary hearings upon the written application of an interested party.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Energy Planning Board",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-S3914-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a forecast of electricity demands over a period as the board may determine appropriate, including annual in-state electric energy sales and summer and winter peak loads by utility service area where applicable",
+    "note": "board discretion over forecast period of the electric long-range plan ('over a period [of five, ten and fifteen years] {{as the board may determine appropriate,}}'); kept as the one record for the electric submission",
+    "fields_at_audit": {
+     "agency": "State Energy Planning Board",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-S3914-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "a forecast of electricity supply requirements over a period as the board may determine appropriate, by utility service area where applicable, specifically identifying the reserve margins required for reliable electric service",
+    "note": "second item of the same electric long-range plan contents as -09 (X-02 widened: contents one record)"
+   },
+   "2011-S3914-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a forecast over a period as the board may determine appropriate, by utility service area, of estimated annual in-state gas sales, winter season sales and peak day sales by appropriate end-use classifications",
+    "note": "the one record for the gas long-range plan forecast period",
+    "fields_at_audit": {
+     "agency": "State Energy Planning Board",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-S3914-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "a forecast of gas supply requirements over a period as the board may determine appropriate, by utility service area, specifically identifying the amounts of gas needed to meet severe weather conditions, lost and unaccounted for gas, out-of-state sales commitments and internal use;",
+    "note": "second item of the same gas plan contents as -11 (X-02 widened)"
+   },
+   "2011-S3914-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) a forecast of gas supply requirements over a period as the board may determine appropriate, by utility service area, specifically identifying the amounts of gas needed to meet severe weather conditions, lost and unaccounted for gas, out-of-state sales commitments and internal use;",
+    "note": "same quote '(ii) a forecast of gas supply requirements' as -12, duplicate"
+   },
+   "2011-S3914-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "(ii) a forecast of gas supply requirements over a period as the board may determine appropriate, by utility service area, specifically identifying the amounts of gas needed to meet severe weather conditions, lost and unaccounted for gas, out-of-state sales commitments and internal use;",
+    "note": "same quote '(ii) a forecast of gas supply requirements' as -12/-13, duplicate"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "(E) A single comprehensive submission from industry groups, trade associations, or combinations of Such groups and associations in place of submissions by individual member companies.",
+    "kind": "power",
+    "agency": "State Energy Planning Board",
+    "dropped_by": "designation_no_actor",
+    "note": "new item (E) in the board's list of information it may require (Dec 17: designation_no_actor must not drop items whose lead-in is reprinted)"
+   },
+   {
+    "blind": "b5b",
+    "quote": "the board shall hold Public comment hearings and may hold evidentiary hearings upon the written application of an interested party",
+    "kind": "power",
+    "agency": "State Energy Planning Board",
+    "dropped_by": null,
+    "note": "new matter '{{and may hold}}' turns evidentiary hearings into a power; -16 records only the duty"
+   }
+  ],
+  "effective_date": {
+   "stored": "2011-07-20",
+   "computed": "2011-07-20",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2021-S8715": {
+  "records": {
+   "2021-S8715-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All expenditures and disbursements made against the appropriations in this act shall, upon final action by the legislature on appropriation bills submitted by the governor pursuant to article VII of the state constitution for the support of government for the state fiscal year beginning April 1, 2022, be transferred by the comptroller",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner, pursuant to such contract and in the manner provided therein, may pay all or a portion of the expenses incurred by such voluntary agencies arising out of loans which are funded from the proceeds of bonds and notes issued by the dormitory authority of the state of New York.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner of the office for people with developmental disabilities may make the funds appropriated herein available as state aid, a loan or a grant, pursuant to terms and conditions established by the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the money hereby appropriated may be transferred to state operations and/or any appropriation of the office for people with developmental disabilities with the approval of the director of the budget",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for state aid of up to 100 percent of the net deficit costs of day training programs and family support services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "advances and reimbursement made pursuant to subdivision (d) of section 41.15 and section 41.18 of the mental hygiene law shall be allocated pursuant to a plan and in a manner prescribed by the agency head",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for payments to purchase general services including but not limited to respite providers, up to a maximum of 5 days, at rates to be established by the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for expenses of family care homes including payments to operators of certified family care homes for damages caused by clients",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for appropriate day program services and residential services including, but not limited to, direct housing subsidies to individuals",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period commencing on April 1, 2021 and ending March 31, 2022 the commissioner shall not apply any other cost of living adjustment for the purpose of establishing rates of payments, contracts or any other form of reimbursement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "are authorized to provide such tasks as the office for people with developmental disabilities may specify when performed under the supervision, training and periodic inspection of a registered professional nurse",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "up to $800,000 of this appropriation may be transferred to the New York State Education Departments' Adult Career and Continuing Education Services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S8715-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the office for people with developmental disabilities shall have a lien on the real property developed with such state aid, loans or grants, which shall be in the amount of the loan or grant, for a maximum term of 30 years",
+    "note": "'the office for people with developmental disabilities shall have a lien on the real property' is a security right, neither a duty nor a power to act"
+   },
+   "2021-S8715-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "moneys from this appropriation may be used for payments to purchase general services including but not limited to respite providers, up to a maximum of 5 days, at rates to be established by the commissioner",
+    "note": "same quote and actor as -08 ('at rates to be established by the commissioner'); rate setting is a term of the -08 payment power"
+   }
+  },
+  "missed": [
+   {
+    "blind": "b10",
+    "quote": "funds appropriated herein are available to reimburse in- and out-of-state private residential schools, pursuant to subdivision (c) of section 13.37-a and subdivision (g) of section 13.38 of the mental hygiene law",
+    "kind": "power",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "OPWDD power to reimburse private residential schools for over-21 services; no stored record"
+   }
+  ],
+  "effective_date": {
+   "stored": "2022-04-04",
+   "computed": "2022-04-04",
+   "verdict": "correct",
+   "note": "immediately, retroactive_to 2022-04-01 recorded"
+  }
+ },
+ "2019-A7788": {
+  "records": {
+   "2019-A7788-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Department of Motor Vehicles (support enforcement via suspension of driving privileges)",
+     "actor_raw": "holder from title: enforcement of support through the suspension of driving privileges"
+    },
+    "quote": "Sections two hundred one, two hundred eight, two hundred eleven, two hundred thirteen, two hundred fifteen and two hundred sixteen of this act shall expire and be deemed repealed on August 31, 2021.",
+    "note": "sunset extension '[2019] {{2021}}' is a real record (Oct 19), but actor_raw is the section list and agency Unspecified; the title 'relating to the enforcement of support through the suspension of driving privileges' points to DMV, or the law should go to re-ask (sunset_extension_unnamed_holder)"
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-08-14",
+   "computed": "2019-08-14",
+   "verdict": "correct",
+   "note": "signed before Aug 31 2019, so the retroactivity proviso does not apply"
+  }
+ },
+ "2025-S8777": {
+  "records": {
+   "2025-S8777-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall provide to any municipality, upon request, technical assistance in the event of a college or university closing in such municipality, on topics including but not limited to: 1. workforce transition and development;",
+    "note": "request-triggered duty, deadline none; topic list is content (X-02)",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-03-27",
+   "computed": "2026-03-27",
+   "verdict": "correct",
+   "note": "same as ch. 631 of 2025 (2025-S1525, effective 2025-12-12, already in force): signing date with retroactive_to 2025-12-12"
+  }
+ },
+ "2025-A1934": {
+  "records": {
+   "2025-A1934-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority may issue a retail license for on-premises consumption for a premises which shall be located within two hundred feet of a building occupied as a church, synagogue or other place of worship",
+    "note": "200-foot place exception widens the SLA licensing power, extends_existing true",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}

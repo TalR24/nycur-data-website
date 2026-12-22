@@ -1,0 +1,1830 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261222",
+  "laws": 11,
+  "calibration_laws": 2,
+  "stored_records": 107,
+  "correct": 72,
+  "wrong_fields": 21,
+  "not_real": 14,
+  "missed": 5,
+  "precision_strict": "72/107 = 67.3% (Wilson 95% 57.9-75.4)",
+  "precision_real": "93/107 = 86.9% (Wilson 95% 79.2-92.0)",
+  "recall": "93/98 = 94.9% (Wilson 95% 88.6-97.8) (record units: real stored / (real stored + missed); blind-only optional items not counted)",
+  "effective_dates": "10/11 correct (calibration 2/2)",
+  "note": "totals include the 2 calibration laws (4 records, all correct)"
+ },
+ "_classes": [
+  {
+   "name": "Named public authority resolved to a local-government group",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-S6181-01",
+    "2013-S6181-03",
+    "2013-S6181-04",
+    "2013-S6181-08",
+    "2013-S6181-14",
+    "2013-S6181-21",
+    "2013-S6181-25",
+    "2013-S6181-26"
+   ],
+   "rule": "agency in local groups AND re.search(r'\\b(the )?authority\\b|board of directors', actor_raw, I) AND not re.search(r'county|city|town|village|district', actor_raw, I)",
+   "db_matches": 72,
+   "db_examples": [
+    "2009-A7957-02",
+    "2009-A9466-01",
+    "2009-A9466-03"
+   ],
+   "needs_judgment": false,
+   "precision_note": "spot-check: 2 of 3 examples true (2009-A9466 'the authority' -> Counties), 2009-A7957-02 is a false positive (multi-actor list); upper bound"
+  },
+  {
+   "name": "Chapter-amendment offset deadline counted from this law's date instead of the amended chapter's (date before signing)",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-A968-01",
+    "2021-A968-02",
+    "2021-A968-07"
+   ],
+   "rule": "deadline_kind=='days_after_effective' AND effective_dates[matter_id].retroactive_to not null AND re.search('effective date of this act', quote, I)",
+   "db_matches": 23,
+   "db_examples": [
+    "2009-S6601-03",
+    "2019-A8946-01",
+    "2019-A8946-02"
+   ],
+   "needs_judgment": false,
+   "precision_note": "spot-check: 2019-A8946-01/-02 same shape as A968 (appointments 'within 90 days of the effective date of this act' in a chapter amendment); each needs the referenced chapter's date to confirm"
+  },
+  {
+   "name": "'Each board or state agency' left Unspecified instead of State agencies",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2023-A611-04",
+    "2023-A611-05",
+    "2023-A611-07"
+   ],
+   "rule": "agency=='Unspecified' AND re.search(r'\\b(each|every|any) (state )?(board|agency|department|commission)|state agenc', actor_raw, I)",
+   "db_matches": 20,
+   "db_examples": [
+    "2011-A628-11",
+    "2015-S8117-03",
+    "2015-S8117-06"
+   ],
+   "needs_judgment": false,
+   "precision_note": "spot-check: 3/3 are generic agency sets left Unspecified"
+  },
+  {
+   "name": "Contents, caps or compliance clauses stored as their own record",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2023-A611-06",
+    "2019-S5886-07",
+    "2019-S5886-08",
+    "2009-S6231-06"
+   ],
+   "rule": "re.search(r'^(such|the) [^.]{0,150}\\bshall include\\b|shall be for a period not to exceed|shall comply with this (chapter|article|section) and all other applicable', quote, I)",
+   "db_matches": 359,
+   "db_examples": [
+    "2009-A10507-01",
+    "2009-A10681-05",
+    "2009-A10681-06"
+   ],
+   "needs_judgment": false,
+   "precision_note": "broad regex, upper bound; precision not sampled"
+  },
+  {
+   "name": "Private appointee (receiver, mediator, appraiser) as actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2013-S6181-13",
+    "2013-S6181-34"
+   ],
+   "rule": "re.search(r'\\b(receiver|mediator|appraiser|arbitrator)s?\\b', actor_raw, I)",
+   "db_matches": 22,
+   "db_examples": [
+    "2009-A9466-08",
+    "2013-A10097-04",
+    "2015-A8139-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Approval condition ('shall be approved by', 'approved by the department') stored as a record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-A9021-01",
+    "2017-S7398-05"
+   ],
+   "rule": "re.search(r'shall be approved by|from a [a-z ]{0,30}approved by the|shall be subject to the (review and )?approval of', quote, I)",
+   "db_matches": 41,
+   "db_examples": [
+    "2009-A4091-03",
+    "2009-S4658-02",
+    "2011-A8214-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Grant ('authorizing X to', 'is authorized') stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2019-S5886-01"
+   ],
+   "rule": "_k=='duty' AND re.search(r'\\bauthoriz(ing|ed|es)\\b [a-z ,]{0,60}\\bto\\b', quote, I) AND not re.search(r'direct|shall (not )?(be required|establish|make|submit|report)|required', quote, I)",
+   "db_matches": 297,
+   "db_examples": [
+    "2009-A11440-02",
+    "2009-A4617-01",
+    "2009-A7329-06"
+   ],
+   "needs_judgment": false,
+   "precision_note": "broad regex, upper bound; 3/3 spot-checked examples are false positives (SED 'shall not approve a waiver ... authorizing'); needs tightening before use"
+  },
+  {
+   "name": "Continuing duty dated on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2023-A611-04"
+   ],
+   "rule": "deadline_kind=='on_effective_date' AND recurrence=='ongoing'",
+   "db_matches": 445,
+   "db_examples": [
+    "2009-A2311-02",
+    "2009-A3661-05",
+    "2009-A3661-06"
+   ],
+   "needs_judgment": false,
+   "precision_note": "upper bound; includes mixed setup+continuing records (e.g. 2019-S5886-06, scored correct)"
+  },
+  {
+   "name": "Tax-expiry or sunset change dropped by condition_of_other_record / designation_no_actor (real extension, X-13 / Oct 19)",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2023-S7386-01",
+    "2023-S7386-08",
+    "2023-S7386-06",
+    "2015-A5953-01"
+   ],
+   "rule": "over data/dropped/*.json: rule in (condition_of_other_record, designation_no_actor) AND re.search(r'shall not be imposed after|expire and be deemed repealed|shall expire on|is hereby imposed', quote, I)",
+   "db_matches": 12,
+   "db_examples": [
+    "2011-S5527-07",
+    "2011-S5527-08",
+    "2013-A9462-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Reprinted duty whose only new matter is a swapped term (X-12) kept as a record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-A611-01",
+    "2023-A611-08"
+   ],
+   "rule": "needs the packet text: records hold no brace marks, so 'only new matter is one term' cannot be tested on the record fields",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2023-A611"
+   ]
+  },
+  {
+   "name": "List items under one grant stored alongside the lead-in record",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2009-S6231-03",
+    "2009-S6231-04"
+   ],
+   "rule": "judgment: whether (A)/(B) recipient classes are parallel provisions or contents of one grant",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2009-S6231"
+   ]
+  },
+  {
+   "name": "Sunset deletion with no braced text not extracted (not stored, not dropped)",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2021-S8591 b2"
+   ],
+   "rule": "judgment: packets whose only change in a section is a bracketed 'expire and be deemed repealed' deletion; detectable only from packet text",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2021-S8591"
+   ]
+  }
+ ],
+ "2021-A968": {
+  "records": {
+   "2021-A968-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "the commissioner of labor or his or her designee; nine members appointed by the governor; the president of the Fireman's Association of the State of New York or his or her designee",
+    "note": "Amended s1 of ch 258 of 2020 says 'no later than sixty days after the effective date of this act'; 'this act' is ch 258 (effective 2020-11-11), so the deadline is 2021-01-10, before signing 2021-01-28: not a deadline (Dec 17 ruling); stored 2021-03-29 counts from this law's date."
+   },
+   "2021-A968-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": "Amended s1 of ch 258 of 2020 says 'no later than sixty days after the effective date of this act'; 'this act' is ch 258 (effective 2020-11-11), so the deadline is 2021-01-10, before signing 2021-01-28: not a deadline (Dec 17 ruling); stored 2021-03-29 counts from this law's date."
+   },
+   "2021-A968-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": "Amended s1 of ch 258 of 2020 says 'no later than sixty days after the effective date of this act'; 'this act' is ch 258 (effective 2020-11-11), so the deadline is 2021-01-10, before signing 2021-01-28: not a deadline (Dec 17 ruling); stored 2021-03-29 counts from this law's date."
+   },
+   "2021-A968-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": "Amended s1 of ch 258 of 2020 says 'no later than sixty days after the effective date of this act'; 'this act' is ch 258 (effective 2020-11-11), so the deadline is 2021-01-10, before signing 2021-01-28: not a deadline (Dec 17 ruling); stored 2021-03-29 counts from this law's date."
+   },
+   "2021-A968-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": "Amended s1 of ch 258 of 2020 says 'no later than sixty days after the effective date of this act'; 'this act' is ch 258 (effective 2020-11-11), so the deadline is 2021-01-10, before signing 2021-01-28: not a deadline (Dec 17 ruling); stored 2021-03-29 counts from this law's date."
+   },
+   "2021-A968-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "All appointees of the task force shall be made no later than sixty days after the effective date of this act.",
+    "note": "Amended s1 of ch 258 of 2020 says 'no later than sixty days after the effective date of this act'; 'this act' is ch 258 (effective 2020-11-11), so the deadline is 2021-01-10, before signing 2021-01-28: not a deadline (Dec 17 ruling); stored 2021-03-29 counts from this law's date."
+   },
+   "2021-A968-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2021-11-11"
+    },
+    "quote": "The feasibility and necessity of creation of a bureau within the office of fire prevention and control responsible for recruitment and retention of volunteer firefighters;",
+    "note": "'The task force shall report ... no later than one year after the effective date of this act' runs from ch 258 of 2020 (2020-11-11), not from 2021-01-28; real: new matter '{{feasibility and necessity of}}' changes report contents."
+   },
+   "2021-A968-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed April 1, 2022.",
+    "note": "Earlier chapter's sunset '[December 31, 2021] {{April 1, 2022}}' quoted in amendment: extension record.",
+    "fields_at_audit": {
+     "agency": "Office of Fire Prevention and Control",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Volunteer Firefighter Recruitment and Retention Task Force"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-01-28",
+   "computed": "2021-01-28",
+   "verdict": "correct",
+   "note": "ch 258 of 2020 in force 2020-11-11 before signing 2021-01-28: signing date, retroactive_to 2020-11-11"
+  }
+ },
+ "2013-S6181": {
+  "records": {
+   "2013-S6181-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "4",
+     "5"
+    ],
+    "fields": {
+     "provision_kind": "duty",
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null,
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2014-10-01"
+    },
+    "quote": "shall be dissolved on a date established by resolution adopted upon a vote of a majority of the board of directors of said Authority.",
+    "note": "'the Montgomery, Otsego, Schoharie county solid waste management authority ... shall be dissolved' is mandatory, by 'nor later than October first, two thousand fourteen'; MOSA is a public benefit corporation, never Counties/County of Schoharie."
+   },
+   "2013-S6181-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "the date of dissolution shall not occur prior to the termination of the \"service Agreement\" dated as of may first, nineteen eighty-nine, as amended by amendment no. 1 dated as of may first, two thousand ten, by and between the counties of Montgomery, Otsego and Schoharie and the Authority, nor later than October first, two thousand fourteen.",
+    "note": "'the date of dissolution shall not occur prior to ... nor later than October first, two thousand fourteen' is the time limit of the dissolution duty (-01), not its own record."
+   },
+   "2013-S6181-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Upon the adoption of such resolution, the board of directors shall make provision for the winding down of the business and affairs of the Authority, and shall distribute the assets and liabilities of the Authority to the member counties",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, all of the authority's right title and interest in the real property, structures and improvements constituting the transfer stations owned by the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (a) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie, respectively, shall accept, with respect to each such transfer station",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On the written request of any of the counties, made not later than fifteen days after the first of the conveyances described in paragraph (a) of this subdivision, the authorities budget office shall designate a mediator and/or an appraiser to examine the distribution of moveable fixtures and equipment at each of the transfer stations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Authorities Budget Office",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S6181-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "which mediator or appraiser shall be authorized to order a more equitable distribution of such moveable fixtures and equipment, to ensure that each such transfer station is functionally capable of continuing operations after the Authority ceases provision of solid waste services.",
+    "note": "'which mediator or appraiser shall be authorized to order a more equitable distribution': a person designated by the ABO, not a State or local government body."
+   },
+   "2013-S6181-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept, in common ownership, all of the authority's right title and interest in the real property, structures and improvements constituting the landfills",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From and after the transfer of title to the landfills from the Authority to the counties, the Authority shall have no future obligation and responsibility under said Post Closure Monitoring and Maintenance Agreement, which responsibilities shall be assumed by the counties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From and after the transfer of title to the landfills from the Authority to the counties, the Authority shall have no future obligation and responsibility under said Post Closure Monitoring and Maintenance Agreement, which responsibilities shall be assumed by the counties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From and after the transfer of title to the landfills from the Authority to the counties, the Authority shall have no future obligation and responsibility under said Post Closure Monitoring and Maintenance Agreement, which responsibilities shall be assumed by the counties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Concurrently with the conveyance of title to the real property and improvements described in paragraph (c) of this subdivision, the authority shall convey, and the counties of Montgomery, Otsego and Schoharie shall accept in common ownership, with respect to each such landfill",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-25": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "Upon the completion of the property transfers set forth in paragraphs (a), (b), (c) and (d) of this subdivision, but in any event not later than October first, two thousand fourteen, all other assets of the Authority, including all operating and reserve funds, shall be distributed to the member counties",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-26": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Montgomery, Otsego, Schoharie Solid Waste Management Authority",
+     "agency_unit": null
+    },
+    "quote": "the board of directors of the Authority shall be authorized to set aside such funds as are necessary and proper to settle, pay, and otherwise resolve all outstanding accounts, claims, and other liabilities of the Authority prior to the date of dissolution",
+    "note": "Actor is 'The Authority' / its board of directors, a named public benefit corporation (criterion 3: named public authorities keep their own name); stored Counties / County of Schoharie."
+   },
+   "2013-S6181-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the event that any funds set aside by the board of directors to resolve outstanding accounts, claims, and other liabilities of the Authority are insufficient for such purpose, the counties shall be responsible for the payment of any lawful obligations, accounts, claims and liabilities of the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the event that any funds set aside by the board of directors to resolve outstanding accounts, claims, and other liabilities of the Authority are insufficient for such purpose, the counties shall be responsible for the payment of any lawful obligations, accounts, claims and liabilities of the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the event that any funds set aside by the board of directors to resolve outstanding accounts, claims, and other liabilities of the Authority are insufficient for such purpose, the counties shall be responsible for the payment of any lawful obligations, accounts, claims and liabilities of the Authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Montgomery"
+    }
+   },
+   "2013-S6181-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the books and records of the Authority shall be delivered to the custody of the county of Schoharie, and shall be made available, at reasonable times, to any receiver appointed pursuant to this subdivision and to authorized representatives of the counties of Montgomery, Otsego and Schoharie on request",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Schoharie"
+    }
+   },
+   "2013-S6181-31": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The finances and accounts of the Authority as of the date of dissolution shall be the subject of a final audit, which shall be subject to the review and approval of the Authorities budget office",
+    "note": "'The finances and accounts of the Authority as of the date of dissolution shall be the subject of a final audit' is triggered by dissolution (date set by board resolution), not on_effective_date."
+   },
+   "2013-S6181-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any accounts payable and receivable, and any claims, obligations or other liabilities remaining unsettled or unresolved at the date of dissolution shall be assigned to a receiver to be appointed by the Authorities budget office",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Authorities Budget Office",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S6181-33": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Unless otherwise agreed by the counties and the Authorities budget office, such receiver shall be selected from a list of qualified persons maintained by the office of court administration",
+    "note": "'such receiver shall be selected from a list of qualified persons maintained by the office of court administration' is a condition of the ABO's appointment of the receiver (-32)."
+   },
+   "2013-S6181-34": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "Said receiver shall be authorized to pay, collect, settle or resolve all such accounts, claims, obligations and liabilities in accordance with law, and to defend and maintain actions at law with respect thereto in the name of the Authority.",
+    "note": "'Said receiver shall be authorized to pay, collect, settle' : a receiver appointed by the ABO is not a government body."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-04-11",
+   "computed": "2014-04-11",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-A6856": {
+  "records": {
+   "2011-A6856-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and shall remain in full force and effect only until and including May 14, 2012 when such act shall be repealed and when, notwithstanding any other provision of law, the provisions of article 25 of title G of the arts and cultural affairs law, repealed by such act, shall be reinstituted",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-A6856-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the provisions of article 25 of the arts and cultural affairs law, except section 25.11 are hereby revived and shall continue in full force and effect as they existed on May 15, 2010 through May 14, 2012",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-05-13",
+   "computed": "2011-05-13",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2013-A9021": {
+  "records": {
+   "2013-A9021-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "All refinancing applications by eligible secured Hospital borrowers shall be approved by the eligible secured Hospital borrower's board and the commissioner.",
+    "note": "'All refinancing applications ... shall be approved by the eligible secured Hospital borrower's board and the commissioner' is an approval condition; the commissioner's operative approval duties are -02 ('the commissioner shall approve the principal amount')."
+   },
+   "2013-A9021-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "As a condition of such prior approval, the commissioner shall approve the principal amount of the refinancing, and shall require the eligible secured Hospital borrower to give the department a written undertaking",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A Mortgage loan to an eligible secured Hospital borrower, as defined in subdivision three-b of section twenty-eight hundred seventy-two of this article, made by the medical care facilities finance agency, and any successor thereto, may be refinanced for a term not longer than the term approved by the commissioner pursuant to this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To make Mortgage loans and project loans to non-profit Hospital corporations and non-profit medical corporations constituting eligible secured Hospital borrowers, as defined in subdivision six-c of section three of this act, and to undertake commitments to make any such mortgage loans and project loans;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agency shall establish a secured Hospital special debt service reserve fund or funds and pay into such fund or funds moneys from the secured Hospital fund up to an amount not to exceed an amount necessary to ensure the repayment of principal and interest due on any outstanding indebtedness on special Hospital projects bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agency shall, for the purposes of paragraph (a) of this subdivision and for the support of eligible secured Hospital borrowers, pay into the secured Hospital fund currently established and maintained by the agency",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Moneys paid into the secured Hospital fund shall, in the discretion of the agency, but subject to agreements with bondholders, be used to fund the special debt service reserve fund or funds at a level or levels which minimize the need for use of the capital reserve fund or funds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agency shall establish a secured Hospital capital reserve fund or funds which shall be funded at an amount or amounts equal to the lesser of either",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director of the budget is authorized in any state fiscal year to enter into one or more service contracts, which service contracts shall not exceed the term of the special Hospital project bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The agency shall not issue special Hospital project bonds, as defined in paragraph (d-1) of subdivision three of section three of this act, except to refinance Mortgage loans for eligible secured Hospital borrowers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9021-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire on December 31, 2015",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Medical Care Facilities Finance Agency",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-11-21",
+   "computed": "2014-11-21",
+   "verdict": "correct",
+   "note": "immediately; ss1-9 expire 2015-12-31"
+  }
+ },
+ "2017-S7398": {
+  "records": {
+   "2017-S7398-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "adjustment to the mandatory continuing education requirement may be granted by the department for reasons of health that are certified by an appropriate health care professional, for extended active duty with the armed forces of the United States, or for other good cause acceptable to the department which may prevent compliance.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S7398-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A psychologist who has not satisfied the mandatory continuing education requirement shall not be issued a triennial registration certificate by the department and shall not practice unless and until a conditional registration is issued as provided for in subdivision three of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S7398-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department, in its discretion, may issue a conditional registration to a psychologist who fails to meet the continuing education requirements established in subdivision two of this section, but who agrees to make up any deficiencies and complete any additional education which the department may require.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S7398-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Formal courses must be taken from a sponsor approved by the department, based upon an application and fee, pursuant to the regulations of the commissioner.",
+    "note": "'Formal courses must be taken from a sponsor approved by the department' binds psychologists; 'approved by' is a condition, the sentence gives the department no action in operative words."
+   },
+   "2017-S7398-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may, in its discretion and as needed to contribute to the health and welfare of the public, require the completion of continuing education credits in specific subjects to fulfill this mandatory continuing education requirement.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S7398-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The mandatory continuing education fee shall be determined by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-01-01",
+   "computed": "2021-01-01",
+   "verdict": "correct",
+   "note": "fixed January 1, 2021"
+  }
+ },
+ "2021-S8591": {
+  "records": {
+   "2021-S8591-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The fund administrator shall provide qualified plaintiffs with an explanation of benefits form which shall include an identification of the service for which the claim was made, an explanation of any denial or reduction in reimbursement for the amount claimed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Fund Administrator of the New York State Medical Indemnity Fund",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "provided that the amendments to subdivision 4 of section 2999-j of the public health law made by section two of this act shall take effect on June 30, 2017 [and shall expire and be deemed repealed December 31, 2022]",
+    "kind": "power",
+    "agency": "DOH (Medical Indemnity Fund)",
+    "dropped_by": null,
+    "note": "Deletion of the ch 517 of 2016 sunset makes the 2999-j(4) payment rules permanent: a deletion that widens, extends_existing true (packet rule; Oct 19). No braces in s3, so the quote holds the deletion only."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-01-27",
+   "computed": "2022-12-28",
+   "verdict": "wrong",
+   "note": "'This act shall take effect immediately, provided however that sections one and two ... thirtieth day': act = signing 2022-12-28, sections 1-2 = 2023-01-27 (criterion 8 'immediately; provided that section X' pattern); stored made 2023-01-27 the act date with no section_dates, so s3 (sunset deletion) is dated wrong"
+  }
+ },
+ "2023-A611": {
+  "records": {
+   "2023-A611-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner shall maintain a list of all state boards, including state boards deemed active and regularly meeting on and after the effective date of this section.",
+    "note": "X-12: 'The commissioner shall maintain a [compilation of the membership and meeting information] {{list}} of all state boards' reprints the duty; the only new matter swaps the term (a narrowing), no new duty."
+   },
+   "2023-A611-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall keep such list on a website designated by the commissioner for the purpose of public access, and such list shall have a link to the website for each such board established pursuant to subdivision three of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A611-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such list shall have a link to the website for each such board established pursuant to subdivision three of this section. The designated website shall be updated annually",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A611-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency": "State agencies",
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "Each board or the state agency that provides administrative support or is otherwise affiliated with a board shall establish and maintain a website available to the public and provide a link to such website to the commissioner.",
+    "note": "'Each board or the state agency that provides administrative support ... shall' names every State board/agency: State agencies group, not Unspecified ; 'establish and maintain a website' is a continuing duty, deadline none (Dec 17 'provide and maintain' ruling)."
+   },
+   "2023-A611-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies"
+    },
+    "quote": "Each board or the state agency that provides administrative support or is otherwise affiliated with a board shall annually on or before January first, update the information on its website.",
+    "note": "'Each board or the state agency that provides administrative support ... shall' names every State board/agency: State agencies group, not Unspecified."
+   },
+   "2023-A611-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "The website established by each board or the state agency that provides administrative support or is otherwise affiliated with a board shall include, but not be limited to:",
+    "note": "'The website established by each board ... shall include, but not be limited to:' is the contents of the website duty (-04); Dec 1 ruling 5 (widened Dec 14): contents are one record with the program."
+   },
+   "2023-A611-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies"
+    },
+    "quote": "Each board or the state agency that provides administrative support or is otherwise affiliated with a board shall update on an annual basis beginning November first, two thousand twenty-three on its website, all vacancies, expired terms, terms expiring within one year, and the process for filling such vacancies on such boards.",
+    "note": "'Each board or the state agency that provides administrative support ... shall' names every State board/agency: State agencies group, not Unspecified."
+   },
+   "2023-A611-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "On or before January first, two thousand twenty-four, the commissioner shall report to the governor, the speaker of the assembly, the temporary president of the senate, the chair of the assembly oversight, analysis and investigation committee and the chair of the senate investigations and government operations committee on the status of the list",
+    "note": "X-12: 'the commissioner shall report ... on the status of the [inventory] {{list}}' is a reprinted report duty whose only new matter is the renamed term."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-03-03",
+   "computed": "2023-03-03",
+   "verdict": "correct",
+   "note": "immediately; s1 same as ch 773 of 2022 as amended by s2 ('[April] {{November}} 1, 2023') = 2023-11-01"
+  }
+ },
+ "2015-A5953": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "This act shall take effect immediately[; provided, however, that the provisions of this act shall expire and be deemed repealed 10 years after such effective date].",
+    "kind": "power",
+    "agency": "Madison-Oneida BOCES",
+    "dropped_by": "designation_no_actor",
+    "note": "Deleting the sunset of ch 335 of 2005 makes permanent the BOCES power to contract with the Madison Cortland ARC for bus maintenance; holder from title (Oct 19 sunset_extension_from_title), extends_existing true. The dropped model record quoted the amending instruction."
+   }
+  ],
+  "effective_date": {
+   "stored": "2015-07-23",
+   "computed": "2015-07-23",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2023-S7386": {
+  "records": {
+   "2023-S7386-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(1) a tax on the personal income of residents of such city, at the rates provided for under subsection (a) of section thirteen hundred four of this article for taxable years beginning before two thousand twenty-seven,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any city imposing such taxes is hereby authorized and empowered to adopt and amend local laws imposing in any such city for each taxable year beginning after nineteen hundred ninety but before two thousand twenty-seven, an additional tax on the city taxable income of every city resident individual, estate and trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding paragraph one of this subsection, for each taxable year beginning after nineteen hundred ninety-nine but before two thousand twenty-seven, any city imposing such additional tax may by local law impose such tax at a rate that is less than fourteen percent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "For taxable years beginning on or after January first, nineteen hundred seventy-eight but before January first, two thousand twenty-seven, the tax imposed by subdivision one of section 11-603 of this subchapter shall be, in the case of each taxpayer:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there is hereby imposed for each taxable year beginning after nineteen hundred ninety but before two thousand twenty-seven, an additional tax on the city taxable income of every city resident individual, estate and trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the tax hereby imposed shall not be imposed after November thirtieth, two thousand twenty-six, on receipts from sales of the services specified in paragraph one of this subdivision",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall expire on December 31, 2026, provided, however, that it is hereby declared to be the express intention of the legislature that the provisions of sections two and three of this act, except with respect to the enforcement and collection of any tax arising thereunder, shall remain in full force and effect only until the date of such",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall expire on December 31, 2026, provided, however, that it is hereby declared to be the express intention of the legislature that the provisions of sections two, three and four of this act, except with respect to the enforcement and collection of any tax arising thereunder, shall remain in full force and effect only until the date of",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7386-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall expire on December 31, 2026, provided, however, that it is hereby declared to be the express intention of the legislature that the provisions of section one of this act, except with respect to the enforcement and collection of any tax arising thereunder, shall remain in full force and effect only until the date of such expiration, at",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "Provided, however, that the tax hereby authorized shall not be imposed after November thirtieth, two thousand twenty-six.",
+    "kind": "power",
+    "agency": "New York City",
+    "dropped_by": "condition_of_other_record",
+    "note": "Tax Law 1212-a(a)(3) credit-services sales tax: the only new matter moves the expiry {{twenty-six}}; Dec 19 X-13: moving the expiry of an existing tax stays a record (extension)."
+   },
+   {
+    "blind": "b8",
+    "quote": "Provided, however, that the tax hereby imposed shall not be imposed after November thirtieth, two thousand twenty-six.",
+    "kind": "power",
+    "agency": "New York City",
+    "dropped_by": "condition_of_other_record",
+    "note": "Admin Code 11-2002(a) beauty/gym sales tax expiry moved to 2026; same as stored -09 (11-2040) which kept its record; X-13."
+   },
+   {
+    "blind": "b8",
+    "quote": "A tax is hereby imposed on the city taxable income of every city resident individual, estate and trust determined in accordance with the rates set forth in subdivision (a) of this section for taxable years beginning before two thousand twenty-seven",
+    "kind": "power",
+    "agency": "New York City",
+    "dropped_by": "designation_no_actor",
+    "note": "Admin Code 11-1701 PIT rate-year extension; same shape as stored -05/-07 which were kept; inconsistent drop."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-08-23",
+   "computed": "2023-08-23",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2009-S6231": {
+  "records": {
+   "2009-S6231-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "the report provided for in subdivision eight of this section shall include information related to the number of licenses applied for and the length of time required for the approval or denial of such retail license",
+    "note": "'the report provided for in subdivision eight of this section shall include information related to the number of licenses applied for': new content added to the existing annual report = new class on an existing action (Dec 1 ruling 4)."
+   },
+   "2009-S6231-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority is hereby authorized to issue a temporary retail permit",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "To the transferee of a retail license to continue the Operations of a retail premises during the period that the transfer application for the license from person to person at the same premises is pending",
+    "note": "List item '(A) To the transferee of a retail license' under 'The authority is hereby authorized to issue a temporary retail permit:' (-02); same grant, duplicate (judgment)."
+   },
+   "2009-S6231-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "To the applicant for a new retail license where the prospective licensed premises is located in a municipality with a population of less than one million during the period that the application is pending.",
+    "note": "List item '(B) To the applicant for a new retail license' under the same grant as -02; duplicate (judgment)."
+   },
+   "2009-S6231-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "temporary retail permit under paragraph (b) of subdivision one of this section may not be issued for any premises that is subject to the provisions of section sixty-three",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A temporary retail permit issued by the authority pursuant to this section shall be for a period not to exceed ninety days.",
+    "note": "'shall be for a period not to exceed ninety days' is a cap/condition of the permit power, not a duty."
+   },
+   "2009-S6231-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A temporary permit may be extended at the discretion of the authority, for an additional thirty day period upon payment of an additional fee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may, in its discretion, issue additional thirty day extensions upon payment of the appropriate fee.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a temporary retail permit may be summarily cancelled or suspended at any time if the authority determines that good cause for such cancellation or suspension exists.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall promptly notify the holder of a temporary retail permit in writing of such cancellation or suspension and shall set forth the reasons for such action.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The application for a temporary permit shall be on such form as the authority shall prescribe.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority may promulgate such Rules and regulations as may be necessary to carry out the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no such permit shall be issued to a licensee or former licensee who is delinquent under the provisions of section one hundred one-aa or section one hundred one-aaa of this chapter",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A licensee who is liquidating or selling its business, or a former licensee whose license has been surrendered, revoked, cancelled or has expired, to sell its entire stock of alcoholic beverages to other licensees",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-10-12",
+   "computed": "2010-10-12",
+   "verdict": "correct",
+   "note": "60th day after 2010-08-13; 97-a(1)(b) expires one year after"
+  }
+ },
+ "2019-S5886": {
+  "records": {
+   "2019-S5886-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "provision_kind": "power"
+    },
+    "quote": "There is hereby established an electronic open auction bond sale pilot program authorizing municipalities to conduct open auction public bond sales through any nationally recognized electronic securities bidding service approved by the state comptroller.",
+    "note": "'There is hereby established ... pilot program authorizing municipalities to conduct open auction public bond sales': a grant (municipalities may choose), so a power; stored as a duty."
+   },
+   "2019-S5886-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state comptroller shall make available an application form that provides the state comptroller with information regarding the technology and security practices maintained by the nationally recognized electronic securities bidding service",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S5886-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the state comptroller determines that the requirements and conditions of the open auction are in accordance with the provisions of this chapter and the bidding service provides a secure, open and competitive opportunity for qualified bidders to submit proposals, the application shall be deemed approved.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S5886-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state comptroller shall post information regarding the nationally recognized electronic securities bidding services that have been approved for use by municipalities on the state comptroller website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S5886-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notice of any bond sale shall provide for the manner in which the bidding period may be extended and the basis for determination of the winning bidder.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S5886-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The municipality's chief fiscal officer shall administer the program and shall publish its policies and procedures for the procurement of nationally recognized electronic securities bidding services on the municipality's internet website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S5886-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Such policies and procedures shall include policies to prevent fraud.",
+    "note": "'Such policies and procedures shall include policies to prevent fraud.' is the contents of the published policies (-06), one record (Dec 1 ruling 5)."
+   },
+   "2019-S5886-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Except as modified by this section, the municipal program shall comply with this chapter and all other applicable laws, rules and regulations related to the sale of bonds.",
+    "note": "'the municipal program shall comply with this chapter and all other applicable laws' is a general compliance clause with a passive subject, no concrete duty."
+   },
+   "2019-S5886-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The municipality's chief fiscal officer shall review the electronic open auction bidding process to ensure that the bond sale was completed in a timely fashion; the sale was completed without errors; and the process was favorable as compared to the method currently used by the municipality.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S5886-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The municipality shall conduct evaluations of the program annually with a summary evaluation at the end of the two year program. The municipality shall submit the evaluations to the state comptroller, the temporary president of the senate and the speaker of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-01-01",
+   "computed": "2020-01-01",
+   "verdict": "correct",
+   "note": "first of January next succeeding 2019-12-12; expires 2022-01-01"
+  }
+ },
+ "2023-S8082": {
+  "records": {
+   "2023-S8082-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "state agencies may purchase commodities or services from those certified pursuant to article fifteen-A of the executive law and article three of the veterans' services law in an amount not exceeding seven hundred fifty thousand dollars without a formal competitive process",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-03-22",
+   "computed": "2024-03-22",
+   "verdict": "correct",
+   "note": "same as ch 719 of 2023 (effective 2023-12-08, before signing): signing date, retroactive_to 2023-12-08; SFL 163(6) amendments 'deemed repealed therewith' should carry expires_rule with_referenced_section (stored null)"
+  }
+ },
+ "2025-S8757": {
+  "records": {
+   "2025-S8757-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department, or in the city of New York, the New York city department of health and mental hygiene shall not charge any fee for the issuance of a certificate under this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8757-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department, or in the city of New York, the New York city department of health and mental hygiene shall not charge any fee for the issuance of a certificate under this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S8757-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A local registrar shall not charge a fee for the issuance of a certificate of pregnancy loss under this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-02-13",
+   "computed": "2026-02-13",
+   "verdict": "correct",
+   "note": "same as ch 510 of 2025 (effective 2025-11-21, before signing): signing date, retroactive_to 2025-11-21"
+  }
+ }
+}
