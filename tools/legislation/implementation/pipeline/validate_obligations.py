@@ -267,6 +267,17 @@ def main() -> None:
                     f"{_l.get('law_number_display') or _l.get('file_number')} (matter {_m}): "
                     f"in laws.json, no row in obligations.json and no logged skip reason")
 
+    # --- HARD: every law has an enactment date -------------------------------
+    # Dec 22 2026: Local Law 55 of 2021 (Int 1933-2020) had a blank date on
+    # Legistar, so its duties dropped out of every by-year chart and its
+    # deadlines had no base. Fix: fetch_enacted_laws.ENACTMENT_DATE_FALLBACK.
+    if _laws_path.exists():
+        for _l in json.loads(_laws_path.read_text())["laws"]:
+            if not _l.get("enactment_date"):
+                hard["law_without_enactment_date"].append(
+                    f"{_l.get('law_number_display') or _l.get('file_number')} (matter {_l['matter_id']}): "
+                    f"no enactment date; add the signing date to ENACTMENT_DATE_FALLBACK")
+
     # --- HARD: a law cannot sunset on or before it was enacted --------------
     # Dec 3 2026 review: LL 121 of 2023, LL 140 of 2021 and LL 114 of 2020 carried a
     # sunset date read from [deleted] text of a clause amending ANOTHER law's expiry.

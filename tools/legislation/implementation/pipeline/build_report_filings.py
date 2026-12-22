@@ -102,6 +102,8 @@ UMBRELLA: dict[str, set[str]] = {
     "DSS": {"HRA", "DHS"},   # HRA and DHS are divisions of DSS; DORIS often
                               # files their mandates under the division.
     "311": {"OTI"},          # NYC311 is run by OTI; DORIS files under OTI.
+    "ONL": {"SBS"},          # the Office of Nightlife sits inside SBS (Local Law
+                              # 152 of 2023); DORIS files its reports under SBS.
     # HRA and DHS share DSS's administration, and DORIS files some DHS
     # shelter reports under HRA (5534271-08, housing specialists) and back
     "DHS": {"HRA", "DSS"},
@@ -208,9 +210,28 @@ def _polarity(raw: str | None, anchor: str) -> bool:
     return False
 
 
-def law_of(local_law: str | None) -> str | None:
+# DORIS files a few required reports under a later law that only amended the
+# section, not the law that created the report (Dec 22 2026: Local Law 152 of
+# 2023 only lets the Office of Nightlife sit inside Small Business Services,
+# and DORIS files three nightlife reports under it). Each such report is read
+# under the law that created it, so it can match its duty; a report with no
+# traced creating law is left out of the law comparison, and the amending law
+# is never counted as a coverage gap.
+AMENDING_ONLY_LAWS = {"Local Law 152 of 2023"}
+REPORT_LAW_ALIASES = {
+    ("Local Law 152 of 2023", "annual report of the office of nightlife"): "Local Law 178 of 2017",
+    ("Local Law 152 of 2023", "report on multi-agency response to community hotspots (march)"): "Local Law 220 of 2019",
+}
+
+
+def law_of(local_law: str | None, name: str | None = None) -> str | None:
     m = _LL.match((local_law or "").strip())
-    return f"Local Law {int(m.group(1))} of {int(m.group(2))}" if m else None
+    if not m:
+        return None
+    law = f"Local Law {int(m.group(1))} of {int(m.group(2))}"
+    if law in AMENDING_ONLY_LAWS:
+        return REPORT_LAW_ALIASES.get((law, " ".join((name or "").lower().split())))
+    return law
 
 
 def law_crosscheck(mandates: list, ours: dict, today: date) -> dict:
@@ -225,7 +246,7 @@ def law_crosscheck(mandates: list, ours: dict, today: date) -> dict:
         got[o["law_number_display"]].append(o)
     doris: dict[str, int] = defaultdict(int)
     for m in mandates:
-        law = law_of(m.get("local_law"))
+        law = law_of(m.get("local_law"), m.get("name"))
         if law and 2014 <= int(law.rsplit(" ", 1)[1]) <= today.year:
             doris[law] += 1
     shared = sorted(set(doris) & our_laws)
@@ -388,7 +409,7 @@ def main() -> None:
 
     by_law: dict[str, list] = defaultdict(list)
     for m in mandates:
-        law = law_of(m.get("local_law"))
+        law = law_of(m.get("local_law"), m.get("name"))
         if law:
             by_law[law].append(m)
 
@@ -466,6 +487,12 @@ def main() -> None:
             # Never reuse a mandate for a second obligation when the law has
             # several: that is how one duty's filing date lands on another's.
             if best in used and len(cands) > 1:
+                continue
+            # Nor may a one-time duty borrow a recurring mandate another duty
+            # of the law already took (Dec 22 2026: the nightlife advisory
+            # board's one-time report took the director's annual report).
+            if (best in used and o.get("recurrence") == "one-time"
+                    and freq_days(cands[best].get("frequency"))):
                 continue
             used.add(best)
             m = cands[best]

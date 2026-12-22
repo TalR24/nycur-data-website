@@ -61,12 +61,15 @@ FREQ_DAYS = {
 LL = re.compile(r"LL\s*(\d+)\s*/\s*(\d{4})", re.I)
 
 
-def law_key(local_law: str | None) -> tuple[int, str] | tuple[None, None]:
-    m = LL.match((local_law or "").strip())
-    if not m:
+def law_key(local_law: str | None, name: str | None = None) -> tuple[int, str] | tuple[None, None]:
+    """Year and "Local Law N of YYYY" for a DORIS row. A report DORIS files
+    under an amending-only law is read under the law that created it, or
+    dropped when that law is not traced (build_report_filings.law_of)."""
+    from build_report_filings import law_of
+    key = law_of(local_law, name)
+    if not key:
         return None, None
-    year, num = int(m.group(2)), int(m.group(1))
-    return year, f"Local Law {num} of {year}"
+    return int(key.rsplit(" ", 1)[1]), key
 
 
 def main() -> None:
@@ -85,7 +88,7 @@ def main() -> None:
 
     doris_by_law: dict[str, list] = defaultdict(list)
     for r in doris:
-        year, key = law_key(r.get("local_law"))
+        year, key = law_key(r.get("local_law"), r.get("name"))
         if year and 2014 <= year <= today.year:
             doris_by_law[key].append(r)
 

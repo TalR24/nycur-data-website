@@ -289,12 +289,24 @@ def _merge_name_suffixes(sponsors: list[str]) -> list[str]:
     return merged
 
 
+# Laws whose Legistar page leaves "Enactment date" blank. The date here is the
+# "Signed Into Law by Mayor" row of the same page's history (Dec 22 2026:
+# Int 1933-2020, Local Law 55 of 2021, had no date, so its 11 duties were
+# missing from every by-year chart). validate_obligations.py fails on a law
+# with no enactment date, so a new case surfaces instead of hiding.
+ENACTMENT_DATE_FALLBACK = {
+    "4424528": "2021-05-13",   # Int 1933-2020, open streets program
+}
+
+
 def _normalize_record(rec: dict) -> dict:
     """
     Repair a previously saved record in place: records cached before the
     suffix re-merge fix carry "Jr."-style fragments as separate sponsor
     entries, and --incremental would otherwise preserve them forever.
     """
+    if not rec.get("enactment_date") and str(rec.get("matter_id")) in ENACTMENT_DATE_FALLBACK:
+        rec["enactment_date"] = ENACTMENT_DATE_FALLBACK[str(rec["matter_id"])]
     merged = _merge_name_suffixes(rec.get("sponsors", []))
     if merged != rec.get("sponsors"):
         rec["sponsors"] = merged

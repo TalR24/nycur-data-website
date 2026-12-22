@@ -340,9 +340,10 @@ def check_bindings():
             want[k] = fmt(lc[src])
         else:
             pending.append(k)
-    # the page names the one law DORIS lists that this tracker has no record for; a different set makes that sentence wrong
-    if lc and lc.get("coverage_gaps") != ["Local Law 152 of 2023"]:
-        fail(IMPL / "methodology/index.html", 1, "DORIS coverage gaps are now %r; the methodology sentence names only Local Law 152 of 2023" % lc.get("coverage_gaps"))
+    # the page says this tracker holds a record on every law DORIS names (Dec 22 2026: the one
+    # gap, Local Law 152 of 2023, is an amending-only law read under the creating laws); any gap makes that sentence wrong
+    if lc and lc.get("coverage_gaps") != []:
+        fail(IMPL / "methodology/index.html", 1, "DORIS coverage gaps are now %r; the methodology sentence says there are none" % lc.get("coverage_gaps"))
     path = IMPL / "methodology/index.html"
     text = path.read_text(encoding="utf-8")
     for m in re.finditer(r'<span data-sum="(\w+)"><!-- static:([\w-]+):start -->\n?(.*?)\n?<!-- static:\2:end --></span>', text, re.S):
