@@ -104,23 +104,41 @@ def override_gold_conflicts(overrides: dict | None = None, gold: list | None = N
         gq = normalize_quote(g.get("quote") or "")
         exp = g.get("fields_expected") or {}
         ov = overrides.get(mid) or {}
+        # Only entries that still decide the record count (Dec 22 2026: all 34
+        # listed conflicts were judged blind and 29 were entries a later
+        # tiebreak had already replaced). An `add` for the same quote and
+        # agency is the record: the `remove` beside it deleted a duplicate
+        # copy, and `set` entries do not reach an add product, so neither is a
+        # conflict (the add's own fields are scored against the built data).
+        # Among `set` entries the last one per field wins.
+        def _hits(e, key):
+            pre = normalize_quote(e.get(key) or "")[:80]
+            return bool(pre) and (gq.startswith(pre) or pre.startswith(gq[:80]))
+        if any(_hits(a, "quote") and not (exp.get("agency") and a.get("agency")
+                                          and a["agency"] != exp["agency"])
+               for a in ov.get("add", [])):
+            continue
+        last_set: dict[str, tuple] = {}
         for action in ("set", "remove"):
             for e in ov.get(action, []):
-                pre = normalize_quote(e.get("quote_prefix") or "")[:80]
-                if not pre or not (gq.startswith(pre) or pre.startswith(gq[:80])):
+                if not _hits(e, "quote_prefix"):
                     continue
                 if exp.get("agency") and e.get("agency") and e["agency"] != exp["agency"]:
                     continue          # the entry targets another agency's copy
                 if action == "remove":
+                    if e.get("keep"):
+                        continue      # removes the duplicates and keeps that many copies
                     out.append({"matter_id": mid, "action": "remove", "quote": g.get("quote"),
                                 "gold_source": g.get("source"), "override_source": e.get("source")})
                     continue
                 for f, v in (e.get("fields") or {}).items():
-                    if f in exp and not isinstance(exp[f], dict) and exp[f] != v:
-                        out.append({"matter_id": mid, "action": "set", "field": f,
-                                    "gold_value": exp[f], "override_value": v,
-                                    "quote": g.get("quote"), "gold_source": g.get("source"),
-                                    "override_source": e.get("source")})
+                    last_set[f] = (v, e.get("source"))
+        for f, (v, src) in last_set.items():
+            if f in exp and not isinstance(exp[f], dict) and exp[f] != v:
+                out.append({"matter_id": mid, "action": "set", "field": f,
+                            "gold_value": exp[f], "override_value": v,
+                            "quote": g.get("quote"), "gold_source": g.get("source"),
+                            "override_source": src})
     return out
 
 
@@ -273,9 +291,18 @@ def score_fiscal() -> dict:
             k = (str(g.get("matter_id")), field)
             newest[k] = max(newest.get(k, ""), str(g.get("date") or ""))
 
+    # An "excluded" entry closes the bill's earlier entries: the bill is out of
+    # the table on purpose, so they are not unmatched (Dec 22 2026: the two
+    # fiscal "mismatches" were bills already removed on Sep 27 and Dec 11).
+    excluded_on = {str(g.get("matter_id")): str(g.get("date") or "")
+                   for g in gold if g.get("verdict") == "excluded"}
+
     for g in gold:
         mid = str(g.get("matter_id"))
         current = by_id.get(mid)
+        if (g.get("verdict") != "excluded" and current is None
+                and str(g.get("date") or "") <= excluded_on.get(mid, "")):
+            continue
         if g.get("verdict") == "excluded":   # a ruling removed the bill: it must stay out
             if current is not None:
                 regressions.append({"type": "gold_excluded_bill_present", "matter_id": mid})

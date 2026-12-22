@@ -80,9 +80,29 @@ CLASSES = {
 # restated_flag_mismatch` also works in the diff shape; the law-level classes
 # C3-C6 are functions further down. SWEEP_ONLY keeps C1 and C2 out of the default
 # diff run, which still judges records one by one through verify_obligations.py.
-SWEEP_ONLY = {"unresolved_actor", "restated_flag_mismatch"}
+SWEEP_ONLY = {"unresolved_actor", "restated_flag_mismatch", "small_new_share"}
 CLASSES["unresolved_actor"] = lambda o, kind: o.get("agency") == "Unspecified"
 CLASSES["restated_flag_mismatch"] = lambda o, kind: bool(restated_mismatch(o))
+# Ruling X-12 (Dec 22 2026): a reprinted sentence whose only new matter is a
+# swapped term or restyling is existing code. Candidates are unflagged records
+# whose quote is 30% new matter or less; a reader decides, since a new number
+# or date is a real change. The 186 judged on Dec 22 are skipped.
+_TERM_SWAP_JUDGED = None
+
+
+def small_new_share(o) -> bool:
+    global _TERM_SWAP_JUDGED
+    if _TERM_SWAP_JUDGED is None:
+        f = HERE / "term_swap_judged.json"
+        _TERM_SWAP_JUDGED = {(str(j["matter_id"]), j["quote"])
+                             for j in (json.loads(f.read_text())["judged"] if f.exists() else [])}
+    if o.get("restated") or (str(o["matter_id"]), (o.get("quote") or "")[:120]) in _TERM_SWAP_JUDGED:
+        return False
+    f = marker_frac(o)
+    return f is not None and 0 < f <= 0.30
+
+
+CLASSES["small_new_share"] = lambda o, kind: small_new_share(o)
 SHOWN = ("quote", "kind", "agency", "agency_unit", "actor_raw", "deadline_kind", "deadline_date",
          "recurrence", "citation", "action_summary")
 

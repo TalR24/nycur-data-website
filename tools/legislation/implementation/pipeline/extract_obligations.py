@@ -1136,14 +1136,27 @@ def apply_record_overrides(records: list[dict], matter_id: str,
             continue
         records.remove(cands[0])
     for entry in ov.get("add", []):
-        fields = _deadline_fields({k: v for k, v in entry.items() if k not in ("why", "source")}, {})
+        fields = _deadline_fields({k: v for k, v in entry.items() if k not in ("why", "source", "distinct")}, {})
         if "deliverable_type" in fields:
             fields["deliverable_type"] = normalize_deliverable_type(fields["deliverable_type"])
-        prefix = normalize_quote(fields.get("quote", ""))[:80]
+        full = normalize_quote(fields.get("quote", ""))
+        prefix = full[:80]
         agency = fields.get("agency")
-        match = next((o for o in records + added
-                      if prefix and normalize_quote(o.get("quote", "")).startswith(prefix)
-                      and o.get("agency") == agency), None)
+        # An add marked "distinct" shares its first 80 characters with another
+        # add of the law and is still its own record (6860235: the section
+        # 467-b and 467-c transfer notices), so the whole quote decides.
+        # Dec 22 2026: the 467-b notice had been merged into its twin since
+        # Sep 27. Eight more adds merge the same way and are unjudged (some
+        # are list items of one report), so the marker is explicit.
+        twins = bool(entry.get("distinct"))
+
+        def _same(o):
+            q = normalize_quote(o.get("quote", ""))
+            if not prefix or not q.startswith(prefix) or o.get("agency") != agency:
+                return False
+            n = min(len(q), len(full))
+            return not twins or q[:n] == full[:n]
+        match = next((o for o in records + added if _same(o)), None)
         if match is not None:
             # the judged record already exists: apply the judged values to it
             # instead of dropping them (Sep 28 2026: 2524277's 27 judged

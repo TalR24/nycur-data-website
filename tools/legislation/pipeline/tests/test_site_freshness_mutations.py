@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "CNAME").is_file())
@@ -78,7 +79,18 @@ MUTATIONS = [
     ("old tracker word in a JS-built label", "implementation/agency-workload", "</body>", "<script>function g(n) { return n + ' obligations due'; }</script></body>"),
     ("old tracker word in a meta description", "implementation/powers", "</head>", '<meta name="twitter:description" content="Every obligation a law places on an agency."></head>'),
     ("cross-page: hub duties differ from the workload page", ".", ">\n%s\n<!-- static:hub-obl-duties:end" % D, ">\n%s\n<!-- static:hub-obl-duties:end" % D1),
+    # (name, page, old, new, text the new FAIL line must hold)
+    ("semicolon in visible copy", "council-members", "<main>", "<main><p>Members are listed below; pick one.</p>", "semicolon, em dash"),
+    ("em dash in a JS reader string", "implementation", "</body>", "<script>function h() { return 'Duties due \u2014 listed by agency'; }</script></body>", "semicolon, em dash"),
+    ("required methodology phrase removed", "implementation/methodology", "is not a deadline", "is a deadline", "ruling X-06 is not stated"),
+    ("new ruling tag in criteria.md", None, None, "\n- A new ruling [X-99].\n", "ruling X-99 is in neither"),
+    ('"every" in a meta description', "implementation/agency-workload", "</head>", '<meta name="description" content="We check every clause."></head>', "We check every clause."),
 ]
+
+
+def fails(out):
+    """FAIL lines without line numbers, so an inserted line does not make an old failure look new."""
+    return Counter(re.sub(r"^(FAIL: [^:]+):\d+", r"\1", l) for l in out.splitlines() if l.startswith("FAIL"))
 
 
 def main():
@@ -86,11 +98,11 @@ def main():
     try:
         code, out = run(s)
         print("clean copy: exit %d (%s)" % (code, out.strip().splitlines()[-1]))
-        clean_ok = code == 0
+        clean_ok, base = code == 0, fails(out)
     finally:
         shutil.rmtree(s, ignore_errors=True)
     failures = 0
-    for name, page, old, new in MUTATIONS:
+    for name, page, old, new, *expect in MUTATIONS:
         s = scratch()
         try:
             if name.startswith("emptied marker"):
@@ -98,12 +110,19 @@ def main():
                 t = p.read_text(encoding="utf-8")
                 t = re.sub(r"(<!-- static:home-agency:start -->).*?(<!-- static:home-agency:end -->)", r"\1\n\n\2", t, flags=re.S)
                 p.write_text(t, encoding="utf-8")
+            elif page is None:   # criteria.md: swap the scratch tree's quality symlink for a real copy first
+                q = s / "tools/legislation/quality"
+                q.unlink()
+                shutil.copytree(T / "quality", q)
+                with open(q / "criteria.md", "a", encoding="utf-8") as f:
+                    f.write(new)
             else:
                 mutate(s, page, old, new)
             code, out = run(s)
-            first = next((l for l in out.splitlines() if l.startswith("FAIL")), "")
-            print("%-62s -> exit %d %s" % (name, code, first[:110]))
-            failures += code == 1
+            added = list((fails(out) - base).elements())   # only failures the clean copy does not already have
+            caught = code == 1 and any(not expect or expect[0] in l for l in added)
+            print("%-62s -> %s %s" % (name, "caught" if caught else "MISSED", (added or [""])[0][:110]))
+            failures += caught
         finally:
             shutil.rmtree(s, ignore_errors=True)
     print("%d of %d mutations failed the test; clean copy %s" % (failures, len(MUTATIONS), "passed" if clean_ok else "FAILED"))

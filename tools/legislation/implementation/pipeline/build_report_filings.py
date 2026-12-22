@@ -162,6 +162,47 @@ def freq_days(freq: str | None) -> float | None:
     return int(m.group(1)) * _UNIT_DAYS[m.group(2).lower()] if m else None
 
 
+# Matches two blind readers rejected (Dec 22 2026), keyed by matter id, the
+# start of the duty's quote and the DORIS report name, so a re-extraction that
+# renumbers records cannot bring them back.
+REJECTED_MATCHES = {
+    ("6555128", "no later than january 15, 2027, and in consultation with", "plan for the truth and reconciliation process"),
+    ("3136796", "every two years, the department shall review the technical", "report on open data compliance"),
+    ("2867876", "the commissioner shall present to the mayor and the speaker", "division of economic and financial opportunity annual report for entities contracted to provide economic development benefits"),
+    ("6509496", "within 15 days of january 1, 2025, and no later than 90 days", "quarterly demographic data for detention placements"),
+    ("3343761", "no later than december 31, 2011 and no later than december 31", "report on all-electric school bus requirements"),
+    # pairings the matcher fell back to once the five above were closed, read against the law text
+    ("1812831", "the department shall report to the council no later than 18 months", "report on investigations of indoor allergen hazards in dwellings of persons with medically diagnosed moderate persistent or severe persistent asthma"),
+    ("2949779", "where the interagency coordinating council fails to hold such meetings", "annual report of public hearing"),
+    ("6509496", "within 60 days after the end of each fiscal year, acs shall post", "quarterly demographic data for detention placements"),
+    ("6555128", "no later than 1 year following the conclusion of the truth and reconciliation", "plan for the truth and reconciliation process"),
+}
+
+
+def rejected_match(o: dict, name: str | None) -> bool:
+    q = " ".join((o.get("quote") or "").lower().split())
+    n = " ".join((name or "").lower().split())
+    return any(str(o.get("matter_id")) == mid and q.startswith(pre) and n == nm
+               for mid, pre, nm in REJECTED_MATCHES)
+
+
+_EITHER_CADENCE = {"as-needed", "multiple schedules"}
+
+
+def cadence_ok(recurrence: str | None, freq: str | None) -> bool:
+    """A report DORIS expects once is not a duty that recurs, and a report
+    DORIS expects on a schedule is not a one-time duty (Dec 22 2026: an
+    annual progress report on the internet master plan held the plan's own
+    one-time mandate). Unknown values on either side pass."""
+    f = (freq or "").strip().lower()
+    if not f or not recurrence or recurrence in _EITHER_CADENCE:
+        return True
+    doris_once = f == "once"
+    if not doris_once and freq_days(freq) is None:
+        return True
+    return doris_once == (recurrence == "one-time")
+
+
 def norm(s: str | None) -> str:
     s = re.sub(r"\([^)]*\)", " ", (s or ""))
     return re.sub(r"[^a-z0-9 ]+", " ", s.lower()).strip()
@@ -430,6 +471,22 @@ def main() -> None:
             c2, _ = canonicalize(o2.get("agency"))
             if c2:
                 obs_by_agency[c2] += 1
+        # Strongest name match first (Dec 22 2026: a blind read of 40 matches
+        # found sibling duties holding each other's reports, because the
+        # first record in file order took the mandate a later one fit better).
+        def _best_possible(o):
+            oc, _ = canonicalize(o.get("agency"))
+            if not oc:
+                return 0.0
+            ot = tokens(f"{o.get('action_summary') or ''} {o.get('quote') or ''}")
+            best = 0.0
+            for m in cands:
+                mt = tokens(m.get("name"))
+                if mt and agency_ok(oc, doris_canon(m.get("agency"))):
+                    fit = cadence_ok(o.get("recurrence"), m.get("frequency"))
+                    best = max(best, len(mt & ot) / len(mt) + (1.0 if fit else 0.0))
+            return best
+        obs = sorted(obs, key=_best_possible, reverse=True)   # stable: ties keep file order
         for o in obs:
             ours_canon, _ = canonicalize(o.get("agency"))
             if not ours_canon:
@@ -456,13 +513,13 @@ def main() -> None:
             our_raw = f"{o.get('action_summary') or ''} {o.get('quote') or ''}"
             ours_tok = tokens(our_raw)
             own_obs = obs_by_agency.get(ours_canon, 0)
-            best, best_score = None, 0.0
+            best, best_score, best_fits = None, 0.0, False
             for i in agency_cands:
                 m = cands[i]
                 if i in used and len(agency_cands) >= own_obs:
                     continue
                 mt = tokens(m.get("name"))
-                if not mt:
+                if not mt or rejected_match(o, m.get("name")):
                     continue
                 overlap = mt & ours_tok
                 if not overlap:
@@ -471,8 +528,13 @@ def main() -> None:
                 if any(_polarity(name_raw, a) != _polarity(our_raw, a) for a in overlap):
                     continue
                 score = len(overlap) / len(mt)
-                if score > best_score:
-                    best, best_score = i, score
+                # A cadence-compatible mandate that clears the bar beats any
+                # incompatible one. Incompatible ones stay as the fallback:
+                # DORIS and the law disagree on cadence for some reports that
+                # match by full name, and dropping those lost real matches.
+                fits = score >= 0.34 and cadence_ok(o.get("recurrence"), m.get("frequency"))
+                if (fits, score) > (best_fits, best_score):
+                    best, best_score, best_fits = i, score, fits
             # A single agency-matched mandate under a single-report law needs
             # no name evidence. Everywhere else demand real overlap: an audit
             # found a record paired with a same-law mandate it did not match,

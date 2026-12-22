@@ -12,11 +12,15 @@ tools/nys-legislation/pipeline/tests/test_site_freshness.py. Checks:
   e  no CSV or download data link (only "Download PNG")
   f  every page loads the same ?v= of tracker-switch.js and multiselect.js
   g  static markers are balanced and non-empty
+  j  no semicolon, em dash or double hyphen in visible copy, descriptions or reader-facing JS strings
+  k  every [X-nn] ruling in quality/criteria.md is either stated on the Duties methodology page or marked not reader-facing
+  l  no "every" or "never" in descriptions or h1 unless the sentence is in ALLOWED_ABSOLUTES
 Date-dependent blocks (past-due counts, lapsed counts, timeline rows) are rebuilt against today's date; a mismatch there
 is printed as a WARN (rerun the builder) rather than a failure, because they drift daily without any data change.
 Keys the pipeline has not yet written to summary.json are printed as PENDING and leave the page text as it is.
 """
 import hashlib
+import html
 import json
 import os
 import re
@@ -533,32 +537,43 @@ def check_manual():
         print("  %s | %s | %s (reviewed %s)" % (page, fact[:48], src.split("/")[-1], reviewed))
 
 
+def blank(m):
+    return " " * len(m.group(0))   # same length, so offsets still give line numbers
+
+
+def js_literals(js):
+    """(offset, literal) for every string literal in a script, whole-line and block comments blanked."""
+    js = re.sub(r"(?m)^\s*//.*$|/\*.*?\*/", blank, js, flags=re.S)
+    for m in re.finditer(r"'([^'\n]*)'|\"([^\"\n]*)\"|`([^`]*)`", js):
+        yield m.start(), m.group(1) or m.group(2) or m.group(3) or ""
+
+
+PLAIN = re.compile(r"[\w./#?=&:%+-]*")   # identifiers, paths, keys: not reader-facing
+
+
 def check_tracker_name():
     """The tracker is the Duties Tracker (renamed Dec 5 2026). URLs and data keys keep the old word
     (obligations-table, obligations.json, obligation_id); nothing a reader sees may."""
     word = re.compile(r"obligation", re.I)
-    plain = re.compile(r"[\w./#?=&:%+-]*")
     for pg in PAGES + [T / "assets/tracker-switch.js", REPO / "assets/site.js"]:
         text = pg.read_text(encoding="utf-8")
         hits = []
         if pg.suffix == ".html":
-            body = re.sub(r"<!--.*?-->", lambda m: " " * len(m.group(0)), text, flags=re.S)
-            body = re.sub(r"<(script|style)\b.*?</\1>", lambda m: " " * len(m.group(0)), body, flags=re.S)
+            body = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+            body = re.sub(r"<(script|style)\b.*?</\1>", blank, body, flags=re.S)
             for m in re.finditer(r'\b(content|title|placeholder|aria-label|alt)="([^"]*)"', body):
                 if word.search(m.group(2)) and not m.group(2).startswith(("http", "/")):
                     hits.append((m.start(), m.group(2)))
-            vis = re.sub(r"<[^>]*>", lambda m: " " * len(m.group(0)), body)
+            vis = re.sub(r"<[^>]*>", blank, body)
             hits += [(m.start(), vis[max(0, m.start() - 30):m.end() + 20]) for m in word.finditer(vis)]
             scripts = [(m.start(2), m.group(2)) for m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", text, re.S)]
         else:
             scripts = [(0, text)]
         for off, js in scripts:
-            js = re.sub(r"(?m)^\s*//.*$|/\*.*?\*/", lambda m: " " * len(m.group(0)), js, flags=re.S)
-            for m in re.finditer(r"'([^'\n]*)'|\"([^\"\n]*)\"|`([^`]*)`", js):
-                lit = m.group(1) or m.group(2) or m.group(3) or ""
+            for pos, lit in js_literals(js):
                 shown = re.sub(r"\$\{[^}]*\}|<[^>]*>", " ", lit)
-                if word.search(shown) and not plain.fullmatch(lit.strip()):
-                    hits.append((off + m.start(), lit))
+                if word.search(shown) and not PLAIN.fullmatch(lit.strip()):
+                    hits.append((off + pos, lit))
         if hits:
             for pos, s in hits[:5]:
                 fail(pg, line_of(text, pos), "old tracker word in reader-facing text: %r" % re.sub(r"\s+", " ", s)[:70])
@@ -606,6 +621,143 @@ def check_sponsor_names():
         ok()
 
 
+# ------------------------------------------------------------ copy checks (j, k, l)
+PUNCT = re.compile("[;\u2014]|--")
+DESCRIPTIONS = ("description", "og:description", "twitter:description")
+
+
+def meta_descriptions(body):
+    """(offset, decoded content) of every description meta tag."""
+    for m in re.finditer(r"<meta\b[^>]*>", body):
+        key = re.search(r'\b(?:name|property)="([^"]*)"', m.group(0))
+        val = re.search(r'\bcontent="([^"]*)"', m.group(0))
+        if key and val and key.group(1) in DESCRIPTIONS:
+            yield m.start(), html.unescape(val.group(1))
+
+
+def punctuated(s):
+    """True when a piece of copy (entities decoded) holds banned punctuation; URLs and a lone "\u2014" cell are not copy."""
+    s = re.sub(r"https?://\S+", " ", s).strip()
+    return s != "\u2014" and bool(PUNCT.search(s))
+
+
+def check_copy_punctuation():
+    for pg in PAGES:
+        text = pg.read_text(encoding="utf-8")
+        body = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+        body = re.sub(r"<(script|style|title|code)\b.*?</\1>", blank, body, flags=re.S)
+        hits = [(pos, s) for pos, s in meta_descriptions(body) if punctuated(s)]
+        for m in re.finditer(r'\b(?:title|placeholder|aria-label|alt)="([^"]*)"', body):
+            if punctuated(html.unescape(m.group(1))):
+                hits.append((m.start(), m.group(1)))
+        start = 0
+        for tag in list(re.finditer(r"<[^>]*>", body)) + [None]:
+            seg = body[start: tag.start() if tag else len(body)]
+            if punctuated(html.unescape(seg)):
+                hits.append((start + len(seg) - len(seg.lstrip()), seg.strip()))
+            start = tag.end() if tag else start
+        for sm in re.finditer(r"<script\b([^>]*)>(.*?)</script>", text, re.S):
+            if "ld+json" in sm.group(1):
+                continue
+            for pos, lit in js_literals(sm.group(2)):
+                at = sm.start(2) + pos
+                if PLAIN.fullmatch(lit.strip()):
+                    continue
+                if text[text.rfind("\n", 0, at) + 1: at].lstrip().startswith("document.title"):
+                    continue   # a title separator
+                s = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), lit)
+                s = re.sub(r'\$\{[^}]*\}|<code\b.*?</code>|style=\\?"[^"]*"?|var\(--[\w-]+\)', " ", s)
+                if re.fullmatch(r"\s*(?:[\w-]+\s*:[^;]*;\s*)+(?:[\w-]+\s*:[^;]*)?", s):
+                    continue   # CSS declarations
+                if any(punctuated(html.unescape(part)) for part in re.split(r"<[^>]*>", s)):
+                    hits.append((at, lit))
+        if hits:
+            for pos, s in hits:
+                fail(pg, line_of(text, pos), "semicolon, em dash or double hyphen in copy: %r" % re.sub(r"\s+", " ", s)[:90])
+        else:
+            ok()
+
+
+# criteria.md ruling tag -> the sentence fragment that states it on the Duties methodology page
+REQUIRED_METHODOLOGY_PHRASES = {
+    "X-01": "seats on a board",
+    "X-02": "contents are one record",
+    "X-05": "Appointing a board's members is a duty",
+    "X-06": "is not a deadline",
+    "X-08": "Naming a street creates no record",
+    "X-09": "the city contracting agency",
+    "X-10": "How a board runs itself creates no record",
+    "X-11": "follow the calendar",
+}
+NOT_READER_FACING = {"X-03", "X-04", "X-07", "X-12", "X-13", "X-14", "X-15", "X-16"}
+
+
+def check_methodology_covers_rulings():
+    path = IMPL / "methodology/index.html"
+    body = re.sub(r"<!--.*?-->|<(script|style)\b.*?</\1>", " ", path.read_text(encoding="utf-8"), flags=re.S)
+    norm = " ".join(html.unescape(re.sub(r"<[^>]+>", "", body)).split()).lower()
+    for tag, phrase in REQUIRED_METHODOLOGY_PHRASES.items():
+        if phrase.lower() in norm:
+            ok()
+        else:
+            fail(path, 1, "ruling %s is not stated: phrase %r missing" % (tag, phrase))
+    crit = (T / "quality/criteria.md").read_text(encoding="utf-8")
+    new = sorted(set(re.findall(r"\[(X-\d+)\]", crit)) - set(REQUIRED_METHODOLOGY_PHRASES) - NOT_READER_FACING)
+    for tag in new:
+        fail("tools/legislation/quality/criteria.md", line_of(crit, crit.index("[%s]" % tag)),
+             "ruling %s is in neither REQUIRED_METHODOLOGY_PHRASES nor NOT_READER_FACING" % tag)
+    if not new:
+        ok()
+
+
+# exact sentence -> why the absolute is true
+ALLOWED_ABSOLUTES = {
+    "Every council member, measured by their legislation":
+        "council_members.json covers all 51 districts in every year 2014 to 2026 (earlier terms and district moves are in its notes)",
+    "A legislation profile for every NYC Council member since 2014: sponsored bills, fiscal impacts, agency duties created, "
+    "searchable by name and filterable by session, party, borough, and district, with a district map view.":
+        "same roster coverage as the council-members h1",
+    "A legislation profile for every NYC Council member since 2014: sponsored bills, fiscal impacts, and agency duties created.":
+        "same roster coverage as the council-members h1",
+    "Members get four tools built on the NYC Council Legislation Trackers: answers to questions from the tracker records, "
+    "monthly email alerts, a brief for every council district, and a watchlist of changes.":
+        "the district brief page lists districts 1 to 51 and member_context.json holds all 51",
+    "Answers from the tracker records, monthly email alerts, a brief for every council district, and a watchlist of what changed.":
+        "the district brief page lists districts 1 to 51 and member_context.json holds all 51",
+}
+
+
+def ld_descriptions(node):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "description" and isinstance(v, str):
+                yield v
+            else:
+                yield from ld_descriptions(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from ld_descriptions(v)
+
+
+def check_absolute_claims():
+    for pg in PAGES:
+        text = pg.read_text(encoding="utf-8")
+        body = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+        copy = list(meta_descriptions(body))
+        for m in re.finditer(r"<h1\b[^>]*>(.*?)</h1>", body, re.S):
+            copy.append((m.start(), html.unescape(re.sub(r"<[^>]+>", "", m.group(1)))))
+        for sm in re.finditer(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', body, re.S):
+            copy += [(sm.start(), d) for d in ld_descriptions(json.loads(sm.group(1)))]
+        bad = False
+        for pos, s in copy:
+            for sentence in re.split(r"(?<=[.!?])\s+", " ".join(s.split())):
+                if re.search(r"\b(every|never)\b", sentence, re.I) and sentence not in ALLOWED_ABSOLUTES:
+                    bad = True
+                    fail(pg, line_of(text, pos), "unproven absolute in description or h1: %r" % sentence)
+        if not bad:
+            ok()
+
+
 def main():
     check_markers()
     tmp = rebuild()
@@ -623,6 +775,9 @@ def main():
     check_profiles_in_step()
     check_sponsor_names()
     check_tracker_name()
+    check_copy_punctuation()
+    check_methodology_covers_rulings()
+    check_absolute_claims()
     print("%d passed, %d failed, %d warnings" % (passed, failed, warned))
     sys.exit(1 if failed else 0)
 
