@@ -6,6 +6,7 @@ How to use it (read before adding):
 - **When a ruling or audit lesson lands in either tracker, decide here whether it applies to the other**, in the same session: add a row, or update the row it refines. A rule also gets its `[X-nn]` tag on the matching line of each criteria file it applies to (`tools/legislation/quality/criteria.md`, `tools/nys-legislation/quality/criteria.md`).
 - **Status words:** `live` (in data and checks), `criteria` (in the auditors' rules, no stored record affected), `gate off` (built behind a switch that waits on a blind sample), `open` (still to do), `n/a` (with the reason), `differs` (deliberately different).
 - **Keep it short.** A row is one line. Detail lives in the criteria files and skills, never here. When a row is `live` or `n/a` on both sides for 90 days, delete it (the tags stay in the criteria files). `pipeline/tests/test_cross_tracker.py` fails above 30 rows or on a row over 400 characters.
+- **Before pushing a new row, run `pipeline/tests/test_cross_tracker.py` and `pipeline/tests/test_site_freshness.py`.** A row scoped `both` or `differs` fails until the tag is in both criteria files, and a new tag in the Council criteria fails until it is in `REQUIRED_METHODOLOGY_PHRASES` or `NOT_READER_FACING` in the freshness test (the X-17 row failed CI on Dec 23 2026 for the first reason).
 - The monthly quality report lists every `open` cell, so transfers surface without anyone remembering them.
 
 ## Rules (tagged in the criteria files)
