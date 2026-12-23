@@ -80,17 +80,11 @@ def method_note(summary, gold):
 
 
 def deferred_long_laws():
-    """Long laws still being read section by section: the windowable laws next_packet_batch.long_candidates() can still draw
-    (the same list the nightly draw uses; Nov 12 2026), minus laws that already have stored records."""
-    import sys
-    sys.path.insert(0, str(HERE / "pipeline"))
-    import next_packet_batch as npb
-    if not (HERE / "pipeline" / "cache").is_dir():        # CI checkouts carry no cache: the page keeps its last value
-        return None
-    keys = {c["key"] for c in npb.long_candidates()}
+    """Signed laws over the length limit with no stored record yet, from data/deferred_long.json minus laws with records. Dec 23 2026 (B273):
+    it used to count only the laws the nightly draw could take, from a list each ingest overwrote with one session, and so printed 19 of 167."""
+    keys = {x["key"] for x in json.load(open(HERE / "data" / "deferred_long.json"))["laws"]}
     ingested = {l["key"] for l in json.load(open(SITE / "laws.json"))}
     return len(keys - ingested)
-
 
 
 def hub_cards(summary):

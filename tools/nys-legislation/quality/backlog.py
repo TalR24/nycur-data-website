@@ -83,7 +83,7 @@ def main(argv=None):
         if a.next:
             items = items[:NEXT_LIMIT]
         for i in items:
-            print(f"{i['id']:5} [{i['status']}] added {i['added']} count {i['count']}: {i['class']}\n      rule: {i['rule']}")
+            print(f"{i['id']:5} [{i['status']}] added {i.get('added') or i.get('found', '?')} count {i.get('count', '?')}: {i.get('class') or i.get('title')}\n      rule: {i.get('rule') or ' '.join(i.get('notes') or ['?'])[:300]}")
         print(f"{len(items)} shown, {len(open_items(a.file))} open")
     return 0
 

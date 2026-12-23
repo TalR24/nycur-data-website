@@ -110,7 +110,7 @@ def defer_too_long(keys, deferred_path=None):
     have = {x["key"] if isinstance(x, dict) else x for x in dj["laws"]}
     new = [k for k in dict.fromkeys(keys) if k not in have]
     if new:
-        dj["laws"] += [{"key": k, "reason": "re-ask too long for one pass (over %d bytes): read window by window" % REASK_MAX_BYTES} for k in new]
+        dj["laws"] += [{"key": k, "reason": "re-ask too long for one pass (over %d bytes): re-ask by span (B272)" % REASK_MAX_BYTES} for k in new]
         Path(deferred_path).write_text(json.dumps(dj, indent=2, ensure_ascii=False))
     return new
 
@@ -250,9 +250,14 @@ LONG_MAX_DRAWS = 3          # a law whose windows are still unanswered after thi
 LONG_NOT_FIXABLE = re.compile(r"truncated|empty|list item|no quotable|only new matter|section heading", re.I)    # skipped for a reason windows do not fix
 
 
-def long_candidates(data_dir: Path | None = None, packets_dir: Path | None = None, text_dir: Path | None = None) -> list[dict]:
+LONG_REASK_ONLY = re.compile(r"^re-ask too long for one pass")     # defer_too_long's reason: the law already has a stored answer
+
+
+def long_candidates(data_dir: Path | None = None, packets_dir: Path | None = None, text_dir: Path | None = None, long_reask: bool = False) -> list[dict]:
     """Long laws that can still be drawn, as {key, law, text, windows, answered}: every law in data/deferred_long.json, and every law in
     data/deferred_skipped.json whose marked text is longer than a window, unless the reason is truncated, empty or list-only text (windows cannot fix that).
+    A law deferred only because its RE-ASK is too long has a stored answer already, so it is a candidate only with long_reask (Dec 23 2026, B272:
+    five such laws were drawn with --long-reask off because their deferral reason says "read window by window").
     Laws with every window answered (waiting for the ingest) or needing more than LONG_MAX_WINDOWS are left out.
     Order: laws already part-answered, then fewest windows, then key."""
     import extract_duties as ed
@@ -261,7 +266,8 @@ def long_candidates(data_dir: Path | None = None, packets_dir: Path | None = Non
     for name in ("deferred_long.json", "deferred_skipped.json"):
         f = data_dir / name
         if f.exists():
-            keys += [x["key"] for x in json.load(open(f))["laws"] if x["key"] not in keys and not LONG_NOT_FIXABLE.search(x.get("reason", ""))]
+            keys += [x["key"] for x in json.load(open(f))["laws"] if x["key"] not in keys and not LONG_NOT_FIXABLE.search(x.get("reason", ""))
+                     and (long_reask or not LONG_REASK_ONLY.search(x.get("reason", "")))]
     laws = {}
     for y in sorted({int(k.split("-")[0]) for k in keys}):
         sg = data_dir / "signed" / f"{y}.json"
@@ -526,7 +532,7 @@ def main() -> None:
     long_chunks, long_keys, long_windows_n = [], [], 0
     left_chunks = a.chunks - len(reask_chunks) - len(chunks)
     if a.long and a.extract and left_chunks > 0 and a.long_limit > 0:
-        picks = draw_long(a.long_limit)
+        picks = draw_long(a.long_limit, long_reask=a.long_reask)
         wfiles = write_long_packets(picks)
         long_chunks = make_chunks(wfiles, left_chunks, a.max_bytes, a.max_laws)
         in_chunks = {f.stem.split("__w")[0] for c in long_chunks for f in c}

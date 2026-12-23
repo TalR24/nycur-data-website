@@ -5,9 +5,11 @@ pages, run every pipeline/tests/test_*.py (each must print 'N passed, 0 failed')
 Usage: night_close.py --night YYYYMMDD[x] [--skip-ingest] [--no-record]
 Prints one line per step and a final 'night close: OK' or 'night close: FAILED at <step>'. Exit 0 only when every step passed."""
 import argparse, glob, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = os.path.dirname(HERE)
+INGEST_WORKERS = 4
 SESSIONS = (2009, 2011, 2013, 2015, 2017, 2019, 2021, 2023, 2025)
 
 
@@ -33,8 +35,12 @@ def main(argv=None):
         rc, out = run(["quality/build_gold.py"])          # Dec 19 2026: the ingest pins audited not-real records from gold.json, so a ruling in gold_overrides.json must reach it first
         if rc:
             return fail("build gold (before the ingest)", out)
-        for y in SESSIONS:
-            rc, out = run(["pipeline/extract_duties.py", "--ingest", "pipeline/cache/packets/%d" % y, "--session", str(y), "--per-session"])
+        # Dec 23 2026: sessions run in parallel; the lists they share are locked and every output is moved into place whole
+        with ThreadPoolExecutor(max_workers=INGEST_WORKERS) as ex:
+            jobs = {y: ex.submit(run, ["pipeline/extract_duties.py", "--ingest", "pipeline/cache/packets/%d" % y, "--session", str(y), "--per-session"])
+                    for y in sorted(SESSIONS, key=lambda y: -sum(os.path.getsize(os.path.join(T, "data", k, "%d.json" % y)) for k in ("duties", "powers")))}          # largest first, so the last one does not run alone
+        for y, j in jobs.items():
+            rc, out = j.result()
             if rc != 0:
                 return fail("ingest %d" % y, out)
         print("ingest: %d sessions" % len(SESSIONS))

@@ -314,8 +314,43 @@ def drop_from_deferred_skipped(keys, read_path, write_path):
     gone = [x["key"] for x in dj["laws"] if x["key"] in set(keys)]
     if gone:
         dj["laws"] = [x for x in dj["laws"] if x["key"] not in set(gone)]
-        Path(write_path).write_text(json.dumps(dj, indent=2, ensure_ascii=False))
+        dump_atomic(dj, write_path, indent=2, ensure_ascii=False)
     return gone
+
+
+import contextlib
+
+
+@contextlib.contextmanager
+def shared_lock(folder):
+    """Dec 23 2026: sessions are ingested in parallel, so the lists they share (deferred_long, deferred_skipped, reask_history) are read and rewritten under one lock."""
+    import fcntl, tempfile
+    name = re.sub(r"\W+", "_", str(Path(folder).resolve()))[-120:]
+    with open(Path(tempfile.gettempdir()) / ("nys_ingest_%s.lock" % name), "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def dump_atomic(obj, path, **kw):
+    """Write JSON to a temporary file and move it into place, so another session's ingest never reads half a file."""
+    path = Path(path)
+    tmp = path.with_name(".%s.%d.tmp" % (path.name, os.getpid()))
+    with open(tmp, "w") as fh:
+        json.dump(obj, fh, **kw)
+    os.replace(tmp, path)
+
+
+def merge_deferred_long(deferred, sessions, path):
+    """Dec 23 2026 (B273): a per-session ingest keeps the other sessions' long laws in deferred_long.json. Until then every ingest wrote only its own
+    session's list, so the nightly draw saw one session of the waiting laws (19 of 167) and the pages printed that count."""
+    if not sessions or not Path(path).exists():
+        return deferred
+    ran = {int(y) for y in sessions}
+    keep = [x for x in json.load(open(path))["laws"] if int(x["key"].split("-")[0]) not in ran]
+    return sorted(keep + list(deferred), key=lambda x: (x["key"].split("-")[0], x["key"]))
 
 
 def load_todo(sessions=None, packets_root=None):
@@ -4891,7 +4926,7 @@ def update_reask_history(packets_root=None, entries=None, path=None, read_path=N
         hist[k] = {"count": (h["count"] if h else 0) + 1, "last_tag": tf.read_text().strip() if tf.exists() else (h or {}).get("last_tag", "unknown"),
                    "checks": sorted(set((h or {}).get("checks", [])) | {r.get("check") for r in rs}), "sentences": sents, "answered": mt}
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(hist, indent=1, ensure_ascii=False))
+    dump_atomic(hist, path, indent=1, ensure_ascii=False)
     return hist
 
 
@@ -6740,6 +6775,21 @@ def apply_recheck_fixes(law, text, lists):
 RECHECK_UNMATCHED = []
 
 
+def apply_fixes_to_restored(law, text, law_d, law_p):
+    """Dec 23 2026: restored records come back after apply_recheck_fixes has run, so their own corrections are applied here (2015-S5948)."""
+    if not APPLY_RECHECK_FIXES or law["key"] not in load_recheck_fixes():
+        return
+    lists = tuple([o for o in lst if o.get("restored_by") == "audit_confirmed_miss" and not o.get("recheck_fix")] for lst in (law_d, law_p))
+    if not any(lists):
+        return
+    ids = {id(o) for lst in lists for o in lst}
+    before = len(RECHECK_UNMATCHED)
+    apply_recheck_fixes(law, text, lists)
+    del RECHECK_UNMATCHED[before:]          # corrections of the other records were matched in the first pass
+    for lst, new in zip((law_d, law_p), lists):
+        lst[:] = [o for o in lst if id(o) not in ids] + list(new)
+
+
 APPLY_X5 = True          # Nov 3 2026: live-path fix for 'shall have the following powers and duties: 1. to ...' items (2011-S4376)
 MANDATORY_LEAD_X5 = re.compile(r"\bshall\s+have\s+(?:the\s+)?following\s+powers\s+and\s+(?:duties|responsibilities)\b", re.I)
 
@@ -7468,6 +7518,7 @@ def build_records(laws):
         post_pass_x14(law_d)
         post_pass_n0103(law, law_d, law_p, text)
         post_pass_n1222(law, law_d, law_p, text)
+        post_pass_n1223(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8454,8 +8505,54 @@ def post_pass_n1222(law, law_d, law_p, text):
             law_d.extend(moved)
     if APPLY_N1222_4:
         n1222_4_restore(law, law_d, law_p, text)
+        apply_fixes_to_restored(law, text, law_d, law_p)
     for lst in (law_d, law_p):
         lst.sort(key=lambda o: o["obligation_id"])
+
+
+APPLY_N1223_1 = True          # Dec 23 2026: a city school district is School districts, never its city; 'the county clerk|treasurer of such county' is the county
+APPLY_N1223_2 = True          # Dec 23 2026: a passive clause stored as its own actor, with no body named, is not a record (criterion 3)
+N1223_SCHOOL = re.compile(r"^(?:(?:a|the|such)\s+)?(?:(?:city\s+)?school\s+district(?:\s+located\s+in\b.*)?|superintendent\s+of\s+(?:such|the)\s+city\s+school\s+district|(?:the\s+)?(?:election\s+of\s+)?members\s+(?:so\s+elected\s+to|of)\s+the\s+board\s+of\s+education|district)$", re.I)
+N1223_SCHOOL_OF = re.compile(r"\bcity\s+school\s+district\s+of\s+the\s+city\s+of\s+(?P<city>[a-z .'-]+)$", re.I)
+N1223_COUNTY_OFFICER = re.compile(r"^(?:the\s+)?county\s+(?:clerk|treasurer|attorney|sheriff)\s+of\s+(?:such|the)\s+county\b", re.I)
+N1223_COUNTY = re.compile(r"\b[Cc]ounty\s+of\s+(?P<c>[A-Z][A-Za-z.]+(?:\s+[A-Z][a-z]+)?)")
+N1223_CLAUSE = re.compile(r"\s(?:shall|may)\s+(?:only\s+|thereupon\s+|then\s+)?be\s|\bshall\s+be\s+\w+ed\b|\bmay\s+be\s+\w+ed\b", re.I)
+
+
+def n1223_set_group(o, group, unit):
+    o.update({"agency": group, "agency_full": group, "agency_matched": True, "agency_group": group, "jurisdiction": "local", "agency_org_type": "local government group", "agency_unit": unit})
+    o.pop("actor_unresolved", None); o["dup_fix"] = "N1223_1"
+
+
+def post_pass_n1223(law, law_d, law_p, text):
+    """Dec 23 2026 (night 20261223): N1223_1 (city school districts and county officers), N1223_2 (passive clause as its own actor). Runs last."""
+    for lst in (law_d, law_p):
+        keep = []
+        for o in lst:
+            ar = re.sub(r"\s+", " ", (o.get("actor_raw") or "").strip())
+            if APPLY_N1223_2 and o.get("agency") == "Unspecified" and not o.get("extends_existing") and not o.get("restored_by") and N1223_CLAUSE.search(" " + ar) \
+                    and (law["key"], _hv_norm(o.get("quote"))[:80]) not in N1223_KEEP:
+                o["matter_id"] = law["key"]
+                drop(o, "passive_clause_no_actor", "the actor field is the passive clause itself ('%s') and no body is named (N1223_2, criterion 3)" % ar[:80]); bump("n1223_2_passive_clause"); continue
+            if APPLY_N1223_1 and o.get("agency") == "Cities" and N1223_SCHOOL.match(ar):
+                m = N1223_SCHOOL_OF.search((o.get("actor_resolved_model") or "").strip())
+                city = m.group("city").strip().title() if m else None
+                if city == "New York":
+                    o.update({"agency": "NYCPS", "agency_full": "New York City Public Schools", "agency_matched": True, "agency_group": None, "jurisdiction": "nyc", "agency_org_type": "Mayoral Agency", "agency_unit": None, "dup_fix": "N1223_1"})
+                    bump("n1223_1_nycps")
+                elif city:
+                    n1223_set_group(o, "School districts", city + " City School District"); bump("n1223_1_school_district")
+                elif ar.lower() != "the district":
+                    n1223_set_group(o, "School districts", None); bump("n1223_1_school_district")
+            elif APPLY_N1223_1 and N1223_COUNTY_OFFICER.match(o.get("agency") or ""):
+                m = N1223_COUNTY.search(o.get("quote") or "")
+                n1223_set_group(o, "Counties", "County of " + m.group("c") if m else None); bump("n1223_1_county_officer")
+            keep.append(o)
+        lst[:] = keep
+
+
+# gold keeps this passive clause (the court's duty is real, its holder unnamed)
+N1223_KEEP = {("2011-A55", _hv_norm("he or she shall be brought before the appropriate court within seventy-two hours or the next day the court is in session, whichever is sooner")[:80])}
 
 
 def main():
@@ -8533,11 +8630,13 @@ def main():
     if full:
         (out / "effective_dates").mkdir(parents=True, exist_ok=True)
         for y in sorted({l["session"] for l, _ in todo}):
-            json.dump({k: v for k, v in EFFECTIVE.items() if k.startswith("%d-" % y)}, open(out / "effective_dates" / ("%d.json" % y), "w"), separators=(",", ":"))
+            dump_atomic({k: v for k, v in EFFECTIVE.items() if k.startswith("%d-" % y)}, out / "effective_dates" / ("%d.json" % y), separators=(",", ":"))
     else:
-        json.dump(EFFECTIVE, open(out / "effective_dates.json", "w"), indent=1)
-    json.dump({"rule": "signed laws whose marked text exceeds %d characters (budget bills, recodifications) wait for a later phase" % MAX_CHARS,
-               "laws": deferred}, open(out / "deferred_long.json", "w"), indent=1)
+        dump_atomic(EFFECTIVE, out / "effective_dates.json", indent=1)
+    with shared_lock(out):
+        waiting = merge_deferred_long(deferred, sessions, out / "deferred_long.json")
+        dump_atomic({"rule": "signed laws whose marked text exceeds %d characters (budget bills, recodifications) wait for a later phase" % MAX_CHARS,
+                     "laws": waiting}, out / "deferred_long.json", indent=1)
     if a.api:
         API_DIR.mkdir(parents=True, exist_ok=True)
         print("laws with text: %d (deferred long %d)" % (len(todo), len(deferred)))
@@ -8572,7 +8671,8 @@ def main():
         long_done, long_left = ingest_long(todo, PACKETS_ROOT, LOOKUP, BY_CANON, "claude-sonnet-5" if full else "max-subagent", schema)
         done += long_done
         left += long_left
-        gone = drop_from_deferred_skipped(long_done, (out if (out / "deferred_skipped.json").exists() else DATA) / "deferred_skipped.json", out / "deferred_skipped.json")
+        with shared_lock(out):
+            gone = drop_from_deferred_skipped(long_done, (out if (out / "deferred_skipped.json").exists() else DATA) / "deferred_skipped.json", out / "deferred_skipped.json")
         if long_done or long_left:
             print("long laws merged from windows: %d (%s), left %d, removed from deferred_skipped %d" % (len(long_done), ", ".join(long_done), len(long_left), len(gone)))
         print("re-ask answers used: %d laws" % mark_reasked(reasked, set(done)))
@@ -8580,27 +8680,28 @@ def main():
         duties, powers, excluded = build_records([l for l, _ in todo])
         if full:      # M21: build_records may add a law-wide expires_date from a section-scoped sunset
             for y in sorted({l["session"] for l, _ in todo}):
-                json.dump({k: v for k, v in EFFECTIVE.items() if k.startswith("%d-" % y)}, open(out / "effective_dates" / ("%d.json" % y), "w"), separators=(",", ":"))
+                dump_atomic({k: v for k, v in EFFECTIVE.items() if k.startswith("%d-" % y)}, out / "effective_dates" / ("%d.json" % y), separators=(",", ":"))
         stamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
         mech_flags = {}
-        hist = update_reask_history(path=out / "reask_history.json", read_path=REASK_HISTORY)      # before build_reask rewrites data/reask: the old reasons are what the answers addressed
+        with shared_lock(out):
+            hist = update_reask_history(path=out / "reask_history.json", read_path=REASK_HISTORY)      # before build_reask rewrites data/reask: the old reasons are what the answers addressed
         reask = build_reask(todo, duties, powers, mech_flags, history=hist)
         print("re-ask merged %d records; recall checks flag %d laws" % (merged, len(reask)))
         sess = sorted({l["session"] for l, _ in todo})
         for sub_dir in ("reask", "dropped", "mechanical_flags"):
             (out / sub_dir).mkdir(parents=True, exist_ok=True)
         for y in (sess if full else []):               # per-session files: an ingest of one session never overwrites another's
-            json.dump({"generated_at": stamp, "laws": {k: v for k, v in mech_flags.items() if k.startswith("%d-" % y)}}, open(out / "mechanical_flags" / ("%d.json" % y), "w"), indent=1, ensure_ascii=False)
-            json.dump({"generated_at": stamp, "laws": {k: v for k, v in reask.items() if k.startswith("%d-" % y)}}, open(out / "reask" / ("%d.json" % y), "w"), indent=1, ensure_ascii=False)
-            json.dump({"generated_at": stamp, "dropped": [d for d in DROPPED if (d.get("matter_id") or "").startswith("%d-" % y)]}, open(out / "dropped" / ("%d.json" % y), "w"), indent=1, ensure_ascii=False)
+            dump_atomic({"generated_at": stamp, "laws": {k: v for k, v in mech_flags.items() if k.startswith("%d-" % y)}}, out / "mechanical_flags" / ("%d.json" % y), indent=1, ensure_ascii=False)
+            dump_atomic({"generated_at": stamp, "laws": {k: v for k, v in reask.items() if k.startswith("%d-" % y)}}, out / "reask" / ("%d.json" % y), indent=1, ensure_ascii=False)
+            dump_atomic({"generated_at": stamp, "dropped": [d for d in DROPPED if (d.get("matter_id") or "").startswith("%d-" % y)]}, out / "dropped" / ("%d.json" % y), indent=1, ensure_ascii=False)
         if full:     # one file would pass ~25 MB: per-session files, the single store (the pilot laws are in their session's file)
             (out / "duties").mkdir(parents=True, exist_ok=True); (out / "powers").mkdir(parents=True, exist_ok=True)
             for y in sess:
-                json.dump({"generated_at": stamp, "obligations": [o for o in duties if o["session"] == y]}, open(out / "duties" / ("%d.json" % y), "w"), separators=(",", ":"), ensure_ascii=False)
-                json.dump({"generated_at": stamp, "powers": [o for o in powers if o["session"] == y]}, open(out / "powers" / ("%d.json" % y), "w"), separators=(",", ":"), ensure_ascii=False)
+                dump_atomic({"generated_at": stamp, "obligations": [o for o in duties if o["session"] == y]}, out / "duties" / ("%d.json" % y), separators=(",", ":"), ensure_ascii=False)
+                dump_atomic({"generated_at": stamp, "powers": [o for o in powers if o["session"] == y]}, out / "powers" / ("%d.json" % y), separators=(",", ":"), ensure_ascii=False)
         else:        # pilot-only tests write the single legacy files
-            json.dump({"generated_at": stamp, "obligations": duties}, open(out / "duties.json", "w"), indent=1, ensure_ascii=False)
-            json.dump({"generated_at": stamp, "powers": powers}, open(out / "powers.json", "w"), indent=1, ensure_ascii=False)
+            dump_atomic({"generated_at": stamp, "obligations": duties}, out / "duties.json", indent=1, ensure_ascii=False)
+            dump_atomic({"generated_at": stamp, "powers": powers}, out / "powers.json", indent=1, ensure_ascii=False)
         print("ingested %d laws, %d left (missing or invalid result); duties %d, powers %d, excluded (private or neither) %d" % (len(done), len(left), len(duties), len(powers), excluded))
         print("rules applied:", json.dumps(STATS, sort_keys=True))
 

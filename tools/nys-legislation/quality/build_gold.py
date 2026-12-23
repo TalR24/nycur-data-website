@@ -163,6 +163,23 @@ def main(argv=None):
 
     ov = load(a.overrides)
     rec_ov = ov.get("records", {})
+    pins_path = os.path.join(os.path.dirname(os.path.abspath(a.overrides)), "override_quotes.json")
+    pins = load(pins_path) if os.path.exists(pins_path) else {}
+    new_pins, slipped = {}, []
+
+    def holds(section, gid, quote):
+        """Dec 23 2026: a ruling is keyed by record id, and a re-ask renumbers a law's records. Each ruling is pinned to the sentence it was made
+        about (override_quotes.json; a new ruling is pinned on its first build) and does not apply when the id now holds another sentence."""
+        pin = pins.get(f"{section}|{gid}")
+        if pin is None:
+            if quote:
+                new_pins[f"{section}|{gid}"] = quote
+            return True
+        if not quote or quote_score(quote, pin) >= 0.6 or quote_score(pin, quote) >= 0.6:
+            return True
+        slipped.append(f"{section}|{gid}")
+        return False
+
     excl_classes = set(ov.get("exclude_classes", []))
     kept = ov.get("kept_not_real", {})  # Oct 19 2026: not_real items kept on purpose; treated as real
     recs, dropped = stored_index(a.data_dir)
@@ -234,20 +251,22 @@ def main(argv=None):
                         disputed = True
                     fields[k] = val
         excluded = None
-        if oid in rec_ov:
+        pin_quote = next((e.get("quote") for _, _, e in cur if isinstance(e, dict) and e.get("quote")), None) or (recs.get(oid) or dropped.get(oid) or {}).get("quote")
+        if oid in rec_ov and holds("records", oid, pin_quote):
             o = rec_ov[oid]
             if o["verdict"] == "exclude":
                 excluded = "override: " + o.get("why", "")
             else:
                 verdict, disputed = VERDICTS.get(o["verdict"], o["verdict"]), False
                 fields = dict(o.get("fields", {})) if verdict == "wrong" else {}
-        elif oid in adj_rec:
+        elif oid in adj_rec and adj_rec[oid][1] >= latest:          # Dec 23 2026: a refutation covers its own night, not a later audit of a renumbered id
             v, nt = adj_rec[oid]
             if v.startswith("NOT CONFIRMED"):
                 excluded = f"adjudication {nt}: {v[:60]}"
             else:
                 verdict, disputed, fields = "correct", False, {}
-        if oid in kept and excluded is None:
+        is_kept = oid in kept and holds("kept_not_real", oid, pin_quote)
+        if is_kept and excluded is None:
             verdict, disputed, fields = "correct", False, {}
         classes = class_of.get(oid, [])
         audit_quote = next((e.get("quote") for _, _, e in cur if isinstance(e, dict) and e.get("quote")), None)
@@ -317,7 +336,7 @@ def main(argv=None):
             item["excluded"] = excluded
         if classes:
             item["classes"] = classes
-        if oid in kept:
+        if is_kept:
             item["kept_not_real"] = kept[oid].get("why")
         if len({(n, au) for n, au, _ in lst}) > 1:
             item["also"] = sorted({f"{n}_{au}" for n, au, _ in lst})
@@ -385,7 +404,7 @@ def main(argv=None):
     for g_ in gold_laws.values():          # Dec 21 2026: claimed misses waiting on a ruling stay out of gold until Tal answers
         for it in g_["items"]:
             for key_, tag_ in (("pending_gold_ids", "pending: "), ("ruled_out_gold_ids", "ruling: ")):
-                if it["gold_id"] in (ov.get(key_) or {}) and not it.get("excluded"):
+                if it["gold_id"] in (ov.get(key_) or {}) and not it.get("excluded") and holds(key_, it["gold_id"], it.get("quote")):
                     it["excluded"] = tag_ + ov[key_][it["gold_id"]]
     # Dec 20 2026: a ruling that covers one wording everywhere relabels gold by quote (only fields the label already expects) or excludes it
     for rl in ov.get("quote_rulings") or []:
@@ -412,20 +431,24 @@ def main(argv=None):
     for g_ in gold_laws.values():
         for it in g_["items"]:
             ff = (ov.get("recheck_field_fixes") or {}).get(it["gold_id"])
-            if ff:
+            if ff and holds("recheck_field_fixes", it["gold_id"], it.get("quote")):
                 for k, v in ff["fields"].items():
                     if k in it["expected_fields"] and it["expected_fields"][k] != v:
                         it["expected_fields"][k] = v
                         it["ruling"] = "recheck_20261221"
                         n_ff += 1
             ln = (ov.get("recheck_links") or {}).get(it["gold_id"])
-            if ln and not it.get("excluded"):
+            if ln and not it.get("excluded") and holds("recheck_links", it["gold_id"], it.get("quote")):
                 it.setdefault("source", {})["obligation_id"] = ln
                 it["linked"] = True
                 n_ln += 1
     counts["recheck_field_fixes"] = n_ff
     counts["recheck_links"] = n_ln
 
+    counts["rulings_slipped"] = len(set(slipped))
+    if new_pins and os.path.exists(pins_path):
+        with open(pins_path, "w") as f:
+            json.dump({**pins, **new_pins}, f, indent=1, ensure_ascii=False, sort_keys=True)
     merged_all = []
     for law, g_ in gold_laws.items():
         g_["items"], m_ = dedupe_items(g_["items"])
