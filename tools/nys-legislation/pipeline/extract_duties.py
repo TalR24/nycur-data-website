@@ -150,7 +150,7 @@ def signed_laws(sessions=None):
 # own manifest and results/, so the session's ordinary packets, manifest and re-ask overlay are untouched.
 LONG_TARGET = 12_000         # window text size; the fixed prompt and definitions add 20-30 KB, so a packet stays near 50 KB (agents skip packets over about 60 KB)
 LONG_MIN = int(LONG_TARGET * 1.6)   # eo.split_for_extraction leaves a text this size or smaller whole
-LONG_MAX_WINDOWS = 60        # a law needing more waits (two 3.7 MB codification laws would need about 190 windows)
+LONG_MAX_WINDOWS = 150       # Dec 23 2026 (Tal): was 60; the draw takes the fewest windows first, so the largest budget-policy bills come last. a law needing more waits (two 3.7 MB codification laws would need about 190 windows)
 PACKETS_ROOT = HERE / "cache" / "packets"
 LONG_NOTE = ("NOTE: the law text below is ONE WINDOW of a longer law. Extract only from this window; the other windows are answered "
              "separately and merged afterwards. The effective-date clause may not be in this window; leave it as the schema allows.\n\n")
@@ -7519,6 +7519,7 @@ def build_records(laws):
         post_pass_n0103(law, law_d, law_p, text)
         post_pass_n1222(law, law_d, law_p, text)
         post_pass_n1223(law, law_d, law_p, text)
+        post_pass_x17(law, law_d)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8553,6 +8554,33 @@ def post_pass_n1223(law, law_d, law_p, text):
 
 # gold keeps this passive clause (the court's duty is real, its holder unnamed)
 N1223_KEEP = {("2011-A55", _hv_norm("he or she shall be brought before the appropriate court within seventy-two hours or the next day the court is in session, whichever is sooner")[:80])}
+
+
+# X-17 (Tal, Dec 23 2026): what a contract, lease or agreement must say is a condition of the contract, not a record, when the contract itself is the
+# subject and the clause names no government party. "Each contract made by any public authority shall contain ..." names the party and stays.
+APPLY_X17 = True
+X17_SUBJECT = re.compile(r"(?:^|[.;:]\s+|,\s+|\band\s+)(?P<s>(?:(?:any|every|each|all|such|the|a|an|no such|no)\s+)(?:[\w-]+\s+){0,3}?(?:contracts?|leases?|agreements?)\b(?P<mid>[^.;:]{0,160}?))\bshall\s+(?:not\s+|also\s+)?(?:be deemed [^.;]{0,120}?\bshall\s+)?(?:include|contain|provide)\b", re.I)
+X17_PARTY = re.compile(r"\b(?:agenc(?:y|ies)|authorit(?:y|ies)|boards?|commission(?:er)?s?|departments?|trust|corporation|city|county|town|village|municipalit(?:y|ies)|district|state|universit(?:y|ies)|trustees|comptroller|director|secretary|entit(?:y|ies))\b", re.I)
+X17_OTHER_ACT = re.compile(r"\b(?:commissioner|department|agency|authority|board|corporation|secretary|director|comptroller|entity|trustees|commission|purposes of this subdivision)\s+shall\b", re.I)
+X17_PLAN = re.compile(r"\bshall also include a plan\b", re.I)          # a contract for excellence is the district's own plan, a duty
+
+
+def x17_contract_term(quote):
+    q = re.sub(r"\s+", " ", quote or "").strip()
+    m = X17_SUBJECT.search(q)
+    return bool(m) and not X17_PARTY.search(m.group("s")) and not re.search(r"\b[A-Z]{3,}\b|\b[Pp]art(?:y|ies)\b", m.group("s")) and not X17_OTHER_ACT.search(q) and not X17_PLAN.search(q)
+
+
+def post_pass_x17(law, law_d):
+    if not APPLY_X17:
+        return
+    keep = []
+    for o in law_d:
+        if x17_contract_term(o.get("quote")):
+            o["matter_id"] = law["key"]
+            drop(o, "contract_term", "a required term of a contract, lease or agreement is a condition of it, not a record (X-17)"); bump("x17_contract_term"); continue
+        keep.append(o)
+    law_d[:] = keep
 
 
 def main():

@@ -12,7 +12,7 @@ import extract_obligations as eo
 import next_packet_batch as nb
 
 KEY_LONG = "2011-A4002"                    # a small long law (25 KB, 3 windows) stands in for the budget bills in the live deferred_long.json, which the nightly merges empty (Nov 13 2026)
-KEY_LONG2 = "2013-S2602"                   # second fixture entry of deferred_long, never answered, so the nightly draw has a candidate from that list
+KEY_LONG2 = "2019-S6458"                   # (Dec 23 2026: not an appropriation bill, those are never drawn) second fixture entry of deferred_long, never answered, so the nightly draw has a candidate from that list
 KEY_SKIP = "2015-A7645"                    # in deferred_skipped.json ("too long, domestic relations")
 if not all((ed.TEXT_MARKED / (k + ".txt")).exists() for k in (KEY_LONG, KEY_LONG2, KEY_SKIP)):      # CI has no cached texts
     print("0 passed, 0 failed (skipped: long-law texts are not cached here)")

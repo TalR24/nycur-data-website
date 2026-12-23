@@ -84,7 +84,13 @@ def deferred_long_laws():
     it used to count only the laws the nightly draw could take, from a list each ingest overwrote with one session, and so printed 19 of 167."""
     keys = {x["key"] for x in json.load(open(HERE / "data" / "deferred_long.json"))["laws"]}
     ingested = {l["key"] for l in json.load(open(SITE / "laws.json"))}
-    return len(keys - ingested)
+    return len(keys - ingested - appropriation_bills())
+
+
+def appropriation_bills():
+    """Pure appropriation bills, left unread (Tal, Dec 23 2026); written by next_packet_batch.long_candidates."""
+    p = HERE / "data" / "appropriation_bills.json"
+    return set(json.load(open(p))["laws"]) if p.exists() else set()
 
 
 def hub_cards(summary):
@@ -106,6 +112,7 @@ def methodology_page(summary, gold):
     n = deferred_long_laws()
     if n is not None:
         put(path, "meth-deferred", num(n))
+        put(path, "meth-appropriations", num(len(appropriation_bills())))
 
 
 def bill_figures():

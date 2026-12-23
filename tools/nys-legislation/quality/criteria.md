@@ -137,3 +137,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   otherwise it is content of the regulation the law directs (X-02).
 - Content added to an existing report or study is extends_existing true.
 - A private party's own determination (an insurer determining its costs) is not a record, even inside a government program.
+
+## Rulings (Tal, Dec 23 2026; apply under criteria 1 and 4) [X-17]
+- A required term of a contract, lease or agreement ("such lease shall include an indemnity provision", "the contract shall provide for
+  completion within two years") is a condition of the contract and not a record when the contract is the subject and no government party is named.
+- It stays a record when the clause names the government party that must write the term in ("each contract made by any public authority shall
+  contain ...", "every contract entered into by the board shall contain ...", "the commissioner shall include in each contract ...").

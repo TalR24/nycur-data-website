@@ -242,7 +242,19 @@ def write_reask_packets(picks: list[tuple[str, dict]], tag: str, data_dir: Path 
     return paths
 
 
-LONG_LIMIT = 5              # long laws drawn a night
+LONG_LIMIT = 10             # long laws drawn a night (Tal, Dec 23 2026; was 5)
+LONG_NIGHT_WINDOWS = 300    # windows a night: ten of the largest laws would be about 1,000 (the first law is always taken)
+APPROPRIATIONS = DATA / "appropriation_bills.json"
+
+
+def is_appropriation_bill(title: str, text: str) -> bool:
+    """Tal, Dec 23 2026: pure appropriation bills are left unread. They list amounts and amend no statute; budget-policy (Article VII) bills are the reverse.
+    Per 1,000 characters, over the 162 unread long laws: 4 to 19 amounts and under 0.1 amending phrases, against under 2.5 amounts and 0.15 to 1.4.
+    A bargaining agreement's salary tables look the same and are read."""
+    k = max(len(text), 1) / 1000
+    amounts = len(re.findall(r"\d,\d{3}|\.{4,}", text)) / k
+    amends = len(re.findall(r"\bis amended\b|\bto read as follows\b", text)) / k
+    return amounts >= 4 and amends < 0.1 and "collective bargaining" not in (title or "").lower()
 LONG_PENDING_HOURS = 20     # a law drawn within this many hours is pending: not drawn again
 LONG_MAX_DRAWS = 3          # a law whose windows are still unanswered after this many draws is left alone (agents skipped it)
 
@@ -273,13 +285,16 @@ def long_candidates(data_dir: Path | None = None, packets_dir: Path | None = Non
         sg = data_dir / "signed" / f"{y}.json"
         if sg.exists():
             laws.update({l["key"]: l for l in json.load(open(sg))})
-    out = []
+    out, approp = [], []
     for k in keys:
         tp = text_dir / f"{k}.txt"
         if k not in laws or not tp.exists():
             continue
         text = tp.read_text()
         if len(text) <= ed.LONG_MIN:
+            continue
+        if is_appropriation_bill(laws[k].get("title"), text):
+            approp.append(k)
             continue
         n_win = len(ed.split_long(text))
         if n_win > ed.LONG_MAX_WINDOWS:
@@ -288,6 +303,9 @@ def long_candidates(data_dir: Path | None = None, packets_dir: Path | None = Non
         if n and len(done) == n:
             continue
         out.append({"key": k, "law": laws[k], "text": text, "windows": n_win, "answered": len(done) if n == n_win else 0})
+    if data_dir == DATA and (DATA / "deferred_long.json").exists():          # the methodology page counts these apart from the laws still to be read
+        unread = {x["key"] for x in json.load(open(DATA / "deferred_long.json"))["laws"]}
+        json.dump({"note": "pure appropriation bills, left unread (Tal, Dec 23 2026)", "laws": sorted(set(approp) & unread)}, open(APPROPRIATIONS, "w"), indent=1)
     out.sort(key=lambda c: (c["answered"] == 0, c["windows"], c["key"]))
     return out
 
@@ -297,17 +315,21 @@ def long_draws(path: Path | None = None) -> dict:
     return json.load(open(p)) if p.exists() else {}
 
 
-def draw_long(limit: int = LONG_LIMIT, now: datetime | None = None, draws_path: Path | None = None, **kw) -> list[dict]:
+def draw_long(limit: int = LONG_LIMIT, now: datetime | None = None, draws_path: Path | None = None, max_windows: int = LONG_NIGHT_WINDOWS, **kw) -> list[dict]:
     """Up to `limit` candidate long laws, skipping laws pending (drawn within LONG_PENDING_HOURS) and laws already drawn LONG_MAX_DRAWS times."""
     now = now or datetime.now()
     draws = long_draws(draws_path)
-    picks = []
+    picks, used = [], 0
     for c in long_candidates(**kw):
         tags = draws.get(c["key"], [])
         if len(tags) >= LONG_MAX_DRAWS:
             continue
         if tags and (now.timestamp() - _tag_time(tags[-1])) < LONG_PENDING_HOURS * 3600:
             continue
+        todo_w = c["windows"] - c["answered"]
+        if picks and used + todo_w > max_windows:
+            continue
+        used += todo_w
         picks.append(c)
         if len(picks) >= limit:
             break
@@ -477,9 +499,9 @@ def main() -> None:
     ap.add_argument("--reask", type=int, metavar="N", help="draw up to N laws from data/reask/*.json as re-ask packets (Max path; default 250 with --extract since Nov 12 2026); their chunks come first")
     ap.add_argument("--extract", action="store_true", help="with --reask: also fill the remaining chunks with never-answered laws")
     ap.add_argument("--long", action=argparse.BooleanOptionalAction, default=True, help="with --extract: also draw the windows of long laws (deferred_long, deferred_skipped) after the re-asks and new laws; --no-long turns it off (Nov 12 2026)")
-    ap.add_argument("--long-limit", type=int, default=LONG_LIMIT, help="long laws drawn this run (nightly default 5; raise it for a one-off run)")
+    ap.add_argument("--long-limit", type=int, default=LONG_LIMIT, help="long laws drawn this run (nightly default 10, at most LONG_NIGHT_WINDOWS windows; raise it for a one-off run)")
     ap.add_argument("--long-reask", action=argparse.BooleanOptionalAction, default=False, help="OFF Dec 22 2026 (B272: a full window re-read lost 36 gold matches for 11 gained; re-ask long laws by span instead). re-asks over %d bytes go to the window path as a fresh window pass (their old window answers move to long/results_prev/); --no-long-reask only defers them (Dec 21 2026)" % REASK_MAX_BYTES)
-    ap.add_argument("--long-reserve", type=int, default=6, help="chunks held back from the re-asks for new laws and long-law windows (default 6 since Nov 12 2026: room for the last new laws and 5 long laws a night; 250 re-asks alone would fill 25 chunks)")
+    ap.add_argument("--long-reserve", type=int, default=12, help="chunks held back from the re-asks for new laws and long-law windows (default 12 since Dec 23 2026, was 6: room for 10 long laws a night; 250 re-asks alone would fill 25 chunks)")
     ap.add_argument("--no-prepare", action="store_true", help="skip fetching texts and emitting packets for newly signed laws")
     ap.add_argument("--prepare-only", action="store_true", help="prepare, print, and stop: no draw, no batch consumed")
     ap.add_argument("--check", action="store_true", help="exit 1 if signed laws older than 10 days have no packet and no answer (skips without the packet cache)")
