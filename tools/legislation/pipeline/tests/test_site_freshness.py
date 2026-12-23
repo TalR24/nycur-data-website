@@ -790,7 +790,7 @@ REQUIRED_METHODOLOGY_PHRASES = {
     "X-10": "How a board runs itself creates no record",
     "X-11": "follow the calendar",
 }
-NOT_READER_FACING = {"X-03", "X-04", "X-07", "X-12", "X-13", "X-14", "X-15", "X-16"}
+NOT_READER_FACING = {"X-03", "X-04", "X-07", "X-12", "X-13", "X-14", "X-15", "X-16", "X-17"}
 
 
 def check_methodology_covers_rulings():
