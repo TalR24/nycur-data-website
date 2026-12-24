@@ -268,7 +268,7 @@
     </div>
     <h1>Duties Tracker</h1>
     <p class="hero-line" id="heroLine"><!-- static:nys-hero:start -->
-New York laws signed since 2009 gave state and local governments 25,449 duties to carry out.
+New York laws signed since 2009 gave state and local governments 26,647 duties to carry out.
 <!-- static:nys-hero:end --></p>
     <p class="intro">Each row is one duty that a law signed between the 2009 and 2025 legislative sessions placed on a government body, with the public body that owes it, the deadline when the law sets one, and the sentence of the law it comes from, so every record can be checked against the statute it cites.</p>
   </div>
@@ -296,7 +296,7 @@ New York laws signed since 2009 gave state and local governments 25,449 duties t
 
     <div class="result-row">
       <p class="result-count" id="resultCount" aria-live="polite"><!-- static:nys-count:start -->
-Showing <strong>1–25</strong> of 25,449 matching duties
+Showing <strong>1–25</strong> of 26,647 matching duties
 <!-- static:nys-count:end --></p>
     </div>
 
@@ -567,6 +567,13 @@ Claude read the marked text of each signed law and listed the duties and powers 
       + '<td class="meta-cell">' + esc(r._year) + '</td></tr>';
   }
 
+  var TODAY = { 1: 'Stands word for word in the section it cites.', 2: 'Stands in the section it cites, with small changes.', 3: 'Not in the section it cites as that section reads today. It may have been amended, repealed, or moved.' };
+  function todayText(r) {
+    if (!r.t) return '';
+    return '<div class="detail-block"><h4>In today\u2019s law' + (SUM.current_text_as_of ? ' (checked ' + esc(fmtDate(SUM.current_text_as_of)) + ')' : '') + '</h4><p>' + TODAY[r.t]
+      + ' <a href="https://www.nysenate.gov/legislation/laws/' + esc(r.tl) + '" target="_blank" rel="noopener">Read the current text \u2197</a></p></div>';
+  }
+
   function detailRow(r) {
     var l = r._law, ef = r.ef || l.effective_date;
     return '<tr class="detail-row"><td colspan="' + COLS.length + '"><div class="detail-grid">'
@@ -575,6 +582,7 @@ Claude read the marked text of each signed law and listed the duties and powers 
       + (ef ? '<div class="detail-block"><h4>Effective</h4><p>' + esc(fmtDate(ef)) + '</p></div>' : '')
       + (r.ar ? '<div class="detail-block"><h4>Responsible entity as written</h4><p>' + esc(r.ar) + '</p></div>' : '')
       + '<div class="detail-block"><h4>Law</h4><p><a href="../law/?key=' + encodeURIComponent(r.l) + '">' + esc((l.law_number_display || r.l) + (l.title ? ': ' + l.title : '')) + '</a></p></div>'
+      + todayText(r)
       + '<div class="detail-links"><button type="button" class="copy-link" data-url="' + esc(location.origin + location.pathname + '?id=' + encodeURIComponent(r.i)) + '">Copy link to this ' + NOUN + '</button>'
       + '<a href="mailto:tal@nycuriosity.com?subject=' + encodeURIComponent('Tracker correction: ' + r.i) + '&amp;body=' + encodeURIComponent('Record: ' + r.i + '\nLink: ' + location.origin + location.pathname + '?id=' + encodeURIComponent(r.i) + '\n\nWhat looks wrong:\n') + '">Report an error in this ' + NOUN + '</a>'
       + '</div>'

@@ -44,6 +44,8 @@ def main(argv=None):
             if rc != 0:
                 return fail("ingest %d" % y, out)
         print("ingest: %d sessions" % len(SESSIONS))
+    pool = ThreadPoolExecutor(max_workers=1)          # Dec 24 2026: the current-law check waits on the State API, so it runs beside the scoring
+    current = pool.submit(run, ["pipeline/current_text.py"])
     rc, out = run(["pipeline/validate_duties.py", "--per-session", "--strict"])
     hard = re.search(r"HARD FAILURES:\s*(\d+)", out)
     recs = re.search(r"^records:.*$", out, re.M)
@@ -61,6 +63,8 @@ def main(argv=None):
     print("gold check: " + (out.strip().splitlines() or ["?"])[-1][:200])
     if rc != 0 or not out.strip().splitlines()[-1].startswith("OK"):
         return fail("gold check", out)
+    rc, out = current.result()          # reported, not blocking: labels are tied to their sentence, so an older check never lands on a new record
+    print((out.strip().splitlines() or ["current text: no output"])[-1][:200] if rc == 0 else "current text: NOT REFRESHED, the last check stays on the pages")
     for step, args in (("site data", ["pipeline/build_site_data.py"]), ("site pages", ["pipeline/build_site_snapshots.py"])):
         rc, out = run(args)
         if rc != 0:
@@ -80,6 +84,7 @@ def main(argv=None):
             bad.append("%s: %s" % (os.path.basename(t), "%s passed, %s failed" % m[-1] if m else "NO RESULT LINE"))
     print("tests: %d scripts, %d with failures" % (len(tests), len(bad)))
     if bad:
+        print("\n".join("  " + b for b in bad))
         return fail("tests", "\n".join(bad))
     rc, out = run(["quality/methodology_check.py", "check"])          # Dec 24 2026 (Tal): the public methodology page follows every change
     print(out.strip().splitlines()[-1] if out.strip() else "methodology: no output")

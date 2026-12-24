@@ -7521,6 +7521,7 @@ def build_records(laws):
         post_pass_n1223(law, law_d, law_p, text)
         post_pass_x17(law, law_d)
         post_pass_n1224(law, law_d, law_p, text)
+        post_pass_x18_x19(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8608,6 +8609,53 @@ N1224_BODIES = (   # (what the reader resolved, the stored agency it may replace
     (re.compile(r"\bnew york city comptroller\b|\bcomptroller of the city of new york\b", re.I), "State Comptroller", ("Comptroller of the City of New York", "Comptroller of the City of New York", "named body", "nyc")),
     (re.compile(r"\bnew york city independent budget office\b", re.I), "School districts", ("IBO", "Independent Budget Office", "Advisory or Regulatory Organization", "nyc")),
     (re.compile(r"\bnew york city (?:board|department) of education\b", re.I), "School districts", ("NYCPS", "New York City Public Schools", "Mayoral Agency", "nyc")))
+
+
+# X-18 and X-19 (Tal, Dec 24 2026)
+APPLY_X18 = True              # what a court order or judgment must contain goes with the stored duty or power to make it
+APPLY_X19 = True              # a sentence that only sets how an amount is figured is no record unless it names the body that figures or pays it
+X18_CONTENTS = re.compile(r"^(?:\W|\(?\w{1,3}\)\s)*(?:and\s+)?(?:such|the|any such|this|any|every|an)\s+(?:[\w-]+\s+){0,3}?(?P<n>order|judgment|decision|decree|warrant)s?\b[^.;]{0,80}?\bshall\s+(?:(?:also|plainly|clearly)\s+)?(?:include|contain|state|set forth|specify|recite|describe|provide that|direct|identify)\b", re.I)
+X18_MAKE = r"\b(?:shall|may|must|authorized to|required to)\b[^.;]{0,120}?\b(?:issue|make|enter|grant|render|award)\b[^.;]{0,140}\b"
+X19_FORMULA = re.compile(r"^(?:\W|\(?\w{1,3}\)\s)*for\s+(?:the\s+)?purposes?\s+of\s+(?:the\s+)?(?:computation|computing|calculating|calculation)\b[^;]{0,400}?\bshall\s+(?:reflect|equal|be\s+(?:deemed|equal|the))\b|^(?:\W|\(?\w{1,3}\)\s)*(?:provided[^,]{0,20},?\s*)?(?:such|the|an?|any|each|for)\b[^.;]{0,140}?\b(?:apportionment|aid|tax|credit|payment|grant|amount|allowance|reimbursement|surcharge|rate|fee|percentage|ratio|share|allocation|base|increment|abatement|maintenance)s?\b[^.;]{0,120}?\bshall\s+(?:be\s+(?:equal|the\s+(?:sum|product|lesser|greater|amount)|(?:computed|calculated|determined)\s+by\s+(?:multiply|divid|add|subtract|taking))|equal)\b", re.I)
+X19_BODY = re.compile(r"\b(?:commissioner|department|comptroller|director|board|authority|commission|office|superintendent|corporation|division|chancellor|agency|court|assessor|county|city|town|village|district|university)\b[^.;]{0,60}?\b(?:shall|must|may|is)\s+(?!not\s+exceed|be\s+(?:equal|the)|equal|reflect)|\bby\s+(?:the|such|each)\s+(?:\w+\s+){0,4}(?:commissioner|department|comptroller|director|board|authority|commission|office|superintendent|corporation|division|court)\b", re.I)
+
+
+def x18_order_parent(o, records, text_n):
+    """The stored record of the same body, at most 1,500 characters earlier, that makes the order whose contents o lists; else None."""
+    q = re.sub(r"\s+", " ", o.get("quote") or "").strip()
+    m = X18_CONTENTS.match(q)
+    if not m or o.get("restored_by"):
+        return None
+    at = text_n.rfind(_hv_norm(q)[:60])
+    makes = re.compile(X18_MAKE + re.escape(m.group("n").lower()) + r"|\b" + re.escape(m.group("n").lower()) + r"\b[^.;]{0,60}\bshall\s+(?:be\s+(?:issued|made|entered|granted)|bear)\b", re.I)
+    for p in records:
+        pq = re.sub(r"\s+", " ", p.get("quote") or "").strip()
+        if p is o or p.get("agency") != o.get("agency") or X18_CONTENTS.match(pq) or not makes.search(pq):
+            continue
+        b = text_n.rfind(_hv_norm(pq)[:60])
+        if b >= 0 and 0 < at - b <= 1500:
+            return p
+    return None
+
+
+def x19_formula(o):
+    q = re.sub(r"\s+", " ", o.get("quote") or "").strip()
+    return bool(o.get("kind", "duty") == "duty" and not o.get("restored_by") and X19_FORMULA.match(q) and not X19_BODY.search(q))
+
+
+def post_pass_x18_x19(law, law_d, law_p, text):
+    order = [o for o in law_d if APPLY_X18 and X18_CONTENTS.match(re.sub(r"\s+", " ", o.get("quote") or "").strip())]
+    tn = _hv_norm(re.sub(r"(?<!\{)\[[^\]]*\]", " ", text or "")) if order else ""
+    gone = {id(o): p for o, p in ((o, x18_order_parent(o, law_d + law_p, tn)) for o in order) if p is not None}
+    keep = []
+    for o in law_d:
+        if id(o) in gone:
+            o["matter_id"] = law["key"]; drop(o, "order_contents", "what the order must contain belongs to making it, stored as %s (X-18)" % gone[id(o)].get("obligation_id")); bump("x18_order_contents")
+        elif APPLY_X19 and x19_formula(o):
+            o["matter_id"] = law["key"]; drop(o, "amount_formula", "a sentence that only sets how an amount is figured is not a record (X-19)"); bump("x19_amount_formula")
+        else:
+            keep.append(o)
+    law_d[:] = keep
 
 
 def n1224_named_body(o):

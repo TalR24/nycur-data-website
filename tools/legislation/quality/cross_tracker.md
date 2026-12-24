@@ -30,6 +30,8 @@ How to use it (read before adding):
 | X-15 | Statutory meeting minimums are duties with that recurrence; officials named in a composition list are not separate ex officio duties; "such local laws may provide" clauses are separate powers | differs | differs (meeting minimums live; Dec 11 seat records kept; tax-law part n/a) | live (Dec 21 2026) |
 | X-16 | Approval clauses are the approver's duty only when approving is its sole action; X-12 excludes swaps that change the object or trigger; "such regulations may establish" is a power only beyond the statute; content added to an existing report extends it; a private party's own determination is not a record | both | criteria (Dec 22 2026; report-extension part n/a) | live (Dec 22 2026) |
 | X-17 | A required term of a contract, lease or agreement is a condition when the clause names no government party ("such lease shall include an indemnity provision"); naming the party ("each contract made by any public authority shall contain") keeps it a record | both | live (Dec 24 2026: 10 dropped, SOFT `contract_term_record`) | live (Dec 23 2026: 20 dropped) |
+| X-18 | What a court order, judgment or decision must contain is part of the duty to make it; alone in new text it is one record | NYS | open: 3 stored records to check (8170174-31, 6566079-57, 2473893-01) | live (Dec 24 2026, `post_pass_x18_x19`) |
+| X-19 | A sentence that only sets how an amount of aid, tax or credit is figured is not a record unless it names the body that figures or pays it | NYS | live (Dec 24 2026: 0 stored) | live (Dec 24 2026, `post_pass_x18_x19`) |
 
 ## Lessons and checks (no criteria tag)
 

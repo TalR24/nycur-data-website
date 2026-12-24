@@ -1,6 +1,6 @@
 """Build the compact public export (data/site/) the five NYS pages read. The pages never load the working files.
 Usage: python3 pipeline/build_site_data.py [--out DIR]. No network, no model calls."""
-import datetime, glob, gzip, json, os, sys
+import datetime, glob, gzip, json, os, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "data")
@@ -15,7 +15,10 @@ def load(p, default=None):
     except FileNotFoundError:
         return default
 
-def compact(r, kind_key, eff):
+# 1 word for word, 2 with small changes, 3 not in the cited section as it reads today; a law not yet in effect gets no label
+CURRENT = {"same": 1, "close": 2, "reworded": 3, "gone": 3, "moved": 3}
+
+def compact(r, kind_key, eff, now=None):
     """Short-key record: only what a table row, filter or evidence view needs."""
     o = {"i": r["obligation_id"], "l": r["matter_id"], "k": "d" if kind_key == "obligations" else "p",
          "a": r.get("agency"), "s": r.get("action_summary"), "q": r.get("quote"), "c": r.get("citation")}
@@ -27,6 +30,8 @@ def compact(r, kind_key, eff):
     if r.get("actor_raw") and (r["actor_raw"] or "").strip().lower() != (r.get("agency") or "").strip().lower():
         o["ar"] = r["actor_raw"]
     if r.get("extends_existing"): o["x"] = 1
+    if now and now[0] in CURRENT and now[3] == "%08x" % zlib.crc32((r.get("quote") or "").encode("utf-8")):          # does the quoted sentence stand in today's statute (pipeline/current_text.py)
+        o["t"] = CURRENT[now[0]]; o["tl"] = now[1] + ("/" + now[2] if now[2] and now[0] != "moved" else "")
     if r.get("multi_state"): o["ms"] = 1
     return o
 
@@ -48,13 +53,14 @@ def build(data=DATA, out=None, today=None):
     sessions = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(data, "duties", "*.json")))
     os.makedirs(out, exist_ok=True)
     recs, laws, agencies, legs = {}, {}, {}, {}
+    current = load(os.path.join(data, "current_text.json"), {}) or {}; today_text = current.get("records", {})
     per_session = {}
     for y in sessions:
         rows = []
         for kk, d in (("obligations", "duties"), ("powers", "powers")):
             for r in (load(os.path.join(data, d, y + ".json"), {}) or {}).get(kk, []):
                 key = r["matter_id"]; e = effs.get(key) or {}
-                rows.append(compact(r, kk, e.get("effective_date")))
+                rows.append(compact(r, kk, e.get("effective_date"), today_text.get(r["obligation_id"])))
                 L = laws.setdefault(key, {"key": key, "session": r["session"], "chapter": r["chapter"],
                     "chapter_year": r["chapter_year"], "law_number_display": r["law_number_display"],
                     "title": r["law_title"], "prime_sponsor": r.get("prime_sponsor") or (signed.get(key) or {}).get("sponsor"),
@@ -99,7 +105,7 @@ def build(data=DATA, out=None, today=None):
         leg_list.append(g)
     tot_d = sum(v["duties"] for v in per_session.values()); tot_p = sum(v["powers"] for v in per_session.values())
     summary = {"generated_at": datetime.datetime.now().isoformat(timespec="seconds"), "duties": tot_d, "powers": tot_p,
-               "records": tot_d + tot_p, "laws": len(law_list), "agencies": len(ag_list), "legislators": len(leg_list),
+               "records": tot_d + tot_p, "laws": len(law_list), "agencies": len(ag_list), "legislators": len(leg_list), "current_text_as_of": current.get("as_of"),
                "sessions": [{"session": int(y), **per_session[y], "extraction_note": EXTRACTION_NOTES.get(y, EXTRACTION_NOTES["default"])} for y in sessions]}
     for name, obj in (("laws", law_list), ("agencies", ag_list), ("legislators", leg_list), ("summary", summary)):
         with open(os.path.join(out, name + ".json"), "w") as f: json.dump(obj, f, separators=(",", ":"))

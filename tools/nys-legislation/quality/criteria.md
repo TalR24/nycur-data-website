@@ -149,3 +149,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   put up the signs is its own record [X-08].
 - A date before the signing date is never a deadline, a retroactive effective date included: keep the kind and leave the date blank.
 - "A police officer" or "a peace officer" with no locality in the text covers State officers as well: the holder is Unspecified.
+
+## Rulings (Tal, Dec 24 2026; X-18 and X-19)
+- What a court order, judgment or decision must contain is part of the duty to make the order: one record for the court, never one per listed content. When
+  the duty to make the order is not in the law's new text, the contents clause is one record of its own [X-18].
+- A sentence that only sets how an amount of State aid, tax or credit is figured is not a record. It is a duty of the body the sentence itself names as
+  computing, certifying or paying it [X-19].
