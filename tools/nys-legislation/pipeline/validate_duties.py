@@ -17,11 +17,38 @@ COUNCIL = SITE_ROOT / "tools/legislation/implementation/pipeline"
 sys.path.insert(0, str(COUNCIL))
 import extract_obligations as eo  # noqa: E402
 
+REPO = next(p for p in HERE.parents if (p / "CNAME").is_file())
 TEXT = HERE / "cache" / "text_marked"
 # actor_raw that is the grammatical subject of a passive or a thing, not a body: "moneys shall be paid", "no money may be"
 PASSIVE_SUBJECT = re.compile(r"^(?:the |such |said |any |all |each )?(moneys?|monies|funds?|costs?|expenses?|all revenues|revenues?|the application|applications?|withdrawals?|no\b|the addition|additions?|payments?|appropriations?|sums?|amounts?|notices?|reports?|licenses?|permits?|requests?|claims?|petitions?|bonds?|notes?|assessments?|exemptions?|taxes?)\b", re.I)
 GOV_NOUN = re.compile(r"\b(department|commissioner|office|officer|board|commission|authority|agency|agencies|governor|comptroller|attorney general|court|judge|council|legislature|senate|assembly|district|town|village|city|county|counties|municipalit\w*|director|superintendent|secretary|division|bureau|trustees?|assessors?|clerk|treasurer|mayor|supervisor|corporation|university|college|school|chair\w*|president|inspector|administrator|sheriff|attorney|state|government|governing body|boces|dasny|suny|cuny)\b", re.I)
 JURISDICTIONS = {"state", "local", "nyc", None}
+
+
+def transfer_checks(allrec, text_of, hard, soft):
+    """L-06 and L-11 (Dec 24 2026): checks the Council validator had and this one lacked. Text checks skip a law whose marked text is not on disk (CI)."""
+    import extract_duties as ed
+    sys.path.insert(0, str(REPO / "tools" / "legislation" / "implementation" / "pipeline"))
+    from validate_obligations import event_anchored
+    norm = ed._hv_norm
+    same, kept = defaultdict(list), {}
+    for o, fk in allrec:
+        same[(o["matter_id"], fk, norm(o.get("quote")), o.get("agency"), o.get("agency_unit"), o.get("jurisdiction"), norm(o.get("actor_raw")), o.get("citation"), norm(o.get("action_summary")))].append(o["obligation_id"])
+        if o.get("deadline_date") and o.get("enactment_date") and str(o["deadline_date"])[:10] < str(o["enactment_date"])[:10]:
+            hard["deadline_before_signing"].append("%s %s" % (o["obligation_id"], o["deadline_date"]))
+        if o.get("deadline_kind") in ("days_after_effective", "days_after_enactment") and o.get("deadline_date") and event_anchored(o.get("deadline_text")):
+            soft["event_anchored_deadline_dated"].append("%s: %s" % (o["obligation_id"], (o.get("deadline_text") or "")[:70]))
+        t, q = text_of(o), norm(o.get("quote"))
+        if not t or not q:
+            continue
+        if o["matter_id"] not in kept:
+            kept[o["matter_id"]] = (norm(re.sub(r"(?<!\{)\[[^\]]*\]", " ", t)), norm(t))
+        live, every = kept[o["matter_id"]]
+        if q[:120] not in live and q[:120] in every:
+            hard["quote_inside_deleted_text"].append(o["obligation_id"])
+    for ids in same.values():
+        if len(ids) > 1:
+            hard["identical_duplicate_records"].append(", ".join(ids))
 
 
 def main():
@@ -111,6 +138,7 @@ def main():
             soft["agency_unmatched"].append("%s: %s" % (oid, ag[:60]))
         if ag and ag not in ("Unspecified", "All agencies") and eo.is_vague_actor(ag):
             soft["agency_tag_vague"].append("%s: %s" % (oid, ag[:60]))
+    transfer_checks(allrec, text_of, hard, soft)
     bylaw = defaultdict(list)
     for o, fk in allrec:
         if fk == "duty" and o.get("recurrence") == "one-time" and o.get("deliverable_type") in ("rulemaking", "plan or strategy", "program or service", "designation or staffing", "database or data publication", "notice or posting", "training", "outreach or education"):

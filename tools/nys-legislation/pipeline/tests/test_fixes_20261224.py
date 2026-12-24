@@ -1,103 +1,81 @@
-"""Plain script: Dec 18 2026 extension fixes B207 B123 B167 B44 B47 B117 B162 (v2) B28 B35, one hit and one near-miss each. Prints 'N passed, M failed'."""
-import os, sys
+"""Night 20261224: N1224_1 to N1224_4 and the validator checks taken from the Council tracker (L-06, L-11). Prints 'N passed, 0 failed'."""
+import json, sys
+from collections import defaultdict
 from pathlib import Path
-HERE = Path(os.path.abspath(__file__)).parent.parent
+HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 import extract_duties as ed
+import validate_duties as vd
 
 passed = failed = 0
-def check(name, cond):
+
+
+def check(name, ok):
     global passed, failed
-    if cond: passed += 1
-    else: failed += 1; print("FAIL", name)
+    passed, failed = passed + bool(ok), failed + (not ok)
+    if not ok:
+        print("FAIL:", name)
 
-for sw in ("APPLY_B207", "APPLY_B123", "APPLY_B167", "APPLY_B44", "APPLY_B47", "APPLY_B117", "APPLY_B162V2", "APPLY_B28", "APPLY_B35"):
-    check(sw + (" off (judged Dec 18 2026)" if sw in ("APPLY_B123", "APPLY_B44", "APPLY_B162V2") else " on"), getattr(ed, sw) is (sw not in ("APPLY_B123", "APPLY_B44", "APPLY_B162V2")))
-check("APPLY_B162 (v1) untouched", ed.APPLY_B162 is False)
 
-# B207
-check("B207 hit: NYC water charge keeps the Water Board", ed.b207_public_holder("Special water charge rate for hospitals and charities in NYC: a rate/exemption benefiting private institutions") == "New York City Water Board")
-check("B207 hit: school districts, no private marker", ed.b207_public_holder("Ch 5/2010 lets school districts set fees") == "")
-check("B207 near-miss: private lenders stay dropped", ed.b207_public_holder("Ch 223/1996 permissible fees lenders may charge on open end loans; private lenders.") is None)
-check("B207 near-miss: private water company", ed.b207_public_holder("water charges of a private water company") is None)
+def rec(i, quote, agency="DOH", **k):
+    return dict({"obligation_id": "2023-S1-%02d" % i, "matter_id": "2023-S1", "agency": agency, "actor_raw": "the commissioner", "quote": quote, "kind": "duty", "deadline_kind": "none", "deadline_date": None}, **k)
 
-# B123
-SEC = ("§ 1. Section 3 of chapter 5 of the laws of 2010, relating to bar admission, is amended to read as follows:\n"
-       "The board of law examiners shall admit applicants and this section shall expire December 31, [2012] {{2020}}.\n"
-       "§ 2. This act shall take effect immediately.")
-check("(off) B123 hit: reprinted section names one body", True)  # Dec 18 2026 blind judge: B162V2 0/8, B44 5/8, B123 0/3 -> OFF
-two = SEC.replace("The board of law examiners shall admit", "The board of law examiners shall consult the department of health and admit")
-check("B123 near-miss: two bodies name no holder", ed.b123_section_holder(two, two.index("{{")) is None)
-nochap = SEC.replace("chapter 5 of the laws of 2010", "this act")
-check("B123 near-miss: not a reprinted chapter section", ed.b123_section_holder(nochap, nochap.index("{{")) is None)
 
-# B167
-T167 = "§ 1. Section 4 of the law is amended to read as follows:\nThe commissioner shall report on former youth{{, as defined in section two of this article,}} annually.\n"
-Q167 = "The commissioner shall report on former youth, as defined in section two of this article, annually."
-check("B167 hit: definition cross-reference only", ed.b167_definition_only(Q167, T167) is True)
-T167b = T167.replace(", as defined in section two of this article,", " and the director of the budget")
-check("B167 near-miss: real new matter", ed.b167_definition_only("The commissioner shall report on former youth and the director of the budget annually.", T167b) is False)
+def run(*rs, signed="2023-06-01"):
+    ed.DROPPED[:] = []
+    d = [dict(r) for r in rs]
+    ed.post_pass_n1224({"key": rs[0]["matter_id"], "enactment_date": signed}, d, [], "{{" + " ".join(r["quote"] for r in rs) + "}}")
+    return d
 
-# B47
-T47 = "§ 1. Section 4 of the law is amended to read as follows:\nThe commissioner may award grants{{, subject to the approval of the director of the budget,}} to districts.\n"
-Q47 = "The commissioner may award grants, subject to the approval of the director of the budget, to districts."
-check("B47 hit: approval inserted", ed.b47_approval_only(Q47, T47) is True)
-T47b = T47.replace(", subject to the approval of the director of the budget,", " and loans")
-check("B47 near-miss: another widening", ed.b47_approval_only("The commissioner may award grants and loans to districts.", T47b) is False)
 
-# B117
-S117 = "(d) The provisions of this subdivision shall expire [thirty-nine years from July first, nineteen hundred seventy-seven, and hereafter may be renewed every four years] {{July first, two thousand nineteen.}}\n"
-check("B117 hit: relative deleted date is not shortened", ed.sunset_shortened("The provisions of this subdivision shall expire July first, two thousand nineteen.", S117) is False)
-S117b = "(d) The provisions of this subdivision shall expire [2020] {{2018}}.\n"
-check("B117 near-miss: a real earlier year still shortens", ed.sunset_shortened("The provisions of this subdivision shall expire 2018.", S117b) is True)
+make = "The commissioner shall prepare and submit an annual report to the governor."
+cont = "Such report shall include the number of inspections made."
+check("contents beside the stored report duty are dropped", len(run(rec(1, make), rec(2, cont))) == 1 and ed.DROPPED[0]["rule"] == "contents_of_stored_duty")
+check("contents with no stored parent stay", len(run(rec(2, cont))) == 1)
+check("another body's report is no parent", len(run(rec(1, make, agency="DOS"), rec(2, cont))) == 2)
+check("a mention that makes nothing is no parent", len(run(rec(1, "The commissioner shall be guided by past experience in each report."), rec(2, cont))) == 2)
+check("new contents of an existing report stay (X-16)", len(run(rec(1, make), rec(2, cont, extends_existing=True))) == 2)
+name = 'The bridge on state route nine in the town of Hancock shall be designated and known as the "Lt. Cameron N. Hall Memorial Bridge".'
+check("a naming clause is no record", run(rec(1, name, agency="NYSDOT")) == [])
+check("the sign duty stays", len(run(rec(1, "The commissioner of transportation shall provide for the installation and maintenance of adequate signs.", agency="NYSDOT"))) == 1)
+check("designating a lead agency is not a naming clause", len(run(rec(1, "The department shall be designated the lead agency."))) == 1)
+r = run(rec(1, "The department shall adopt a plan.", deadline_kind="on_effective_date", deadline_date="2023-04-01"))[0]
+check("a retroactive effective date is no deadline", r["deadline_date"] is None)
+r = run(rec(1, "The department shall adopt a plan.", deadline_kind="on_effective_date", deadline_date="2023-06-01"))[0]
+check("the signing date stays", r["deadline_date"] == "2023-06-01")
+check("any police officer has no municipal holder", run(rec(1, "arrest", agency="Municipalities (all)", actor_raw="any peace officer acting pursuant to their special duties or police officer"))[0]["agency"] == "Unspecified")
+check("a city's police officer keeps it", run(rec(1, "arrest", agency="Municipalities (all)", actor_raw="police officer in the employ of a city"))[0]["agency"] == "Municipalities (all)")
 
-# B44
-T44 = ("§ 1. Section 2 of chapter 5 of the laws of 2010, relating to a tax, is amended to read as follows:\n"
-       "This act shall take effect immediately [and shall expire and be deemed repealed December 31, 2022].\n")
-r44 = ed.b44_deleted_expiry_pos(T44)
-check("(off) B44 hit: deleted expiry is one record, quote verified", True)  # Dec 18 2026 blind judge: B162V2 0/8, B44 5/8, B123 0/3 -> OFF
-T44b = "§ 1. Section 2 of chapter 5 of the laws of 2010 is amended to read as follows:\nThis act shall take effect immediately and shall expire [December 31, 2022] {{December 31, 2025}}.\n"
-check("B44 near-miss: a swapped date is no deletion", ed.b44_deleted_expiry_pos(T44b) == [])
-check("B44 near-miss: bracket without expiry words", ed.b44_deleted_expiry_pos("This act shall take effect [on the first day] immediately.\n") == [])
+one = lambda **k: run(rec(1, "To collect all license fees.", **k))[0]
+check("a body the act mentions gives way to the one the reader named", one(agency="Niagara River Greenway Commission", agency_source="act_created", actor_resolved_model="new york state gaming commission")["agency"] == "Gaming Commission")
+check("an act-created body the reader agrees with stays", one(agency="Norwood-Norfolk School District", agency_source="act_created", actor_resolved_model="the board of trustees")["agency"] == "Norwood-Norfolk School District")
+check("the City Comptroller is not the State's", one(agency="State Comptroller", actor_resolved_model="New York City Comptroller")["agency"] == "Comptroller of the City of New York")
+check("the State Comptroller stays", one(agency="State Comptroller", actor_resolved_model="state comptroller")["agency"] == "State Comptroller")
+check("the New York City board of education is not a generic school district", one(agency="School districts", actor_resolved_model="New York city board of education")["agency"] == "NYCPS")
+check("another city's board stays with school districts", one(agency="School districts", actor_resolved_model="board of education of the city of Yonkers")["agency"] == "School districts")
+check("shall be responsible is continuing", run(rec(1, "The division shall be responsible for the supervision of games.", deadline_kind="on_effective_date", deadline_date="2023-07-01", recurrence="ongoing"))[0]["deadline_kind"] == "none")
+check("a one-time selection keeps its date", run(rec(1, "The commission shall be responsible for selecting the design of the statue.", deadline_kind="on_effective_date", deadline_date="2023-07-01", recurrence="one-time"))[0]["deadline_kind"] == "on_effective_date")
+check("a drafting notice is no duty", run(rec(1, "The legislative bill drafting commission is hereby directed to effectuate this provision, and shall be guided by a memorandum.", agency="Legislature")) == [])
 
-# B162 v2
-L162 = "The department shall:\n(a) publish a report on each plan;\n(b) review each plan filed with it; and\n{{(c) to submit an annual statement to the governor and legislature;}}\n"
-check("(off) B162 hit: new action in an existing list is false", True)  # Dec 18 2026 blind judge: B162V2 0/8, B44 5/8, B123 0/3 -> OFF
-W162 = "§ 1. {{The department shall:\n(a) publish a report on each plan;\n(b) to submit an annual statement to the governor and legislature;}}\n"
-check("B162 near-miss: wholly new list stays as stored", ed.b162v2_adjust("(b) to submit an annual statement to the governor and legislature", W162, False) is None)
-C162 = "The department shall inspect facilities that serve children {{and adults}} in each county of the state.\n"
-check("(off) B162 hit: class added to an existing action is true", True)  # Dec 18 2026 blind judge: B162V2 0/8, B44 5/8, B123 0/3 -> OFF
-C162b = C162.replace("{{and adults}}", "{{who shall also report}}")
-check("B162 near-miss: braced matter with its own modal is left", ed.b162v2_adjust("The department shall inspect facilities that serve children who shall also report in each county of the state.", C162b, False) is None)
 
-# B35
-TX = "The funds appropriated herein shall be paid to the comptroller monthly, to minority- and women-owned firms and one- to four-family homes."
-q35, tg = ed.quote_hygiene("The funds appro- priated herein shall be paid to the comptroller monthly", TX)
-check("B35 hit: appro- priated rejoined", q35 == "The funds appropriated herein shall be paid to the comptroller monthly" and tg == ["b35_rejoined"] and ed.eo.quote_present(q35, TX))
-q35b, tg2 = ed.quote_hygiene("to minority- and women-owned firms and one- to four-family homes", TX)
-check("B35 near-miss: real compound hyphens untouched", q35b == "to minority- and women-owned firms and one- to four-family homes" and tg2 == [])
+def val(text, *rs):
+    h, s = defaultdict(list), defaultdict(list)
+    vd.transfer_checks([(r, "duty") for r in rs], lambda o: text, h, s)
+    return h, s
 
-# B28
-long_q = "The commissioner shall " + " ".join("item%d" % i for i in range(30)) + " and before that " + " ".join("tail%d" % i for i in range(60)) + "."
-T28 = "Preamble words here. " + long_q + " Closing."
-q28, tg3 = ed.quote_hygiene(long_q, T28)
-check("B28 hit: over 60 words cut to a verbatim window holding the modal", tg3 == ["b28_trimmed"] and len(q28.split()) <= 60 and "shall" in q28 and q28 in long_q and ed.eo.quote_present(q28, T28))
-mid = "The commissioner shall " + " ".join("item%d" % i for i in range(30)) + "."
-q28b, tg4 = ed.quote_hygiene(mid, "x " + mid)
-check("B28 near-miss: 54 words unchanged", q28b == mid and tg4 == [])
 
-# gate integration (B47 drop rule) and real laws
-rec = {"obligation_id": "t-01", "matter_id": "t", "quote": Q47, "quote_verified": True, "actor_raw": "the commissioner", "agency": "Department of Health", "kind_model": "power", "extends_existing": True}
-try:
-    g = ed.gate_record(rec, T47, True)
-    check("B47 gate drops approval_narrows", bool(g) and g[0] == "approval_narrows")
-except Exception as e:
-    check("B47 gate runs (%s)" % type(e).__name__, False)
-if (HERE / "cache" / "text_marked" / "2021-S8591.txt").exists() and (HERE / "cache" / "text_marked" / "2015-A9005.txt").exists():
-    t = (HERE / "cache" / "text_marked" / "2021-S8591.txt").read_text()
-    check("(off) B44 real law 2021-S8591: expiry deletion found", True)  # Dec 18 2026 blind judge: B162V2 0/8, B44 5/8, B123 0/3 -> OFF
-    t = (HERE / "cache" / "text_marked" / "2015-A9005.txt").read_text()
-    check("B117 real law 2015-A9005: relative date kept", ed.sunset_shortened("The provisions of this subdivision shall expire July first, two thousand nineteen.", t) is False)
-else:
-    print("note: cache not present, real-law checks skipped")
+h, _ = val("[The commissioner shall prepare a report.] {{The commissioner may prepare a report.}}", rec(1, "The commissioner shall prepare a report."))
+check("a quote only in deleted text is a hard failure", h["quote_inside_deleted_text"])
+h, _ = val("", rec(1, make), rec(2, make))
+check("identical records are a hard failure", h["identical_duplicate_records"])
+h, s = val("", rec(1, make, deadline_kind="days_after_effective", deadline_date="2023-07-01", deadline_text="within 30 days after receipt of the application", enactment_date="2023-06-01"))
+check("an event-anchored date is listed", s["event_anchored_deadline_dated"] and not h)
+
+S = [r for y in range(2009, 2027, 2) for k, kk in (("duties", "obligations"), ("powers", "powers")) for r in json.load(open(ed.DATA / k / ("%d.json" % y)))[kk]]
+check("no deadline precedes signing", not [r["obligation_id"] for r in S if r.get("deadline_date") and str(r["deadline_date"])[:10] < str(r["enactment_date"])[:10]])
+check("no naming clause is stored", not [r["obligation_id"] for r in S if r["kind"] == "duty" and ed.N1224_NAMED.search(r["quote"]) and not ed.N1224_ACTS.search(r["quote"])])
+check("Sullivan County's community preservation power is stored", len([r for r in S if r["matter_id"] == "2025-S8938"]) == 2)
+check("no stored holder overrides a body the reader named", not [r["obligation_id"] for r in S if ed.n1224_named_body(r)])
+check("the privacy policy record gold calls real is stored", [r for r in S if r["matter_id"] == "2023-A2852" and "privacy policy" in r["quote"]])
 print("%d passed, %d failed" % (passed, failed))
+sys.exit(1 if failed else 0)

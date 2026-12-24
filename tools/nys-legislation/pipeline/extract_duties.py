@@ -7520,6 +7520,7 @@ def build_records(laws):
         post_pass_n1222(law, law_d, law_p, text)
         post_pass_n1223(law, law_d, law_p, text)
         post_pass_x17(law, law_d)
+        post_pass_n1224(law, law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8581,6 +8582,96 @@ def post_pass_x17(law, law_d):
             drop(o, "contract_term", "a required term of a contract, lease or agreement is a condition of it, not a record (X-17)"); bump("x17_contract_term"); continue
         keep.append(o)
     law_d[:] = keep
+
+
+# Dec 24 2026 (night 20261224 and the open cross-tracker transfers)
+APPLY_N1224_1 = True          # X-02: "such report shall include ..." is dropped when the same body's duty to make that report is stored just before it
+APPLY_N1224_2 = True          # L-11: a retroactive effective date before signing is never a deadline
+APPLY_N1224_3 = True          # "a police officer" with no limit in the text covers State and local officers: holder Unspecified, never Municipalities (all)
+APPLY_N1224_4 = True          # X-08: "shall be designated and known as" names a road or bridge and requires nothing (the sign duty is its own record)
+N1224_NOUN = r"index|materials?|report|notice|plan|program|study|website|form|guidelines|regulations|rules|policy|policies|procedures|standards|database|registry|list|statement|curriculum|training|summary"
+N1224_CONTENTS = re.compile(r"^(?:and\s+)?(?:such|the|this|these)\s+(?:[\w-]+\s+){0,2}?(?P<n>" + N1224_NOUN + r")\s+shall\s+(?:also\s+)?(?:include|contain|cite|state|set forth|specify|describe)\b(?!\s+the opportunity)", re.I)
+N1224_MAKE = r"\b(?:prepar|develop|establish|submit|conduct|issu|adopt|promulgat|creat|publish|provid|maintain|giv|mak|deliver|furnish|administer)\w*\b[^.;]{0,140}\b"
+N1224_POLICE = re.compile(r"^(?:any\s+|a\s+|an\s+|such\s+|the\s+)?(?:police|peace)\s+officers?\b(?!.*\b(?:city|town|village|county|municipal|employ))", re.I)
+N1224_NAMED = re.compile(r"\b(?:street|bridge|highway|route|portion|parkway|park|building|memorial)\b[^.]{0,260}\bshall\s+be\s+(?:designated(?:\s+and\s+(?:be\s+)?known)?|known|named)\b(?:\s+as)?[^.]{0,8}(?:the\s+)?[\"\u201c']", re.I)
+N1224_ACTS = re.compile(r"\b(?:commissioner|department|authority|office|board|agency|corporation)\s+(?:shall|may|is)\b", re.I)
+
+
+APPLY_N1224_5 = True          # long-law check: the reader named the body, and a rule put another one in its place (a body the act mentions, the State officer of the same title, "School districts")
+APPLY_N1224_6 = True          # Dec 17: "shall be responsible for" is a continuing function, never due on the effective date
+APPLY_N1224_7 = True          # the bill drafting commission told to "effectuate this provision" is a drafting notice
+N1224_RESPONSIBLE = re.compile(r"\bshall\s+(?:also\s+)?(?:be\s+responsible|retain\s+the\s+responsibility|have\s+the\s+responsibility)\b", re.I)
+N1224_DRAFTING = re.compile(r"\bbill drafting commission is hereby directed to effectuate\b", re.I)
+N1224_BODIES = (   # (what the reader resolved, the stored agency it may replace, the right one)
+    (re.compile(r"\bgaming commission\b", re.I), "act_created", ("Gaming Commission", "New York State Gaming Commission", "board/commission", "state")),
+    (re.compile(r"\bcannabis control board\b", re.I), "act_created", ("Cannabis Control Board", "Cannabis Control Board", "board/commission", "state")),
+    (re.compile(r"\bnew york city comptroller\b|\bcomptroller of the city of new york\b", re.I), "State Comptroller", ("Comptroller of the City of New York", "Comptroller of the City of New York", "named body", "nyc")),
+    (re.compile(r"\bnew york city independent budget office\b", re.I), "School districts", ("IBO", "Independent Budget Office", "Advisory or Regulatory Organization", "nyc")),
+    (re.compile(r"\bnew york city (?:board|department) of education\b", re.I), "School districts", ("NYCPS", "New York City Public Schools", "Mayoral Agency", "nyc")))
+
+
+def n1224_named_body(o):
+    """(agency, full name, type, jurisdiction) when the reader named one of these bodies and the stored holder is the known wrong one; else None."""
+    for rx, wrong, right in N1224_BODIES:
+        if rx.search(o.get("actor_resolved_model") or "") and o.get("agency") != right[0] and wrong in (o.get("agency"), o.get("agency_source")):
+            return right
+    return None
+
+
+def n1224_contents_parent(o, law_d, text_n):
+    """The stored duty of the same body, at most 1,500 characters earlier in the law, that makes the thing whose contents o lists; else None."""
+    q = re.sub(r"\s+", " ", o.get("quote") or "").strip()
+    m = N1224_CONTENTS.match(q)
+    if not m or o.get("extends_existing") or o.get("restored_by"):
+        return None
+    at = text_n.rfind(_hv_norm(q)[:60])
+    makes = re.compile(N1224_MAKE + re.escape(m.group("n").lower().rstrip("s")[:6]), re.I)
+    for p in law_d:
+        pq = re.sub(r"\s+", " ", p.get("quote") or "").strip()
+        if p is o or p.get("agency") != o.get("agency") or N1224_CONTENTS.match(pq) or not makes.search(pq):
+            continue
+        b = text_n.rfind(_hv_norm(pq)[:60])
+        if b >= 0 and 0 < at - b <= 1500:
+            return p
+    return None
+
+
+def post_pass_n1224(law, law_d, law_p, text):
+    """N1224_1 to N1224_4, last in the ingest."""
+    if APPLY_N1224_1 and any(N1224_CONTENTS.match(re.sub(r"\s+", " ", o.get("quote") or "").strip()) for o in law_d):
+        tn = _hv_norm(re.sub(r"(?<!\{)\[[^\]]*\]", " ", text or ""))
+        gone = {id(o): p for o, p in ((o, n1224_contents_parent(o, law_d, tn)) for o in law_d) if p is not None and (law["key"], _hv_norm(o.get("quote"))[:80]) not in N1224_KEEP}
+        for o in law_d:
+            if id(o) in gone:
+                o["matter_id"] = law["key"]
+                drop(o, "contents_of_stored_duty", "what the %s must contain belongs to the duty to make it, stored as %s (X-02)" % (N1224_CONTENTS.match(re.sub(r"\s+", " ", o["quote"]).strip()).group("n").lower(), gone[id(o)].get("obligation_id"))); bump("n1224_1_contents")
+        law_d[:] = [o for o in law_d if id(o) not in gone]
+    signed = str(law.get("enactment_date") or "")[:10]
+    keep = []
+    for o in law_d:
+        if APPLY_N1224_4 and N1224_NAMED.search(re.sub(r"\s+", " ", o.get("quote") or "")) and not N1224_ACTS.search(o.get("quote") or ""):
+            o["matter_id"] = law["key"]
+            drop(o, "naming_clause", "a clause that names a road, bridge or place requires nothing of a body (X-08)"); bump("n1224_4_naming_clause"); continue
+        if APPLY_N1224_7 and N1224_DRAFTING.search(o.get("quote") or ""):
+            o["matter_id"] = law["key"]
+            drop(o, "drafting_notice", "an instruction to the bill drafters on wording this act, not a duty under the law"); bump("n1224_7_drafting_notice"); continue
+        if APPLY_N1224_2 and o.get("deadline_kind") == "on_effective_date" and o.get("deadline_date") and signed and str(o["deadline_date"])[:10] < signed:
+            o["deadline_date"] = None; o["deadline_fix"] = "n1224_retroactive"; bump("n1224_2_retroactive_date")
+        keep.append(o)
+    law_d[:] = keep
+    for o in law_d + law_p:
+        if APPLY_N1224_3 and o.get("agency") == "Municipalities (all)" and N1224_POLICE.match((o.get("actor_raw") or "").strip()):
+            o.update({"agency": "Unspecified", "agency_full": "Unspecified", "agency_matched": False, "agency_group": None, "agency_org_type": None, "agency_unit": None, "dup_fix": "N1224_3"}); bump("n1224_3_police")
+        body = APPLY_N1224_5 and n1224_named_body(o)
+        if body:
+            o.update(dict(zip(("agency", "agency_full", "agency_org_type", "jurisdiction"), body), agency_matched=True, agency_group=None, agency_unit=None, dup_fix="N1224_5")); bump("n1224_5_named_body")
+        if APPLY_N1224_6 and o.get("deadline_kind") == "on_effective_date" and o.get("recurrence") == "ongoing" and N1224_RESPONSIBLE.search(o.get("quote") or ""):
+            o.update({"deadline_kind": "none", "deadline_date": None, "deadline_fix": "n1224_responsible"}); bump("n1224_6_responsible")
+
+
+# a blind audit called these contents clauses real records before X-02 was widened: they stay until a second look
+N1224_KEEP = {("2023-A2852", _hv_norm("The website shall contain a privacy policy that is prominently posted and written in plain language that informs")[:80]),
+              ("2025-S8150", _hv_norm("The program shall include the following elements: (a) public service announcements;")[:80])}
 
 
 def main():

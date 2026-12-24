@@ -68,14 +68,27 @@ def main(argv=None):
     print("pages: rebuilt")
     bad = []
     tests = sorted(glob.glob(os.path.join(T, "pipeline", "tests", "test_*.py")))
+    # six at a time (Dec 24 2026: one by one took over half an hour); a script that fails in the crowd is run once more alone, so a clash over a file never decides
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        first = dict(zip(tests, ex.map(lambda t: run([os.path.relpath(t, T)]), tests)))
     for t in tests:
-        rc, out = run([os.path.relpath(t, T)])
+        rc, out = first[t]
+        if not re.search(r"\d+ passed, 0 failed", out):
+            rc, out = run([os.path.relpath(t, T)])
         m = re.findall(r"(\d+) passed, (\d+) failed", out)
         if not m or m[-1][1] != "0":
             bad.append("%s: %s" % (os.path.basename(t), "%s passed, %s failed" % m[-1] if m else "NO RESULT LINE"))
     print("tests: %d scripts, %d with failures" % (len(tests), len(bad)))
     if bad:
         return fail("tests", "\n".join(bad))
+    rc, out = run(["quality/methodology_check.py", "check"])          # Dec 24 2026 (Tal): the public methodology page follows every change
+    print(out.strip().splitlines()[-1] if out.strip() else "methodology: no output")
+    if rc != 0:
+        print(out)
+        return fail("methodology page", out)
+    r = subprocess.run([sys.executable, os.path.join(T, "..", "legislation", "quality", "methodology_check.py"), "check"], capture_output=True, text=True)
+    print((r.stdout.strip().splitlines() or ["Council methodology: no output"])[-1][:200])          # reported, not blocking
+    print(run(["quality/random_audit.py", "due"])[1].strip().splitlines()[-1])          # Dec 24 2026: reported, not blocking
     rc, out = run(["quality/nightly_steps_check.py"] + (["--no-record"] if a.no_record else []))
     print(out.strip().splitlines()[-1] if out.strip() else "steps check: no output")
     if rc != 0:

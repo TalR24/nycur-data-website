@@ -22,8 +22,13 @@ For each packet path in the list file, read the packet fully and follow every RU
 Write ONLY the JSON object the packet's ANSWER FORMAT footer asks for, to the EXACT path its ANSWER FORMAT footer names; when that path is relative (results/LAW.json) it means the results/ folder INSIDE THE SAME DIRECTORY AS THE PACKET FILE, never your working directory; a re-ask footer gives an absolute results_reask/ path. Check each file parses (python3 -m json.tool) and each quote appears in the packet text with [deleted] spans and {{ }} markers stripped. If a law is too long or unclear to do carefully, skip it. Do not edit any other file.
 Return the count answered and each skipped packet with its reason.`
 phase('Answer')
-const results = await pipeline(args.chunks, (chunk, _o, i) =>
-  agent(`${RULES}\n\nYour list file: ${chunk}`, { label: `${args.session} chunk ${i}`, phase: 'Answer', model: 'sonnet', schema: RESULT }))
+const ask = (chunk, i, again) => agent(`${RULES}\n\nYour list file: ${chunk}` + (again ? '\nAn earlier attempt at this list stopped partway. Skip every packet whose answer file already exists and parses, count it as answered, and answer the rest.' : ''),
+  { label: `${args.session} chunk ${i}${again ? ' retry' : ''}`, phase: 'Answer', model: 'sonnet', schema: RESULT })
+// a chunk that dies (the Mac slept, a dropped connection) gets one retry (Dec 24 2026: 6 of 22 chunks were lost and rerun by hand)
+const results = await pipeline(args.chunks, async (chunk, _o, i) => {
+  const first = await ask(chunk, i, false).catch(() => null)
+  return first || ask(chunk, i, true).catch(() => null)
+})
 const ok = results.filter(Boolean)
 const answered = ok.reduce((s, r) => s + r.answered, 0)
 const skipped = ok.flatMap(r => r.skipped)

@@ -1,0 +1,1553 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261224",
+  "laws": 11,
+  "stored_records": 81,
+  "correct": 60,
+  "wrong_fields": 5,
+  "not_real": 16,
+  "missed": 7,
+  "precision_strict": "60/81 = 74.1% (Wilson 95% 63.6-82.4)",
+  "precision_real": "65/81 = 80.2% (Wilson 95% 70.3-87.5)",
+  "recall": "52/63 = 82.5% (Wilson 95% 71.4-90.0)",
+  "effective_dates": "11/11 correct",
+  "note": "Calibration laws excluded from these figures. Recall follows the brief's formula literally: 59 firm blind items, 52 matched, plus 4 stored correct records not on the firm blind list (2009-S6231-08, 2009-S6231-11, 2011-A7511-01, 2011-A7511-07) in the denominator only; counting them as found gives 56/63 = 88.9% (Wilson 95% 78.8-94.5)."
+ },
+ "_classes": [
+  {
+   "name": "continuing duty given on_effective_date (or one-time setup duty given ongoing)",
+   "criteria": [
+    "5",
+    "6"
+   ],
+   "instances": [
+    "2021-S9403-02",
+    "2021-S9403-05",
+    "2021-S9403-08",
+    "2021-S9403-09",
+    "2021-S9403-10"
+   ],
+   "rule": "recurrence=='ongoing' and deadline_kind=='on_effective_date'; the pair is contradictory in every match, which of the two fields is wrong depends on the verb",
+   "db_matches": 488,
+   "db_examples": [
+    "2009-A2311-02",
+    "2009-A3661-05",
+    "2009-A3661-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contents of an index, report or materials stored as separate records (X-02)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2021-S9403-06",
+    "2021-S9403-07",
+    "2021-S9403-11",
+    "2025-S2667-22",
+    "2025-A8849-02"
+   ],
+   "rule": "quote starts '(such|the) <index|materials|report|study|plan|rules|program|notice|...> shall (also) include|contain|cite|set forth|specify|state'. Candidate list: a sentence amending an existing report can be a real record. Does not catch bare list items such as 2025-S2667-22",
+   "db_matches": 127,
+   "db_examples": [
+    "2009-A5877-29",
+    "2009-A5877-57",
+    "2009-A775-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "list item rescued under a non-government lead-in",
+   "criteria": [
+    "1",
+    "3",
+    "4"
+   ],
+   "instances": [
+    "2021-A7728-02",
+    "2025-A8849-02"
+   ],
+   "rule": "rescued_imperative_item is true and kind_model != 'duty'; candidate list. Narrow high-confidence subset: actor_raw_before_rescue set and actor_raw starts 'Such ' (50 records)",
+   "db_matches": 402,
+   "db_examples": [
+    "2009-A10260-02",
+    "2009-A11514-07",
+    "2009-A2956-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "tax abatement arithmetic stored as duties",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2011-A7511-02",
+    "2011-A7511-03",
+    "2011-A7511-04",
+    "2011-A7511-05",
+    "2011-A7511-08",
+    "2011-A7511-09",
+    "2011-A7511-10",
+    "2011-A7511-11"
+   ],
+   "rule": "regex on 'abatement base', 'excess tax liability', 'increase in taxes' or 'applicant ... shall be eligible for an abatement' with passive 'shall (not) be'; every match is in 2011-A7511, so no wider spread was found with this wording",
+   "db_matches": 8,
+   "db_examples": [
+    "2011-A7511-02",
+    "2011-A7511-03",
+    "2011-A7511-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted duty whose only new matter is a person or gender word (X-12)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-S2667-13",
+    "2025-S2667-14"
+   ],
+   "rule": "locate the quote in the marked packet text with deletions removed; every braced word inside it is in {person(s), his, her, he, she, or, their, them, its, incarcerated individual(s), is, are ...}. Candidate list: new matter outside the quoted span is not seen",
+   "db_matches": 29,
+   "db_examples": [
+    "2009-A7330-13",
+    "2009-A7331-13",
+    "2009-A7332-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "added place inside a definition dropped by the definition gate",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-S8938-01",
+    "2025-S8938-02"
+   ],
+   "rule": "dropped records with rule=='definition' (21) whose quote matches 'means (any) town|city|county|village|municipality|school district'",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-S8938-01",
+    "2025-S8938-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "benefit cutoff on the granting body dropped (benefit_window)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2011-A7511-06",
+    "2011-A7511-12"
+   ],
+   "rule": "dropped records with rule=='benefit_window'; conflicts with the packet rule that an issuance cutoff is a duty. Needs a ruling",
+   "db_matches": 9,
+   "db_examples": [
+    "2011-A7511-06",
+    "2011-A7511-12",
+    "2023-S9822-02"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "consequence for a private certificate stored as a power",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2021-S5261-04"
+   ],
+   "rule": "needs judgment; calibration law 2021-S5261",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "protected period captured as deadline_text (not scored)",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-S2667-03",
+    "2025-S2667-04",
+    "2025-S2667-15",
+    "2025-S2667-16",
+    "2025-S2667-17",
+    "2025-S2667-18"
+   ],
+   "rule": "deadline_kind=='none' and deadline_text matches 'within N weeks|months|days after ... delivery|pregnancy|birth'",
+   "db_matches": 9,
+   "db_examples": [
+    "2015-S6695-01",
+    "2015-S6695-04",
+    "2021-S4104-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "provision-scoped sunset not recorded (not scored)",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2009-S6231"
+   ],
+   "rule": "effective_dates raw_clause matches 'expire and be deemed repealed N year(s) after such effective date' with expires_date and expires_rule both empty (db_matches counts laws)",
+   "db_matches": 6,
+   "db_examples": [
+    "2009-S6231",
+    "2013-A5503",
+    "2015-S8140"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2021-A7728": {
+  "records": {
+   "2021-A7728-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "for certified service-disabled veteran-owned business enterprises, projects to provide financing necessary to carry out a procurement contract with an agency or authority or other entity of the state or federal government.",
+    "note": "\u00a7 213(12)(f) is a definition of eligible projects (\"(f) for certified service-disabled veteran-owned business enterprises, projects to provide financing...\"); no government actor and no shall/may. kind duty was taken from the list lead-in."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-11-10",
+   "computed": "2022-11-10",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A8849": {
+  "records": {
+   "2025-A8849-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall promulgate regulations allowing for any electronic health records integration vendor to obtain state approval to facilitate interoperability between the prescription monitoring program registry and certified electronic health records systems",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A8849-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "maintain an information security program that complies with industry-standard security and privacy frameworks, and any other information security standards to be determined by the commissioner;",
+    "note": "Item (iii) of \"Such interoperability shall:\" is content of the regulations already held by -01 (X-02). actor_raw \"Such interoperability\" is a grammatical subject, not a body; actor_raw_before_rescue was \"the commissioner\"."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S2667": {
+  "records": {
+   "2025-S2667-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or needs medical care elsewhere related to pregnancy or any pregnancy outcome, including birth, abortion, miscarriage and stillbirth, the superintendent or sheriff in charge of such institution or facility",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or needs medical care elsewhere related to pregnancy or any pregnancy outcome, including birth, abortion, miscarriage and stillbirth, the superintendent or sheriff in charge of such institution or facility",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No restraints of any kind shall be used during transport of such person, a person who is known to be pregnant or known to be within twelve weeks after any pregnancy outcome",
+    "note": "deadline_text holds the protected-period phrase \"within twelve weeks after ...\", which is not a deadline; deadline_kind none is right, so not scored as an error.",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No restraints of any kind shall be used during transport of such person, a person who is known to be pregnant or known to be within twelve weeks after any pregnancy outcome",
+    "note": "deadline_text holds the protected-period phrase \"within twelve weeks after ...\", which is not a deadline; deadline_kind none is right, so not scored as an error.",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No correctional staff shall be present in the patient's room during medical care related to all pregnancy outcomes including birth, abortion, miscarriage, and stillbirth and during and after labor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No correctional staff shall be present in the patient's room during medical care related to all pregnancy outcomes including birth, abortion, miscarriage, and stillbirth and during and after labor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If a determination has been made pursuant to this subdivision that correctional staff shall be present, correctional personnel shall document in writing within five days",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If a determination has been made pursuant to this subdivision that correctional staff shall be present, correctional personnel shall document in writing within five days",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A support person shall be notified immediately after such person goes into labor, is scheduled for labor induction or scheduled for a cesarean section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A support person shall be notified immediately after such person goes into labor, is scheduled for labor induction or scheduled for a cesarean section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to be subject to return to such institution or local correctional facility after the birth of their child or other pregnancy outcome or provision of counseling and medical care related to pregnancy",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to be subject to return to such institution or local correctional facility after the birth of their child or other pregnancy outcome or provision of counseling and medical care related to pregnancy",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The department and the sheriff shall provide annual training on provisions of this section to all correctional personnel who are involved in the transportation, supervision or medical care of incarcerated persons.",
+    "note": "Reprinted duty; the only new matter in the sentence is \"[women] {{persons}}\" (X-12 gender-neutral wording)."
+   },
+   "2025-S2667-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The department and the sheriff shall provide annual training on provisions of this section to all correctional personnel who are involved in the transportation, supervision or medical care of incarcerated persons.",
+    "note": "Reprinted duty; the only new matter in the sentence is \"[women] {{persons}}\" (X-12 gender-neutral wording)."
+   },
+   "2025-S2667-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "force against a pregnant person or any person within twelve weeks after delivery or pregnancy outcome shall not be used, except as a last resort",
+    "note": "deadline_text holds the protected-period phrase \"within twelve weeks after ...\", which is not a deadline; deadline_kind none is right, so not scored as an error.",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "force against a pregnant person or any person within twelve weeks after delivery or pregnancy outcome shall not be used, except as a last resort",
+    "note": "deadline_text holds the protected-period phrase \"within twelve weeks after ...\", which is not a deadline; deadline_kind none is right, so not scored as an error.",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The use of spit masks, chemical agents, tasers, weapons, chokeholds or blows to the body against a pregnant person or any person within twelve weeks after delivery or pregnancy outcome shall be strictly prohibited.",
+    "note": "deadline_text holds the protected-period phrase \"within twelve weeks after ...\", which is not a deadline; deadline_kind none is right, so not scored as an error.",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The use of spit masks, chemical agents, tasers, weapons, chokeholds or blows to the body against a pregnant person or any person within twelve weeks after delivery or pregnancy outcome shall be strictly prohibited.",
+    "note": "deadline_text holds the protected-period phrase \"within twelve weeks after ...\", which is not a deadline; deadline_kind none is right, so not scored as an error.",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "correctional personnel shall document in writing within five days of the use of such force: the facts from which the finding that force was necessary as a last resort were based",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "correctional personnel shall document in writing within five days of the use of such force: the facts from which the finding that force was necessary as a last resort were based",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "every use of restraints and force on a person under this section, including the reason such restraint was used, the type of restraint used and the length of time such restraint was used",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "every use of force on a person under this section, including the reason such force was used, what non-force alternatives were attempted and why they failed",
+    "note": "\"The department shall report annually ... concerning: (A) ... and (B) every use of force\": item (B) is content of the one annual report already held by -21 (X-02). The sheriff's identical (A)/(B) list is correctly one record (-23)."
+   },
+   "2025-S2667-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The sheriff of each county shall report at least annually to the commission, in a form and manner prescribed by the commission:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department and the commission shall issue uniform minimum standards and procedures regarding the implementation of this subdivision within one hundred eighty days of the effective date",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department and the commission shall issue uniform minimum standards and procedures regarding the implementation of this subdivision within one hundred eighty days of the effective date",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOCCS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the use of restraints of any kind by law enforcement personnel shall be prohibited except:",
+    "note": "Agency Unspecified accepted: \"law enforcement personnel\" covers State and local police, sheriffs and prosecutors and the clause names no single body.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Restraints used pursuant to this section shall be for the shortest duration possible and restraints shall be limited to wrist restraints in front of the body.",
+    "note": "Agency Unspecified accepted: \"law enforcement personnel\" covers State and local police, sheriffs and prosecutors and the clause names no single body.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Restraints shall never be used on a person who is in labor, notwithstanding the exceptions provided in subparagraphs (i) and (ii)",
+    "note": "Agency Unspecified accepted: \"law enforcement personnel\" covers State and local police, sheriffs and prosecutors and the clause names no single body.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the law enforcement personnel responsible for such use of restraints shall document in writing within five days: the reason such restraints were used",
+    "note": "Agency Unspecified accepted: \"law enforcement personnel\" covers State and local police, sheriffs and prosecutors and the clause names no single body.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief of every police department, county sheriff, and the superintendent of state police shall report to the division, in a form and manner prescribed by the division, all such uses of restraints",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief of every police department, county sheriff, and the superintendent of state police shall report to the division, in a form and manner prescribed by the division, all such uses of restraints",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief of every police department, county sheriff, and the superintendent of state police shall report to the division, in a form and manner prescribed by the division, all such uses of restraints",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division shall make the information reported pursuant to this subdivision available to the public by posting it on the website of the division",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division shall submit to the governor and the legislature an annual report of all uses of restraints on pregnant and post-pregnant persons by law enforcement",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S2667-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division may promulgate regulations to effectuate the reporting required by this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "The person shall be permitted to have at least one support person of their choosing accompany them to a hospital or medical facility for labor, birth, postpartum recovery and counseling and medical care related to all pregnancy outcomes",
+    "kind": "duty",
+    "agency": "DOCCS; Counties",
+    "dropped_by": null,
+    "note": "Correction Law \u00a7 611(1)(e): widened from the delivery room to all pregnancy-outcome care and to the whole stay (extends_existing true). Never extracted; counted once, two holders."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S8122": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S428": {
+  "records": {
+   "2025-S428-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than one year after the effective date of this section, the department shall publish guidance explaining the requirements of this section and how businesses can comply.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S428-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than one year after the effective date of this section, the department shall develop an icon with accompanying text that shall be displayed adjacent to the name of any standard menu item that exceeds the daily value for sodium.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S428-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than six years after the effective date of this section, the department shall issue a report reviewing evidence of the impact of this section on menu item reformulation and consumer behavior",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A11388": {
+  "records": {
+   "2025-A11388-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "either at the recipient's last known residence (if recipient is a person) or at the recipient's principal office (which shall be the location at which the office of the chief executive officer of the recipient is generally located), or by electronic mail or other means as shall be reasonably determined to provide notice",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A11388-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief administrator of the courts may develop procedures necessary to prevent the disclosure of personal information in the possession of the unified court system regarding eligible individuals and members of their immediate family.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-A7511": {
+  "records": {
+   "2011-A7511-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Upon approval by the department of a final Application for benefits, an applicant who has performed industrial construction work in any area on a peaking unit, shall be eligible for an abatement of real property taxes, as follows:",
+    "note": "\"Upon approval by the department of a final Application ... an applicant ... shall be eligible for an abatement\" is the applicant's entitlement; the approval is a condition of it."
+   },
+   "2011-A7511-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "if there is any increase in tax in that year that is based on an increase of taxable assessed valuation since the immediately prior tax year, such excess tax liability shall be added to the amount of the abatement base.",
+    "note": "Abatement arithmetic: the subject is the amount (\"such excess tax liability shall be added\" / \"any increase in taxes ... shall not be added\"), no body is named as acting (entitlement rule)."
+   },
+   "2011-A7511-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "a physical change to the property results in an increase in the taxable assessed value of the property of more than five percent for that year, then any increase in taxes for that year shall not be added to the amount of the abatement base",
+    "note": "Abatement arithmetic: the subject is the amount (\"such excess tax liability shall be added\" / \"any increase in taxes ... shall not be added\"), no body is named as acting (entitlement rule)."
+   },
+   "2011-A7511-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the taxable assessed value upon which an adjustment to the abatement under this paragraph is based is later reduced by a court order or Application to the tax commission, then the appropriate adjustment to the abatement base shall be made",
+    "note": "\"the appropriate adjustment to the abatement base shall be made\" is part of the abatement formula; no body is named as acting (entitlement rule)."
+   },
+   "2011-A7511-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Upon approval by the department of a final Application for benefits, an applicant who has performed industrial construction work in any area on a peaking unit, shall be eligible for an abatement of real property taxes, as follows:",
+    "note": "\"Upon approval by the department of a final Application ... an applicant ... shall be eligible for an abatement\" is the applicant's entitlement; the approval is a condition of it."
+   },
+   "2011-A7511-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "if there is any increase in tax in that year that is based on an increase of taxable assessed valuation since the immediately prior tax year, such excess tax liability shall be added to the amount of the abatement base.",
+    "note": "Abatement arithmetic: the subject is the amount (\"such excess tax liability shall be added\" / \"any increase in taxes ... shall not be added\"), no body is named as acting (entitlement rule)."
+   },
+   "2011-A7511-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "a physical change to the property results in an increase in the taxable assessed value of the property of more than five percent for that year, then any increase in taxes for that year shall not be added to the amount of the abatement base",
+    "note": "Abatement arithmetic: the subject is the amount (\"such excess tax liability shall be added\" / \"any increase in taxes ... shall not be added\"), no body is named as acting (entitlement rule)."
+   },
+   "2011-A7511-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the taxable assessed value upon which an adjustment to the abatement under this paragraph is based is later reduced by a court order or Application to the tax commission, then the appropriate adjustment to the abatement base shall be made",
+    "note": "\"the appropriate adjustment to the abatement base shall be made\" is part of the abatement formula; no body is named as acting (entitlement rule)."
+   },
+   "2011-A7511-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Application for benefits pursuant to this title may be made immediately following the effective date of a local law enacted pursuant to this title and continuing until March first, two thousand fifteen.",
+    "note": "Accepted as an extension of an existing application period (Oct 7 and Oct 19 rules): \"[eleven] {{fifteen}}\".",
+    "fields_at_audit": {
+     "agency": "DOF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2011-A7511-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Application for benefits pursuant to this part may be made immediately following the effective date of the local law that added this section and continuing until March first, two thousand fifteen.",
+    "note": "Accepted as an extension of an existing application period, Administrative Code twin of -01.",
+    "fields_at_audit": {
+     "agency": "DOF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "No benefits pursuant to this title shall be granted for construction work performed pursuant to a building permit issued after April first, two thousand fifteen.",
+    "kind": "duty",
+    "agency": "DOF",
+    "dropped_by": "benefit_window",
+    "note": "RPTL \u00a7 489-dddddd(3)(a). A prohibition on granting after a date is a duty with deadline none (issuance-cutoff rule). If the benefit_window gate is settled policy, all four are policy exclusions, not misses."
+   },
+   {
+    "blind": "b2",
+    "quote": "If no building permit was required, then no benefits pursuant to this title shall be granted for construction work that is commenced after April first, two thousand fifteen.",
+    "kind": "duty",
+    "agency": "DOF",
+    "dropped_by": null,
+    "note": "RPTL \u00a7 489-dddddd(3)(b); absent from both stored and dropped. A prohibition on granting after a date is a duty with deadline none (issuance-cutoff rule). If the benefit_window gate is settled policy, all four are policy exclusions, not misses."
+   },
+   {
+    "blind": "b3",
+    "quote": "no benefits pursuant to this part shall be granted for construction work performed pursuant to a building permit issued after April first, two thousand fifteen.",
+    "kind": "duty",
+    "agency": "DOF",
+    "dropped_by": "benefit_window",
+    "note": "Admin. Code \u00a7 11-271(c)(1). A prohibition on granting after a date is a duty with deadline none (issuance-cutoff rule). If the benefit_window gate is settled policy, all four are policy exclusions, not misses."
+   },
+   {
+    "blind": "b4",
+    "quote": "if no building permit was required, then no benefits pursuant to this part shall be granted for construction work that is commenced after April first, two thousand fifteen.",
+    "kind": "duty",
+    "agency": "DOF",
+    "dropped_by": null,
+    "note": "Admin. Code \u00a7 11-271(c)(2); absent from both stored and dropped. A prohibition on granting after a date is a duty with deadline none (issuance-cutoff rule). If the benefit_window gate is settled policy, all four are policy exclusions, not misses."
+   }
+  ],
+  "effective_date": {
+   "stored": "2011-05-18",
+   "computed": "2011-05-18",
+   "verdict": "correct",
+   "note": "Retroactive_to 2011-03-01 also correct."
+  }
+ },
+ "2025-A3318": {
+  "records": {
+   "2025-A3318-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever there shall be a violation of this section, an application may be made by the attorney general in the name of the people of the state of New York to a court or justice having jurisdiction by a special proceeding to issue an injunction",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3318-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an injunction may be issued by such court or justice, enjoining and restraining any further violation, without requiring proof that any person has, in fact, been injured or damaged thereby.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3318-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In any such proceeding, the court may make allowances to the attorney general as provided in paragraph six of subdivision (a) of section eighty-three hundred three of the civil practice law and rules, and direct restitution.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3318-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In connection with any such proposed application, the attorney general is authorized to take proof and make a determination of the relevant facts and to issue subpoenas in accordance with the civil practice law and rules.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3318-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court may award reasonable attorney's fees to a prevailing plaintiff.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3318-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever the court shall determine that a violation of this section has occurred, the court may impose a civil penalty of not more than two thousand dollars for such violation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S8938": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "\"Designated community\" means any town or city within the Hudson Valley counties of Putnam, Sullivan, Ulster, or Westchester.",
+    "kind": "power",
+    "agency": "Towns; Cities",
+    "dropped_by": "definition",
+    "note": "GML \u00a7 6-s(1)(d): adding {{Sullivan,}} widens which towns and cities hold the community preservation fund power (an added place, extends_existing true). The law's only operative effect is lost."
+   },
+   {
+    "blind": "b2",
+    "quote": "\"Designated community\" means any town or city within the Hudson Valley counties of Putnam, Sullivan, Ulster, or Westchester.",
+    "kind": "power",
+    "agency": "Towns; Cities",
+    "dropped_by": "definition",
+    "note": "Tax Law \u00a7 1560(11): the same added place for the real estate transfer tax power (extends_existing true)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2021-S9403": {
+  "records": {
+   "2021-S9403-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the New York state public employment relations board shall establish and promulgate rules authorizing an electronic filing program (hereinafter referred to as \"e-filing\"), in the use of electronic means for: (a) the commencement of a proceeding; and (b) the filing and service of papers in pending proceedings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PERB",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9403-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The board's website shall contain the e-filing program along with instructions for e-filing, such rules regarding e-filing, and certain forms promulgated by the board that parties or other persons may use to prepare their documents for e-filing.",
+    "note": "\"The board's website shall contain the e-filing program\" is a continuing duty (recurrence ongoing), never on_effective_date (Dec 17, X-14)."
+   },
+   "2021-S9403-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall e-file all orders, notices of hearing, and other process and papers originating from the board pursuant to section seven hundred eight-a of this article upon the effectiveness of such section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PERB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9403-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board shall serve final orders upon the parties by registered or certified mail and shall send courtesy copies of such orders, notices of hearing, and other process and papers originating from the board by electronic mail upon all parties who have provided an electronic mailing address designated for such purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PERB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9403-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The board shall establish and maintain a current index, by topic, of the principles of law established by the decisions rendered by the board and its predecessors and the courts concerning matters arising under this article.",
+    "note": "\"shall establish and maintain a current index\" is ongoing with deadline none (Dec 17 \"provide and maintain\" ruling)."
+   },
+   "2021-S9403-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such index shall cite all appropriate authority which supports such principles and, where appropriate, all conflicting authority.",
+    "note": "\"Such index shall cite all appropriate authority\" is content of the index held by -05 (X-02)."
+   },
+   "2021-S9403-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such index shall also contain a glossary of technical and statutory terms commonly used by the board in its decisions.",
+    "note": "\"Such index shall also contain a glossary\" is content of the index held by -05 (X-02)."
+   },
+   "2021-S9403-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "Copies of such index shall be made available to the public electronically on the board's website.",
+    "note": "\"Copies of such index shall be made available to the public electronically\" is a continuing duty (recurrence ongoing), never on_effective_date."
+   },
+   "2021-S9403-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "6"
+    ],
+    "fields": {
+     "recurrence": "one-time"
+    },
+    "quote": "The board shall create written materials informing employers and employees of the rights afforded pursuant to this article to be made available on the board's website.",
+    "note": "\"shall create written materials\" is a one-time setup duty; on_effective_date is right, recurrence ongoing is not."
+   },
+   "2021-S9403-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "6"
+    ],
+    "fields": {
+     "recurrence": "one-time"
+    },
+    "quote": "Such materials shall be translated into the twelve most common non-English languages spoken by limited-English proficient individuals in the state, based on the data in the most recent American Community Survey published by the United States Census Bureau.",
+    "note": "\"Such materials shall be translated\" is a one-time setup duty tied to -09; on_effective_date is right, recurrence ongoing is not."
+   },
+   "2021-S9403-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such materials shall include the rights afforded under the farm laborers fair labor practices act pursuant to chapter one hundred five of the laws of two thousand nineteen.",
+    "note": "\"Such materials shall include the rights ...\" is content of the materials held by -09 (X-02)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-11-22",
+   "computed": "2022-11-22",
+   "verdict": "correct",
+   "note": "Section dates also correct: \u00a7\u00a7 1 and 3 2023-11-22, \u00a7 4 2023-03-22."
+  }
+ },
+ "2009-S6231": {
+  "records": {
+   "2009-S6231-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the report provided for in subdivision eight of this section shall include information related to the number of licenses applied for and the length of time required for the approval or denial of such retail license",
+    "note": ""
+   },
+   "2009-S6231-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "temporary retail permit under paragraph (b) of subdivision one of this section may not be issued for any premises that is subject to the provisions of section sixty-three",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall promptly notify the holder of a temporary retail permit in writing of such cancellation or suspension and shall set forth the reasons for such action.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The application for a temporary permit shall be on such form as the authority shall prescribe.",
+    "note": "Borderline on the blind list (x1): the clause directs the authority to prescribe the form.",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no such permit shall be issued to a licensee or former licensee who is delinquent under the provisions of section one hundred one-aa or section one hundred one-aaa of this chapter",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority is hereby authorized to issue a temporary retail permit",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A temporary permit may be extended at the discretion of the authority, for an additional thirty day period upon payment of an additional fee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may, in its discretion, issue additional thirty day extensions upon payment of the appropriate fee.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a temporary retail permit may be summarily cancelled or suspended at any time if the authority determines that good cause for such cancellation or suspension exists.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the authority may promulgate such Rules and regulations as may be necessary to carry out the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-S6231-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A licensee who is liquidating or selling its business, or a former licensee whose license has been surrendered, revoked, cancelled or has expired, to sell its entire stock of alcoholic beverages to other licensees",
+    "note": "Real extension the blind pass missed: \"surrendered, {{revoked, cancelled}} or {{has}} expired\" widens who may get the permit.",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-10-12",
+   "computed": "2010-10-12",
+   "verdict": "correct",
+   "note": "Date correct. Not recorded: \"paragraph (b) of subdivision 1 of section 97-a ... shall expire and be deemed repealed one year after such effective date\" (2011-10-12, that paragraph only); expires_date, expires_rule and section_dates are empty."
+  }
+ },
+ "2021-S5261": {
+  "records": {
+   "2021-S5261-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be under the supervision of the regents of the university of the state of New York, shall register with the state education department and shall be issued a certificate granting such employee stock ownership plan the authority to hold shares of such corporation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Regents of the University of the State of New York",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S5261-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall register with the state education department and shall be issued a certificate granting such employee stock ownership plan the authority to hold shares of such corporation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Regents of the University of the State of New York",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S5261-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The secretary of state shall be the designated agent for service of process in any disciplinary matter involving a registered employee stock ownership plan.",
+    "note": "Kept: \"shall be the designated agent for service of process\" carries an action (accepting process), unlike the bare Dec 17 \"is hereby designated\".",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S5261-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "In addition, the failure to maintain an active registration with the state education department shall also subject such certificate to discipline as provided above.",
+    "note": "\"the failure to maintain an active registration ... shall also subject such certificate to discipline\" states a consequence for the private ESOP, names no government body and grants nothing in operative words; actor_raw \"such certificate\" is the grammatical object."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-07-21",
+   "computed": "2024-07-21",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A8046": {
+  "records": {
+   "2013-A8046-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall exempt from Such fee provisions the registration of each brand or trade name label used for spirits or liquor that is produced in small size batches totaling one thousand gallons or less of spirits or liquor annually.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A8046-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall exempt from such fee provisions the registration of each brand or trade name label used for beer or cider that is produced in small size batches totaling fifteen hundred barrels or less of beer or cider annually.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A8046-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority may also at any time exempt any discontinued brand from such fee provisions where a retailer discontinuing a brand owned by him has a balance of an order yet to be delivered of fifty cases or less of liquor or wine, or two hundred fifty cases or less of beer, wine products or cider.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ABC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-03-26",
+   "computed": "2014-03-26",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}

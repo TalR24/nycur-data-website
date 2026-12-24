@@ -143,3 +143,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   completion within two years") is a condition of the contract and not a record when the contract is the subject and no government party is named.
 - It stays a record when the clause names the government party that must write the term in ("each contract made by any public authority shall
   contain ...", "every contract entered into by the board shall contain ...", "the commissioner shall include in each contract ...").
+
+## Rulings (transferred from the Council tracker, Dec 24 2026; apply under criteria 1, 3 and 5)
+- A clause that names a road, bridge or place ("shall be designated and known as the ... Memorial Highway") carries no record; the duty to
+  put up the signs is its own record [X-08].
+- A date before the signing date is never a deadline, a retroactive effective date included: keep the kind and leave the date blank.
+- "A police officer" or "a peace officer" with no locality in the text covers State officers as well: the holder is Unspecified.

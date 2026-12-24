@@ -71,11 +71,10 @@ def method_note(summary, gold):
     pr = gold["precision_real"]["rate"] * 100
     rc = gold["recall"]["rate"] * 100
     return ('Claude read the marked text of each signed law and listed the duties and powers it creates or widens, and the pipeline '
-            'then drops reprinted text, conditions, definitions and duties of private parties before resolving each actor to a '
-            'canonical public body. Two auditors check a blind sample of new records every night against a hand-verified set of %s laws, '
-            'where %.1f%% of stored records are real duties or powers and %.1f%% of the provisions in those laws are found. '
-            'The 2025 session was extracted on November 12, 2026 and has had one audit so far, so its records carry more uncertainty '
-            'than earlier sessions until the nightly audits reach it. <a href="../methodology/">Read the methodology</a>'
+            'then drops reprinted text, conditions, definitions, and duties of private parties before matching each actor to a '
+            'standard list of public bodies. Two AI auditors check a blind sample of laws in each nightly audit. Across %s audited laws, '
+            '%.1f%% of stored records are real duties or powers, and %.1f%% of the duties and powers in those laws are found. '
+            '<a href="../methodology/">Read the methodology</a>'
             % (num(gold["gold_laws"]), pr, rc))
 
 
@@ -93,6 +92,17 @@ def appropriation_bills():
     return set(json.load(open(p))["laws"]) if p.exists() else set()
 
 
+def laws_read():
+    """(signed laws, signed laws Claude has read). Answers live in the local cache, so the count is saved to data/laws_read.json for CI (Dec 24 2026:
+    the methodology page used to print the laws with records as the laws read)."""
+    signed = {l["key"] for f in (HERE / "data" / "signed").glob("20??.json") for l in json.load(open(f))}
+    p, cache = HERE / "data" / "laws_read.json", HERE / "pipeline" / "cache" / "extracted"
+    if cache.is_dir():
+        n = len({f.stem for f in cache.glob("*.json")} & signed)
+        json.dump({"laws_read": n}, open(p, "w"))
+    return len(signed), json.load(open(p))["laws_read"]
+
+
 def hub_cards(summary):
     """Nov 12 2026: live counts on the NYS hub's tracker cards."""
     path = HERE / "index.html"
@@ -108,7 +118,12 @@ def methodology_page(summary, gold):
     put(path, "meth-gold-laws", num(gold["gold_laws"]))
     put(path, "meth-precision-real", "%.1f%%" % (gold["precision_real"]["rate"] * 100))
     put(path, "meth-precision-strict", "%.1f%%" % (gold["precision_strict"]["rate"] * 100))
-    put(path, "meth-recall", "%.1f%%" % (gold["recall"]["rate"] * 100))
+    for name in ("meth-recall", "meth-recall-2"):
+        put(path, name, "%.1f%%" % (gold["recall"]["rate"] * 100))
+    put(path, "meth-dates", "%.1f%%" % (gold["effective_date_accuracy"]["rate"] * 100))
+    signed, read = laws_read()
+    put(path, "meth-signed", num(signed))
+    put(path, "meth-read", num(read))
     n = deferred_long_laws()
     if n is not None:
         put(path, "meth-deferred", num(n))
