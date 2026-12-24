@@ -1994,6 +1994,24 @@ def apply_law_definitions(o: dict, defs: dict,
     return True
 
 
+LEFT_OUT_JSON = HERE / "left_out_log.json"
+
+
+def log_left_out(rows, path=None):
+    """Add this build's exclusions to the running log. A rebuild starts from the published records, so a record left out last month never
+    comes back to be counted again: the log accumulates and is never rewritten from one build. Returns its size."""
+    path = path or LEFT_OUT_JSON
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    seen = {(r["matter_id"], r["rule"], r["quote"]) for r in old}
+    for r in rows:
+        k = (r["matter_id"], r["rule"], r["quote"])
+        if k not in seen:
+            seen.add(k)
+            old.append({**r, "first_left_out": date.today().isoformat()})
+    path.write_text(json.dumps(old, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return len(old)
+
+
 def merge_split_list_duplicates(obs: list[dict]) -> int:
     """Merge duplicate list-item splits within one law: same agency, same
     deliverable type, one quote a sub-span of the other's sentence. Keeps the
@@ -2660,6 +2678,10 @@ def main() -> None:
     # Flatten, joining law metadata the frontend needs on every record
     law_by_id = {l["matter_id"]: l for l in laws}
     excluded = []      # kind "neither": published nowhere
+    left_out = []      # every record this build leaves out, with the rule that did it (L-03, Dec 24 2026)
+
+    def leave_out(o, rule, matter_id):
+        left_out.append({"matter_id": str(matter_id), "rule": rule, "agency": o.get("agency"), "quote": (o.get("quote") or "")[:300]})
     flat = []          # duties -> obligations.json
     powers = []        # powers -> powers.json
     law_summaries = []
@@ -2736,6 +2758,7 @@ def main() -> None:
             if actor_fix == "private":
                 private_excluded += 1
                 excluded.append(o["obligation_id"])
+                leave_out(o, "private_party", res["matter_id"])
                 continue
             o.setdefault("agency_source", "model" if o.get("agency_matched") else None)
             # resolved through pipeline/actor_overrides.json after the record was
@@ -2786,6 +2809,7 @@ def main() -> None:
             kind = _kind(o)
             if kind == "neither":        # a private party's option: in no table
                 excluded.append(o["obligation_id"])
+                leave_out(o, "neither_duty_nor_power", res["matter_id"])
                 continue
             if kind == "power":          # a power is never due by a date
                 o["deadline_kind"] = "none"
@@ -2909,6 +2933,9 @@ def main() -> None:
     # earlier tracked law (duplicates dropped, linked in restated_links.json)
     # or existing code the law carries forward (kept, flagged).
     dropped_ids, restated_links = reattribute_reprints(flat, powers, law_by_id)
+    for o in flat + powers:
+        if o["obligation_id"] in dropped_ids:
+            leave_out(o, "reprint_of_earlier_law", o["matter_id"])
     if dropped_ids:
         flat = [o for o in flat if o["obligation_id"] not in dropped_ids]
         powers = [o for o in powers if o["obligation_id"] not in dropped_ids]
@@ -3098,6 +3125,8 @@ def main() -> None:
             w.writerow(o)
     log.info(f"Wrote {powers_csv}: {len(powers)} powers; "
              f"{len(excluded)} records classified neither (private parties' options) left out")
+    n_log = log_left_out(left_out)
+    log.info(f"left out of both tables this build: {len(left_out)} records; {n_log} in the log ({LEFT_OUT_JSON.name})")
 
     verified = sum(1 for o in flat if o["quote_verified"])
     matched = sum(1 for o in flat if o["agency_matched"])

@@ -62,6 +62,18 @@ EVENT_ANCHOR = re.compile(
 def event_anchored(text: str | None) -> bool:
     t = text or ""
     return bool(EVENT_ANCHOR.search(t)) and not _ANCHOR_IS_A_DATE.search(t)
+# X-17 (Tal, Dec 23 2026; checked here since Dec 24): what a contract or agreement must say is a condition of the contract when the contract is the
+# subject and the clause names no government party ("every shelter contract shall contain"); "all agency contracts shall contain" stays a record.
+CONTRACT_SUBJECT = re.compile(r"^\W*(?P<s>(?:except as [^,]{0,80},\s*)?(?:any|every|each|all|such|the|an?)\s+(?:[\w-]+\s+){0,3}?(?:contracts?|leases?|agreements?)\b[^.;:]{0,220}?)"
+                              r"\bshall\s+(?:also\s+)?(?:include|contain|provide|require|set forth)\b", re.I)
+CONTRACT_PARTY = re.compile(r"\b(?:agency|agencies|city|department|commissioner|commission|board|authority|corporation|mayor|comptroller)\b", re.I)
+
+
+def contract_term(quote):
+    m = CONTRACT_SUBJECT.search(re.sub(r"\s+", " ", quote or ""))
+    return bool(m) and not CONTRACT_PARTY.search(m.group("s"))
+
+
 SIX_MONTHLY = re.compile(
     r"every ?(6|six) months|semiannual|semi-annual|twice a year|twice each year"
     # two fixed calendar dates repeating every year ("each July 31 and
@@ -367,6 +379,12 @@ def main() -> None:
             hard["deadline_precedes_enactment"].append(f"{o['obligation_id']} {dd} < {ed}")
         if dd and ed and int(dd[:4]) - int(ed[:4]) > 40:
             hard["deadline_absurdly_distant"].append(f"{o['obligation_id']} {dd}")
+
+    # --- SOFT: a required contract term stored as a record (X-17) -----------
+    soft["contract_term_record"]
+    for o in obs:
+        if contract_term(o.get("quote")):
+            soft["contract_term_record"].append(f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}")
 
     # --- SOFT: event-anchored deadline stamped with a calendar date ---------
     for o in obs:

@@ -1,0 +1,21 @@
+name: State tracker nightly heartbeat
+
+# Fails, and GitHub emails Tal, when no State tracker night has been closed and pushed in 48 hours (Dec 24 2026). No secrets, no API calls.
+on:
+  schedule:
+    - cron: "35 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python3 pipeline/tracker_heartbeat.py

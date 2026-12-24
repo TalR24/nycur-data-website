@@ -88,10 +88,12 @@ def check(state, facts, sections, claims, age=True, today=None):
     """Problems, empty when the page is current."""
     today = today or date.today()
     probs = ["the page contradicts the code: %s" % c for c in claims] + diff(state["facts"], facts, sections)
+    if len(probs) > len(claims):
+        probs.append("reread too: hub cards, page notes and member emails that state any of the rules above")
     if age:
         last = state.get("last_full_review")
         if not last or (today - date.fromisoformat(last)).days > FULL_REVIEW_DAYS:
-            probs.append("the last whole-page review was %s: read the page against the pipeline, then stamp --full" % (last or "never"))
+            probs.append("the last whole-page review was %s: read the page, and every other page and member email of the tracker, against the pipeline, then stamp --full" % (last or "never"))
     return probs
 
 
