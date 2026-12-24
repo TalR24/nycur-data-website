@@ -171,6 +171,11 @@ def freshness_section(today: date, filings: tuple, signed_check: tuple,
     except (OSError, ValueError, KeyError) as e:
         lines.append(f"- NYS signed index: freshness unreadable ({e})")
         flagged.append("NYS signed index (unreadable)")
+    rc, out = run([sys.executable, str(REPO / "tools/legislation/quality/methodology_check.py"), "check"])   # Dec 24 2026 (Tal)
+    probs = [l for l in out.splitlines() if l.startswith("FAIL")]
+    lines += ["- " + p[:400] for p in probs] or [f"- {last(out)}"]
+    if rc:
+        flagged.append("Council methodology pages need a review")
     return lines, flagged
 
 

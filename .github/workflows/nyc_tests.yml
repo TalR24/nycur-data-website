@@ -11,7 +11,11 @@ on:
       - "tools/legislation/pipeline/**"
       - "tools/legislation/data/**"
       - "tools/legislation/quality/criteria.md"
-      - "tools/legislation/quality/score_gold.py"
+      - "tools/legislation/quality/*.py"
+      - "tools/legislation/quality/methodology_reviewed_*.json"
+      - "pipeline/methodology_guard.py"                  # methodology pages follow the code (Dec 24 2026)
+      - "pipeline/*fiscal*.py"
+      - ".github/workflows/refresh_*_data.yml"           # the pages state the refresh schedule
       - "tools/legislation/quality/gold_*.json"
       - "tools/legislation/fiscal/data/**"
       - "pipeline/fiscal_overrides.json"
@@ -47,5 +51,7 @@ jobs:
         run: python3 -m pytest -q tools/legislation/pipeline/tests/test_budget_no_profile_20261214.py tools/legislation/pipeline/tests/test_payroll_names_20261214.py tools/legislation/pipeline/tests/test_agency_descriptions_20261222.py
       - name: Cross-tracker ledger
         run: python3 tools/legislation/pipeline/tests/test_cross_tracker.py
+      - name: Methodology pages reviewed since the last pipeline change
+        run: python3 tools/legislation/pipeline/tests/test_methodology_current.py
       - name: Site freshness (page numbers match the data)
         run: python3 tools/legislation/pipeline/tests/test_site_freshness.py
