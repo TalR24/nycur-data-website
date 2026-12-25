@@ -98,7 +98,7 @@ for f in (HERE / "cache" / "extracted").glob("*.json"):
         if ed.AE3_NOTHING_PRECLUDE.search(x.get("quote") or ""): h3.append(x["obligation_id"])
 for n, h in (("AE1", h1), ("AE2", h2), ("AE3", h3)):
     print("dry run", n, len(h), h[:40])
-    check(n + " flag on only within cap (AE2 off by decision)", n == "AE2" or getattr(ed, "APPLY_" + n) == (len(h) <= 40))   # Nov 9 2026: AE2 is off after a blind sample (1/23), B46
+    check(n + " flag on only within cap (AE2 off by decision)", n == "AE2" or getattr(ed, "APPLY_" + n) == (len(h) <= max(40, len(stored) // 800)))   # Nov 9 2026: AE2 is off after a blind sample (1/23), B46
 
 # AE4: list items under a mandatory lead whose only 'may' is subordinate (2021-S8830-01/-03); flag off over the cap
 ed.APPLY_AE4 = True

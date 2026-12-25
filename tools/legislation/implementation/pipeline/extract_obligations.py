@@ -30,6 +30,7 @@ Usage:
 """
 from __future__ import annotations
 
+import array, functools
 import argparse
 import difflib
 import json
@@ -529,13 +530,22 @@ def quote_present(quote: str, law_text: str, operative: str | None = None) -> bo
     q = normalize_quote(quote or "")
     if not q:
         return False
-    if q in normalize_quote(law_text):
+    if q in _law_normalized(law_text):
         return True
     qa = alnum(quote)
     if not qa:
         return False
-    op = operative if operative is not None else operative_text(law_text)
-    return qa in alnum(op)
+    return qa in (alnum(operative) if operative is not None else _law_alnum(law_text))
+
+
+@functools.lru_cache(maxsize=4)
+def _law_normalized(law_text):
+    return normalize_quote(law_text)
+
+
+@functools.lru_cache(maxsize=4)
+def _law_alnum(law_text):
+    return alnum(operative_text(law_text))
 
 
 def normalize_quote(s: str) -> str:
@@ -648,13 +658,22 @@ def _norm(s):
     return re.sub(r"\s+", " ", s)
 
 
+@functools.lru_cache(maxsize=4)
+def _context_index(text):
+    """(normalized text, its letters and digits, their offsets). Kept for the last few laws: a budget bill of a million characters was re-indexed for every record (Dec 24 2026)."""
+    t = _norm(re.sub(r"\[[^\[\]]{0,4000}?\]", " ", text))
+    keep, low = array.array("L"), []
+    for i, c in enumerate(t):
+        if c.isalnum():
+            keep.append(i); low.append(c.lower())
+    return t, "".join(low), keep
+
+
 def provision_context(quote, text):
     """(lead_in, sentence, offset_of_quote_in_sentence) or None."""
     if not quote or not text:
         return None
-    t = _norm(re.sub(r"\[[^\[\]]{0,4000}?\]", " ", text))
-    keep = [(i, c.lower()) for i, c in enumerate(t) if c.isalnum()]
-    hay = "".join(c for _, c in keep)
+    t, hay, keep = _context_index(text)
     q = "".join(c.lower() for c in _norm(re.sub(r"\[[^\[\]]{0,400}?\]", " ", quote)) if c.isalnum())
     if len(q) < 12:
         return None
@@ -665,8 +684,8 @@ def provision_context(quote, text):
             break
     if at < 0:
         return None
-    pos = keep[at][0]
-    qend = keep[min(at + len(q) - 1, len(keep) - 1)][0]
+    pos = keep[at]
+    qend = keep[min(at + len(q) - 1, len(keep) - 1)]
     start = 0
     for m in _BOUND.finditer(t, 0, min(len(t), pos + 1)):
         start = m.end()

@@ -340,8 +340,8 @@
       ['Expires', law.expires_date ? fmtDate(law.expires_date) : ''], ['Prime sponsor', law.prime_sponsor || ''],
       ['Chapter', law.chapter ? law.chapter + ' of ' + law.chapter_year : '']].filter(function (f) { return f[1]; });
     el('lawFacts').innerHTML = facts.map(function (f) { return '<span><b>' + f[0] + '</b>' + esc(f[1]) + '</span>'; }).join('');
-    return getJSON('records_' + law.session + '.json').then(function (rows) {
-      rows = rows.filter(function (r) { return r.l === key; }).sort(function (a, b) { return a.i < b.i ? -1 : a.i > b.i ? 1 : 0; });
+    return Promise.all(['d', 'p'].map(function (k) { return getJSON('records_' + law.session + '_' + k + '.json'); })).then(function (both) {
+      var rows = both[0].concat(both[1]).filter(function (r) { return r.l === key; }).sort(function (a, b) { return a.i < b.i ? -1 : a.i > b.i ? 1 : 0; });
       el('lawRecords').innerHTML = section('Duties this law created', 'This law created no duties.', rows.filter(function (r) { return r.k === 'd'; }))
         + section('Powers this law granted', 'This law granted no powers.', rows.filter(function (r) { return r.k === 'p'; }));
       if (law.openleg_url) el('lawLinks').innerHTML = '<a href="' + esc(law.openleg_url) + '" target="_blank" rel="noopener">Read the law on the Senate\'s site ↗</a>';

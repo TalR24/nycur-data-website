@@ -126,7 +126,7 @@ def methodology_page(summary, gold):
     put(path, "meth-read", num(read))
     n = deferred_long_laws()
     if n is not None:
-        put(path, "meth-deferred", num(n))
+        put(path, "meth-deferred", f"{num(n)} of them {'has' if n == 1 else 'have'} no records yet." if n else "")
         put(path, "meth-appropriations", num(len(appropriation_bills())))
 
 
@@ -216,7 +216,8 @@ def main():
     ag = {a["name"]: a for a in json.load(open(SITE / "agencies.json"))}
     recs = []
     for s in summary["sessions"]:
-        recs += json.load(open(SITE / ("records_%d.json" % s["session"])))
+        for k in ("d", "p"):
+            recs += json.load(open(SITE / ("records_%d_%s.json" % (s["session"], k))))
     for page, kind, key, noun, hero, has_dl in (
             ("duties", "d", "duties", "duties", "New York laws signed since 2009 gave state and local governments %s duties to carry out.", True),
             ("powers", "p", "powers", "powers", "New York laws signed since 2009 granted or extended %s powers that state and local governments may use.", False)):

@@ -25,6 +25,11 @@ ALIASES = {
     "director of state operations": "Governor", "governor's office of employee relations": "OER", "director of employee relations": "OER",
     "state office for the aging": "NYSOFA", "office for the aging": "NYSOFA", "new york state office for the aging": "NYSOFA",
     "commissioner of mental retardation and developmental disabilities": "OPWDD", "office of mental retardation and developmental disabilities": "OPWDD",
+    # Dec 24 2026 (long-law audit): the head's title written out had become a body of its own
+    "new york state commissioner of taxation and finance": "DTF", "new york state commissioner of motor vehicles": "DMV",
+    "director of the state office for the aging": "NYSOFA", "commissioner of human rights": "DHR",
+    "commissioner of the state division of housing and community renewal": "HCR", "new york state director of veterans' affairs": "DVS",
+    "new york state division of veterans' affairs": "DVS", "division of veterans' services": "DVS", "division of veterans services": "DVS",
     "municipal bond bank agency": "State of New York Municipal Bond Bank Agency",
     "new york state and local employees' retirement system": "State Comptroller", "state and local employees' retirement system": "State Comptroller",
     "the state": "State of New York", "state of new york": "State of New York", "this state": "State of New York",

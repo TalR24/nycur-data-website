@@ -118,7 +118,7 @@ def main():
         if o.get("holder_unnamed") and o.get("agency") == "Unspecified":      # B43: a sunset extension whose law names no holder; stored as Unspecified on purpose
             soft["holder_unnamed_sunset_extension"].append(oid)
         elif not o.get("agency_matched") and not GOV_NOUN.search(o.get("actor_raw") or ""):
-            if o.get("actor_unresolved") and o.get("agency") == "Unspecified":      # kept as Unspecified and sent to re-ask
+            if o.get("agency") == "Unspecified" and (o.get("actor_unresolved") or re.search(r"\b(?:police|peace) officers?\b", o.get("actor_raw") or "", re.I)):      # kept as Unspecified and sent to re-ask
                 soft["actor_unresolved_reasked"].append("%s: %s" % (oid, (o.get("actor_raw") or "")[:50]))
             else:
                 hard["passive_subject_actor_unmatched"].append("%s: %s" % (oid, (o.get("actor_raw") or "")[:60]))

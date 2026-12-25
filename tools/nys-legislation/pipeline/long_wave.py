@@ -42,8 +42,13 @@ def compact(files, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-windows", type=int, required=True); ap.add_argument("--per-chunk", type=int, default=15); ap.add_argument("--limit", type=int, default=200)
+    ap.add_argument("--again", default="", help="law keys whose answers were set aside for a second reading")
     a = ap.parse_args()
     picks = nb.draw_long(a.limit, max_windows=a.max_windows)
+    if a.again:
+        want = a.again.split(",")          # a law already ingested has left the deferred lists, so it is built from its text
+        signed = {l["key"]: l for y in {k[:4] for k in want} for l in json.load(open(nb.DATA / "signed" / (y + ".json")))}
+        picks = [{"key": k, "law": signed[k], "text": (nb.TEXT_MARKED / (k + ".txt")).read_text()} for k in want] + [c for c in picks if c["key"] not in want]
     if not picks:
         print(json.dumps({"laws": 0, "windows": 0, "chunks": []})); return
     tag = datetime.now().strftime("%Y%m%d-%H%M")

@@ -11,6 +11,7 @@ Reuses the Council extractor (tools/legislation/implementation/pipeline/extract_
 schema, duty/power/neither definitions, quote checks, deadline arithmetic, packet emit/ingest and agency matcher. Only the
 prompt wording (state and local government instead of NYC agencies) and the agency crosswalk are NYS-specific.
 """
+import array, bisect, functools
 import argparse, json, os, re, sys, time
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -647,20 +648,26 @@ def _only_extension(span):
     return all(t[:1].isupper() and t.lower() not in ("the", "section", "act") for t in toks)        # a place name (HTML era keeps capitals)
 
 
-def extends_by_text(quote, text):
-    """True when the quote has braced new matter and ALL of it is numbers, dates, number words or a place name."""
-    q = eo.alnum(quote)
-    if len(q) < 10:
-        return False
-    text = eo.operative_text(text)           # the quote omits [deleted] matter, so the search text must too
-    chars, flags, depth = [], [], 0
+@functools.lru_cache(maxsize=8)
+def _new_matter_index(text):
+    """(operative text, its letters and digits, each one's offset inside {{ }} new matter or -1), kept for the last few texts."""
+    text = eo.operative_text(text)
+    chars, flags, depth = [], array.array("l"), 0
     for m in re.finditer(r"\{\{|\}\}|[A-Za-z0-9]", text):
         g = m.group(0)
         if g == "{{": depth = 1
         elif g == "}}": depth = 0
         else:
             chars.append(g.lower()); flags.append(m.start() if depth else -1)
-    flat = "".join(chars)
+    return text, "".join(chars), flags
+
+
+def extends_by_text(quote, text):
+    """True when the quote has braced new matter and ALL of it is numbers, dates, number words or a place name."""
+    q = eo.alnum(quote)
+    if len(q) < 10:
+        return False
+    text, flat, flags = _new_matter_index(text)           # the quote omits [deleted] matter, so the search text must too
     i = flat.find(q)
     if i < 0:
         return False
@@ -690,16 +697,22 @@ def _mask_deleted(text):
     return text
 
 
+@functools.lru_cache(maxsize=8)
+def _flat_index(text):
+    """(letters and digits of the text without its [deleted] matter, their offsets), kept for the last few texts (Dec 24 2026: a law of a
+    million characters was re-indexed for every record and every rule, and one close-out ran over an hour)."""
+    masked = _mask_deleted(text)
+    offs = array.array("L", (m.start() for m in re.finditer(r"[A-Za-z0-9]", masked)))
+    return re.sub(r"[^A-Za-z0-9]+", "", masked).lower(), offs
+
+
 def locate(quote, text):
     """Offset in `text` where the quote starts (ignoring markers, punctuation, case and [deleted] matter), else None."""
-    masked = _mask_deleted(text)
-    flat, offs = [], []
-    for m in re.finditer(r"[A-Za-z0-9]", masked):
-        flat.append(m.group(0).lower()); offs.append(m.start())
     q = eo.alnum(quote)
     if len(q) < 8:
         return None
-    i = "".join(flat).find(q)
+    flat, offs = _flat_index(text)
+    i = flat.find(q)
     return offs[i] if i >= 0 else None
 
 
@@ -709,8 +722,11 @@ APPLY_B216 = True          # Dec 21 2026 (B216 v2): act sections run 1, 2, 3 ...
 def act_section_of(quote, text):
     """The act section a quote sits in: an int, or a string like '7-a' for a lettered act section."""
     pos = locate(quote, text)
-    if pos is None:
-        return None
+    return None if pos is None else _section_at(pos, text)
+
+
+def _section_at(pos, text):
+    """The act section that offset pos of the text falls in."""
     last = None
     seq = 0
     for m in re.finditer(r"(?m)^(?:§|Section)\s*(\d+)(?:-([a-z]))?\s*\.", text):
@@ -740,8 +756,13 @@ def _section_set(applies_to):
     out = set()
     from effective_date import words_to_int
     for part in re.split(r",|\band\b", m.group(1)):
-        part = part.strip()
-        lm = re.match(r"^([\w\s]+?)-([a-z])$", part) if APPLY_B216 else None        # B216 v2: 'seven-a' is act section '7-a'
+        part = re.sub(r"^sections?\s+", "", part.strip(), flags=re.I)
+        rng = re.match(r"^(.+?)\s+through\s+(.+)$", part)          # Dec 24 2026: 'one hundred ten through one hundred twelve'
+        lo, hi = (words_to_int(rng.group(1)), words_to_int(rng.group(2))) if rng else (None, None)
+        if lo and hi and lo < hi <= lo + 200:
+            out |= set(range(lo, hi + 1))
+            continue
+        lm = re.match(r"^([\w\s-]+?)-([a-z])$", part) if APPLY_B216 else None        # B216 v2: 'seven-a' is act section '7-a'
         n = words_to_int(lm.group(1)) if lm else (words_to_int(part) if part else None)
         if n:
             out.add("%d-%s" % (n, lm.group(2)) if lm else n)
@@ -762,9 +783,14 @@ def section_effective(o, text, eff):
     if pos is not None and not isinstance(pos, int):
         pos = pos[0] if isinstance(pos, (tuple, list)) else getattr(pos, "start", lambda: None)()
     for e in eff.get("section_dates") or []:
-        if e.get("part") and e.get("effective_date") and pos is not None and e.get("span_start") is not None \
+        if e.get("part") and pos is not None and e.get("span_start") is not None \
                 and e["span_start"] <= pos < e["span_end"]:
-            return e["effective_date"], "part"
+            if e.get("sections"):          # Dec 24 2026: the Part's clause dates some of its own sections apart; section numbers restart in each Part
+                sec = _section_at(pos - e["span_start"], text[e["span_start"]:e["span_end"]])
+                for x in e["sections"]:
+                    if sec and sec in _section_set(x["applies_to"]):
+                        return (None, "open") if not x.get("effective_date") else (x["effective_date"], "part_section")
+            return e["effective_date"], "part" if e["effective_date"] else "open"          # a Part whose clause turns on an event has no date; the act's own would be wrong
     for e in eff.get("section_dates") or []:                  # keyed to another law's expiration: the date is open, not the act's own
         if e.get("rule") == "on_expiration_of_other_law" and secno and secno in _section_set(e["applies_to"]):
             return None, "open"
@@ -1020,14 +1046,11 @@ def drop(o, rule, reason, law_key=None):
 
 def locate_span(quote, text):
     """(start, end) offsets of the quote in `text` (markers, punctuation, case and [deleted] matter ignored), else None."""
-    masked = _mask_deleted(text)
-    flat, offs = [], []
-    for m in re.finditer(r"[A-Za-z0-9]", masked):
-        flat.append(m.group(0).lower()); offs.append(m.start())
     q = eo.alnum(quote)
     if len(q) < 8:
         return None
-    i = "".join(flat).find(q)
+    flat, offs = _flat_index(text)
+    i = flat.find(q)
     if i < 0:
         return None
     return offs[i], offs[i + len(q) - 1] + 1
@@ -1045,10 +1068,22 @@ def in_braces(a, b, text):
 BOUNDARY = r"(?<!\bSt)(?<!\bNo)(?<!\bCo)(?<!\bInc)(?<!\bMr)(?<!\bMrs)(?<!\bDr)(?<!\bJr)(?<!\bSr)(?<!\bAve)(?<!\bU\.S)[.;](?:\}\})?\s+(?=[A-Z{(\d\[])|\n\n"
 
 
+BOUNDARY_RE = re.compile(BOUNDARY)
+
+
+@functools.lru_cache(maxsize=8)
+def _boundary_ends(text):
+    """The end offset of every sentence boundary in the text, kept for the last few texts (Dec 24 2026)."""
+    return array.array("L", (m.end() for m in BOUNDARY_RE.finditer(text)))
+
+
 def context_sentence(span, text):
     """The sentence (or list item) around a span: from the previous '. ' / '; ' / paragraph break to the next one."""
     start, end = span
-    left = max((m.end() for m in re.finditer(BOUNDARY, text[:start + 1]) if m.end() <= start), default=0)          # N4: one char of lookahead, or a span that opens a sentence is read as part of the previous one
+    ends = _boundary_ends(text)
+    k = bisect.bisect_left(ends, start - 400)
+    near = ends[k - 1] if k else 0          # a boundary well before the span: scanning from it gives the same answer as scanning from the top
+    left = max((m.end() for m in BOUNDARY_RE.finditer(text, near, start + 1) if m.end() <= start), default=near)          # N4: one char of lookahead, or a span that opens a sentence is read as part of the previous one
     m = re.search(BOUNDARY, text[end:])
     right = end + m.start() + 1 if m else len(text)
     return text[left:right], (left, right)
@@ -2737,7 +2772,7 @@ APPLY_AE1 = True          # Nov 9 2026 (coordinator AE1): 'has / shall have the 
 AE1_AUTHORITY = re.compile(r"\b(?:(?:shall\s+)?(?:has|have)\s+the\s+(?:power|authority)\s+to|is\s+hereby\s+authorized\s+and\s+empowered\s+to)\b", re.I)
 def ae1_authority_power(q):
     """True when the quote's operative phrase is an authority grant and no other mandatory modal is aimed at the actor."""
-    return bool(APPLY_AE1 and q and AE1_AUTHORITY.search(q) and not MANDATORY.search(AE1_AUTHORITY.sub(" ", q)) and not CAP_RE.search(q))
+    return bool(APPLY_AE1 and q and AE1_AUTHORITY.search(q) and not re.match(r"\W*(?:neither|no)\b", q, re.I) and not MANDATORY.search(AE1_AUTHORITY.sub(" ", q)) and not CAP_RE.search(q))
 
 
 APPLY_B46 = True   # Dec 23 2026 (B46): consultee_only never counts the acting subject (words between the last comma and the modal) as a consultee; AE2 itself stays OFF
@@ -5920,7 +5955,7 @@ def sunset_holder(*texts):
     return next(iter(found.values())) if len(found) == 1 else None
 
 
-PART_BOUNDARY = re.compile(r"(?m)^[ \t]*(?:PART\s+[A-Z]{1,2}(?:-\d+)?\b|Part\s+[A-Z]{1,2}(?:-\d+)?\s*$)|\{\{Part\}\}\s+[A-Z]{1,2}(?:-\d+)?\b|(?m:^)[ \t]*Section\s+1\.\s")
+PART_BOUNDARY = re.compile(r"(?m)^[ \t]*(?:PART\s+[A-Z]{1,3}(?:-\d+)?\b|Part\s+[A-Z]{1,3}(?:-\d+)?\s*$)|\{\{Part\}\}\s+[A-Z]{1,3}(?:-\d+)?\b|\{\{Part\s+[A-Za-z]{1,3}\}\}|(?m:^)[ \t]*Section\s+1\.\s")
 
 
 def part_starts(text):
@@ -5940,7 +5975,7 @@ def part_title(text, pos):
         return None
     i = max([j for j, x in enumerate(st) if x <= pos] or [0])
     seg = text[st[i]:st[i + 1] if i + 1 < len(st) else len(text)]
-    seg = re.sub(r"^\s*(?:\{\{Part\}\}\s+[A-Z]{1,2}\b|(?:PART|Part)\s+[A-Z]{1,2}(?:-\d+)?)", "", seg)
+    seg = re.sub(r"^\s*(?:\{\{Part\}\}\s+[A-Z]{1,3}\b|(?:PART|Part)\s+[A-Z]{1,3}(?:-\d+)?)", "", seg)
     m = re.search(r"\b(?:is|are)\s+(?:hereby\s+)?amended\b|\bto\s+read\s+as\s+follows", seg)
     return re.sub(r"\{\{|\}\}", "", seg[:min(m.start() if m else 400, 400)])
 
@@ -6037,6 +6072,17 @@ def clean_u1_quote(q, text):
     """Nov 11 2026: a U1/B43 sentence cut inside a bracketed deletion ('after June 30, [2017, and provided ...') leaves an unclosed '['
     that quote_present cannot place in the law text (2017-A7245-01, 2021-S6018-01, two HARD failures). Trim back to before the
     unclosed bracket when that restores a match; otherwise keep the sentence and mark it unverified (a soft count, never hard)."""
+    if q.count("]") > q.count("["):          # Dec 24 2026 (2017-S2007): the sentence starts inside a deletion; its head is before the '['
+        tail = q[q.rfind("]") + 1:].strip()
+        at = _mask_deleted(text)
+        i = text.find(q[:60])
+        a = text.rfind("[", 0, i) if i >= 0 else -1
+        if a >= 0 and tail:
+            lo = max(at.rfind(". ", 0, a), at.rfind("\n\n", 0, a)) + 1
+            t = re.sub(r"\s+", " ", at[lo:a].replace("{{", "").replace("}}", "")).strip() + " " + tail
+            if eo.quote_present(t, text):
+                bump("u1_quote_joined_over_deletion")
+                return t, True
     if eo.quote_present(q, text):
         return q, True
     if q.count("[") > q.count("]"):
@@ -7522,6 +7568,7 @@ def build_records(laws):
         post_pass_x17(law, law_d)
         post_pass_n1224(law, law_d, law_p, text)
         post_pass_x18_x19(law, law_d, law_p, text)
+        post_pass_long1224(law_d, law_p)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8641,6 +8688,49 @@ def x18_order_parent(o, records, text_n):
 def x19_formula(o):
     q = re.sub(r"\s+", " ", o.get("quote") or "").strip()
     return bool(o.get("kind", "duty") == "duty" and not o.get("restored_by") and X19_FORMULA.match(q) and not X19_BODY.search(q))
+
+
+APPLY_LONG1224 = True          # Dec 24 2026: the audit of 78 long laws (74 windows, 801 records)
+_L24_MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+(?:\d|first|second|third|fifteen|twent|thirt)"
+_L24_START = re.compile(r"(?:\b(?:beginning|commencing|starting|effective|continuing)\b|\b(?:on|from) and after\b|\b(?:until|through)\b)[^.;]{0,60}?\b" + _L24_MONTH, re.I)
+_L24_BY = re.compile(r"\b(?:by|before|(?:no|not) later than|prior to|due)\b[^.;]{0,40}?\b" + _L24_MONTH, re.I)
+_L24_DATE = re.compile(r"\b" + _L24_MONTH, re.I)
+
+
+def prohibition_only(quote):
+    """"No permit may be issued ...", "the department may not limit ...": every 'may' is negated and nothing is authorized, so the sentence binds (criterion 4, X-13)."""
+    s = re.sub(r"(?i)\bmay (?:not be|but (?:shall|need) not be|include,? but may not be) limited\b", " ", re.sub(r"\s+", " ", quote or ""))
+    mays = [m for m in re.finditer(r"\bmay\b", s, re.I) if not re.match(r"\s*(?:\d|be necessary)", s[m.end():])]
+    if not mays or re.search(r"authori[sz]e|empower|\bpowers?\b|discretion", s, re.I):
+        return False
+    return all(re.match(r"\s+not\b", s[m.end():]) or
+               re.search(r"(?:^|[,;:.]\s*|\bthat\s+|\band\s+)no\b(?!\s+(?:later|more|less|fewer|longer))[^,.;:]{1,140}$", s[:m.start()], re.I) for m in mays)
+
+
+def start_date_only(o):
+    """A fixed_date deadline whose only date is when the duty starts or runs from ("Beginning September first, ..."): criterion 5, a start is not a deadline."""
+    if o.get("deadline_kind") != "fixed_date":
+        return False
+    t = re.sub(r"\s+", " ", o.get("deadline_text") or "").strip()
+    if t and o.get("recurrence") not in ("ongoing", "as-needed", "one-time", None):
+        return False                           # "beginning December 31, 2024 and annually thereafter" names the first due date of a recurring report
+    if t:
+        return bool(re.match(r"\W*(?:beginning|commencing|starting)\b", t, re.I)) and not _L24_BY.search(t)
+    q = re.sub(r"\s+", " ", o.get("quote") or "")
+    return bool(_L24_START.search(q)) and not _L24_BY.search(q) and len(_L24_DATE.findall(_L24_START.sub(" ", q))) == 0
+
+
+def post_pass_long1224(law_d, law_p):
+    if not APPLY_LONG1224:
+        return
+    for o in list(law_p):
+        if not o.get("recheck_fix") and prohibition_only(o.get("quote")):
+            o["kind"] = o["kind_rule"] = "duty"; o["kind_adjusted"] = "prohibition"
+            law_p.remove(o); law_d.append(o); bump("long1224_prohibition_duty")
+    law_d.sort(key=lambda r: r["obligation_id"])
+    for o in law_d:
+        if not o.get("recheck_fix") and start_date_only(o):
+            o["deadline_kind"], o["deadline_date"] = "none", None; bump("long1224_start_date_not_deadline")
 
 
 def post_pass_x18_x19(law, law_d, law_p, text):

@@ -160,7 +160,7 @@ def _b219(low, signed, ref):
 def _single(clause, signed, ref=None):
     """(effective_date, rule, reference_info) for the first 'shall take effect' statement of the clause."""
     c = re.sub(r"^\s*(?:§|Section|S)\s*\d+\.\s*", "", clause)
-    sent = re.split(r";|:\s+(?=provided)|\.\s+(?=[A-Z])", c)[0]      # E3: "take effect July 1, 2014: provided, however, ... same date as such chapter" is a proviso, not the main rule
+    sent = re.split(r";|:\s+(?=provided)|,?\s+(?:and\s+)?provided(?:,?\s+however,?)?,?\s+that:\s+(?=\(?\w{1,4}(?:-\w)?[.)])|\.\s+(?=[A-Z])", c)[0]      # E3: "take effect July 1, 2014: provided, however, ... same date as such chapter" is a proviso, not the main rule
     low = sent.lower()
     if re.search(r"same date and in the same manner|same date and same manner|same manner and on the same date", low):
         # the referenced chapter could not be found (not signed yet, or outside the
@@ -453,7 +453,7 @@ def _amended_partial_date(text, ref):
 
 
 APPLY_N1231_9 = True   # Dec 31 2026 (N9): 'section N of part X of chapter C ... took effect' with C's section N stating 'immediately ... deemed in full force and effect on and after <date>' takes that date, not the chapter's signing date (2011-A8235)
-N9_SECTION_OF_PART = re.compile(r"(?i)\bsection\s+(\d+)\s+of\s+part\s+([A-Za-z]{1,2})\s+of\s+chapter\s+\d+")
+N9_SECTION_OF_PART = re.compile(r"(?i)\bsection\s+(\d+)\s+of\s+part\s+([A-Za-z]{1,3})\s+of\s+chapter\s+\d+")
 N9_DEEMED = re.compile(r"(?i)^\s*This act shall take effect immediately and shall be deemed to have been in full force and effect on and after\s+(" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})")
 
 
@@ -478,7 +478,7 @@ def _n9_cited_section_date(clause, ref):
     return date(int(dm.group(3)), MONTHS[dm.group(1).lower()], int(dm.group(2))).isoformat() if dm else None
 
 
-PART_OF_CHAPTER = re.compile(r"(?i:\bparts?)\s+([A-Z]{1,2})\s+of\s+(?:as\s+)?(?:a\s+chapter|chapter\s+\d+)")
+PART_OF_CHAPTER = re.compile(r"(?i:\bparts?)\s+([A-Z]{1,3})\s+of\s+(?:as\s+)?(?:a\s+chapter|chapter\s+\d+)")
 
 
 def _chapter_part_reference(clause, ref, resolver):
@@ -496,6 +496,8 @@ def _chapter_part_reference(clause, ref, resolver):
     except OSError:
         return ref
     for pe in part_dates(ctext, ref["signed_date"], resolver):
+        if pe.get("part") == m.group(1) and not pe.get("effective_date"):          # that Part waits on an event (a bond act vote): so does this one (Dec 24 2026)
+            return {**ref, "effective_date": None, "effective_source": "chapter_part"}
         if pe.get("part") == m.group(1) and pe.get("effective_date"):
             if pe["effective_date"] == ref.get("effective_date"):
                 return ref
@@ -525,8 +527,13 @@ def _amended_fixed_reference(text, ref, signed=None):
 
 # E1 (Oct 16 2026): omnibus acts of Parts. Each Part ends with its own "This act shall take effect ..." section and the act closes with
 # a general clause ("the applicable effective date of Parts A through C shall be as set forth in the last section of such Parts").
+# Dec 24 2026 (long-law audit): Parts run past ZZ (AAA to RRR in 2019-S1509); a two-letter pattern gave every record after ZZ that Part's date.
 # Part headings are "{{Part}} B" inline at the end of the previous Part's last paragraph (marked text) or a bare "PART B" / "Part B" line.
-PART_MARK = re.compile(r"\{\{Part\}\}[ \t]+([A-Z]{1,2}\d?)\b|^[ \t]*(?:PART|Part)[ \t]+([A-Z]{1,2}\d?)[ \t]*$", re.M)
+_LAB = r"([A-Z]{1,3}\d?(?:-\d+)?)"
+# "{{Part}} B", "{{Part aa}}" (the pages lower-case a double letter), "Part B" or "PART B" alone on a line; the same three forms for Subparts
+PART_MARK = re.compile(r"\{\{Part\}\}[ \t]+" + _LAB + r"\b|\{\{Part\s+([A-Za-z]{1,3}(?:-\d+)?)\}\}|^[ \t]*(?:PART|Part)[ \t]+" + _LAB + r"[ \t]*$", re.M)
+SUBPART_MARK = re.compile(r"\{\{Subpart\}\}[ \t]+" + _LAB + r"\b|\{\{Subpart\s+([A-Za-z]{1,3}(?:-\d+)?)\}\}|^[ \t]*(?:SUBPART|Subpart)[ \t]+" + _LAB + r"[ \t]*$", re.M)
+_NEXT_HEADING = re.compile(r"\s*\{\{(?:Subpart|Part)(?:\}\}\s+[A-Z]{1,3}\d?(?:-\d+)?\b|\s+[A-Za-z]{1,3}(?:-\d+)?\}\}).*$", re.S)
 OWN_CLAUSE = re.compile(r"^(?:(?:§|Section)\s*\d+\.\s*)?This act shall take effect", re.I)
 PAGE_HDR = re.compile(r"(?:\s+[SA]\.\s*\d+(?:-[A-Za-z])?\s+\d+){1,2}(?:\s+[SA]\.\s*\d+(?:-[A-Za-z])?)?\s*$")
 
@@ -537,7 +544,7 @@ def _own_clauses(text):
     paras = [(m.start(), m.end(), m.group(0)) for m in re.finditer(r"\S(?:[^\n]|\n(?!\s*\n))*", text)]
     out = []
     for i, (a, b, p) in enumerate(paras):
-        q = re.sub(r"\s+", " ", re.sub(r"\s*\{\{Part\}\}\s+[A-Z]{1,2}\d?\b.*$", "", p, flags=re.S).replace("{{", "").replace("}}", "")).strip()   # the next Part's heading rides on this paragraph
+        q = re.sub(r"\s+", " ", _NEXT_HEADING.sub("", p).replace("{{", "").replace("}}", "")).strip()   # the next Part's heading rides on this paragraph
         if not OWN_CLAUSE.match(q):
             continue
         end, j = b, i + 1
@@ -553,14 +560,67 @@ def _own_clauses(text):
     return out
 
 
-def part_dates(text, signed_date, resolver=None):
+def _only_section_numbers(s):
+    """"Sections three, four, and five" (numbers of this act written without "of this act")."""
+    parts = [x for x in re.split(r",|\band\b|\bthrough\b", re.sub(r"(?i)^\s*sections?\s+", "", s)) if x.strip()]
+    return bool(parts) and all(words_to_int(re.sub(r"-[a-z]$", "", x.strip().lower())) for x in parts)
+
+
+def _own_sections(section_dates, signed_date, clause=""):
+    """The Part's own dated sections (Dec 24 2026). A named date before the signing becomes the signing date; when one proviso runs into the next
+    ("sections one and two of this act shall expire ...; section three of this act shall take effect ...") only the last-named sections are dated."""
+    signed, out = str(signed_date)[:10], []
+    for x in section_dates:
+        if not (x.get("effective_date") or x.get("rule") in ("on_expiration_of_other_law", "same_as_chapter_unresolved")):
+            continue
+        ap = x["applies_to"]
+        if re.search(r"\b(?:expire|repealed)\b", ap, re.I):
+            named = re.findall(r"sections?\s+[\w,\s-]+?\s+of this act(?=\s*$)", re.split(r"\b(?:expire|repealed)\b", ap, flags=re.I)[-1], re.I)
+            if not named:
+                continue
+            ap = named[-1]
+        d = x.get("effective_date")
+        if x.get("rule") == "same_as_chapter" and re.search(r"submi(?:tted|ssion) to the people", clause, re.I):
+            d = None                           # the other act waits on a vote, so its signing date says nothing (2021-S8008 Part NN)
+        out.append({**x, "applies_to": ap, "effective_date": max(d, signed) if d else d})
+    return out
+
+
+def _part_date_from_quarter_or_month(clause, signed):
+    """(date, rule) for two Part clauses the general reader leaves open (Dec 24 2026): the first day of a sales tax quarter under Tax Law 1136(b)
+    (quarters start March, June, September and December 1), and the first day of a month at least N days after the signing."""
+    q = re.sub(r"\s+", " ", clause)
+    if re.match(r"(?:(?:§|Section)\s*\d+\.\s*)?This act shall take effect immediately\b", q, re.I):
+        return signed, "immediately"
+    m = re.search(r"(?:at least |occurring )?\b(\w+(?:[ -]\w+){0,3}?|\d+) days after (?:the date )?(?:on which )?(?:this act|it) (?:shall (?:have become|become)|becomes) (?:a )?law", q, re.I)
+    n = 0
+    if m:
+        w = m.group(1).split(" least ")[-1].replace("occurring ", "").strip()
+        n = int(w) if w.isdigit() else words_to_int(w)
+        if not n:
+            return None, None
+    elif re.search(r"\bdays? after\b", q.split(";")[0], re.I):
+        return None, None
+    d = signed + timedelta(days=max(n, 1))
+    if re.search(r"first day of (?:a|the) (?:(?:sales tax )?quarterly period,? (?:as )?described in subdivision \(b\) of section 1136 of the tax law|sales tax quarter\b)", q, re.I):
+        months, rule = (3, 6, 9, 12), "first_of_sales_tax_quarter"
+    elif m and re.search(r"first day of the (?:first |calendar )?month next (?:occurring|commencing)", q, re.I):
+        months, rule = tuple(range(1, 13)), "first_of_month_after_days"
+    else:
+        return None, None
+    while not (d.day == 1 and d.month in months):
+        d += timedelta(days=1)
+    return d, rule
+
+
+def part_dates(text, signed_date, resolver=None, mark=PART_MARK, inside_part=None):
     """E1. Section-date entries for each Part's own effective-date clause, scoped to that Part's character span in `text`:
     {applies_to, part, span_start, span_end, effective_date, rule, raw_clause[, expires_date]}. [] unless the text has two or more
     Part headings and two or more "This act shall take effect" clauses. The final act-level clause is not a Part entry (it stays the law's date)."""
     text = text or ""
     marks, seen = [], set()
-    for m in PART_MARK.finditer(text):
-        letter = m.group(1) or m.group(2)
+    for m in mark.finditer(text):
+        letter = (m.group(1) or m.group(2) or m.group(3)).upper()
         if letter not in seen:                 # a running page header repeats the letter: the first one opens the Part
             seen.add(letter)
             marks.append((m.start(), letter))
@@ -569,7 +629,7 @@ def part_dates(text, signed_date, resolver=None):
         return []
     act = clauses[-1]
     last_start = marks[-1][0]
-    act_level = bool(re.search(r"\bparts?\b", act[2], re.I)) or sum(1 for c in clauses if c[0] >= last_start) >= 2
+    act_level = bool(re.search(r"\b(?:sub)?parts?\b", act[2], re.I)) or sum(1 for c in clauses if c[0] >= last_start) >= 2
     out = []
     for i, (pos, letter) in enumerate(marks):
         nxt = marks[i + 1][0] if i + 1 < len(marks) else None
@@ -577,10 +637,21 @@ def part_dates(text, signed_date, resolver=None):
         inside = [c for c in clauses if pos <= c[0] < (nxt if nxt is not None else len(text)) and not (nxt is None and act_level and c is act)]
         if not inside:
             continue
+        if inside_part is None and len(inside) > 1:          # a Part made of Subparts: each has its own closing clause and its own section numbers (Dec 24 2026)
+            for x in part_dates(text[pos:end], signed_date, resolver, SUBPART_MARK, letter):
+                out.append({**x, "span_start": x["span_start"] + pos, "span_end": x["span_end"] + pos})
         c = inside[-1]
         e = parse_effective(c[2], signed_date, resolver=resolver, _parts=False)
-        entry = {"applies_to": "Part %s of this act" % letter, "part": letter, "span_start": pos, "span_end": end,
+        if not e["effective_date"]:
+            d, rule = _part_date_from_quarter_or_month(c[2], date.fromisoformat(str(signed_date)[:10]))
+            if d:
+                e["effective_date"], e["rule"] = d.isoformat(), rule
+        entry = {"applies_to": "Part %s of this act" % letter if inside_part is None else "Subpart %s of Part %s of this act" % (letter, inside_part),
+                 "part": letter if inside_part is None else "%s/%s" % (inside_part, letter), "span_start": pos, "span_end": end,
                  "effective_date": e["effective_date"], "rule": e["rule"], "raw_clause": c[2]}
+        own = _own_sections(e["section_dates"], signed_date, c[2])
+        if own:                                # "sections twenty-five and sixty-two of this act shall take effect July 1, 2009": numbers count inside this Part (Dec 24 2026)
+            entry["sections"] = own
         if e["expires_date"]:
             entry["expires_date"] = e["expires_date"]
         if e.get("expires_rule"):
@@ -751,12 +822,17 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     # M20 (Oct 13 2026): "...provided, however, that: 1. ...; 2. sections three, four and five of this act shall take effect January 1, 2012;"
     # a numbered or lettered proviso names the sections and carries its own date
     seen = {(x["applies_to"], x["effective_date"]) for x in sections}
-    for m in re.finditer(r"(?:^|[:;]|\b\d{1,2}\.|\([a-z]\))\s*(sections?\s+[\w,\s-]+?\s+of this act)\s+shall take effect\s+([^;]*)", clause, re.I):
+    for m in re.finditer(r"(?:^|[:;]|\b\d{1,2}(?:-[a-z])?\.|\([a-z]{1,2}(?:-\d+)?\))\s*(sections?\s+[\w,\s-]+?(?:\s+of this act)?),?\s+shall take effect\s+([^;]*)", clause, re.I):
         rest = re.sub(r"\s+", " ", m.group(2)).strip()
+        if not re.search(r"of this act$", m.group(1), re.I) and not _only_section_numbers(m.group(1)):
+            continue                # "section 205 of the tax law shall take effect": not a section of this act
         if re.match(r"(?:on|upon)\s+the\s+(?:expiration|repeal|termination)", rest, re.I) or re.search(r"effective date|such date|such chapter", rest, re.I):
             continue                # keyed to another event: the on_expiration entry below, or a date this parser cannot fix
         e2, r2, _ = _single("This act shall take effect " + rest, signed, None)
+        if not e2 and re.search(r"first day of", rest, re.I):
+            e2, r2 = _part_date_from_quarter_or_month("This act shall take effect " + rest, signed)
         ap = re.sub(r"\s+", " ", m.group(1)).strip()
+        ap = re.sub(r",?\s+of this act$", "", ap) + " of this act"
         if e2 and (ap, e2.isoformat()) not in seen:
             seen.add((ap, e2.isoformat()))
             sections.append({"applies_to": ap, "effective_date": e2.isoformat(), "rule": r2})

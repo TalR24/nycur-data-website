@@ -80,7 +80,9 @@ def build(data=DATA, out=None, today=None):
         per_session[y] = {"duties": sum(1 for x in rows if x["k"] == "d"), "powers": sum(1 for x in rows if x["k"] == "p")}
         recs[y] = rows
     for y, rows in recs.items():
-        with open(os.path.join(out, "records_%s.json" % y), "w") as f: json.dump(rows, f, separators=(",", ":"))
+        for k in ("d", "p"):          # Dec 24 2026: one file per kind, so the Duties page never downloads powers and the reverse (a full session passed the 700 KB budget)
+            with open(os.path.join(out, "records_%s_%s.json" % (y, k)), "w") as f: json.dump([r for r in rows if r["k"] == k], f, separators=(",", ":"))
+        if os.path.exists(os.path.join(out, "records_%s.json" % y)): os.remove(os.path.join(out, "records_%s.json" % y))
     law_list = sorted(laws.values(), key=lambda l: (l["session"], l["chapter_year"], l["chapter"]))
     for A in agencies.values():
         A["laws"] = len(A["laws"]); A["next_deadlines"] = sorted(A.pop("dl"), key=lambda x: x["date"])[:5]

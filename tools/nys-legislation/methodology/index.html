@@ -290,9 +290,9 @@
         The trackers start from the New York State Senate's Open Legislation API, which publishes every bill since the 2009 session with its full text, its sponsors, and each action it takes on the way to the governor. The Bill Explorer covers every bill and resolution, while the Duties and Powers Trackers cover only the <span><!-- static:meth-signed:start -->
 11,018
 <!-- static:meth-signed:end --></span> bills signed into law. Claude, Anthropic's language model, has read <span><!-- static:meth-read:start -->
-10,862
+10,937
 <!-- static:meth-read:end --></span> of those laws, and <span><!-- static:meth-laws:start -->
-8,034
+8,107
 <!-- static:meth-laws:end --></span> of them gave a public body at least one duty or power. The 2009 to 2025 sessions were first read between October and November 2026.
       </p>
     </div>
@@ -326,9 +326,9 @@
         <li><strong>Read the law.</strong> Claude reads the marked text and lists each duty and power with the actor the law names, the sentence it comes from, any deadline, how often it recurs, and whether it extends an existing authority.</li>
         <li><strong>Match the quote.</strong> A record is kept only if its sentence is found in the law's own text, ignoring case and punctuation but never matching deleted text, and long quotes are trimmed to 60 words around the new matter.</li>
         <li><strong>Drop what is not a record.</strong> Written rules, each tested against past audits, remove the provisions listed above, along with duplicates and rows of a rate table. Every dropped record is kept in a log with the rule that removed it.</li>
-        <li><strong>Label it a duty or a power.</strong> The label comes from the main verb of the sentence and the lead-in of any list it sits in, so "shall" and "must" make a duty, "shall not" makes a duty when it limits what a public body may do, and "may" and "is authorized" make a power. That label is checked against Claude's own.</li>
+        <li><strong>Label it a duty or a power.</strong> The label comes from the main verb of the sentence and the lead-in of any list it sits in, so "shall" and "must" make a duty, "shall not" or "may not" makes a duty when it limits what a public body may do, and "may" and "is authorized" make a power. That label is checked against Claude's own.</li>
         <li><strong>Name the public body.</strong> Each actor is matched to one standard list of state agencies, New York City agencies, and groups of local governments, so a county's duty is filed under Counties with the county named, and an office inside a department is filed under the department with the office named. A term the law defines, or "the authority" in a law about one public authority, takes the body it stands for.</li>
-        <li><strong>Compute the dates.</strong> Code works out when each law takes effect from its own effective-date clause, including clauses that point to another chapter's date, and counts each deadline from the day its section takes effect. A duty triggered by a request or an event, or one that continues indefinitely, gets no date, and neither does one whose only date had passed when the law was signed.</li>
+        <li><strong>Compute the dates.</strong> Code works out when each law takes effect from its own effective-date clause, including clauses that point to another chapter's date and budget bills whose parts and sections take effect on different days, and counts each deadline from the day its section takes effect. A duty triggered by a request or an event, or one that continues indefinitely, gets no date, and neither does one whose only date had passed when the law was signed or only says when the duty starts. A part that waits on an event, such as a vote or a federal approval, is filed without an effective date.</li>
         <li><strong>Validate the whole database.</strong> A validator checks every record for errors that can be decided mechanically, such as a quote missing from its law, a deadline earlier than the law itself, or a power that carries a deadline, and changes are published only when it finds none.</li>
       </ol>
     </div>
@@ -339,9 +339,9 @@
         After each reading, automated checks compare the law with its records and flag signs of a missed provision, and flagged laws are read again, up to 250 a night. A provision that an audit finds missing is put back, and a record that an audit finds wrong stays corrected when the law is read again.
       </p>
       <p>
-        <span><!-- static:meth-deferred:start -->
-75
-<!-- static:meth-deferred:end --></span> long laws, mostly budget bills and recodifications, have no records yet. They are being read section by section, shortest first. Another <span><!-- static:meth-appropriations:start -->
+        Laws too long to read in one pass, mostly budget bills and recodifications, are read section by section. <span><!-- static:meth-deferred:start -->
+
+<!-- static:meth-deferred:end --></span> <span><!-- static:meth-appropriations:start -->
 55
 <!-- static:meth-appropriations:end --></span> laws are appropriation bills, which list spending amounts line by line, and they are left out, so directions written inside a spending line do not appear in these trackers. A small number of other laws cannot be read because their text in the source is empty, cut off, or too short to quote.
       </p>
