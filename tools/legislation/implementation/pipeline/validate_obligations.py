@@ -74,6 +74,19 @@ def contract_term(quote):
     return bool(m) and not CONTRACT_PARTY.search(m.group("s"))
 
 
+# X-20 (Tal, Dec 25 2026, both trackers): an application, claim or request made on a form the body prescribes is the applicant's act. A sentence that
+# also puts an act on the body ("and shall be reviewed and approved by such department") stays a record.
+APPLICANT_SUBJECT = re.compile(r"^\W*(?:\(?\w{1,4}[.)]\s*)*(?:(?:such|an?|the|all|any|each|every|said|initial|written|completed)\s+)*(?:applications?|claims?|requests?|petitions?)\b(?!\s+forms?\b)[^;]{0,220}?\bshall\s+be\b", re.I)
+APPLICANT_FILES = re.compile(r"\b(?:applicant|applying|operator|person|to obtain or renew)\b[^.;]{0,120}\bshall file an application\b|^shall file an application\b", re.I)
+PRESCRIBED_FORM = re.compile(r"\b(?:on|in|upon)\s+(?:such\s+|the\s+|an?\s+)?(?:forms?|manner)\b[^.;]{0,120}?\b(?:prescribe[ds]?|provided|approved|furnished|specified|determined|designated)\b", re.I)
+BODY_ACTS = re.compile(r"\bshall be (?:reviewed|made available|approved|posted|published)\b", re.I)
+
+
+def applicant_form(quote):
+    q = re.sub(r"\s+", " ", quote or "")
+    return bool(PRESCRIBED_FORM.search(q) and (APPLICANT_SUBJECT.search(q) or APPLICANT_FILES.search(q)) and not BODY_ACTS.search(q))
+
+
 SIX_MONTHLY = re.compile(
     r"every ?(6|six) months|semiannual|semi-annual|twice a year|twice each year"
     # two fixed calendar dates repeating every year ("each July 31 and
@@ -385,6 +398,12 @@ def main() -> None:
     for o in obs:
         if contract_term(o.get("quote")):
             soft["contract_term_record"].append(f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}")
+
+    # --- SOFT: an applicant's own filing stored as the body's record (X-20) ---
+    soft["applicant_form_record"]
+    for o in obs:
+        if applicant_form(o.get("quote")):
+            soft["applicant_form_record"].append(f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}")
 
     # --- SOFT: event-anchored deadline stamped with a calendar date ---------
     for o in obs:

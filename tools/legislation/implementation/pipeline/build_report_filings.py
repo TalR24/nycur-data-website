@@ -302,6 +302,8 @@ def _polarity(raw: str | None, anchor: str) -> bool:
 # traced creating law is left out of the law comparison, and the amending law
 # is never counted as a coverage gap.
 AMENDING_ONLY_LAWS = {"Local Law 152 of 2023"}
+# X-17 (Tal, Dec 23 2026): the report is a required term of a contract and the clause names no agency, so the law carries no record here
+CONTRACT_TERM_LAWS = {"Local Law 104 of 2025"}
 REPORT_LAW_ALIASES = {
     ("Local Law 152 of 2023", "annual report of the office of nightlife"): "Local Law 178 of 2017",
     ("Local Law 152 of 2023", "report on multi-agency response to community hotspots (march)"): "Local Law 220 of 2019",
@@ -350,7 +352,7 @@ def law_crosscheck(mandates: list, ours: dict, today: date) -> dict:
     return {
         "mandates_traced": sum(doris.values()),
         "laws_in_both": len(shared),
-        "coverage_gaps": [k for k in shared if not got.get(k)],
+        "coverage_gaps": [k for k in shared if not got.get(k) and k not in CONTRACT_TERM_LAWS],
         "relabelled_laws": sum(1 for k in shared if got.get(k)
                                and not any(o.get("deliverable_type") == "report" for o in got[k])),
     }

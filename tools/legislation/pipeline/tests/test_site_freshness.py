@@ -789,6 +789,8 @@ REQUIRED_METHODOLOGY_PHRASES = {
     "X-09": "the city contracting agency",
     "X-10": "How a board runs itself creates no record",
     "X-11": "follow the calendar",
+    "X-20": "is the applicant's own act",
+    "X-21": "lets a City body do something it could not do before",
 }
 NOT_READER_FACING = {"X-03", "X-04", "X-07", "X-12", "X-13", "X-14", "X-15", "X-16", "X-17"}
 
