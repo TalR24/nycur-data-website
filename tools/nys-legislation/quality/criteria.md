@@ -23,6 +23,7 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 ## Kind rulings (Tal, Nov 12 2026; apply under criterion 4)
 - A law that raises a cap on what an official or body may do (nominations "[two] {{ten}} per elected official", a cost-recovery
   cap) widens a power: a power with extends_existing true. An issuance cutoff stated as a duty on the issuer stays a duty.
+  A cap on bonds or notes ("shall not issue bonds in an aggregate principal amount exceeding ...") is the issuer's duty, raised or not.
 - In a list whose lead mixes powers and duties, each item takes its own modal; an item with no modal of its own takes the modal
   of the clause that ends at the colon.
 

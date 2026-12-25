@@ -7626,6 +7626,8 @@ def build_records(laws):
         post_pass_list_lead(law_d, law_p, text)
         post_pass_n1225(law_d, law_p, text)
         post_pass_x20(law, law_d, law_p)
+        judged_restores(law, law_d, law_p)
+        post_pass_backlog1225(law, law_d, law_p)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8870,6 +8872,61 @@ def post_pass_x20(law, law_d, law_p):
             if not o.get("recheck_fix") and x20_applicant_form(o):
                 o["matter_id"] = law["key"]; lst.remove(o)
                 drop(o, "applicant_prescribed_form", "an application on a form the body prescribes is the applicant's act (X-20)")
+
+
+APPLY_NOTICE_CONTENTS = True          # Dec 25 2026: what a camera-enforcement "notice of liability shall contain" is part of the duty to send the notice (Dec 1 ruling 5, widened Dec 14); 51 of 51 read blind
+NOTICE_CONTENTS = re.compile(r"^\W*(?:such|the|a|said)\s+notice\s+of\s+liability\s+shall\s+(?:also\s+)?contain\b", re.I)
+NOTICE_SENT = re.compile(r"\bnotice\s+of\s+liability\b[^.]{0,200}\b(?:sent|mailed|served|prepared)\b|\b(?:send|mail|serve|prepare)\b[^.]{0,80}\bnotice\s+of\s+liability\b", re.I)
+APPLY_MENTAL_HEALTH_BONDS = True          # Dec 25 2026: "the agency shall not issue mental health services facilities improvement bonds", repeated in State budgets, is this agency
+MENTAL_HEALTH_BONDS = re.compile(r"\bthe\s+agency\b[^.]{0,80}\bmental\s+health\s+services\s+facilities\s+improvement\s+(?:bonds|notes)\b", re.I)
+MCFFA = "New York State Medical Care Facilities Finance Agency"
+
+
+def post_pass_backlog1225(law, law_d, law_p):
+    """Two standing rules from the Dec 25 2026 backlog reading. The notice rule needs the law's own record for sending the notice, so a law never loses its only one."""
+    if APPLY_NOTICE_CONTENTS and any(NOTICE_SENT.search(o.get("quote") or "") and not NOTICE_CONTENTS.search(o.get("quote") or "") for o in law_d):
+        keep = []
+        for o in law_d:
+            if NOTICE_CONTENTS.search(o.get("quote") or ""):
+                o["matter_id"] = law["key"]; drop(o, "notice_contents", "contents of the notice of liability, part of the duty to send it (Dec 1 ruling 5, Dec 14 2026)"); bump("notice_contents"); continue
+            keep.append(o)
+        law_d[:] = keep
+    if APPLY_MENTAL_HEALTH_BONDS:
+        for o in law_d + law_p:
+            if o.get("agency") in ("State agencies", "State authorities") and MENTAL_HEALTH_BONDS.search(o.get("quote") or ""):
+                o.update({"agency": MCFFA, "agency_full": MCFFA, "agency_matched": True, "agency_group": None, "jurisdiction": "state", "agency_org_type": "named body"}); bump("mental_health_bonds")
+
+
+APPLY_JUDGED_RESTORES = True          # Dec 25 2026: data/judged_restores.json, records a rule had left out that two blind readers called real
+JUDGED_RESTORES = [None]
+
+
+def judged_restores(law, law_d, law_p, table=None):
+    """Put back each finished record the file lists for this law, unless the law already stores its sentence for that body. The number it had is kept when free."""
+    if not APPLY_JUDGED_RESTORES:
+        return 0
+    if table is None:
+        if JUDGED_RESTORES[0] is None:
+            f = DATA / "judged_restores.json"
+            JUDGED_RESTORES[0] = json.load(open(f))["laws"] if f.exists() else {}
+        table = JUDGED_RESTORES[0]
+    n = 0
+    for rec in table.get(law["key"]) or []:
+        q = eo.alnum(rec["quote"])
+        if any(eo.alnum(o.get("quote") or "") == q and o.get("agency") == rec.get("agency") for o in law_d + law_p):
+            continue
+        o = json.loads(json.dumps(rec))
+        used = {r["obligation_id"] for r in law_d + law_p}
+        if o["obligation_id"] in used:
+            o["obligation_id"] = "%s-%02d" % (law["key"], max(int(i.rsplit("-", 1)[1]) for i in used | {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"] and d.get("obligation_id")}) + 1)
+        for e in [d for d in DROPPED if d.get("matter_id") == law["key"] and d.get("obligation_id") == o["obligation_id"]]:
+            DROPPED.remove(e)
+        o["restored_by"] = "two_blind_readers"
+        (law_p if o["kind"] == "power" else law_d).append(o); n += 1; bump("judged_restore")
+    if n:
+        for lst in (law_d, law_p):
+            lst.sort(key=lambda r: r["obligation_id"])
+    return n
 
 
 def post_pass_n1225(law_d, law_p, text):

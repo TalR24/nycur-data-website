@@ -44,7 +44,9 @@ def transfer_checks(allrec, text_of, hard, soft):
         if o["matter_id"] not in kept:
             kept[o["matter_id"]] = (norm(re.sub(r"(?<!\{)\[[^\]]*\]", " ", t)), norm(t))
         live, every = kept[o["matter_id"]]
-        if q[:120] not in live and q[:120] in every:
+        # Dec 25 2026: a deleted expiry clause is the change itself (the authority becomes permanent), when two blind readers confirmed the record
+        made_permanent = o.get("restored_by") == "two_blind_readers" and o.get("extends_existing") and re.search(r"\[[^\]]*\b(?:expire|repealed|remain in full force)\b", o.get("quote") or "", re.I)
+        if q[:120] not in live and q[:120] in every and not made_permanent:
             hard["quote_inside_deleted_text"].append(o["obligation_id"])
     for ids in same.values():
         if len(ids) > 1:
