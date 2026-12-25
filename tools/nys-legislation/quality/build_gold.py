@@ -425,6 +425,16 @@ def main(argv=None):
                         n_rl += 1
         counts["quote_ruling_" + rl["ruling"] + ("_excluded" if rl.get("exclude") else "_fields")] = n_rl
 
+    # Dec 25 2026: one body, one name: the key follows the pipeline's table of merged spellings (the same body, so never a change of verdict)
+    mf = os.path.join(a.data_dir, "agency_name_merge.json")
+    merge = load(mf)["merge"] if os.path.exists(mf) else {}
+    for g_ in gold_laws.values():
+        for it in g_["items"]:
+            to = merge.get((it.get("expected_fields") or {}).get("agency"))
+            if to:
+                it["expected_fields"]["agency"] = to["agency"]
+                counts["agency_spelling_merged"] = counts.get("agency_spelling_merged", 0) + 1
+
     # Dec 21 2026: the blind re-check of every field mismatch and claimed miss against the law text (recheck_field_fixes: gold label was stale;
     # recheck_links: a claimed miss that a stored record already holds, matched to that record by id)
     n_ff = n_ln = 0

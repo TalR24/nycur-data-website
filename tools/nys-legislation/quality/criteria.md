@@ -155,3 +155,11 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   the duty to make the order is not in the law's new text, the contents clause is one record of its own [X-18].
 - A sentence that only sets how an amount of State aid, tax or credit is figured is not a record. It is a duty of the body the sentence itself names as
   computing, certifying or paying it [X-19].
+
+## Rulings (Tal, Dec 25 2026; X-20 and X-21)
+- An application, claim, request or petition that must be made on a form a body prescribes or furnishes is the applicant's act: no record for the body
+  ("such exemption shall be granted only upon application by the owner on a form prescribed by the commissioner"). It stays a record when the applicant
+  is itself a public body, or when the sentence orders the body to prescribe the form ("application forms shall be in a form prescribed by the board") [X-20].
+- A law that only adds an exception to an existing duty or ban gets a record when the exception frees a public body to act where it could not before: a power
+  of that body, extends_existing true, quoting the exception ("no such location change may occur ... unless there is any ... {{disruption}}"). An exception for private
+  parties, one that only excuses a duty, and a cross-reference ("except as provided in subdivision three") carry no record [X-21].

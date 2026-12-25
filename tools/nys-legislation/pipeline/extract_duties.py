@@ -460,13 +460,47 @@ def prepare(law, raw):
         EXCLUDED_COUNT[law["key"]] = EXCLUDED_COUNT.get(law["key"], 0) + len(raw["excluded_sentences"])
     ACTOR_MODEL[law["key"]] = {"%s-%02d" % (law["key"], i): o.get("actor_resolved") for i, o in enumerate(raw.get("obligations", []), 1)}
     EXT_MODEL[law["key"]] = {"%s-%02d" % (law["key"], i): bool(o.get("extends_existing")) for i, o in enumerate(raw.get("obligations", []), 1)}
-    e = EFFECTIVE[law["key"]]
+    raw["effective_clause"] = parsed_clause(law["key"])
+
+
+def parsed_clause(key):
+    e = EFFECTIVE[key]
     if e["rule"] == "immediately":
-        raw["effective_clause"] = {"kind": "immediate", "offset_days": None, "fixed_date": None, "text": e["raw_clause"]}
-    elif e["effective_date"]:
-        raw["effective_clause"] = {"kind": "fixed_date", "offset_days": None, "fixed_date": e["effective_date"], "text": e["raw_clause"]}
-    else:
-        raw["effective_clause"] = {"kind": "other", "offset_days": None, "fixed_date": None, "text": e["raw_clause"]}
+        return {"kind": "immediate", "offset_days": None, "fixed_date": None, "text": e["raw_clause"]}
+    if e["effective_date"]:
+        return {"kind": "fixed_date", "offset_days": None, "fixed_date": e["effective_date"], "text": e["raw_clause"]}
+    return {"kind": "other", "offset_days": None, "fixed_date": None, "text": e["raw_clause"]}
+
+
+APPLY_PASSAGE_ADDITIONS = True        # Dec 25 2026 (B272): records a second reading of flagged passages found, appended after the law's own answer
+PASSAGE_ADDITIONS = None
+PASSAGE_CTX = {}          # key -> (law, marked text) of the laws being ingested
+
+
+def add_passage_records(mid, res, additions=None):
+    """Append the law's passage additions to its finalized answer. Existing records keep their place and number; a quote the answer already holds is skipped."""
+    global PASSAGE_ADDITIONS
+    if additions is None:
+        if PASSAGE_ADDITIONS is None:
+            f = DATA / "passage_additions.json"
+            PASSAGE_ADDITIONS = json.load(open(f))["laws"] if f.exists() else {}
+        additions = PASSAGE_ADDITIONS
+    if not APPLY_PASSAGE_ADDITIONS or mid not in PASSAGE_CTX or not additions.get(mid):
+        return 0
+    law, text = PASSAGE_CTX[mid]
+    have = {eo.alnum(o.get("quote", "")) for o in res["obligations"]}
+    new = [json.loads(json.dumps(o)) for o in additions[mid] if eo.alnum(o["quote"]) not in have]
+    for o in new:
+        eo._offset_to_days(o.get("deadline"))
+    fin = eo.finalize_extraction({"effective_clause": parsed_clause(mid), "obligations": new}, law, text, eo.operative_text(text), LOOKUP, BY_CANON, res.get("model"))["obligations"]
+    last = max([int(o["obligation_id"].rsplit("-", 1)[1]) for o in res["obligations"]] or [0])
+    for i, (raw, o) in enumerate(zip(new, fin), last + 1):
+        o["obligation_id"] = "%s-%02d" % (mid, i)
+        o["passage_reread"] = raw.get("tag") or True
+        ACTOR_MODEL.setdefault(mid, {})[o["obligation_id"]] = raw.get("actor_resolved")
+        EXT_MODEL.setdefault(mid, {})[o["obligation_id"]] = bool(raw.get("extends_existing"))
+        res["obligations"].append(o)
+    return len(fin)
 
 
 # ── Agencies: NYS crosswalk first, then named local units, then (NYC markers only) the Council crosswalk ───────────
@@ -5421,6 +5455,7 @@ def mark_reasked(reasked, done, extracted_dir=None):
 # ── Ingest ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def write_cache(mid, res):
     EXTRACTED.mkdir(parents=True, exist_ok=True)
+    add_passage_records(mid, res)
     if mid in EXT_MODEL:
         res["extends_model"] = EXT_MODEL[mid]
         res["actor_model"] = ACTOR_MODEL[mid]
@@ -7097,6 +7132,25 @@ def deadline_fixes_20261220(o, kind, quote, sp, text, sec_date, law, per_electio
             o["deadline_kind"] = "on_effective_date"; o["deadline_fix"] = "b48"; bump("b48_new_seat_on_effective_date")
 
 
+APPLY_NAME_MERGE = True
+
+
+def merge_agency_names(*lists, table=None):
+    """Dec 25 2026: one body, one name. 31 spellings ("State Legislature" and "Legislature", a State-tagged "Department of Buildings" that is the City's)
+    split bodies in the agency filter; data/agency_name_merge.json maps each to the stored name of the same body."""
+    if not APPLY_NAME_MERGE:
+        return 0
+    f, n = DATA / "agency_name_merge.json", 0
+    table = table if table is not None else json.loads(f.read_text())["merge"] if f.exists() else {}
+    for lst in lists:
+        for o in lst:
+            to = table.get("%s|%s" % (o.get("agency"), o.get("jurisdiction"))) or table.get(o.get("agency"))
+            if to and any(o.get(k) != v for k, v in to.items()):
+                o.update(to); n += 1
+    STATS["agency_names_merged"] = STATS.get("agency_names_merged", 0) + n
+    return n
+
+
 def build_records(laws):
     by_key = {l["key"]: l for l in laws}
     STATS.clear()
@@ -7571,6 +7625,7 @@ def build_records(laws):
         post_pass_long1224(law_d, law_p)
         post_pass_list_lead(law_d, law_p, text)
         post_pass_n1225(law_d, law_p, text)
+        post_pass_x20(law, law_d, law_p)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -7583,6 +7638,7 @@ def build_records(laws):
                     drop(o, "excluded_unrecorded", "left the stored lists through a list pass that recorded no rule")
         duties += law_d
         powers += law_p
+    merge_agency_names(duties, powers)
     return duties, powers, excluded
 
 
@@ -8792,6 +8848,30 @@ def join_line_break_hyphens(recs, text):
             o["quote"] = n; bump("n1225_hyphen_joined")
 
 
+APPLY_X20 = True              # X-20 (Tal, Dec 25 2026): an application made on a form a body prescribes is the applicant's act
+X20_FORM = re.compile(r"\b(?:on|in|upon)\s+(?:such\s+|the\s+|an?\s+)?(?:form|forms|manner)\b.{0,60}?\b(?:prescribed|provided|approved|promulgated|furnished|specified|required|determined|designated)\b", re.I | re.S)
+X20_SUBJECT = re.compile(r"^\W*(?:\(?\w{1,4}[.)]\s*)*(?:(?:such|an?|the|all|any|each|every|said|initial|annual|renewal|registration|written|completed)\s+)*(?:applications?|claims?|requests?|petitions?)\b(?!\s+forms?\b).{0,200}?\bshall\s+(?:also\s+)?be\b", re.I | re.S)
+X20_GRANT = re.compile(r"\bshall be granted only (?:up)?on (?:an? )?application by the (?:owner|applicant|taxpayer|person)", re.I)
+
+
+def x20_applicant_form(o):
+    """An application whose form the stored body only prescribes. Kept: an application FORM the body must prescribe, and an applicant that is itself the
+    stored public body (its name is not in the sentence: "such application shall be in a form prescribed by the commissioner", a school district's)."""
+    q, who = " ".join((o.get("quote") or "").split()), " ".join((o.get("actor_raw") or "").split()).lower()
+    who = re.sub(r"^(?:the|such|said|all|each|any)\s+", "", who)
+    return bool(who and who in q.lower() and X20_FORM.search(q) and (X20_SUBJECT.search(q) or X20_GRANT.search(q)))
+
+
+def post_pass_x20(law, law_d, law_p):
+    if not APPLY_X20:
+        return
+    for lst in (law_d, law_p):
+        for o in list(lst):
+            if not o.get("recheck_fix") and x20_applicant_form(o):
+                o["matter_id"] = law["key"]; lst.remove(o)
+                drop(o, "applicant_prescribed_form", "an application on a form the body prescribes is the applicant's act (X-20)")
+
+
 def post_pass_n1225(law_d, law_p, text):
     if not APPLY_N1225:
         return
@@ -9071,6 +9151,7 @@ def main():
         return
     if a.ingest:
         d = Path(a.ingest)
+        PASSAGE_CTX.update({l["key"]: (l, t) for l, t in todo})
         import tempfile
         with tempfile.TemporaryDirectory() as tmpd:       # a valid results_reask answer replaces results/ for its law
             view, reasked = reask_overlay(d, todo, tmpd, schema)
