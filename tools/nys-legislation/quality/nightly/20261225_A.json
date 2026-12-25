@@ -1,0 +1,1387 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261225",
+  "laws": 11,
+  "stored_records": 68,
+  "correct": 63,
+  "wrong_fields": 4,
+  "not_real": 1,
+  "missed": 5,
+  "precision_strict": "63/68 = 92.6% (Wilson 95% 83.9-96.8)",
+  "precision_real": "67/68 = 98.5% (Wilson 95% 92.1-99.7)",
+  "recall": "55/71 = 77.5% (Wilson 95% 66.5-85.6)",
+  "effective_dates": "11/11 correct",
+  "recall_note": "Brief formula: 55 matched of 60 blind items, plus 11 stored correct records the blind pass missed in the denominator. Counting those as found: 66/71 = 93.0% (Wilson 95% 84.6-97.0). Calibration laws excluded."
+ },
+ "_classes": [
+  {
+   "name": "deadline clock tied to an undated event but stored on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A1541-11"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and deadline_text matches r'within .{2,40}(days|months|years?|weeks?) (of|after|from|following)' not followed within 30 chars by 'effective date', 'become a law' or 'enactment'",
+   "db_matches": 13,
+   "db_examples": [
+    "2009-S4658-01",
+    "2011-A9060-114",
+    "2013-S4809-09"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "posting or publishing 'such report' stored on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A1541-12"
+   ],
+   "rule": "deadline_kind=='on_effective_date', no deadline_text, quote matches r'\\b(post|publish|make)\\b.{0,20}\\b(such|the)( \\w+)? report\\b' (candidates: a posting triggered by an earlier report has no deadline)",
+   "db_matches": 6,
+   "db_examples": [
+    "2013-S6244-06",
+    "2015-A3008-162",
+    "2019-S6458-103"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'in their discretion, shall determine' stored as a power",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-A8810-04"
+   ],
+   "rule": "powers file and quote matches r'in (his|her|their|its|his or her) (sole )?discretion,? shall (?!have)'",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-A8810-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "factors to consider in a study stored beside the study",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-A1541-09"
+   ],
+   "rule": "duties, deliverable_type 'study or audit' or 'report', quote matches r'shall consider\\b[^.]{0,40}(factors|following)' (candidates: not_real when the same law stores the study)",
+   "db_matches": 12,
+   "db_examples": [
+    "2011-A9057-130",
+    "2011-S2808-132",
+    "2015-S2006-209"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "208-f benefit limited to New York City employers stored as Municipalities (all)",
+   "criteria": [
+    "3",
+    "7"
+   ],
+   "instances": [
+    "2025-A8810-01"
+   ],
+   "rule": "needs reading: the limit sits in the subdivision's opening words, outside the quote; affects 2025-A8810",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "real duty in new matter with no stored record (new trigger or exception in a reprinted sentence; short passive duty)",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A10351",
+    "2021-S1594",
+    "2025-S4602",
+    "2025-A8810",
+    "2015-S4920"
+   ],
+   "rule": "needs reading of the law text: 2025-A10351 b1, 2021-S1594 b5 (dropped benefit_entitlement) and b7, 2025-S4602 b15, 2025-A8810 b4, 2015-S4920 b1 (calibration, dropped private_actor)",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "act's own date before signing: retroactive_to left empty",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2013-A9744"
+   ],
+   "rule": "effective_dates rule=='fixed_date_before_signing' and retroactive_to is null (counts laws, not records)",
+   "db_matches": 33,
+   "db_examples": [
+    "2015-A9200",
+    "2019-A4079",
+    "2019-S5757"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2025-A10351": {
+  "records": {},
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "public officers and employees of the state who are members of the United States Air Force Auxiliary Civil Air Patrol ... shall be granted leave from work with pay to participate in emergency services ... {{or during an air force assigned mission}}",
+    "kind": "duty",
+    "agency": "State agencies",
+    "dropped_by": null,
+    "note": "Law has no stored record. New trigger added to the State's existing paid-leave duty, extends_existing true; the original 2021 provision is stored as 2021-A1414-01 (State agencies, duty)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2021-S1594": {
+  "records": {
+   "2021-S1594-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The living donor support program is hereby established in the department.",
+    "note": "No modal, but the packet rule treats 'is hereby established' program sentences as new law to record; kept. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the program shall pay the living donor expenses for living donors who are residents of the state and make a living donation in which the ultimate recipient, either directly or through paired donation is a resident of the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner through regulations shall establish eligible living donor expenses that are eligible for reimbursement under the program which shall include at a minimum:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall not pay reimbursement for expenses paid or required to be paid for by any third-party payer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The program shall be the payer of last resort with respect to any benefit under the program.",
+    "note": "Not on blind list; separate sentence of 4371(2)(b), close to -05.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(b) The commissioner shall make regulations to implement this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The need for and importance of organ and tissue donation, including living donation, including information about being registered as an organ and tissue donor and executing documents of gift under article forty-three of this chapter; and information to increase patient understanding about the medical option of transplant and its desirability",
+    "note": ""
+   },
+   "2021-S1594-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In implementing this paragraph, the department shall consult with the transplant council in the department",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Services for that person covered under that section that would otherwise be health care services under this article shall be paid for under this article and not under such section, provided federal financial participation is available.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may by regulation impose a limitation on: (i) the amount of lost wages for a living donor making an income in excess of an annual rate of one hundred twenty-five thousand dollars; or (ii) the amount of living donor expenses above fourteen thousand dollars for any single living donor;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S1594-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may contract for the administration of reimbursement under the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b5",
+    "quote": "Living donor expenses shall be reimbursed as close in time as possible to their being incurred by the donor, including by pre-payment where practicable.",
+    "kind": "duty",
+    "agency": "DOH",
+    "dropped_by": "benefit_entitlement",
+    "note": "4371(2)(c), timing duty on the program."
+   },
+   {
+    "blind": "b7",
+    "quote": "Factors such as cost to the state, ease of use for the living donor, and ease of use for transplant center hospitals shall be taken into consideration when awarding such contract.",
+    "kind": "duty",
+    "agency": "DOH",
+    "dropped_by": null,
+    "note": "4371(3)(a), duty of the commissioner when awarding the contract. Borderline: could be read as a condition of the contract power -08."
+   }
+  ],
+  "effective_date": {
+   "stored": "2023-04-01",
+   "computed": "2023-04-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A5404": {
+  "records": {
+   "2025-A5404-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "low carbon intensity building components, shall use such lists for commercial building types as are approved by the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "energy efficiency improvements, qualifying water improvements, and qualifying resiliency improvements, and, if applicable low carbon intensity building component improvements, financed by the loan program in such form and manner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The municipal corporation shall approve a fixed rate of interest for the repayment of the principal amount of each loan at the time the loan is made.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "For loans to an owner of real property that is a commercial entity, the principal amount of such loan, excluding interest, shall, in no event, exceed thirty-five percent of the appraised real property value",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the total debt on any such real property after the execution of a loan pursuant to this article shall not exceed ninety percent of the appraised real property",
+    "note": "Second cap in the same paragraph; blind b6 covered the paragraph as one item.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no such loan shall be made for a renewable energy system, qualifying water improvements, or qualifying resiliency improvements or, if such real property is located within a city with a population of one million or more, low carbon intensity building component improvements, unless determined to be feasible through a feasibility study",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no such loan shall be made for a qualifying low-carbon intensity improvement without an appropriate engineering study in accordance with criteria developed by the authority",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such charge shall be on the real property, shall be payable by the property owner regardless of tax-paying or tax-exempt status, and shall be levied and collected at the same time and in a manner consistent with the manner generally applied to municipal taxes",
+    "note": "Reworded levy manner plus 'regardless of tax-paying or tax-exempt status'; borderline X-12, kept. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no municipal corporation shall issue or approve a new sustainable energy loan including a qualifying water improvement, qualifying resiliency improvement, or low carbon intensity building components as defined by such article prior to the publication of such updated program guidelines",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "energy efficiency improvements, qualifying water improvements, and qualifying resiliency improvements, and if such real property is located within a city with a population of one million or more, low carbon intensity building components,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each such local law may provide criteria for qualifying contractors that may conduct energy audits or feasibility studies in the municipality",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An energy audit shall comply with all requirements established by the authority and shall document: (a) improvements and related costs",
+    "note": "Real through 'any other criteria the authority may specify' in the same subdivision; the stored quote stops before that phrase and shows only the audit's own compliance rule. Borderline. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "NYSERDA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A feasibility study shall comply with all requirements established by the authority and shall document: (a) improvements and related costs",
+    "note": "Same as -11 for feasibility studies. Borderline. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "NYSERDA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A5404-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The New York state energy research and development authority is authorized to develop, update, or revise, and make public all relevant guidelines, criteria, or other requirements",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSERDA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Section 4 immediate; sections 1-3 on the 120th day, 2027-04-18, stored in section_dates and on the records."
+  }
+ },
+ "2025-S4602": {
+  "records": {
+   "2025-S4602-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of elections shall toll, adjust, and extend the scheduled timeframe for voting on that day of election to account for the lost time to voters of all such impacted election districts.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such additional time for voting shall be scheduled on the next day for voting or a successive day for voting scheduled for the same election, but not later than election day, in the same polling place",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In any polling place in which a voting machine or voting system was used prior to a disruption, such machine or system shall be used for the additional time for voting unless found to be inoperable",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the original seal on such machines shall not be removed nor shall the machines be unlocked until the reopening of the polls and the board of elections shall provide additional seals as necessary",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state board of elections shall promulgate rules and/or regulations to ensure the fair, transparent, and uniform administration of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of elections shall, in coordination with the state board of elections, make use of all reasonable means and channels of communications to publicize the polling places impacted",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At a minimum, such information shall be made available publicly on the state and local board of elections' websites and communicated electronically or telephonically to the following:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At a minimum, such information shall be made available publicly on the state and local board of elections' websites and communicated electronically or telephonically to the following:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state or local board of elections shall employ best efforts to inform local media",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state or local board of elections shall employ best efforts to inform local media",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any ballots cast by eligible voters during an extended timeframe for voting shall not be segregated from other ballots cast by eligible voters or subject to challenge or judicial review",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the polling place coordinator, election district chairperson, or, if such persons are unavailable, any inspector of election, shall immediately notify the board of elections.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "are authorized to inform local news media organizations and non-partisan civic organizations and community-based groups including media and civic organizations primarily serving prevalent language-minority communities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "are authorized to inform local news media organizations and non-partisan civic organizations and community-based groups including media and civic organizations primarily serving prevalent language-minority communities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event of a disruption to voting, the board of elections is authorized to toll, adjust, and extend the timeframe for voting pursuant to section 3-109 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b15",
+    "quote": "provided, however, no such location change may occur within forty-eight hours of such commencement unless there is any disaster within the meaning of section 3-108 of this chapter {{or disruption within the meaning of section 3-109 of this chapter}}",
+    "kind": "duty",
+    "agency": "Boards of elections",
+    "dropped_by": null,
+    "note": "8-600(4)(f): new exception widens when an early voting site may be moved; extends_existing true."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-A10209": {
+  "records": {
+   "2019-A10209-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "amending the public authorities law relating to the construction and financing of facilities for certain public libraries, is amended by adding a new subdivision 54 to read as follows: 54. Victor Farmington Library.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DASNY",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-08-24",
+   "computed": "2020-08-24",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A8022": {
+  "records": {
+   "2025-A8022-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A court may reasonably extend the time required to comply with a search warrant pursuant to subdivision three of this section, if the court makes a written finding that the operator or covered platform has shown good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A8022-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney general may bring an action or special proceeding in the name and on behalf of the people of the state of New York to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S6230": {
+  "records": {
+   "2025-S6230-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such medications shall be approved by the commissioner and administered pursuant to section sixty-nine hundred eight of the education law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A9744": {
+  "records": {
+   "2013-A9744-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no tax abatement shall be granted if the combined income for all members of the household for the current income tax year exceeds fifty thousand dollars beginning July first, two thousand fourteen, as May be provided by the local law, ordinance or resolution adopted pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A9744-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "does not exceed fifty thousand dollars beginning July first, two thousand fourteen, as May be provided by local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-07-22",
+   "computed": "2014-07-22",
+   "verdict": "correct",
+   "note": "Act clause says 'July 1, 2014', before the July 22 signing; signing date used as in the Dec 7 ruling for dates already past. retroactive_to is null and should be 2014-07-01 (see class). Section 2's expiry-linked start depends on section 17 of chapter 576 of 1974."
+  }
+ },
+ "2025-S2264": {
+  "records": {
+   "2025-S2264-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the Niagara Frontier transportation authority, including its subsidiaries, the Rochester-Genesee regional transportation authority, including its subsidiaries, the capital district transportation authority, including its subsidiaries, and the central New York regional transportation authority, including its subsidiaries, (all hereinafter referred to as upstate TA-public employer)",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PERB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Expires with subdivision 5; expires_rule with_referenced_section stored."
+  }
+ },
+ "2025-A1541": {
+  "records": {
+   "2025-A1541-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby established in the department the cesarean births review board, hereinafter referred to as the \"board\".",
+    "note": "No modal, kept as an establishment sentence. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board should be composed of fourteen members which shall include eight members to be appointed by the governor as follows:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "six additional members, two appointed on the recommendation of the temporary president of the senate",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "two appointed on the recommendation of the speaker of the assembly, one appointed on the recommendation of the minority leader of the senate",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "one appointed on the recommendation of the minority leader of the senate, and one appointed on the recommendation of the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and one appointed on the recommendation of the minority leader of the assembly. The governor shall designate the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The governor shall designate the commissioner, or their designee, as chair of the board.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A1541-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall undertake a review of cesarean births at hospitals in the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Cesarean Births Review Board"
+    }
+   },
+   "2025-A1541-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board shall consider factors including, but not limited to:",
+    "note": "Contents of the review: 'The board shall consider factors including, but not limited to: (a)...(i)' are part of the subd. 3 review already stored as -08 (Dec 1 ruling 5, X-02: study contents are one record)."
+   },
+   "2025-A1541-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The board shall, within eighteen months of convening, issue a final report on its findings and recommendations to the governor, speaker of the assembly, and temporary president of the senate.",
+    "note": "'The board shall, within eighteen months of convening, issue a final report': the clock runs from convening, an undated event, so no effective-date deadline; stored on_effective_date 2026-12-16 while deadline_text says eighteen months."
+   },
+   "2025-A1541-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The board shall post a copy of such report on the department's website.",
+    "note": "'The board shall post a copy of such report': triggered by the report being issued (up to eighteen months after convening), so none; stored on_effective_date 2026-12-16."
+   },
+   "2025-A1541-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall keep confidential any information collected or received under this section that includes personal identifying information of the birthing person",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Cesarean Births Review Board"
+    }
+   },
+   "2025-A1541-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board may request and shall receive upon request from any department, division, board, bureau, commission, local health departments or any other agency in the state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Cesarean Births Review Board"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-16",
+   "computed": "2026-12-16",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A8810": {
+  "records": {
+   "2025-A8810-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "7"
+    ],
+    "fields": {
+     "agency": "New York City",
+     "extends_existing": true
+    },
+    "quote": "such benefit shall be paid to the deceased member's children under the age of twenty-six; provided, however, such benefit shall continue to be paid to children after the age of twenty-six",
+    "note": "Subd. a-1 is limited to a member of 'a pension or retirement system covering members or employees within the city of New York', so the paying employer is New York City, not all municipalities; it raises the age of children already paid under 208-f (18, or 23 if a student) to twenty-six, a new class on an existing payment."
+   },
+   "2025-A8810-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or a student under the age of twenty-three, or as otherwise provided pursuant to subdivision a-1 of this section, if the member has no surviving spouse, or to the deceased member's parents",
+    "note": "Sentence names the payer ('shall be paid by the county, city, town or village'), X-19; new matter widens the class. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A8810-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or as otherwise provided pursuant to subdivision a-1 of this section, shall be escalated by adding thereto an additional percentage of the salary of the deceased member",
+    "note": "Escalation of the benefit, extended to the a-1 class. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A8810-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such pension shall continue in the same amount as received by the member's surviving spouse as a joint and survivor pension until every such parent shall die.",
+    "note": "'until every such {{parent shall}} die' changes when the pension ends. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A8810-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any application received for such benefit which reduces the benefit of one or more beneficiaries shall not be accepted unless each such beneficiary has affirmatively consented to a reduction of benefits",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A8810-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in the manner and form prescribed by the applicable pension fund. No such benefits shall be paid retroactively.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A8810-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no individual receiving benefits pursuant to the provisions of section 208-f of the general municipal law prior to the effective date of this act whose benefits would be reduced pursuant to the provisions of this act shall be required to repay any such benefits already received.",
+    "note": "Payer may not claw back benefits already received; borderline savings clause. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A8810-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "or as otherwise provided pursuant to subdivision a-1 of this section, of the deceased member, divided in such manner as the comptroller, in their discretion, shall determine",
+    "note": "'divided in such manner as the comptroller, in their discretion, shall determine': the modal is shall; discretion over the manner does not make it a power (packet rule: a provision that requires anything is a duty even with discretion)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "No reduction in benefits shall occur unless an individual receiving such benefit consents to a reduction in benefits.",
+    "kind": "duty",
+    "agency": "Municipalities (all)",
+    "dropped_by": null,
+    "note": "Section 3: prohibition on the payer, wider than the application rule in -06 (section 2(b))."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-S4920": {
+  "records": {
+   "2015-S4920-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "publication of such notice once in each week for three successive weeks, in two newspapers of Regular commercial circulation by subscription and/or newsstand sale, to be designated by the county clerk of the county where the cemetery is located",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "A religious cemetery corporation may, upon application and approval by a supreme court, reacquire, resubdivide, and resell a lot, plot or part thereof",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "private_actor",
+    "note": "Approval is the court's only action on the item (X-16), repeated in subd. (a): 'upon approval by the supreme court'."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-01-10",
+   "computed": "2016-01-10",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S782": {
+  "records": {
+   "2025-S782-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such governing body shall establish a minimum service requirement for each applicant between two years of service and five years of service",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "It shall be the duty and responsibility of the governing body of each municipality to determine the procedure for certification.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "on or before the taxable status date on a form as prescribed by the commissioner",
+    "note": "Implied form duty ('on a form as prescribed by the commissioner'); borderline. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the governing body of a city, village, town, school district, fire district or county, after a public hearing, adopts a local law, ordinance or resolution providing therefor",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be granted the ten percent exemption as authorized by this section for the remainder of their life as long as their primary residence is located within such applicable town provided that the governing body of each municipality after a public hearing, adopts a local law, ordinance or resolution providing therefor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a local law, ordinance or resolution may be separately adopted to continue an exemption or reinstate a pre-existing exemption claimed under such statutes by an enrolled member of an ocean rescue squad, to such deceased enrolled member's un-remarried spouse if such member is killed in the line of duty",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any local law or ordinance adopted pursuant to this section may be separately amended, or a local law, ordinance or resolution may be separately adopted to continue an exemption or reinstate a pre-existing exemption to an un-remarried spouse of a deceased enrolled member of an ocean rescue squad",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S782-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Application for such exemption shall be filed with the assessor or other agency, department or office designated by the municipality, school district and/or fire district offering such exemption on or before the taxable status date on a form as prescribed by the commissioner.",
+    "note": "Implied designation, no modal ('office designated by the municipality'); borderline. Not on blind list.",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-02-14",
+   "computed": "2025-02-14",
+   "verdict": "correct",
+   "note": "Same date as chapter 607 of 2024 (stored reference: signed 2024-12-21, effective 2025-01-01), already in force at signing, so signing date with retroactive_to 2025-01-01. The chapter reference itself was not re-fetched from the API."
+  }
+ }
+}

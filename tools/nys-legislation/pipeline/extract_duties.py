@@ -7569,6 +7569,8 @@ def build_records(laws):
         post_pass_n1224(law, law_d, law_p, text)
         post_pass_x18_x19(law, law_d, law_p, text)
         post_pass_long1224(law_d, law_p)
+        post_pass_list_lead(law_d, law_p, text)
+        post_pass_n1225(law_d, law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
@@ -8449,9 +8451,45 @@ def load_restore_misses():
     return RESTORE_BY_LAW
 
 
+APPLY_RAISED_CAP = True          # Dec 25 2026: "shall not exceed [three] {{five}} percent": a raised cap is a widened power (Nov 12 2026 ruling), 13 were dropped as caps and 7 laws had no record at all
+RAISED_CAP = re.compile(r"(?:exceed|more than|up to|limited to|sum of|aggregate)[^\[\]{}]{0,80}\[([^\[\]]+)\]\s*\{\{([^{}]+)\}\}")
+_RC_FRACTION = re.compile(r"\b(?:one|two|three|five|seven)-(?:fourths?|eighths?|thirds?|half)\s+of\s+one\b", re.I)
+
+
+def _cap_value(s):
+    s = (s or "").lower().replace(",", "")
+    m = re.search(r"\d+(?:\.\d+)?", s)
+    if m:
+        return float(m.group(0)) * (10 ** 6 if "million" in s else 10 ** 3 if "thousand" in s else 1)
+    if _RC_FRACTION.search(s):
+        return 0.5
+    import effective_date as _ed
+    return _ed.words_to_int(re.split(r"\s+and\s+(?=\w+-(?:eighth|fourth|half|third))|\s+percent", re.sub(r"\bper cent\b", "percent", s))[0].strip())
+
+
+def raised_cap(quote, text):
+    """True when the law's own text shows the quoted cap going up."""
+    sp = locate_span(quote or "", text)
+    m = RAISED_CAP.search(text[max(0, sp[0] - 5):sp[1] + 40]) if sp else None
+    if not m:
+        return False
+    try:
+        old, new = _cap_value(m.group(1)), _cap_value(m.group(2))
+    except Exception:
+        return False
+    return bool(old is not None and new is not None and new > old)
+
+
+def raised_cap_items(law, text):
+    if not APPLY_RAISED_CAP:
+        return []
+    return [{"law": law["key"], "gold_id": "raised_cap:%s" % e.get("obligation_id"), "quote": o.get("quote") or "", "dropped_by": "cap_not_duty", "kind": "power"}
+            for e, o in DROPPED_ALL if e in DROPPED and e.get("matter_id") in (None, law["key"]) and (e.get("rule") or "").split()[0] == "cap_not_duty" and raised_cap(o.get("quote"), text)]
+
+
 def n1222_4_restore(law, law_d, law_p, text):
     """N1222_4: put back a dropped record whose gate and quote match an audit-confirmed miss (gold quote_score >= 0.6); each item restores one record."""
-    items = load_restore_misses().get(law["key"])
+    items = list(load_restore_misses().get(law["key"]) or []) + raised_cap_items(law, text)
     if not items:
         return
     sys.path.insert(0, str(HERE.parent / "quality"))
@@ -8473,7 +8511,8 @@ def n1222_4_restore(law, law_d, law_p, text):
             if ef.get("kind") in ("duty", "power"):
                 o["kind"] = o["kind_rule"] = ef["kind"]
             if it["dropped_by"].split()[0] == "cap_not_duty":          # Dec 22 2026: a raised cap the gate dropped is a widened power (Nov 12 2026 ruling)
-                o["kind"] = o["kind_rule"] = "power"; o["extends_existing"] = True
+                o["kind"] = o["kind_rule"] = "duty" if re.search(r"\b(?:bonds|notes)\b", o.get("quote") or "", re.I) else "power"          # an issuance cap stays the issuer's duty (Nov 12 2026)
+                o["extends_existing"] = True
             if o.get("kind") not in ("duty", "power"):          # Dec 22 2026: a model 'neither' (2023-A7200-02, a widened cap): the sentence's modal decides
                 o["kind"] = o["kind_rule"] = "power" if re.search(r"\b(?:may|is|are)\s+(?:hereby\s+)?(?:authorized|empowered)\b|\bmay\b", _plain_b(o.get("quote")) or "") else "duty"
             if "extends_existing" not in o:
@@ -8556,6 +8595,7 @@ def post_pass_n1222(law, law_d, law_p, text):
     if APPLY_N1222_4:
         n1222_4_restore(law, law_d, law_p, text)
         apply_fixes_to_restored(law, text, law_d, law_p)
+        join_line_break_hyphens(law_d + law_p, text)
     for lst in (law_d, law_p):
         lst.sort(key=lambda o: o["obligation_id"])
 
@@ -8720,6 +8760,52 @@ def start_date_only(o):
     return bool(_L24_START.search(q)) and not _L24_BY.search(q) and len(_L24_DATE.findall(_L24_START.sub(" ", q))) == 0
 
 
+APPLY_N1225 = True          # Dec 25 2026: the nightly audit's classes
+N25_EVENT_CLOCK = re.compile(r"within .{2,40}(?:days|months|years?|weeks?)\s+(?:of|after|from|following)\b(?!.{0,40}(?:effective|becom|enactment|this (?:act|section|title|article|chapter)\b))", re.I)
+N25_POST_REPORT = re.compile(r"^\W*(?:the|such)\s+[^.;]{2,70}?\bshall\s+(?:also\s+)?(?:post|publish|make|submit)\b[^.;]{0,20}\b(?:such|the)(?:\s+\w+)?\s+report\b", re.I)
+N25_HYPHEN = re.compile(r"\b([a-z]{2,})- (?!and\b|or\b|to\b|nor\b)([a-z]{2,})\b")
+
+
+def event_clock_only(o):
+    """on_effective_date on a duty whose clock runs from an undated event ("within eighteen months of convening") or that posts an earlier report: criterion 5, an event-triggered duty has no deadline."""
+    if o.get("deadline_kind") != "on_effective_date":
+        return False
+    t = " ".join((o.get("deadline_text") or "").split())
+    return bool(N25_EVENT_CLOCK.search(t)) if t else bool(N25_POST_REPORT.search(" ".join((o.get("quote") or "").split())))
+
+
+def phl207_topic(o, text):
+    """A topic added to Public Health Law 207(1), whose lead the amending law does not print: "The department may conduct education and outreach programs ...": the item takes that 'may' (Nov 12 2026 ruling)."""
+    q = " ".join((o.get("quote") or "").split())
+    return bool(o.get("kind_list_item") and re.search(r"Public Health Law § 207\(1\)", o.get("citation") or "") and not LL_OWN.search(q[:60])
+                and not re.match(r"\W*(?:\([ivx]+\)|meet\b)", q) and (list_opening_lead(o.get("quote") or "", text)[0] or "to read as follows:").endswith("to read as follows:"))
+
+
+def join_line_break_hyphens(recs, text):
+    """"the assem- bly" is one word broken at the end of a printed line; the quote is kept only when the law still contains it."""
+    if not APPLY_N1225:
+        return
+    for o in recs:
+        q = o.get("quote") or ""
+        n = N25_HYPHEN.sub(r"\1\2", q)
+        if n != q and eo.quote_present(n, text):
+            o["quote"] = n; bump("n1225_hyphen_joined")
+
+
+def post_pass_n1225(law_d, law_p, text):
+    if not APPLY_N1225:
+        return
+    for o in list(law_d):
+        if o.get("recheck_fix"):
+            continue
+        if event_clock_only(o):
+            o["deadline_kind"], o["deadline_date"] = "none", None; bump("n1225_event_clock_none")
+        if phl207_topic(o, text):
+            o["kind"] = o["kind_rule"] = "power"; o["kind_adjusted"] = "phl207_lead"; o["deadline_kind"], o["deadline_date"] = "none", None
+            law_d.remove(o); law_p.append(o); bump("n1225_phl207_power")
+    law_p.sort(key=lambda r: r["obligation_id"])
+
+
 def post_pass_long1224(law_d, law_p):
     if not APPLY_LONG1224:
         return
@@ -8731,6 +8817,70 @@ def post_pass_long1224(law_d, law_p):
     for o in law_d:
         if not o.get("recheck_fix") and start_date_only(o):
             o["deadline_kind"], o["deadline_date"] = "none", None; bump("long1224_start_date_not_deadline")
+
+
+APPLY_LISTLEAD = True          # Dec 25 2026 (B74): an item with no verb of its own takes the label of the lead its list opens with
+LL_GRANT = re.compile(r"\bmay\b(?! only\b)|\b(?:shall )?(?:has|have) the (?:power|authority) to\b|\b(?:is|are|be) (?:hereby )?(?:authorized|empowered) to\b", re.I)
+LL_MIXED = re.compile(r"\bdut(?:y|ies)\b|\bresponsib|\bdirected\b|\brequired\b|\bmust\b|\bmay (?:only|not)\b|\bshall\b(?! have the (?:power|authority)| be (?:authorized|empowered))", re.I)
+LL_OWN = re.compile(r"\b(?:shall|must|may|authori[sz]ed to|empowered to|required to|power|authority)\b", re.I)
+LL_LABEL = re.compile(r"(?:^|\s)\(?([A-Za-z]{1,5}|\d{1,2})[.)]\s*$")
+
+
+def _ll_clean(s):
+    return " ".join(re.sub(r"\{\{|\}\}", "", re.sub(r"(?<!\{)\[[^\]]*\]", " ", s)).split())
+
+
+def list_opening_lead(quote, text):
+    """(lead sentence, True when the item is the list's first) for a quote that starts right after an item label, else (None, False)."""
+    i = text.find(quote[:50])
+    if i < 0 or text.find(quote[:50], i + 1) >= 0:
+        return None, False
+    lab = LL_LABEL.search(_ll_clean(text[max(0, i - 60):i]))
+    if not lab:
+        return None, False
+    lb = lab.group(1).lower()
+    pre = _ll_clean(text[max(0, i - 9000):i])
+    head = pre[:LL_LABEL.search(pre).start()].rstrip() if LL_LABEL.search(pre) else ""
+    if head.endswith(":"):
+        return re.split(r"(?<=[.;])\s", head)[-1], True
+    if lb.isdigit():
+        firsts = {"1"}
+    elif lb in ("i", "v", "x"):
+        firsts = {"a", "i"}
+    else:
+        firsts = {"i"} if re.fullmatch("[ivx]+", lb) else {"a"}
+    opens = [m for m in re.finditer(r":\s*\(?([A-Za-z]|\d)[.)]\s", pre) if m.group(1).lower() in firsts]
+    if not opens or re.search(r"§\s*\d", pre[opens[-1].end():]):
+        return None, False
+    return re.split(r"(?<=[.;])\s", pre[:opens[-1].start() + 1])[-1], False
+
+
+def list_lead_label(o, kind, text):
+    """'power' or 'duty' when the list's lead contradicts the stored label, else None. Past the first item the model's own label must agree with the lead."""
+    q = " ".join((o.get("quote") or "").split())
+    if o.get("recheck_fix") or LL_OWN.search(q[:60]):
+        return None
+    lead, first = list_opening_lead(o.get("quote") or "", text)
+    if not lead or (not first and o.get("kind_model") in (None, kind)):
+        return None
+    if kind == "duty" and LL_GRANT.search(lead[-160:]) and not LL_MIXED.search(lead) and not re.search(r"\b(?:shall|must)\b", q, re.I):
+        return "power"
+    if kind == "power" and re.search(r"\b(?:shall|must)\s*:$", lead, re.I) and not LL_GRANT.search(lead) and not (re.match(r"\W*(?:an?|the|any|each|such|no|if|when)\b", q, re.I) and re.search(r"\bmay\b", q, re.I)):
+        return "duty"
+    return None
+
+
+def post_pass_list_lead(law_d, law_p, text):
+    if not APPLY_LISTLEAD:
+        return
+    moves = [(o, "power") for o in law_d if list_lead_label(o, "duty", text) == "power"] + [(o, "duty") for o in law_p if list_lead_label(o, "power", text) == "duty"]
+    for o, k in moves:
+        (law_d if k == "power" else law_p).remove(o); (law_p if k == "power" else law_d).append(o)
+        o["kind"] = o["kind_rule"] = k; o["kind_adjusted"] = "list_lead"; bump("list_lead_" + k)
+        if k == "power":
+            o["deadline_kind"], o["deadline_date"] = "none", None
+    if moves:
+        law_d.sort(key=lambda r: r["obligation_id"]); law_p.sort(key=lambda r: r["obligation_id"])
 
 
 def post_pass_x18_x19(law, law_d, law_p, text):

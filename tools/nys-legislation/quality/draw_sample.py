@@ -26,7 +26,7 @@ def seed_of(night):
 
 
 def latest_batch(packets):
-    dirs = sorted(d for d in glob.glob(os.path.join(packets, "batches", "*")) if os.path.isdir(d))
+    dirs = sorted(d for d in glob.glob(os.path.join(packets, "batches", "*")) if os.path.isdir(d) and re.match(r"\d{8}-\d{4}", os.path.basename(d)))          # Dec 25 2026: a long-law wave folder sorted last and hid the night's batch
     return dirs[-1] if dirs else None
 
 
