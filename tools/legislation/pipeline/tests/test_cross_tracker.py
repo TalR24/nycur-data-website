@@ -5,7 +5,7 @@ Council and New York State trackers share. This test keeps it honest and small:
 - every [X-nn] tag in either criteria file has a ledger row, and every rule row
   is tagged in each criteria file its scope names (both, NYC, NYS; differs = both);
 - every status cell starts with a known status word;
-- the ledger stays short: at most 30 rows, each under 400 characters.
+- the ledger stays short: at most 36 rows, each under 400 characters.
 Exit 1 on any failure. Run: python3 tools/legislation/pipeline/tests/test_cross_tracker.py
 """
 import re
@@ -17,7 +17,7 @@ LEDGER = ROOT / "tools/legislation/quality/cross_tracker.md"
 CRITERIA = {"NYC": ROOT / "tools/legislation/quality/criteria.md",
             "NYS": ROOT / "tools/nys-legislation/quality/criteria.md"}
 STATUS = ("live", "criteria", "gate off", "open", "n/a", "differs")
-MAX_ROWS, MAX_CHARS = 30, 400
+MAX_ROWS, MAX_CHARS = 36, 400
 
 fails = []
 

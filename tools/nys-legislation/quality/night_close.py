@@ -93,6 +93,10 @@ def main(argv=None):
         return fail("methodology page", out)
     r = subprocess.run([sys.executable, os.path.join(T, "..", "legislation", "quality", "methodology_check.py"), "check"], capture_output=True, text=True)
     print((r.stdout.strip().splitlines() or ["Council methodology: no output"])[-1][:200])          # reported, not blocking
+    r = subprocess.run([sys.executable, os.path.join(T, "..", "legislation", "pipeline", "tests", "test_cross_tracker.py")], capture_output=True, text=True)          # Dec 25 2026: two new rulings had no ledger row and failed CI after the push
+    print("shared rulings ledger: " + ("OK" if r.returncode == 0 else "FAIL"))
+    if r.returncode != 0:
+        return fail("shared rulings ledger", "\n".join(l for l in r.stdout.splitlines() if l.startswith("FAIL")))
     print(run(["quality/random_audit.py", "due"])[1].strip().splitlines()[-1])          # Dec 24 2026: reported, not blocking
     rc, out = run(["quality/nightly_steps_check.py"] + (["--no-record"] if a.no_record else []))
     print(out.strip().splitlines()[-1] if out.strip() else "steps check: no output")
