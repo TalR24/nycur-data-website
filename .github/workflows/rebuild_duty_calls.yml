@@ -1,0 +1,87 @@
+name: Rebuild Duty Calls game
+
+# The game page at games/duty-calls/index.html embeds counts from the Duties
+# Tracker's obligations.json, so it must be rebuilt whenever that file is
+# published or the game and the tracker disagree (found by the Dec 25 2026
+# launch audit: five laws showed different duty counts).
+#
+# Billing: no Anthropic API, no secrets beyond the built-in GITHUB_TOKEN.
+#
+# Triggers:
+#   push           a session or the Max-plan refresh routine pushed new tracker
+#                  data or changed the generator
+#   workflow_run   the monthly refresh workflow finished (its own pushes use
+#                  GITHUB_TOKEN, which never fires push triggers)
+#   schedule       weekly safety net for any other job that changes the data
+#   workflow_dispatch  by hand
+#
+# The checkout is the committed state of main, which is the only state the
+# game may be built from. A failed test leaves the live page as it was.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/legislation/implementation/data/obligations.json
+      - pipeline/duty_calls/**
+      - games/index.html
+  workflow_run:
+    workflows: ["Refresh Legislation Implementation Data"]
+    types: [completed]
+  schedule:
+    - cron: "30 12 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: rebuild-duty-calls
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build the game page from the committed tracker data
+        run: python3 pipeline/duty_calls/build_game.py
+
+      - name: Test the rules and the embedded counts (a failure blocks the commit)
+        run: node pipeline/duty_calls/test_game_logic.js
+
+      - name: Check the page's head tags
+        run: python3 seo/seo_check.py --file games/duty-calls/index.html
+
+      - name: Commit and push if the page changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add games/duty-calls/index.html
+          if git diff --cached --quiet; then
+            echo "Game page already matches the tracker data."
+            exit 0
+          fi
+          git commit -m "Rebuild Duty Calls from the published tracker data"
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            if git -c rebase.autoStash=true pull --rebase origin main && git push; then pushed=1; break; fi
+            sleep $((attempt * 30))
+          done
+          if [ "$pushed" != 1 ]; then echo "::error::push failed after 5 attempts"; exit 1; fi

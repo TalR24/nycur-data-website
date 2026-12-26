@@ -18,5 +18,5 @@ DUTY_CALLS_DATA=/tmp/obligations_committed.json python3 pipeline/duty_calls/buil
 DUTY_CALLS_DATA=/tmp/obligations_committed.json node pipeline/duty_calls/test_game_logic.js
 ```
 
-Rebuild after each tracker refresh is published, since the page embeds the data.
+The page embeds the data, so it is rebuilt whenever the tracker file is published: `.github/workflows/rebuild_duty_calls.yml` runs on a push that changes `obligations.json` or this folder, after the monthly refresh workflow finishes, every Monday at 12:30 UTC, and by hand. It builds from the checked-out main branch and commits the page only when the tests pass and the page changed.
 
