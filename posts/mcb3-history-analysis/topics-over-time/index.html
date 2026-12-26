@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/brand.css">
-  <link rel="stylesheet" href="/assets/chart.css?v=20260927">
+  <link rel="stylesheet" href="/assets/chart.css?v=20261226">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
   <script defer src="/assets/chart.js?v=20260927"></script>
@@ -68,7 +68,7 @@
     .category-trigger.open .trigger-arrow { transform:rotate(180deg); }
     .category-dropdown { position:absolute; top:calc(100% + 6px); left:0; background:var(--surface); border:1px solid var(--border-mid); border-radius:var(--b-radius-sm); box-shadow:0 4px 20px rgba(0,0,0,0.12); z-index:200; min-width:250px; padding:6px 0 8px; }
     .dropdown-header { display:flex; justify-content:space-between; align-items:center; padding:4px 14px 8px; border-bottom:1px solid var(--border); margin-bottom:4px; }
-    .dropdown-header-label { font-family: var(--b-sans); font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing: normal; color:var(--text-faint); }
+    .dropdown-header-label { font-family: var(--b-sans); font-size:0.8rem; font-weight:700; letter-spacing: normal; color:var(--text-faint); }
     .dropdown-actions-row { display:flex; gap:10px; }
     .dropdown-action-btn { font-family: var(--b-sans); font-size:0.7rem; font-weight:600; color:var(--blue); background:none; border:none; cursor:pointer; padding:0; }
     .dropdown-action-btn:hover { text-decoration:underline; }
@@ -86,7 +86,7 @@
     .legend-item.dimmed { opacity:0.4; }
 
     .meta-section { background:var(--surface); border:1px solid var(--border); border-radius:var(--b-radius); padding:24px; box-shadow:var(--shadow-sm); margin-bottom:24px; }
-    .meta-section h3 { font-family: var(--b-sans); font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing: normal; color:var(--text-faint); margin-bottom:14px; }
+    .meta-section h3 { font-family: var(--b-sans); font-size:0.8rem; font-weight:700; letter-spacing: normal; color:var(--text-faint); margin-bottom:14px; }
     .meta-section p { font-size:0.85rem; color:var(--text-muted); line-height:1.65; margin-bottom:8px; }
     .meta-section p:last-child { margin-bottom:0; }
 
@@ -155,7 +155,7 @@
     @media (max-width: 560px) { .header-actions { display: none; } }
     @media (max-width: 560px) { header .site-header-title { white-space: normal; } }
   </style>
-  <script defer src="/assets/site.js?v=20261206"></script>
+  <script defer src="/assets/site.js?v=20261226"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
 
   <style>
@@ -173,7 +173,7 @@
 
 <header>
   <div class="header-inner">
-    <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block"></a>
+    <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block" width="26" height="32"></a>
     <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
     <a href="../" class="back-link">← MCB3 History Analysis</a>
     <div class="header-divider"></div>
@@ -286,7 +286,7 @@
 
 <footer>
   <div class="footer-inner">
-    <span class="footer-copy">© NYCuriosity · Tal Roded</span>
+    <span class="footer-copy">© NYCuriosity, Tal Roded</span>
     <nav class="footer-links" style="flex-wrap:wrap">
       <a href="https://buymeacoffee.com/nycuriosity" class="footer-support" target="_blank" rel="noopener" aria-label="Support my work on Buy Me a Coffee"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Support my work</a>
       <a href="https://talroded.nycuriosity.com" target="_blank" rel="noopener">About</a>
@@ -436,7 +436,7 @@ function initChart() {
               const i = items[0].dataIndex;
               const selTotal = TOPICS.filter((_, j) => selected[j]).reduce((s, t) => s + t.data[i], 0);
               if (selTotal !== TOTALS[i]) {
-                return `Selected total: ${selTotal} | All resolutions: ${TOTALS[i]}`;
+                return `Selected total: ${selTotal}, All resolutions: ${TOTALS[i]}`;
               }
               return `Total: ${TOTALS[i]} resolutions`;
             }
@@ -470,7 +470,15 @@ function setView(view) {
   updateChart();
 }
 
+/* Keep the view in the query string; a null value removes the parameter. */
+function setUrl(o) {
+  const u = new URL(location.href);
+  for (const k in o) { if (o[k] === null) u.searchParams.delete(k); else u.searchParams.set(k, o[k]); }
+  history.replaceState(null, '', u);
+}
+
 function updateChart() {
+  setUrl({ view: currentView === 'absolute' ? null : currentView, topics: selected.every(Boolean) ? null : selected.map((v, i) => v ? i : -1).filter(i => i >= 0).join(',') || 'none' });
   chart.data.datasets = buildDatasets();
   chart.options.scales.y.max = currentView === 'percent' ? 100 : undefined;
   chart.options.scales.y.ticks.callback = v => currentView === 'percent' ? v + '%' : v.toLocaleString();
@@ -504,6 +512,18 @@ function syncLegend() {
 buildDropdown();
 initChart();
 buildLegend();
+
+const startView = new URLSearchParams(location.search).get('view');
+const picked = new URLSearchParams(location.search).get('topics');
+if (picked !== null) {
+  const ids = picked.split(',');
+  const wanted = selected.map((_, i) => ids.includes(String(i)));
+  if (picked === 'none' || wanted.some(Boolean)) selected = wanted;
+  document.querySelectorAll('#dropdownItems input[type=checkbox]').forEach((cb, i) => cb.checked = selected[i]);
+  updateTriggerLabel();
+  updateChart();
+}
+if (startView === 'percent') setView('percent');
 
 /* Inline onclick attributes need these on the global object. */
 window.setView               = setView;
