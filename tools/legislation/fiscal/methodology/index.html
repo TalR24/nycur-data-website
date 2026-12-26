@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/brand.css">
-  <link rel="stylesheet" href="/assets/chart.css?v=20260927">
+  <link rel="stylesheet" href="/assets/chart.css?v=20261226">
   <script defer src="/assets/chart.js?v=20260927"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,6 +47,7 @@
     }
 
     body {
+      counter-reset: meth-num;
       font-family: 'Helvetica Neue', Helvetica, Arial, 'Inter', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -167,9 +168,8 @@
     }
     .section-nav-label {
       font-family: var(--b-sans);
-      font-size: 0.65rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: normal;
       color: var(--text-muted);
       margin-bottom: 12px;
@@ -182,7 +182,7 @@
     }
     .section-nav li { counter-increment: toc-item; display: flex; align-items: baseline; gap: 8px; }
     .section-nav li::before {
-      content: counter(toc-item, decimal-leading-zero);
+      content: counter(toc-item);
       font-family: var(--b-sans);
       font-size: 0.65rem;
       color: var(--blue);
@@ -212,6 +212,8 @@
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
+    .section-num { counter-increment: meth-num; }
+    .section-num::before { content: counter(meth-num); }
     .section-num {
       font-family: var(--b-mono);
       font-size: 0.7rem;
@@ -236,7 +238,6 @@
       font-size: 0.82rem;
       font-weight: 700;
       color: var(--text-mid);
-      text-transform: uppercase;
       letter-spacing: normal;
       margin: 20px 0 8px;
     }
@@ -279,7 +280,6 @@
     .formula {
       background: var(--bg);
       border: 1px solid var(--border-mid);
-      border-left: 3px solid var(--blue);
       border-radius: var(--b-radius-sm);
       padding: 12px 16px;
       font-family: var(--b-mono);
@@ -388,16 +388,16 @@
     @media (max-width: 560px) { header h1 { white-space: normal; } }
     @media (max-width: 520px) { header h1 { display: none; } }
   </style>
-  <script defer src="/assets/site.js?v=20261206"></script>
+  <script defer src="/assets/site.js?v=20261226"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
-  <script defer src="/tools/legislation/assets/tracker-switch.js?v=9"></script>
+  <script defer src="/tools/legislation/assets/tracker-switch.js?v=10"></script>
 </head>
 <body>
 
 <!-- HEADER -->
 <header>
   <div class="header-inner">
-    <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block"></a>
+    <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block" width="26" height="32"></a>
     <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
     <a href="/tools/legislation/fiscal/" class="back-link">&larr; Fiscal Impacts Tracker</a>
     <div class="header-divider"></div>
@@ -473,7 +473,7 @@
     <!-- 1. DATA SOURCE -->
     <div class="meth-section" id="source">
       <div class="section-header">
-        <span class="section-num">01</span>
+        <span class="section-num"></span>
         <span class="section-title">Data source</span>
       </div>
       <p>All fiscal data in this tracker comes from <strong>NYC Legistar</strong>, the New York City Council's official legislative management system at <a href="https://nyc.legistar.com" target="_blank" rel="noopener" style="color:var(--blue)">nyc.legistar.com</a>. Legistar is the public record of all legislation introduced in the Council, including attached documents.</p>
@@ -484,7 +484,7 @@
     <!-- 2. COVERAGE -->
     <div class="meth-section" id="coverage">
       <div class="section-header">
-        <span class="section-num">02</span>
+        <span class="section-num"></span>
         <span class="section-title">What's covered</span>
       </div>
       <p>The tracker covers <strong>Introductions</strong> (proposed local laws) and <strong>Resolutions</strong> that have a fiscal impact statement attachment on Legistar, where the Finance Division estimated a <strong>non-zero fiscal impact</strong>. Coverage spans statements prepared from 2014 to the present.</p>
@@ -495,13 +495,13 @@
         <li><strong>Resolutions on State bills</strong>, where the Council asks Albany to pass a bill that would change the City's costs or revenue. Resolutions don't create law.</li>
       </ul>
 
-      <p>Bills with no cost, bills with costs the Finance Division could not estimate, drafts not yet introduced, and budget modification resolutions are left out, for the reasons in <a href="#filters" style="color:var(--blue)">section 06</a>.</p>
+      <p>Bills with no cost, bills with costs the Finance Division could not estimate, drafts not yet introduced, and budget modification resolutions are left out, for the reasons in <a href="#filters" style="color:var(--blue)">section 6</a>.</p>
     </div>
 
     <!-- 3. SCRAPING -->
     <div class="meth-section" id="scraping">
       <div class="section-header">
-        <span class="section-num">03</span>
+        <span class="section-num"></span>
         <span class="section-title">How bills are identified</span>
       </div>
       <p>Legistar doesn't provide a bulk download of fiscal impact statements. The tracker identifies relevant bills by searching Legistar's legislation index for attachments containing the phrase <strong>"Fiscal Impact Statement"</strong>, the standard title the Finance Division uses for these documents.</p>
@@ -544,7 +544,7 @@
     <!-- 4. EXTRACTION -->
     <div class="meth-section" id="extraction">
       <div class="section-header">
-        <span class="section-num">04</span>
+        <span class="section-num"></span>
         <span class="section-title">How figures are extracted</span>
       </div>
       <p>Once a fiscal impact statement is identified, the tracker downloads the file and extracts its full text, including all table cells. Statements come as Word files (<code>.docx</code>), older Word files (<code>.doc</code>) and PDFs, and all three are read. That text is passed to a large language model, <strong>Claude Sonnet 5</strong> (Anthropic), with a structured prompt that instructs it to return a JSON object containing all key fields: fiscal totals by year, agency breakdown, narratives, sponsor names, and administrative metadata.</p>
@@ -573,7 +573,7 @@
     <!-- 5. CALCULATIONS -->
     <div class="meth-section" id="calculations">
       <div class="section-header">
-        <span class="section-num">05</span>
+        <span class="section-num"></span>
         <span class="section-title">How figures are calculated</span>
       </div>
 
@@ -620,7 +620,7 @@
     <!-- 6. FILTERS -->
     <div class="meth-section" id="filters">
       <div class="section-header">
-        <span class="section-num">06</span>
+        <span class="section-num"></span>
         <span class="section-title">What gets excluded and why</span>
       </div>
       <p>After extraction, each record passes through a series of filters before it appears in the tracker. Records are excluded if any of the following conditions are true:</p>
@@ -652,7 +652,7 @@
     <!-- 7. AGENCIES -->
     <div class="meth-section" id="agencies">
       <div class="section-header">
-        <span class="section-num">07</span>
+        <span class="section-num"></span>
         <span class="section-title">How agency attribution works</span>
       </div>
       <p>Each fiscal impact statement includes a program-by-program cost breakdown listing which city agencies bear which costs. The tracker reads these breakdowns and applies two cleanup rules.</p>
@@ -669,7 +669,7 @@
     <!-- 8. FORMATS -->
     <div class="meth-section" id="formats">
       <div class="section-header">
-        <span class="section-num">08</span>
+        <span class="section-num"></span>
         <span class="section-title">Document format variation</span>
       </div>
       <p>The Finance Division's fiscal impact statement template has changed over time. The tracker handles all three formats it has encountered:</p>
@@ -687,7 +687,7 @@
     <!-- 9. LIMITS -->
     <div class="meth-section" id="limits">
       <div class="section-header">
-        <span class="section-num">09</span>
+        <span class="section-num"></span>
         <span class="section-title">Limitations and caveats</span>
       </div>
 
@@ -721,7 +721,7 @@
 <!-- FOOTER -->
 <footer>
   <div class="footer-inner">
-    <span class="footer-copy">Created by Tal Roded · NYCuriosity</span>
+    <span class="footer-copy">Created by Tal Roded, NYCuriosity</span>
     <div class="footer-links">
       <a href="https://buymeacoffee.com/nycuriosity" class="footer-support" target="_blank" rel="noopener" aria-label="Support my work on Buy Me a Coffee"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Support my work</a>
       <a href="https://nycuriosity.substack.com" target="_blank" rel="noopener">Substack</a>
