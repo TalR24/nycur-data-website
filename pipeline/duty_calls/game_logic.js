@@ -169,6 +169,25 @@ var CivicGame = (function () {
     return next;
   }
 
+  // This year's laws that have no staff on them.
+  function openThisYear(agency, state) {
+    return agency.cards.filter(function (c) {
+      var st = statusOf(state, c.id);
+      return c.year === state.year && st !== 'staffed' && st !== 'done';
+    });
+  }
+
+  // Every law that arrived this year has staff, so nothing is left to decide before the year closes.
+  function yearStaffed(agency, state) {
+    return !state.over && agency.cards.some(function (c) { return c.year === state.year; }) && !openThisYear(agency, state).length;
+  }
+
+  // Laws from this year are waiting and none of them fits the free staff.
+  function yearStuck(agency, state) {
+    var open = openThisYear(agency, state);
+    return !state.over && open.length > 0 && !open.some(function (c) { return fits(agency, state, c.id); });
+  }
+
   function results(agency, state) {
     var r = {
       carriedOut: 0, duties: 0, standingStaffed: 0, standing: 0, reportLawsUnstaffed: 0, ranOutYear: state.ranOutYear === null ? 'Never' : state.ranOutYear,
@@ -196,7 +215,7 @@ var CivicGame = (function () {
     FIRST_YEAR: FIRST_YEAR, LAST_YEAR: LAST_YEAR, newGame: newGame, statusOf: statusOf,
     carriedStanding: carriedStanding, load: load, cost: cost, fits: fits, staff: staff, defer: defer, stop: stop,
     nextYear: nextYear, ended: ended, pile: pile, pileDuties: pileDuties, pendingScore: pendingScore,
-    staffEverythingThatFits: staffEverythingThatFits, results: results
+    staffEverythingThatFits: staffEverythingThatFits, yearStaffed: yearStaffed, yearStuck: yearStuck, results: results
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = CivicGame;

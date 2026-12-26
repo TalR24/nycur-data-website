@@ -184,4 +184,34 @@ for (const agency of DATA) {
     sum(agency.cards.filter(c => c.year <= 2014 + i && !(c.sunset_year && c.sunset_year <= 2014 + i && 2014 + i > c.year)), c => c.s)));
 }
 console.log('ok in-force chart values');
+
+// All of this year's laws are staffed (the clock fast-forwards), or none of the rest fits
+const y = { capacity: 3, cards: [{ id: 'm', year: 2014, s: 1, o: 1, reportLaws: 0 }, { id: 'n', year: 2014, s: 0, o: 1, reportLaws: 0 }, { id: 'o', year: 2015, s: 3, o: 0, reportLaws: 0 }] };
+let w = G.newGame();
+assert.deepStrictEqual([G.yearStaffed(y, w), G.yearStuck(y, w)], [false, false]);
+w = G.staff(y, w, 'm');
+assert.deepStrictEqual([G.yearStaffed(y, w), G.yearStuck(y, w)], [false, false], 'n still fits');
+w = G.staff(y, w, 'n');
+assert.deepStrictEqual([G.yearStaffed(y, w), G.yearStuck(y, w)], [true, false]);
+assert.strictEqual(G.yearStaffed(y, G.stop(y, w, 'n')), false, 'stopping one of this year\'s laws ends it');
+w = G.nextYear(y, w);
+assert.deepStrictEqual([G.yearStaffed(y, w), G.yearStuck(y, w)], [false, true], 'o needs 3 and 2 are free');
+assert.strictEqual(G.yearStaffed(y, G.staff(y, G.stop(y, w, 'm'), 'o')), true);
+assert.strictEqual(G.yearStaffed(y, G.nextYear(y, G.nextYear(y, w))), false, 'a year with no laws is not fast-forwarded');
+assert.strictEqual(G.yearStaffed(y, { ...w, over: true }), false);
+console.log('ok all of this year staffed, and nothing fits');
+
+// Short folder titles: 30 characters at most, never cut with an ellipsis, never empty
+const badShort = map => Object.keys(map).filter(k => {
+  const v = map[k];
+  return typeof v !== 'string' || !v.trim() || [...v].length > 30 || /(\u2026|\.\.\.)$/.test(v.trim());
+});
+assert.deepStrictEqual(badShort({ a: 'Fine title', b: 'x'.repeat(30) }), []);
+assert.deepStrictEqual(badShort({ c: 'x'.repeat(31), d: 'Cut\u2026', e: 'Cut...', f: '', g: '  ' }), ['c', 'd', 'e', 'f', 'g']);
+const SHORTS = process.env.DUTY_CALLS_SHORT_TITLES || path.join(__dirname, 'short_titles.json');
+const shorts = fs.existsSync(SHORTS) ? JSON.parse(fs.readFileSync(SHORTS, 'utf8')) : {};
+assert.deepStrictEqual(badShort(shorts), [], 'bad short titles for these matter_ids');
+const cards = DATA.flatMap(x => x.cards);
+assert.strictEqual(cards.filter(c => 'short' in c).length, cards.filter(c => String(c.id) in shorts).length, 'rebuild the page after changing short titles');
+console.log(`ok short titles: ${Object.keys(shorts).length} entries, ${cards.filter(c => !('short' in c)).length} laws without one`);
 console.log('ALL TESTS PASSED');

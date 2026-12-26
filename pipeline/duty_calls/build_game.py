@@ -19,6 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SOURCE = os.environ.get("DUTY_CALLS_DATA") or os.path.join(ROOT, "tools", "legislation", "implementation", "data", "obligations.json")
 HUB = os.path.join(ROOT, "games", "index.html")
 OUT = os.path.join(ROOT, "games", "duty-calls", "index.html")
+# Optional {"<matter_id>": "short title"} for the folder faces. The test checks length and form.
+SHORT_TITLES = os.environ.get("DUTY_CALLS_SHORT_TITLES") or os.path.join(HERE, "short_titles.json")
 AGENCIES = ["DOT", "DOHMH", "DOB", "HPD", "DCWP", "NYPD"]
 YEARS = list(range(2014, 2027))
 LEVELS = {"easy": 55, "normal": 40, "hard": 28}  # percent of standing duties
@@ -68,7 +70,14 @@ def clean(text):
     return re.sub(r"\s*[;\u2014]\s*", ", ", text or "")
 
 
-def agency_payload(code, rows):
+def short_titles():
+    if not os.path.exists(SHORT_TITLES):
+        return {}
+    with open(SHORT_TITLES, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def agency_payload(code, rows, shorts):
     names = collections.Counter(r["agency_full"] for r in rows)
     full = names.most_common(1)[0][0]
     laws = collections.OrderedDict()
@@ -90,6 +99,8 @@ def agency_payload(code, rows):
             "reportLaws": int(any(d["deliverable_type"] == "report" for d in duties)),
             "sample": clean((standing or duties)[0]["action_summary"]),
         }
+        if str(mid) in shorts:
+            law["short"] = clean(shorts[str(mid)])
         ends = [int(d["law_sunset_date"][:4]) for d in duties if d.get("law_sunset_date")]
         ends = [e for e in ends if year <= e <= 2026]
         if ends:
@@ -119,20 +130,22 @@ def agency_payload(code, rows):
 
 CSS = """
 body { background: var(--b-cream); }
-#app, #help, #tip { font-family: var(--b-sans); color: var(--b-ink); line-height: var(--b-lh-tight); }
+/* One colour per kind of duty, shared by the desk zones and the folders. */
+:root { --dc-once: var(--b-lightblue); --dc-ongoing: color-mix(in srgb, var(--b-brown) 36%, var(--b-surface)); }
+#app, #help, #leave, #tip { font-family: var(--b-sans); color: var(--b-ink); line-height: var(--b-lh-tight); }
 #app { flex: 1; width: 100%; }
 .crumbbar { padding: 12px clamp(20px, 5vw, 48px) 0; }
 .crumbbar .breadcrumb { max-width: 1100px; margin: 0 auto; }
 :where(#app, #help) a { color: var(--b-link); }
 :where(#app, #help) a:hover { color: var(--b-link-hover); }
-:where(#app, #help) button { font: 600 14px var(--b-sans); min-height: 44px; min-width: 44px; padding: 4px 12px; border-radius: var(--b-radius-sm); border: 1px solid var(--b-line-strong); background: var(--b-surface); color: var(--b-ink); cursor: pointer; }
+:where(#app, #help, #leave) button { font: 600 14px var(--b-sans); min-height: 44px; min-width: 44px; padding: 4px 12px; border-radius: var(--b-radius-sm); border: 1px solid var(--b-line-strong); background: var(--b-surface); color: var(--b-ink); cursor: pointer; }
 :where(#app, #help) button[aria-pressed="true"] { background: var(--b-ink); border-color: var(--b-ink); color: var(--b-surface); }
 :where(#app, #help) button:disabled { color: var(--b-ink-3); background: var(--b-cream); cursor: not-allowed; }
-:where(#app, #help) button.primary { background: var(--b-tangerine-deep); border-color: var(--b-tangerine-deep); color: var(--b-surface); font-size: 18px; padding: 10px 28px; }
-:where(#app, #help) :focus-visible { outline: 3px solid var(--b-tangerine-deep); outline-offset: 2px; }
+:where(#app, #help, #leave) button.primary { background: var(--b-tangerine-deep); border-color: var(--b-tangerine-deep); color: var(--b-surface); font-size: 18px; padding: 10px 28px; }
+:where(#app, #help, #leave) :focus-visible { outline: 3px solid var(--b-tangerine-deep); outline-offset: 2px; }
 h1:focus, h2:focus { outline: none; }
 .sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:where(#app, #help) svg.ic { width: 1em; height: 1em; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:where(#app, #help, #leave) svg.ic { width: 1em; height: 1em; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- title and end screens ---- */
 .screen { max-width: 980px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
@@ -194,25 +207,41 @@ h1:focus, h2:focus { outline: none; }
 .ctl { display: flex; gap: 6px; }
 .ctl button { padding: 4px 9px; font-size: 13px; }
 .ctl button.primary { padding: 4px 14px; font-size: 14px; }
+/* Menu stays clickable over the pause and year-closed covers. */
+.ctl [data-act="menu"] { position: relative; z-index: 9; }
+/* Nothing left this year fits: point at Next year. The ring stays when motion is off. */
+.ctl button.attn { box-shadow: 0 0 0 3px var(--b-marigold), 0 0 0 5px var(--b-ink); animation: attn 1s ease-in-out infinite; }
+@keyframes attn { 50% { scale: 1.08; } }
+@media (prefers-reduced-motion: reduce) { .ctl button.attn { animation: none; } }
 .belt { grid-area: belt; position: relative; min-height: 0; border-radius: var(--b-radius); background: var(--b-line); border: 2px solid var(--b-line-strong); }
 .belt::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 34px, var(--b-line-strong) 34px 38px); animation: roll 1.6s linear infinite; }
 .belt.scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .belt.scroll::before { bottom: auto; height: max(100%, var(--belt-h)); }
 .stage.still .belt::before { animation-play-state: paused; }
+/* More folders below: a fade and an arrow over the bottom edge of a scrolling belt. */
+.more { grid-area: belt; align-self: end; position: relative; z-index: 4; height: 36px; margin: 0 2px 2px; border-radius: 0 0 var(--b-radius) var(--b-radius); background: linear-gradient(transparent, var(--b-line) 85%); pointer-events: none; }
+.more[hidden] { display: none; }
+.more::after { content: ""; position: absolute; left: 50%; bottom: 4px; translate: -50% 0; width: 26px; height: 18px; background: var(--b-ink); clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 45%, 50% 100%, 0 45%); animation: nudge 1.2s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .more::after { animation: none; } }
 @keyframes roll { to { background-position: 38px 0; } }
 .folder { position: absolute; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 1px; text-align: left; padding: 3px 5px; min-height: 44px; overflow: visible; background: var(--b-marigold); border: 2px solid var(--b-brown); border-radius: 2px 6px 6px 6px; box-shadow: var(--b-shadow-lg); touch-action: manipulation; }
 .folder::before { content: ""; position: absolute; left: -2px; top: -8px; width: 40%; height: 8px; background: var(--b-marigold); border: 2px solid var(--b-brown); border-bottom: 0; border-radius: 6px 6px 0 0; }
 .folder .ln { font: 700 11px var(--b-mono); white-space: nowrap; max-width: 100%; overflow: hidden; }
 .folder .ft { font-size: 11px; font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 13px; flex: 0 1 auto; min-height: 0; }
+.folder .ft.short { display: block; overflow: visible; flex: none; align-self: stretch; min-width: 0; }
+.folder.once { background: var(--dc-once); border-color: var(--b-topic-transit-ink); }
+.folder.once::before, .folder.both::before { background: var(--dc-once); border-color: var(--b-topic-transit-ink); }
+.folder.ongoing, .folder.ongoing::before { background: var(--dc-ongoing); border-color: var(--b-brown); }
+/* Both kinds: one-time on the left and ongoing on the right, as the desks sit. */
+.folder.both { background: linear-gradient(90deg, var(--dc-once) var(--cut), var(--dc-ongoing) var(--cut)); border-color: var(--b-ink-2) var(--b-brown) var(--b-ink-2) var(--b-topic-transit-ink); }
 .folder.small .ft { font-size: 10px; line-height: 12px; }
 .folder.small { padding: 2px 3px; }
 .folder.small .ln { font-size: 10px; }
-.folder.tiny .ft { display: none; }
-.folder .bd { display: flex; flex-wrap: wrap; gap: 2px; font: 700 10px var(--b-mono); }
-.bd span { background: var(--b-surface); border-radius: 3px; padding: 0 3px; white-space: nowrap; }
-.bd .ends { background: var(--b-ink); color: var(--b-surface); position: absolute; right: -2px; top: -9px; font-size: 9px; }
-.folder.small .bd { flex-wrap: nowrap; font-size: 9px; gap: 1px; }
-.folder.small .bd span { padding: 0 1px; }
+.folder .bd { display: flex; flex-wrap: wrap; gap: 1px; font: 700 13px var(--b-mono); }
+.bd span { display: inline-flex; align-items: center; background: var(--b-surface); border-radius: 3px; padding: 0; line-height: 18px; white-space: nowrap; }
+.folder .bd svg.ic, .zone h4 svg.ic { width: 16px; height: 16px; }
+.bd .ends { background: var(--b-ink); color: var(--b-surface); position: absolute; right: -2px; top: -9px; font-size: 9px; line-height: 12px; padding: 0 3px; }
 .folder.shake { animation: shake 0.4s; }
 @keyframes shake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
 .shelf { grid-area: shelf; display: flex; align-items: flex-end; gap: 8px; padding: 2px 8px 0; min-width: 0; border: 0; border-bottom: 6px solid var(--b-brown); border-radius: 0; background: var(--b-surface); }
@@ -225,6 +254,9 @@ h1:focus, h2:focus { outline: none; }
 .zone { border-radius: var(--b-radius); border: 1px solid var(--b-line); background: var(--b-surface); min-width: 0; }
 .zone h4 { font-size: 12px; text-align: center; padding: 4px 2px 0; white-space: nowrap; }
 .zone.bull { flex: 32; } .zone.temp { flex: 26; border: 2px solid var(--b-topic-transit-ink); } .zone.perm { flex: 42; border: 2px solid var(--b-brown); }
+.zone.temp h4, .zone.perm h4 { border-radius: 7px 7px 0 0; padding-bottom: 2px; }
+.zone.temp h4 { background: var(--dc-once); }
+.zone.perm h4 { background: var(--dc-ongoing); }
 .floor canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .pilebox { grid-area: pile; display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 4px 6px; border: 2px solid var(--b-line-strong); border-radius: var(--b-radius); }
 .pilebox.high { border: 5px solid var(--b-chartreuse); }
@@ -266,6 +298,9 @@ a.law { display: inline-block; padding: 4px 0; font-weight: 600; }
 .hintstack .hint { position: static; max-width: none; padding: 6px 10px; animation: none; }
 dialog { margin: auto; max-width: min(440px, calc(100vw - 24px)); border: 2px solid var(--b-ink); border-radius: var(--b-radius); padding: 18px; background: var(--b-surface); color: var(--b-ink); line-height: var(--b-lh-prose); font-size: 15px; }
 dialog button { margin-top: 12px; }
+#leave { text-align: center; }
+#leave h2 { font: 500 28px var(--b-display); margin-bottom: 8px; }
+.menurow { align-self: flex-end; }
 .help { font-size: 13px; }
 
 @media (max-aspect-ratio: 1/1) {
@@ -286,6 +321,7 @@ dialog button { margin-top: 12px; }
   .stat { min-width: 48px; }
   .stat b { font-size: 18px; }
   .ctl { width: 100%; justify-content: flex-end; }
+  .ctl button { padding: 4px 6px; font-size: 12px; }
   .stamp { padding: 12px; }
   .stamp h2 { font-size: 30px; }
   .pilebox { flex-direction: row; align-items: center; }
@@ -308,12 +344,14 @@ JS = r"""
   var LEVEL_NAMES = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
   var RANKS = ['Acting Assistant', 'Deputy Commissioner', 'Commissioner', 'Commissioner for Life'];
   var HIGH_PILE = 30;
+  var FAST_SECONDS = 1.5;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var app = document.getElementById('app');
   var live = document.getElementById('live');
   var tip = document.getElementById('tip');
   var help = document.getElementById('help');
+  var leave = document.getElementById('leave');
 
   var code = 'DOT', level = 'normal', noClock = reduced, muted = false;
   var agency = null, S = null, ui = null;
@@ -396,7 +434,8 @@ JS = r"""
       }).join('') + '</div><div class="levels">' + ['easy', 'normal', 'hard'].map(function (l) {
         return '<button type="button" data-act="level" data-id="' + l + '" aria-pressed="' + (l === level) + '">' + LEVEL_NAMES[l] + '<b>' + a.capacities[l] + ' <small>staff</small></b></button>';
       }).join('') + '</div><div class="startrow"><button type="button" role="switch" data-act="clock" aria-checked="' + noClock + '" aria-pressed="' + noClock + '">No clock</button>'
-      + '<button type="button" class="primary" data-act="start">Start 2014</button></div>' + helpButton() + '</div>';
+      + '<button type="button" class="primary" data-act="start">Start 2014</button></div>' + helpButton()
+      + '<a href="/games/">All games</a></div>';
   }
 
   /* ---------------- game ---------------- */
@@ -425,8 +464,9 @@ JS = r"""
       + '<div class="stat"><b id="score"></b><span>score</span></div>'
       + '<div class="ctl">' + (noClock ? '<button type="button" class="primary" data-act="next">Next year</button>' : '')
       + '<button type="button" data-act="pause">Pause</button><button type="button" data-act="sound" aria-pressed="' + !muted + '">Sound</button>'
-      + (document.fullscreenEnabled ? '<button type="button" data-act="full" aria-pressed="' + !!document.fullscreenElement + '">Full screen</button>' : '') + helpButton() + '</div></div>'
-      + '<div class="belt" id="belt"></div>'
+      + (document.fullscreenEnabled ? '<button type="button" data-act="full" aria-pressed="' + !!document.fullscreenElement + '">Full screen</button>' : '') + helpButton()
+      + '<button type="button" data-act="menu">Menu</button></div></div>'
+      + '<div class="belt" id="belt"></div><div class="more" id="more" aria-hidden="true" hidden></div>'
       + '<button type="button" class="shelf" data-act="shelf" aria-label="Shelf"><span>Shelf</span><span class="spines" id="spines"></span></button>'
       + '<div class="floor" id="floor"><div class="zone bull" id="zb"><h4>Bullpen</h4></div><div class="zone temp" id="zt"><h4>' + ICONS.clock + ' One-time</h4></div>'
       + '<div class="zone perm" id="zp"><h4>' + ICONS.loop + ' Ongoing</h4></div><canvas id="cv" aria-hidden="true"></canvas></div>'
@@ -444,6 +484,8 @@ JS = r"""
     toStage();
     layout();
     beginYear(!!demo);
+    var fonted = ui;
+    if (document.fonts) document.fonts.ready.then(function () { if (ui === fonted) { ui.need = null; replaceFolders(); } });
     if (demo) finishDemo(demo);
     else if (S.year === G.FIRST_YEAR) hints();
     var mine = ui;
@@ -474,6 +516,7 @@ JS = r"""
       ui.folders[q.id].remove();
       delete ui.folders[q.id];
     });
+    compact();
     ui.t = SECONDS[level] / 2;
     $('#prog').style.width = '50%';
     sync(true);
@@ -608,61 +651,141 @@ JS = r"""
   }
 
   /* ---- folders ---- */
+  // The height the year's tallest folder needs at the narrowest width, measured on a hidden folder.
+  function tallest(width) {
+    var key = S.year + ':' + width;
+    if (!ui.need || ui.need.key !== key) {
+      var h = 44;
+      agency.cards.forEach(function (c) {
+        if (c.year !== S.year) return;
+        var probe = folderEl(c);
+        probe.classList.add('small');
+        probe.style.visibility = 'hidden';
+        probe.style.width = width + 'px';
+        probe.querySelector('.ln').textContent = c.num.replace('Local Law ', '').replace(' of ', '/');
+        $('#belt').appendChild(probe);
+        h = Math.max(h, fit(probe, c, 0, 200, 10));
+        probe.remove();
+      });
+      ui.need = { key: key, h: h };
+    }
+    return ui.need.h;
+  }
   function beltSlots(n) {
-    // A slot under 66 by 52 px cuts off law numbers or stacks folders, so such a year scrolls instead.
+    // Smaller slots cut off badges, short titles or law numbers, so such a year scrolls instead.
     var belt = $('#belt'), w = belt.clientWidth - 12, h = belt.clientHeight - 8, best = null;
+    var minW = w > 600 ? 104 : 86, minH = tallest(minW - 4) + 6;
     for (var rows = 1; rows <= 8; rows++) {
       var cols = Math.max(1, Math.ceil(n / rows));
       // Keep a sensible minimum number of columns so quiet years do not make giant folders.
       cols = Math.max(cols, w > 600 ? 7 : 3);
       var sw = w / cols, sh = h / Math.max(rows, 2);
       var score = Math.min(sw / 1.25, sh);
-      if (sw < 66 || sh < 52) continue;
+      if (sw < minW || sh < minH) continue;
       if (!best || score > best.score) best = { rows: rows, cols: cols, sw: sw, sh: sh, h: h, score: score };
     }
     if (best) return best;
-    var across = Math.max(1, Math.floor(w / 66)), down = Math.ceil(n / across);
-    return { scroll: true, rows: down, cols: across, sw: w / across, sh: 64, h: down * 64 };
+    var across = Math.max(1, Math.floor(w / minW)), down = Math.ceil(n / across);
+    return { scroll: true, rows: down, cols: across, sw: w / across, sh: minH + 8, h: down * (minH + 8) };
+  }
+  function kindOf(c) { return c.s && c.o ? 'both' : c.o ? 'once' : 'ongoing'; }
+  // Set the folder's text size and return the height its number, title and badges need, up to `max`.
+  function fit(el, c, h, max, from) {
+    var ft = el.querySelector('.ft'), ln = el.querySelector('.ln'), bd = el.querySelector('.bd');
+    function rest() { return ln.offsetHeight + bd.offsetHeight + 10; }
+    el.style.height = '';
+    if (c.short) {
+      // The short title is shown whole in at most 3 lines: step the type down until it fits.
+      ft.style.overflowWrap = '';
+      var size = from || 12;
+      for (; size >= 7; size--) {
+        ft.style.fontSize = size + 'px';
+        ft.style.lineHeight = (size + 3) + 'px';
+        if (ft.scrollWidth <= ft.clientWidth && ft.offsetHeight <= 3 * (size + 3) && rest() + ft.offsetHeight <= max) break;
+      }
+      if (size < 7) ft.style.overflowWrap = 'anywhere';
+      return Math.min(max, Math.max(h, rest() + ft.offsetHeight));
+    }
+    ft.style.display = '';
+    var line = el.classList.contains('small') ? 12 : 13;
+    h = Math.min(max, Math.max(h, rest() + line));
+    var lines = Math.max(0, Math.min(3, Math.floor((h - rest()) / line)));
+    ft.style.webkitLineClamp = String(lines);
+    if (!lines) ft.style.display = 'none';
+    return h;
+  }
+  // This year's laws whose folders are on the belt, in the order they arrived.
+  function onBelt() { return agency.cards.filter(function (c) { return c.year === S.year && ui.folders[c.id]; }); }
+  // A scrolling belt closes the gap a folder leaves, so the first row is never empty while folders remain.
+  function compact() {
+    if (!$('#belt').classList.contains('scroll')) return;
+    if (onBelt().length) replaceFolders();
+    else $('#belt').style.setProperty('--belt-h', '0px');
+  }
+  function showMore() {
+    var belt = $('#belt'), edge = belt.scrollTop + belt.clientHeight;
+    $('#more').hidden = !(belt.classList.contains('scroll') && onBelt().some(function (c) {
+      var el = ui.folders[c.id];
+      return el.offsetTop + el.offsetHeight > edge + 1;
+    }));
+  }
+  function replaceFolders() {
+    var list = agency.cards.filter(function (c) { return c.year === S.year; });
+    list.forEach(function (c, i) { if (ui.folders[c.id]) place(ui.folders[c.id], c, i, list.length); });
   }
   function place(el, c, index, n) {
+    var belt = $('#belt');
     var s = beltSlots(n);
-    // A scrolling belt fills row by row from the top, so the first arrivals are in view.
+    belt.classList.toggle('scroll', !!s.scroll);
+    // Measured again now that a scrollbar, if any, has taken its width.
+    s = beltSlots(n);
+    // A scrolling belt fills row by row from the top with the folders still on it, and is only as tall as they are.
+    if (s.scroll) index = onBelt().indexOf(c);
+    belt.style.setProperty('--belt-h', (s.scroll ? Math.ceil(onBelt().length / s.cols) * s.sh + 10 : s.h + 8) + 'px');
     var col = s.scroll ? index % s.cols : Math.floor(index / s.rows);
     var row = s.scroll ? Math.floor(index / s.cols) : s.rows - 1 - (index % s.rows);
-    var belt = $('#belt');
-    belt.classList.toggle('scroll', !!s.scroll);
-    belt.style.setProperty('--belt-h', (s.h + 8) + 'px');
     var size = 0.8 + 0.2 * Math.min(1, Math.sqrt((c.s + c.o) / 14));
     var w = Math.max(48, Math.min(160, s.sw - 8) * size), h = Math.max(44, Math.min(124, s.sh - 12) * size);
     // A crowded year on a narrow screen uses the whole slot, so the law number is never cut off.
     if (s.sw < 100) { w = s.sw - 4; h = Math.max(44, Math.min(90, s.sh - 10)); }
-    // Fill from the pile end (right) toward the chute, standing on the belt.
-    var x = 6 + (s.cols - 1 - col) * s.sw + (s.sw - w) / 2;
-    var rowY = s.scroll ? row * s.sh + 8 : s.h - (s.rows - row) * s.sh;
-    var y = Math.max(10, rowY + s.sh - h - 2 - (s.rows === 1 && !s.scroll ? (s.h - s.sh) / 2 : 0));
-    el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+    w = Math.max(w, Math.min(s.sw - 4, s.sw >= 104 ? 100 : 84));
+    el.style.width = w + 'px';
     el.classList.toggle('small', h < 74 || w < 72);
-    el.classList.toggle('tiny', h < 48);
-    el.querySelector('.ft').style.webkitLineClamp = String(Math.max(1, Math.min(3, Math.floor((h - 32) / (h < 74 ? 12 : 16)))));
     // Narrow folders write the law number as 155/2023 so it is never cut off.
     el.querySelector('.ln').textContent = w < 110 ? c.num.replace('Local Law ', '').replace(' of ', '/') : lawNum(c);
+    // Scrolling rows need room under each folder for the next row's tab.
+    h = fit(el, c, h, Math.min(124, s.sh - (s.scroll ? 10 : 6)));
+    // Fill from the pile end (right) toward the chute, standing on the belt.
+    var x = 6 + (s.cols - 1 - col) * s.sw + (s.sw - w) / 2;
+    var y = s.scroll ? 10 + row * s.sh
+      : Math.max(10, s.h - (s.rows - row) * s.sh + s.sh - h - 2 - (s.rows === 1 ? (s.h - s.sh) / 2 : 0));
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.height = h + 'px';
     return { x: x, y: y };
   }
-  function spawn(id, instant) {
-    var c = card(id);
-    if (G.statusOf(S, id) !== 'new') return;
+  function folderEl(c) {
     var el = document.createElement('button');
     el.type = 'button';
-    el.className = 'folder';
+    el.className = 'folder ' + kindOf(c);
+    // One-time share of a two-colour folder, held within 20 to 80 percent so both colours show.
+    el.style.setProperty('--cut', Math.round(100 * Math.min(0.8, Math.max(0.2, c.o / (c.s + c.o)))) + '%');
     el.setAttribute('data-act', 'folder');
-    el.setAttribute('data-id', id);
+    el.setAttribute('data-id', c.id);
     var words = c.title.split(' ');
     var label = c.num + '. ' + c.title + '. ' + (c.s ? c.s + ' ongoing. ' : '') + (c.o ? c.o + ' one-time. ' : '')
       + (c.reportLaws ? 'Report. ' : '') + (c.sunset_year ? 'Ends ' + c.sunset_year + '.' : '');
     el.setAttribute('aria-label', label);
-    el.innerHTML = '<span class="ln">' + esc(lawNum(c)) + '</span><span class="ft">' + esc(words.slice(0, 5).join(' ').replace(/[,.:\u2026]+$/, '')) + (words.length > 5 ? '\u2026' : '') + '</span><span class="bd">'
+    var face = c.short || words.slice(0, 5).join(' ').replace(/[,.:\u2026]+$/, '') + (words.length > 5 ? '\u2026' : '');
+    el.innerHTML = '<span class="ln">' + esc(lawNum(c)) + '</span><span class="ft' + (c.short ? ' short' : '') + '">' + esc(face) + '</span><span class="bd">'
       + (c.s ? '<span>' + ICONS.loop + c.s + '</span>' : '') + (c.o ? '<span>' + ICONS.clock + c.o + '</span>' : '')
       + (c.reportLaws ? '<span>' + ICONS.paper + '</span>' : '') + (c.sunset_year ? '<span class="ends">ends ' + c.sunset_year + '</span>' : '') + '</span>';
+    return el;
+  }
+  function spawn(id, instant) {
+    var c = card(id);
+    if (G.statusOf(S, id) !== 'new') return;
+    var el = folderEl(c);
     $('#belt').appendChild(el);
     ui.folders[id] = el;
     var list = agency.cards.filter(function (x) { return x.year === S.year; });
@@ -683,9 +806,9 @@ JS = r"""
     if (reduced || !el.animate) return;
     var a = el.getBoundingClientRect(), b = to.getBoundingClientRect(), s = ui.stage.getBoundingClientRect();
     var ghost = document.createElement('div');
-    ghost.className = 'folder';
+    ghost.className = el.classList.contains('folder') ? el.className : 'folder';
     ghost.innerHTML = el.innerHTML;
-    ghost.style.cssText = 'left:' + (a.left - s.left) + 'px;top:' + (a.top - s.top) + 'px;width:' + a.width + 'px;height:' + a.height + 'px;z-index:5;pointer-events:none';
+    ghost.style.cssText = '--cut:' + el.style.getPropertyValue('--cut') + ';left:' + (a.left - s.left) + 'px;top:' + (a.top - s.top) + 'px;width:' + a.width + 'px;height:' + a.height + 'px;z-index:5;pointer-events:none';
     ui.stage.appendChild(ghost);
     ghost.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(0.15)', opacity: 0.5 }],
       { duration: 600, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = function () { ghost.remove(); };
@@ -745,7 +868,7 @@ JS = r"""
   /* ---- the year ---- */
   function beginYear(quiet) {
     var year = S.year;
-    ui.t = 0; ui.spawnT = 0;
+    ui.t = 0; ui.spawnT = 0; ui.fast = null;
     Object.keys(ui.folders).forEach(function (id) { ui.folders[id].remove(); });
     ui.folders = {};
     $('#belt').scrollTop = 0;
@@ -796,10 +919,29 @@ JS = r"""
     say(year + ' closed');
   }
 
+  function drawClock() { $('#prog').style.width = Math.min(100, 100 * ui.t / SECONDS[level]) + '%'; }
+  // Once the year's last law has arrived: close a fully staffed year quickly, or point at Next year when nothing fits.
+  function pace() {
+    var arrived = !ui.queue.length;
+    if (noClock) {
+      $('[data-act="next"]').classList.toggle('attn', arrived && G.yearStuck(agency, S));
+      return;
+    }
+    var done = arrived && G.yearStaffed(agency, S);
+    if (ui.fast && !done) {
+      ui.t = ui.fast.from;
+      ui.fast = null;
+      drawClock();
+    } else if (!ui.fast && done && !ui.panel && SECONDS[level] - ui.t > FAST_SECONDS) {
+      ui.fast = { from: ui.t, rate: (SECONDS[level] - ui.t) / FAST_SECONDS };
+      say('All of this year\u2019s laws are staffed. Closing the year.');
+    }
+  }
+
   function step(now) {
     var dt = ui.last === null ? 0 : Math.min(0.1, (now - ui.last) / 1000);
     ui.last = now;
-    var held = ui.paused || help.open;
+    var held = ui.paused || help.open || leave.open;
     ui.stage.classList.toggle('still', held || !!ui.panel);
     if (!held && ui.stampLeft > 0) {
       ui.stampLeft -= dt;
@@ -808,15 +950,19 @@ JS = r"""
         if (S.over) { endScreen(); SFX.fanfare(); return; }
         beginYear(false);
       }
-    } else if (!held && !ui.panel) {
-      ui.spawnT += dt;
-      while (ui.queue.length && ui.queue[0].at <= ui.spawnT) spawn(ui.queue.shift().id, false);
-      if (!noClock) {
-        ui.t += dt;
-        $('#prog').style.width = Math.min(100, 100 * ui.t / SECONDS[level]) + '%';
-        if (ui.t >= SECONDS[level]) endYear();
+    } else if (!held) {
+      pace();
+      if (!ui.panel) {
+        ui.spawnT += dt;
+        while (ui.queue.length && ui.queue[0].at <= ui.spawnT) spawn(ui.queue.shift().id, false);
+        if (!noClock) {
+          ui.t += dt * (ui.fast ? ui.fast.rate : 1);
+          drawClock();
+          if (ui.t >= SECONDS[level]) endYear();
+        }
       }
     }
+    showMore();
     draw(dt, now);
   }
 
@@ -835,7 +981,7 @@ JS = r"""
     floatAt(el, '+' + gain);
     fly(el, $('#spines'));
     SFX.staff();
-    if (ui.folders[id]) { ui.folders[id].remove(); delete ui.folders[id]; }
+    if (ui.folders[id]) { ui.folders[id].remove(); delete ui.folders[id]; compact(); }
     sync(false);
     refresh();
     say(c.num + ' staffed');
@@ -935,7 +1081,7 @@ JS = r"""
     hideTip();
     document.body.classList.remove('playing');
     var rank = rankFor(r.carriedOut / r.duties);
-    app.innerHTML = '<div class="screen"><h2 class="rank" tabindex="-1">' + rank + '</h2>'
+    app.innerHTML = '<div class="screen"><div class="menurow"><button type="button" data-act="menu">Menu</button></div><h2 class="rank" tabindex="-1">' + rank + '</h2>'
       + '<div class="nums"><div><b>' + num(r.carriedOut) + ' of ' + num(r.duties) + '</b><span>duties carried out</span></div>'
       + '<div><b>' + num(r.pileLaws) + '</b><span>laws left on the pile</span></div>'
       + '<div><b>' + r.ranOutYear + '</b><span>year your staff ran out</span></div></div>'
@@ -1017,6 +1163,13 @@ JS = r"""
     if (act === 'start' || act === 'again') { startGame(null); return; }
     if (act === 'another') { titleScreen(); return; }
     if (act === 'copy') { copy(b); return; }
+    if (act === 'stay') { leave.close(); return; }
+    if (act === 'leave') { leave.close(); titleScreen(); return; }
+    if (act === 'menu') {
+      if (!ui) titleScreen();
+      else { hideTip(); leave.showModal(); }
+      return;
+    }
     if (!ui) return;
     if (act === 'pause') togglePause();
     else if (act === 'sound') toggleSound();
@@ -1052,11 +1205,23 @@ JS = r"""
   });
   document.addEventListener('keydown', function (e) {
     dropHints();
-    if (!ui || help.open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!ui || help.open || leave.open || e.metaKey || e.ctrlKey || e.altKey) return;
     var k = e.key.toLowerCase();
     if (k === 'p') togglePause();
     else if (k === 'm') toggleSound();
     else if (k === 'escape') closePanel();
+  });
+  // Escape closes the dialog on its own, which counts as Keep playing.
+  leave.addEventListener('close', function () {
+    var menu = ui && $('[data-act="menu"]');
+    if (menu) menu.focus({ preventScroll: true });
+  });
+  leave.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var buttons = Array.prototype.slice.call(leave.querySelectorAll('button'));
+    var at = buttons.indexOf(document.activeElement);
+    e.preventDefault();
+    buttons[(at + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
   });
   document.addEventListener('fullscreenchange', function () {
     var b = $('[data-act="full"]');
@@ -1070,8 +1235,7 @@ JS = r"""
       if (!ui) return;
       dropHints();
       layout();
-      var list = agency.cards.filter(function (c) { return c.year === S.year; });
-      list.forEach(function (c, i) { if (ui.folders[c.id]) place(ui.folders[c.id], c, i, list.length); });
+      replaceFolders();
       refresh();
     }, 150);
   });
@@ -1136,6 +1300,7 @@ PAGE = """<!DOCTYPE html>
 <div class="sr" id="live" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <dialog id="help" aria-label="How it works"><p>%(how)s</p><button type="button" data-act="closehelp">Close</button></dialog>
+<dialog id="leave" aria-labelledby="leaveh"><h2 id="leaveh">Leave this game?</h2><p>Your progress in this game will be lost.</p><div class="startrow"><button type="button" data-act="leave">Leave game</button><button type="button" class="primary" data-act="stay" autofocus>Keep playing</button></div></dialog>
 %(footer)s
 <script type="application/json" id="data">%(blob)s</script>
 <script>
@@ -1175,12 +1340,13 @@ def main():
     kinds = collections.Counter(r["kind"] for r in rows)
     print("rows in file: %d, by kind: %s" % (len(rows), dict(kinds)))
     payload, problems = [], []
+    shorts = short_titles()
     print("%-6s %5s %7s %9s %9s %5s %7s %5s %7s %9s %8s" % (
         "agency", "laws", "duties", "standing", "one-time", "easy", "normal", "hard", "sunset", "max/year", "outside"))
     for code in AGENCIES:
         mine = [r for r in rows if r["kind"] == "duty" and r["agency"] == code]
         inside = [r for r in mine if 2014 <= law_year(r) <= 2026]
-        data, names = agency_payload(code, inside)
+        data, names = agency_payload(code, inside, shorts)
         payload.append(data)
         # Direct count from the source rows, separate from the card sums
         standing = sum(1 for r in inside if r["recurrence"] != "one-time")
@@ -1212,6 +1378,8 @@ def main():
         print("MISMATCH: %s" % problems)
         return 1
     print("law sums match direct counts for all %d agencies" % len(payload))
+    cards = [c for data in payload for c in data["cards"]]
+    print("laws without a short title: %d of %d" % (sum(1 for c in cards if "short" not in c), len(cards)))
     with open(os.path.join(HERE, "game_logic.js"), encoding="utf-8") as fh:
         logic = fh.read()
     blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

@@ -6,6 +6,8 @@ Rebuild (from the `data_website` root): `python3 pipeline/duty_calls/build_game.
 
 `games/duty-calls/index.html` is generated. Never edit it by hand: change `build_game.py` or `game_logic.js` and rebuild. The header, footer and chrome CSS come from `games/index.html`, so rebuild after changing them. The data comes from `tools/legislation/implementation/data/obligations.json`.
 
+`pipeline/duty_calls/short_titles.json` is optional: `{"<matter_id>": "short title"}`, at most 30 characters, no trailing ellipsis. A folder face shows the short title in full, and a law without one shows the first words of its title. The build prints how many laws lack one. `DUTY_CALLS_SHORT_TITLES` points the build and the test at another file.
+
 Test: `node pipeline/duty_calls/test_game_logic.js` (run after a build). Keys in the game: Tab and Enter staff a law, P pauses, M mutes. Demo: add `?demo=DOT:normal:2019` or `?demo=DOT:hard:end` to the page URL.
 
 ## Build only from the committed tracker file
