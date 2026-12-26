@@ -164,3 +164,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
 - A law that only adds an exception to an existing duty or ban gets a record when the exception frees a public body to act where it could not before: a power
   of that body, extends_existing true, quoting the exception ("no such location change may occur ... unless there is any ... {{disruption}}"). An exception for private
   parties, one that only excuses a duty, and a cross-reference ("except as provided in subdivision three") carry no record [X-21].
+
+## Rulings (Tal, Dec 26 2026)
+- An ongoing duty with no stated date has deadline none ("shall establish and maintain a registry", "shall provide information"), never the law's effective
+  date. The effective date stays when the sentence itself names it ("commencing on the effective date of this section") and for a one-time setup duty [X-14].
+- "Shall be granted leave from work with pay" for State employees is a duty of the State as the employer that must grant the leave, not an entitlement
+  that carries no record (2025-A10351, 2021-A1414).

@@ -7675,6 +7675,7 @@ def build_records(laws):
         post_pass_x20(law, law_d, law_p, text)
         judged_restores(law, law_d, law_p)
         post_pass_backlog1225(law, law_d, law_p)
+        standing_no_deadline(law_d)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
@@ -8957,6 +8958,19 @@ NOTICE_SENT = re.compile(r"\bnotice\s+of\s+liability\b[^.]{0,200}\b(?:sent|maile
 APPLY_MENTAL_HEALTH_BONDS = True          # Dec 25 2026: "the agency shall not issue mental health services facilities improvement bonds", repeated in State budgets, is this agency
 MENTAL_HEALTH_BONDS = re.compile(r"\bthe\s+agency\b[^.]{0,80}\bmental\s+health\s+services\s+facilities\s+improvement\s+(?:bonds|notes)\b", re.I)
 MCFFA = "New York State Medical Care Facilities Finance Agency"
+
+
+APPLY_STANDING_NONE = True            # Dec 26 2026 (Tal, X-14 widened): an ongoing duty with no stated date has no deadline
+STATED_START = re.compile(r"\beffective date\b", re.I)
+
+
+def standing_no_deadline(law_d):
+    """An ongoing duty shows no deadline unless its own words name the effective date ("commencing on the effective date of this section")."""
+    if not APPLY_STANDING_NONE:
+        return
+    for o in law_d:
+        if o.get("deadline_kind") == "on_effective_date" and o.get("recurrence") == "ongoing" and not STATED_START.search("%s %s" % (o.get("quote") or "", o.get("deadline_text") or "")):
+            o.update({"deadline_kind": "none", "deadline_date": None, "deadline_text": None, "deadline_fix": "standing_no_deadline"}); bump("standing_no_deadline")
 
 
 def post_pass_backlog1225(law, law_d, law_p):
