@@ -99,6 +99,7 @@ SIX_MONTHLY = re.compile(
 # word-count threshold and spent most of its output on legitimate long body
 # names like "the office of child care and early childhood education".
 sys.path.insert(0, str(HERE))
+import lead_classes  # noqa: E402
 try:
     from sweep_restated_duties import split_markers, restated_spans, condense, locate, AMENDED  # noqa: E402
 except Exception:                                        # noqa: BLE001
@@ -863,6 +864,34 @@ def main() -> None:
                 soft[key].append(
                     f"matter {mid} {s['action']}: {s.get('quote_prefix', '')[:60]!r}")
 
+    # --- SOFT: Dec 25 2026 lead classes (lead_classes.py; each needs a reader) ---
+    soft["repeated_sentence_same_agency"]
+    for overlap, a, b in lead_classes.repeated_sentence_pairs(obs):
+        law = laws.get(a["matter_id"], {}).get("law_number_display") or a["matter_id"]
+        soft["repeated_sentence_same_agency"].append(
+            f"{a['obligation_id']} + {b['obligation_id']} ({law}): {overlap}")
+    keys = lead_classes.report_keys(obs)
+    for name, flagged in (
+            ("report_named_typed_otherwise", lambda o: lead_classes.report_named_typed_otherwise(o, keys)),
+            ("presentation_typed_report", lead_classes.presentation_typed_report),
+            ("report_contents_typed_report", lead_classes.report_contents_typed_report)):
+        soft[name]
+        for o in obs:
+            if flagged(o):
+                soft[name].append(f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}")
+    soft["law_without_number"]
+    if _laws_path.exists():
+        for l in json.loads(_laws_path.read_text())["laws"]:
+            if not lead_classes.missing_law_number(l):
+                continue
+            mid = l["matter_id"]
+            text = load_texts([mid]).get(mid)
+            vote = text and lead_classes.ELECTOR_APPROVAL.search(norm(text))
+            soft["law_without_number"].append(
+                f"matter {mid} ({l.get('file_number')})"
+                + (": effect depends on a vote of the electors" if vote else ""))
+    sentences = len({(o["matter_id"], lead_classes.alnum(o.get("quote"))) for o in obs})
+
     # --- report -------------------------------------------------------------
     result = {
         "generated": today.isoformat(),
@@ -875,6 +904,8 @@ def main() -> None:
     n_hard = sum(len(v) for v in hard.values())
 
     print(f"validating {len(obs):,} obligations across {len(laws):,} laws\n")
+    print(f"INFO: {len(obs):,} duty records, {sentences:,} distinct sentences, "
+          f"{len(obs) - sentences:,} records beyond the first for a sentence stored more than once\n")
     print(f"HARD FAILURES: {n_hard}")
     for k, v in sorted(hard.items()):
         print(f"  {len(v):5d}  {k}")

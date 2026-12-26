@@ -985,13 +985,17 @@ def _quote_prefix_match(prefix: str, quote: str) -> bool:
     return normalize_quote(quote).startswith(normalize_quote(prefix))
 
 
-def _find_candidates(records: list[dict], prefix: str, agency: str | None) -> list[dict]:
+def _find_candidates(records: list[dict], prefix: str, agency: str | None,
+                     exact: bool = False) -> list[dict]:
     """Records matching an override's quote_prefix (normalize_quote prefix,
     falling back to quote_similarity >= 0.9 when no prefix match exists),
     narrowed to `agency` when the override entry names one (item 4e: an entry
     may carry "agency" to disambiguate a prefix several records share)."""
     hits = [o for o in records if _quote_prefix_match(prefix, o.get("quote") or "")]
-    if not hits:
+    # "exact": true on an entry turns the similarity fallback off: once a
+    # duplicate is removed, its near-identical survivor is the best fuzzy
+    # match, and the same remove deleted it on the next rebuild (Dec 25 2026)
+    if not hits and not exact:
         best, best_sim = None, 0.0
         for o in records:
             sim = quote_similarity(prefix, o.get("quote") or "")
@@ -1131,7 +1135,8 @@ def apply_record_overrides(records: list[dict], matter_id: str,
                 _resolve_override_agency(target)
     for entry in ov.get("remove", []):
         prefix = entry.get("quote_prefix", "")
-        all_cands = _find_candidates(records, prefix, entry.get("agency"))
+        all_cands = _find_candidates(records, prefix, entry.get("agency"),
+                                     exact=bool(entry.get("exact")))
         cands = [c for c in all_cands if not _is_add_product(c)]
         if all_cands and not cands:
             continue          # the matching record is one an add creates: keep it
@@ -1140,6 +1145,12 @@ def apply_record_overrides(records: list[dict], matter_id: str,
                           "status": "already_absent", **entry})
             continue
         keep = entry.get("keep")
+        if keep and len(cands) == 1:
+            # a keep-one entry with one record left has nothing to remove: the
+            # duplicate went on an earlier build (Dec 25 2026: "keep": 2 fell
+            # through to the plain remove on the second rebuild from committed
+            # data and deleted the survivor of three pairs)
+            continue
         if keep and 1 <= keep <= len(cands):
             # "keep": N keeps the Nth candidate (1-based, record order) and
             # removes the other duplicates (Nov 10 2026: keep-one verdicts on
@@ -1155,7 +1166,7 @@ def apply_record_overrides(records: list[dict], matter_id: str,
             continue
         records.remove(cands[0])
     for entry in ov.get("add", []):
-        fields = _deadline_fields({k: v for k, v in entry.items() if k not in ("why", "source", "distinct")}, {})
+        fields = _deadline_fields({k: v for k, v in entry.items() if k not in ("why", "source", "distinct", "type_judged")}, {})
         if "deliverable_type" in fields:
             fields["deliverable_type"] = normalize_deliverable_type(fields["deliverable_type"])
         full = normalize_quote(fields.get("quote", ""))
@@ -1186,10 +1197,14 @@ def apply_record_overrides(records: list[dict], matter_id: str,
             # reprints were skipped this way and still showed as new matter)
             for k in ("kind", "agency_unit", "deadline_kind", "deadline_date",
                       "recurrence", "existing_code", "restated", "restated_source",
-                      "deliverable_type"):
+                      "deliverable_type", "amends_existing_report"):
                 # a judged type only fills a missing or off-taxonomy one; it never
-                # overwrites a type the extraction already assigned
-                if k == "deliverable_type" and match.get("deliverable_type") in DELIVERABLE_TYPES:
+                # overwrites a type the extraction already assigned, unless the
+                # entry says two readers judged the type ("type_judged": true,
+                # Dec 25 2026: a retype of an override-added record was lost on
+                # every rebuild from committed data)
+                if (k == "deliverable_type" and match.get("deliverable_type") in DELIVERABLE_TYPES
+                        and not entry.get("type_judged")):
                     continue
                 if k in fields:
                     if k == "kind":
@@ -2056,13 +2071,24 @@ def merge_split_list_duplicates(obs: list[dict]) -> int:
                 if not qb:
                     continue
                 # never merge records whose schedules differ: a semiannual
-                # report and an annual one in the same sentence are two duties
+                # report and an annual one in the same sentence are two duties.
+                # A date on only one side is not a difference (Dec 25 2026).
                 if any((a.get(k) or None) != (b.get(k) or None)
-                       for k in ("deadline_kind", "deadline_date", "recurrence")):
+                       for k in ("deadline_kind", "recurrence")):
+                    continue
+                da, db = a.get("deadline_date") or None, b.get("deadline_date") or None
+                if da and db and da != db:
                     continue
                 if qa in qb or qb in qa:
                     loser = a if len(qa) < len(qb) else b
+                    keeper = b if loser is a else a
                     to_drop.add(id(loser))
+                    if bool(da) != bool(db):
+                        keeper["deadline_date"] = da or db
+                        if not keeper.get("deadline_text") and loser.get("deadline_text"):
+                            keeper["deadline_text"] = loser["deadline_text"]
+                    if loser is a:      # a dropped record absorbs nothing further
+                        break
     if not to_drop:
         return 0
     n = len(to_drop)

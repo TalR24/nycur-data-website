@@ -103,6 +103,32 @@ def small_new_share(o) -> bool:
 
 
 CLASSES["small_new_share"] = lambda o, kind: small_new_share(o)
+# Dec 25 2026 lead classes (implementation/pipeline/lead_classes.py): duties only.
+# Class A is pair-based, so both records of each pair are flagged.
+_LEADS = None
+
+
+def _leads():
+    """(module, ids in a repeated pair, report keys), from the committed duties table."""
+    global _LEADS
+    if _LEADS is None:
+        import sys
+        sys.path.insert(0, str(LIT / "pipeline"))
+        import lead_classes as m
+        duties = json.loads((LIT / "data/obligations.json").read_text())["obligations"]
+        pairs = m.repeated_sentence_pairs(duties)
+        _LEADS = (m, {o["obligation_id"] for _, a, b in pairs for o in (a, b)}, m.report_keys(duties))
+    return _LEADS
+
+
+LEAD_NAMES = ("repeated_sentence_same_agency", "report_named_typed_otherwise",
+              "presentation_typed_report", "report_contents_typed_report")
+SWEEP_ONLY |= set(LEAD_NAMES)
+CLASSES["repeated_sentence_same_agency"] = lambda o, kind: kind == "duty" and o["obligation_id"] in _leads()[1]
+CLASSES["report_named_typed_otherwise"] = lambda o, kind: (
+    kind == "duty" and _leads()[0].report_named_typed_otherwise(o, _leads()[2]))
+CLASSES["presentation_typed_report"] = lambda o, kind: kind == "duty" and _leads()[0].presentation_typed_report(o)
+CLASSES["report_contents_typed_report"] = lambda o, kind: kind == "duty" and _leads()[0].report_contents_typed_report(o)
 SHOWN = ("quote", "kind", "agency", "agency_unit", "actor_raw", "deadline_kind", "deadline_date",
          "recurrence", "citation", "action_summary")
 

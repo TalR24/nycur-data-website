@@ -120,3 +120,15 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 ## Rulings of Dec 25 2026 (Tal), applied to both trackers
 - **An application, claim, request or petition that must be made on a form the body prescribes or furnishes is the applicant's act, not a record [X-20]** ("an application for a license shall be made in such form as the commissioner shall prescribe"). It stays a record when the applicant is a public body, or when the sentence also puts an act on the body (prescribe the form by rule, post it, review and approve the filing).
 - **A law that only adds an exception to an existing duty or ban gets a power record when the exception frees a public body to act where it could not before [X-21]** ("except when authorized by the department by issuance of a special effects permit"). An exception for private parties, one that only excuses a duty, and a cross-reference carry no record. A proviso that says a body shall or shall not act is a duty.
+
+
+## Rulings of Dec 25 2026 (Tal) on the eight duty leads, Council tracker
+- **One sentence stored twice for one agency from one place in the law is one record.** The copy whose fields are right stays. The same duty stated in two sections, or once for each of two programs, is two records.
+- **A document the law orders submitted as a report is typed report,** including a plan the law itself calls a report or orders reported.
+- **A presentation or testimony with no written report ordered is typed other,** and carries no DORIS match.
+- **A sentence that adds contents to a report that existed before the law stays typed report and carries `amends_existing_report: true`,** so report counts can leave it out.
+- **The contents list of a report the same law creates belongs to that report's record** and is not a record of its own.
+- **A provision that names several agencies keeps one record per agency.** The validator prints the count of distinct sentences next to the record count.
+- **A recurring duty's date is its first due date.** It is never shown as passed or overdue unless DORIS says so.
+- **A law that takes effect only if voters approve it stays in the tracker, labelled as such,** and its duties are left out of standing counts (Int 0908-2024).
+
