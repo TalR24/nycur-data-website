@@ -1,0 +1,9 @@
+# Duty Calls
+
+Source of the browser game at https://data.nycuriosity.com/games/duty-calls/. The player runs one City agency from 2014 to 2026 on real laws from the NYC Council Duties Tracker with a fixed staff. The staff number is a game rule.
+
+Rebuild (from the `data_website` root): `python3 pipeline/duty_calls/build_game.py`
+
+`games/duty-calls/index.html` is generated. Never edit it by hand: change `build_game.py` or `game_logic.js` and rebuild. The header, footer and chrome CSS come from `games/index.html`, so rebuild after changing them. The data comes from `tools/legislation/implementation/data/obligations.json`.
+
+Test: `node pipeline/duty_calls/test_game_logic.js` (run after a build). Keys in the game: Tab and Enter staff a law, P pauses, M mutes. Demo: add `?demo=DOT:normal:2019` or `?demo=DOT:hard:end` to the page URL.

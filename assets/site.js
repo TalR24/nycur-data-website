@@ -2,6 +2,7 @@
    Posts dropdowns under the header + "More from NYCuriosity Data" related-work
    block above the footer. Included on every live page (incl. the homepage)
    except the State Capacity Ecosystem section, /members/, and redirect stubs.
+   A new game goes in GAMES_MENU.
    Related work is curated in /assets/related_work.json (path-prefix keys).
    When a tool or post hub ships: add it to TOOLS_MENU (with sub list) or the
    right POSTS_MENU category (newest first, max 2 shown). Sub lists cap at 5
@@ -69,6 +70,10 @@
     ]}
   ];
 
+  var GAMES_MENU = [
+    { label: 'Duty Calls', href: '/games/duty-calls/' }
+  ];
+
   var styleEl = document.createElement('style');
   styleEl.textContent =
     '.sitenav{background:#170C03;border-top:1px solid #2E1C0C;border-bottom:1px solid #2E1C0C;padding:0 clamp(20px,5vw,48px);}' +
@@ -79,6 +84,8 @@
     '.sitenav-caret{font-size:0.6rem;}' +
     '.sitenav-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:200;background:#ffffff;border:1px solid #E7DDCE;border-radius:var(--b-radius);box-shadow:0 10px 28px rgba(26,18,8,0.18);padding:10px;min-width:310px;max-height:72vh;overflow-y:auto;}' +
     '.sitenav-menu--tools{max-height:none;overflow:visible;}' +
+    /* short list: narrow enough to stay on screen under the third pill on a phone */
+    '.sitenav-menu--games{min-width:200px;}' +
     '.sitenav-item.open .sitenav-menu{display:block;}' +
     '.sitenav-menu a{display:block;padding:7px 10px;border-radius:var(--b-radius-sm);color:#4A3B2C;font-family: var(--b-sans);font-size:0.74rem;font-weight:600;text-decoration:none;white-space:normal;line-height:1.4;}' +
     '.sitenav-menu a:hover{background:#FAF6F1;color:#C84609;}' +
@@ -130,12 +137,16 @@
       '.sitenav-inner{gap:5px;min-height:46px;padding:6px 0;flex-wrap:nowrap;}' +
       '.sitenav .nav-pill,.sitenav-btn{font-size:0.7rem;padding:7px 9px;}' +
             '.sitenav-spacer{display:none;}' +
+      /* five pills since Games (Dec 2026): drop the carets so they stay on one row */
+      '.sitenav-caret{display:none;}' +
+      '.sitenav-inner{gap:4px;}' +
+      '.sitenav .nav-pill,.sitenav-btn{padding:7px 8px;font-size:0.66rem;}' +
       '.pill-nav,.chart-nav,.trk-switch{flex-wrap:nowrap !important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);}' +
       '.pill-nav::-webkit-scrollbar,.chart-nav::-webkit-scrollbar,.trk-switch::-webkit-scrollbar{display:none;}' +
       '.pill-nav > *,.chart-nav > *,.trk-switch > *{flex:0 0 auto;white-space:nowrap;}' +
       '.pill-nav::after,.chart-nav::after,.trk-switch::after{content:"";flex:0 0 28px;}' +
     '}' +
-    '@media (max-width:370px){.sitenav-inner{flex-wrap:wrap;}}' +
+    '@media (max-width:389px){.sitenav-inner{flex-wrap:wrap;}}' +
     /* Related-work cards wrap or scroll inside their container at any width. */
     '.relwork,.relwork-inner,.relwork-grid{min-width:0;max-width:100%;}' +
     '.relwork-card{min-width:0;max-width:100%;overflow-wrap:anywhere;}' +
@@ -211,6 +222,12 @@
     }).join('') + '<a class="menu-all" href="/#posts">All posts →</a>';
   }
 
+  function gamesHtml() {
+    return GAMES_MENU.map(function (g) {
+      return '<a href="' + g.href + '">' + g.label + '</a>';
+    }).join('') + '<a class="menu-all" href="/games/">All games →</a>';
+  }
+
   var header = document.querySelector('header');
   if (header) {
     var bar = document.createElement('nav');
@@ -226,6 +243,10 @@
       '<div class="sitenav-item">' +
       '<button type="button" class="sitenav-btn" aria-expanded="false" aria-haspopup="true">Posts<span class="sitenav-caret">▾</span></button>' +
       '<div class="sitenav-menu">' + postsHtml() + '</div>' +
+      '</div>' +
+      '<div class="sitenav-item">' +
+      '<button type="button" class="sitenav-btn" aria-expanded="false" aria-haspopup="true">Games<span class="sitenav-caret">▾</span></button>' +
+      '<div class="sitenav-menu sitenav-menu--games">' + gamesHtml() + '</div>' +
       '</div>' +
       '<span class="sitenav-spacer"></span>' +
       '<a class="nav-pill" href="https://talroded.nycuriosity.com/services/">NYCuriosity Studio</a>' +

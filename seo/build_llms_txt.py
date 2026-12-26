@@ -34,6 +34,7 @@ LAYOUT = {
         ("civic_reference", "NYC civic reference tools"),  # path-ok: section list
         ("cb-tools", "Community board tools"),  # path-ok
         ("posts", "Data behind NYCuriosity posts"),  # path-ok
+        ("games", "Games"),
     ], "related": [("NYCuriosity on Substack", "https://www.nycuriosity.com/",
                     "the newsletter these data pages accompany"),
                    ("Tal Roded", "https://talroded.nycuriosity.com/", "author's site")]},
