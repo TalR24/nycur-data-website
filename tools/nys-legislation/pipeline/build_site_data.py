@@ -18,6 +18,10 @@ def load(p, default=None):
 # 1 word for word, 2 with small changes, 3 not in the cited section as it reads today; a law not yet in effect gets no label
 CURRENT = {"same": 1, "close": 2, "reworded": 3, "gone": 3, "moved": 3}
 
+def waits(r):
+    """The section starts on an event (an agency's rules, another state's matching law, the end of another law), so it has no date of its own."""
+    return not r.get("effective_date") and str(r.get("effective_rule") or "") in ("open_on_expiration_of_other_law", "on_other_state")
+
 def compact(r, kind_key, eff, now=None):
     """Short-key record: only what a table row, filter or evidence view needs."""
     o = {"i": r["obligation_id"], "l": r["matter_id"], "k": "d" if kind_key == "obligations" else "p",
@@ -25,10 +29,11 @@ def compact(r, kind_key, eff, now=None):
     for key, val in (("au", r.get("agency_unit")), ("j", r.get("jurisdiction")),
                      ("dk", r.get("deadline_kind") if r.get("deadline_kind") != "none" else None),
                      ("dd", r.get("deadline_date")), ("rc", r.get("recurrence")),
-                     ("ef", r.get("effective_date") or eff), ("hn", r.get("holder_note"))):
+                     ("ef", r.get("effective_date") or (None if waits(r) else eff)), ("hn", r.get("holder_note"))):
         if val not in (None, ""): o[key] = val
     if r.get("actor_raw") and (r["actor_raw"] or "").strip().lower() != (r.get("agency") or "").strip().lower():
         o["ar"] = r["actor_raw"]
+    if waits(r): o["w"] = 1          # no start date yet: the page must not show the law's own date
     if r.get("extends_existing"): o["x"] = 1
     if now and now[0] in CURRENT and now[3] == "%08x" % zlib.crc32((r.get("quote") or "").encode("utf-8")):          # does the quoted sentence stand in today's statute (pipeline/current_text.py)
         o["t"] = CURRENT[now[0]]; o["tl"] = now[1] + ("/" + now[2] if now[2] and now[0] != "moved" else "")
@@ -65,7 +70,7 @@ def build(data=DATA, out=None, today=None):
                     "chapter_year": r["chapter_year"], "law_number_display": r["law_number_display"],
                     "title": r["law_title"], "prime_sponsor": r.get("prime_sponsor") or (signed.get(key) or {}).get("sponsor"),
                     "signed": (signed.get(key) or {}).get("signed_date") or r.get("enactment_date"),
-                    "effective_date": r.get("effective_date") or e.get("effective_date"),
+                    "effective_date": e.get("effective_date"),
                     "expires_date": r.get("law_expires_date") or e.get("expires_date"),
                     "openleg_url": r.get("openleg_url"), "duties": 0, "powers": 0})
                 L["duties" if kk == "obligations" else "powers"] += 1

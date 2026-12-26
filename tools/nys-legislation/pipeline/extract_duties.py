@@ -28,6 +28,7 @@ import law_definitions  # noqa: E402
 from effective_date import parse_effective  # noqa: E402
 import effective_date as efd  # noqa: E402
 import chapter_lookup  # noqa: E402
+import other_state_dates  # noqa: E402
 import agency_resolve_nys  # noqa: E402
 from validate_duties import PASSIVE_SUBJECT  # noqa: E402  (J1 reuses the validator's detection)
 
@@ -450,7 +451,7 @@ def effective_table(laws):
             full = (HERE / "cache" / "text" / (law["key"] + ".txt")).read_text()
             if "take effect" in full:
                 text = full
-        tab[law["key"]] = b202_parse(text, law["signed_date"])
+        tab[law["key"]] = other_state_dates.apply(law["key"], text, b202_parse(text, law["signed_date"]), law["signed_date"])
     return tab
 
 
@@ -824,7 +825,15 @@ def section_effective(o, text, eff):
                 for x in e["sections"]:
                     if sec and sec in _section_set(x["applies_to"]):
                         return (None, "open") if not x.get("effective_date") else (x["effective_date"], "part_section")
+            if e.get("body_condition"):
+                hit = other_state_dates.for_body(e["body_condition"], o)
+                if hit:
+                    return hit
             return e["effective_date"], "part" if e["effective_date"] else "open"          # a Part whose clause turns on an event has no date; the act's own would be wrong
+    if eff.get("body_condition"):
+        hit = other_state_dates.for_body(eff["body_condition"], o)
+        if hit:
+            return hit
     for e in eff.get("section_dates") or []:                  # keyed to another law's expiration: the date is open, not the act's own
         if e.get("rule") in ("on_expiration_of_other_law", "on_event") and secno and secno in _section_set(e["applies_to"]):
             return None, "open"
@@ -7644,13 +7653,18 @@ def build_records(laws):
         post_pass_long1224(law_d, law_p)
         post_pass_list_lead(law_d, law_p, text)
         post_pass_n1225(law_d, law_p, text)
-        post_pass_x20(law, law_d, law_p)
+        post_pass_x20(law, law_d, law_p, text)
         judged_restores(law, law_d, law_p)
         post_pass_backlog1225(law, law_d, law_p)
         kept = {o["obligation_id"] for o in law_d + law_p}
+        back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
         for o in res["obligations"]:       # R3 safety net: a record that left through a merge or any other path is listed, never silent
-            if o.get("obligation_id") not in kept and o.get("obligation_id") not in dropped_ids:
+            i = o.get("obligation_id")
+            if i in back and back[i] != eo.alnum(o.get("quote") or "") and not any(d.get("matter_id") == law["key"] and eo.alnum(d.get("quote") or "") == eo.alnum(o.get("quote") or "") for d in DROPPED) \
+                    and not any(eo.alnum(k.get("quote") or "") == eo.alnum(o.get("quote") or "") for k in law_d + law_p):
+                i = o["obligation_id"] = _free_number(law["key"], law_d + law_p)          # B287: a restored record took this one's number, so the number alone does not show it is stored
+            if i not in kept and i not in dropped_ids:
                 o["matter_id"] = law["key"]
                 aq = eo.alnum(o.get("quote") or "")
                 if aq and any(aq in eo.alnum(k.get("quote") or "") or eo.alnum(k.get("quote") or "") in aq for k in law_d + law_p):
@@ -8883,12 +8897,37 @@ def x20_applicant_form(o):
     return bool(who and who in q.lower() and X20_FORM.search(q) and (X20_SUBJECT.search(q) or X20_GRANT.search(q)))
 
 
-def post_pass_x20(law, law_d, law_p):
+X20_PAPER = re.compile(r"\b(?:appl(?:y|ies|ication|ications)|(?:written|submit an?|such) requests?|credit claims?)\b", re.I)
+X20_PRESCRIBED = re.compile(r"\b(?:(?:up)?on|in)\s+(?:such\s+|the\s+|an?\s+)?forms?\b(?:\s+(?:to|be|as|may|is|are|and))*\s+(?:prescribed|provided|approved|promulgated|furnished)\s+by\s+(?:the\s+)?", re.I)
+X20_OTHER_ACT = re.compile(r"\b(?:application|claim|request|registration) forms? (?:for [\w ]{3,60} )?shall be\b|\bin consultation with\b|\bshall (?:make available|prescribe|review|consist)\b(?! of only)", re.I)
+X20_PRIVATE = re.compile(r"\b(?:applicants?|owners?|taxpayers?|landowners?|persons?|individuals?|employers?|school or early intervention agency|early intervention agency)\b", re.I)
+
+
+X20_EXEMPTION = re.compile(r"\bapplications? for (?:such |an? |the )?(?:exemption|abatement)s? shall be (?:filed|made|submitted)\b", re.I)
+
+
+def x20_sentence(o, text):
+    """X-20 read on the whole sentence (B289, Dec 25 2026): the quote may start at "on a form prescribed by the commissioner" or name the owner first."""
+    q, who = _ll_clean(o.get("quote") or ""), re.sub(r"^(?:the|such|said|all|each|any)\s+", "", " ".join((o.get("actor_raw") or "").split()).lower())
+    m = X20_PRESCRIBED.search(q)
+    if not m or not who or not q[m.end():].lower().startswith(who[:25]) or who in q[:m.start()].lower() or X20_OTHER_ACT.search(q):
+        return False
+    before = q[:m.start()]
+    if not X20_PAPER.search(before):
+        sp = locate_span(o.get("quote") or "", text)
+        if not sp or len(before) > 160:
+            return False
+        lead = _ll_clean(text[max(0, sp[0] - 700):sp[0]])
+        before = re.split(r"(?<=[a-z)])[.;] ", lead)[-1] + " " + before
+    return bool(X20_PAPER.search(before) and (X20_PRIVATE.search(before + " " + q) or X20_EXEMPTION.search(before)))
+
+
+def post_pass_x20(law, law_d, law_p, text=""):
     if not APPLY_X20:
         return
     for lst in (law_d, law_p):
         for o in list(lst):
-            if not o.get("recheck_fix") and x20_applicant_form(o):
+            if not o.get("recheck_fix") and (x20_applicant_form(o) or (text and x20_sentence(o, text))):
                 o["matter_id"] = law["key"]; lst.remove(o)
                 drop(o, "applicant_prescribed_form", "an application on a form the body prescribes is the applicant's act (X-20)")
 
@@ -8966,6 +9005,11 @@ APPLY_JUDGED_RESTORES = True          # Dec 25 2026: data/judged_restores.json, 
 JUDGED_RESTORES = [None]
 
 
+def _free_number(key, stored):
+    ids = {r["obligation_id"] for r in stored} | {d["obligation_id"] for d in DROPPED if d.get("matter_id") == key and d.get("obligation_id")}
+    return "%s-%02d" % (key, max(int(i.rsplit("-", 1)[1]) for i in ids) + 1)
+
+
 def judged_restores(law, law_d, law_p, table=None):
     """Put back each finished record the file lists for this law, unless the law already stores its sentence for that body. The number it had is kept when free."""
     if not APPLY_JUDGED_RESTORES:
@@ -8982,10 +9026,14 @@ def judged_restores(law, law_d, law_p, table=None):
             continue
         o = json.loads(json.dumps(rec))
         used = {r["obligation_id"] for r in law_d + law_p}
+        mine = [d for d in DROPPED if d.get("matter_id") == law["key"] and d.get("obligation_id") == o["obligation_id"] and eo.alnum(d.get("quote") or "") == q]
         if o["obligation_id"] in used:
-            o["obligation_id"] = "%s-%02d" % (law["key"], max(int(i.rsplit("-", 1)[1]) for i in used | {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"] and d.get("obligation_id")}) + 1)
-        for e in [d for d in DROPPED if d.get("matter_id") == law["key"] and d.get("obligation_id") == o["obligation_id"]]:
+            o["obligation_id"] = _free_number(law["key"], law_d + law_p)
+        for e in mine:
             DROPPED.remove(e)
+        # B287 (Dec 25 2026): a left-out record with another sentence that holds this number stays on the list under a free one, never erased
+        for e in [d for d in DROPPED if d.get("matter_id") == law["key"] and d.get("obligation_id") == o["obligation_id"]]:
+            e["obligation_id"] = _free_number(law["key"], law_d + law_p + [o]); bump("judged_restore_renumbered_drop")
         o["restored_by"] = "two_blind_readers"
         (law_p if o["kind"] == "power" else law_d).append(o); n += 1; bump("judged_restore")
     if n:
