@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/brand.css">
-  <link rel="stylesheet" href="/assets/chart.css?v=20260927">
+  <link rel="stylesheet" href="/assets/chart.css?v=20261226">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -108,9 +108,7 @@
     .breadcrumb span:last-child { color: #A44D00; }
     .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
     .hero-tag {
-      font-family: var(--b-sans); font-size: 0.68rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: normal; color: var(--b-topic-cb-ink);
-      background: #FAF6F1; border: 1px solid #E7DDCE; border-radius: var(--b-radius-sm); padding: 3px 8px;
+      font-family: var(--b-sans); font-size: 0.8rem; font-weight: 600; letter-spacing: normal; color: var(--b-topic-cb-ink);
     }
     .hero-updated { font-family: var(--b-mono); font-size: 0.72rem; color: var(--text-faint); }
     .hero h1 {
@@ -236,7 +234,7 @@
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
   <script defer src="/assets/chart.js?v=20260927"></script>
-  <script defer src="/assets/site.js?v=20261206"></script>
+  <script defer src="/assets/site.js?v=20261226"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
@@ -244,7 +242,7 @@
 <!-- HEADER -->
 <header>
   <div class="header-inner">
-    <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block"></a>
+    <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block" width="26" height="32"></a>
     <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
     <a href="/posts/community-board-suggestions/" class="back-link">← Suggestions to Improve NYC Community Boards</a>
     <div class="header-divider"></div>
@@ -362,7 +360,7 @@
 <!-- FOOTER -->
 <footer>
   <div class="footer-inner">
-    <span class="footer-copy">© NYCuriosity · Tal Roded</span>
+    <span class="footer-copy">© NYCuriosity, Tal Roded</span>
     <nav class="footer-links" style="flex-wrap:wrap">
       <a href="https://buymeacoffee.com/nycuriosity" class="footer-support" target="_blank" rel="noopener" aria-label="Support my work on Buy Me a Coffee"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Support my work</a>
       <a href="https://talroded.nycuriosity.com" target="_blank" rel="noopener">About</a>
@@ -468,6 +466,9 @@
     document.getElementById("chartTitle").textContent = mode === "all"
       ? "Four of the five best-funded community boards are in Manhattan"
       : "The five largest boards run on 67% more than the five smallest";
+    const url = new URL(location.href);
+    if (mode === "ends") url.searchParams.set("view", "ends"); else url.searchParams.delete("view");
+    history.replaceState(null, "", url);
     chartEl.innerHTML = "";
     if (mode === "all") {
       BOARDS.forEach(item => chartEl.appendChild(barRow(item)));
@@ -475,7 +476,7 @@
       BOARDS.slice(0, 5).forEach(item => chartEl.appendChild(barRow(item)));
       const gap = document.createElement("div");
       gap.className = "c-bar-divider";
-      gap.textContent = "\u00b7 \u00b7 \u00b7 49 boards in between \u00b7 \u00b7 \u00b7";
+      gap.textContent = "49 boards in between";
       chartEl.appendChild(gap);
       BOARDS.slice(-5).forEach(item => chartEl.appendChild(barRow(item)));
     }
@@ -488,7 +489,7 @@
     });
   }
 
-  setView("all");
+  setView(new URLSearchParams(location.search).get("view") === "ends" ? "ends" : "all");
 
 </script>
 
