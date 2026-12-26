@@ -115,7 +115,31 @@ def behind():
     return int(git("rev-list", "--count", "HEAD..FETCH_HEAD").stdout.strip() or 0)
 
 
+def drop_restamped():
+    """Every ingest rewrites `extracted_at` in about 11,000 saved answers. Put back the files where nothing else changed, with their old times."""
+    if git("rev-parse", "-q", "--verify", "HEAD", check=False).returncode:
+        return 0
+    same, cur, only = [], None, True
+    for line in git("diff", "-U0", "--no-renames", "--", "extracted").stdout.splitlines() + ["diff --git end"]:
+        if line.startswith("diff --git"):
+            if cur and only:
+                same.append(cur)
+            cur, only = None, True
+        elif line.startswith("+++ "):
+            cur = line[6:].rstrip("\t") if line.startswith("+++ b/") else None
+        elif line[:1] in "+-" and not line.startswith("--- ") and '"extracted_at"' not in line[:24]:
+            only = False
+    if same:
+        subprocess.run(["git", "checkout", "-q", "--pathspec-from-file=-"], cwd=CACHE, input="\n".join(same), text=True, check=True)
+        old = read_times()
+        for f in same:
+            if f in old:
+                os.utime(os.path.join(CACHE, f), (old[f], old[f]))
+    return len(same)
+
+
 def push(message):
+    drop_restamped()
     n = write_times()
     git("add", "--", TIMES, ".gitignore", ".gitattributes", *[k for k in KEEP if os.path.isdir(os.path.join(CACHE, k))])
     if git("diff", "--cached", "--quiet", check=False).returncode:

@@ -1,7 +1,7 @@
 # NYS Legislation Trackers: blind nightly audit, night {NIGHT}
 
-T = /Users/troded/nycur/data_website/tools/nys-legislation
-Your law list is in /Users/troded/.claude/jobs/c1df60cb/tmp/sample_{NIGHT}.json under your letter (A or B). Audit exactly those 11 laws, nothing else.
+T = {T}
+Your law list is in {SCRATCH}/sample_{NIGHT}.json under your letter (A or B). Audit exactly those 11 laws, nothing else.
 
 ## 1. Goal
 Measure how accurately the stored duty and power records represent each law, blind, and name error CLASSES with a rule that finds every instance across the whole database.
@@ -16,7 +16,7 @@ Measure how accurately the stored duty and power records represent each law, bli
 - Do not open T/quality/nightly/ files from other nights or the other auditor's file.
 
 ## 3 and 4. Method and criteria
-Read /Users/troded/nycur/data_website/tools/nys-legislation/quality/criteria.md IN FULL before opening any law: it holds the method (blind order: marked text first, blind list saved, then the stored records) and the numbered criteria verbatim, plus every pilot rule and the decisions of Oct 16 and Oct 19. Use its criterion numbers in your output. Do not paraphrase it.
+Read {T}/quality/criteria.md IN FULL before opening any law: it holds the method (blind order: marked text first, blind list saved, then the stored records) and the numbered criteria verbatim, plus every pilot rule and the decisions of Oct 16 and Oct 19. Use its criterion numbers in your output. Do not paraphrase it.
 
 ## Calibration
 Your law list file also has a "calibration" block: 2 extra gold laws for you (already adjudicated). Audit them exactly like the others, blind, and include them in your output file under their law keys; do not look at the gold verdicts (they are not in the file you receive). The orchestrator compares your verdicts with the gold to score your agreement.
