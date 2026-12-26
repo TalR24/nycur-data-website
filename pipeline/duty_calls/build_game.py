@@ -13,7 +13,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-SOURCE = os.path.join(ROOT, "tools", "legislation", "implementation", "data", "obligations.json")
+# DUTY_CALLS_DATA points the build at another copy of the tracker file. Publish only from the COMMITTED
+# obligations.json (git show HEAD:... > file), never from a working copy another job is editing: the
+# Dec 25 2026 launch audit caught five laws whose counts differed from the live tracker for that reason.
+SOURCE = os.environ.get("DUTY_CALLS_DATA") or os.path.join(ROOT, "tools", "legislation", "implementation", "data", "obligations.json")
 HUB = os.path.join(ROOT, "games", "index.html")
 OUT = os.path.join(ROOT, "games", "duty-calls", "index.html")
 AGENCIES = ["DOT", "DOHMH", "DOB", "HPD", "DCWP", "NYPD"]
@@ -96,7 +99,7 @@ def agency_payload(code, rows):
     standing = sum(l["s"] for l in built)
     once = sum(l["o"] for l in built)
     # Ongoing and repeating duties in force each year: a law's duties drop out from its sunset year on.
-    in_force = [sum(l["s"] for l in built if l["year"] <= year and not l.get("sunset_year", 9999) <= year)
+    in_force = [sum(l["s"] for l in built if l["year"] <= year and not (l.get("sunset_year", 9999) <= year and year > l["year"]))
                 for year in YEARS]
     filing = collections.Counter()
     for r in rows:
@@ -255,7 +258,7 @@ h1:focus, h2:focus { outline: none; }
 a.law { display: inline-block; padding: 4px 0; font-weight: 600; }
 .panel li.shake { animation: shake 0.4s; }
 .panel li small { display: block; font: 11px var(--b-mono); color: var(--b-ink-3); }
-.tip { position: fixed; z-index: 20; max-width: min(320px, calc(100vw - 16px)); background: var(--b-ink); color: var(--b-surface); border-radius: var(--b-radius-sm); padding: 8px 10px; font-size: 12px; pointer-events: none; text-align: left; }
+#tip { position: fixed; z-index: 20; max-width: min(320px, calc(100vw - 16px)); background: var(--b-ink); color: var(--b-surface); border-radius: var(--b-radius-sm); padding: 8px 10px; font-size: 12px; pointer-events: none; text-align: left; }
 .tip[hidden] { display: none; }
 .tip b { display: block; margin-bottom: 4px; }
 .hint { position: absolute; z-index: 6; max-width: 190px; background: var(--b-ink); color: var(--b-surface); border-radius: var(--b-radius-sm); padding: 8px 10px; font-size: 13px; font-weight: 600; text-align: center; pointer-events: none; animation: bob 1.4s ease-in-out infinite; }
@@ -881,7 +884,7 @@ JS = r"""
       ui.stage.appendChild(stacked);
       stacked.style.top = ($('#floor').getBoundingClientRect().top - s.top + 4) + 'px';
     }
-    [['Click a law to staff it.', '#belt', 0.2, 0.15], ['Staff on one-time work come back.', '#zt', 0.5, 0.3], ['Staff on ongoing work stay until the law ends.', '#zp', 0.55, 0.3]].forEach(function (h) {
+    [['Click a law to staff it.', '#belt', 0.2, 0.15], ['Staff on one-time work come back.', '#zt', 0.5, 0.3], ['Staff on ongoing work stay until the law ends or you stop it.', '#zp', 0.55, 0.3]].forEach(function (h) {
       var r = $(h[1]).getBoundingClientRect();
       var el = document.createElement('div');
       el.className = 'hint';
@@ -917,7 +920,7 @@ JS = r"""
   function chart() {
     var c = agency.in_force;
     var max = Math.max.apply(null, c.concat(agency.capacity));
-    return '<section class="chart-card c-lg"><div class="c-head"><h3 class="c-title">' + 'Laws passed since 2014 gave ' + agency.code + ' '
+    return '<section class="chart-card c-lg"><div class="c-head"><h3 class="c-title">' + 'Laws passed since 2014 left ' + agency.code + ' with '
       + num(c[c.length - 1]) + ' ongoing or repeating duties by 2026</h3></div><div class="c-plot"><div class="cols">'
       + c.map(function (v, i) {
         return '<div class="col"><b>' + num(v) + '</b><i style="height:' + (92 * v / max) + '%;animation-delay:' + (i * 0.08) + 's"></i></div>';

@@ -15,7 +15,7 @@ const DATA = JSON.parse(html.split('<script type="application/json" id="data">')
 assert.strictEqual(DATA.length, 6);
 
 // Per-agency totals against a direct count from the source file
-const SOURCE = path.join(__dirname, '../../tools/legislation/implementation/data/obligations.json');
+const SOURCE = process.env.DUTY_CALLS_DATA || path.join(__dirname, '../../tools/legislation/implementation/data/obligations.json');
 const rows = JSON.parse(fs.readFileSync(SOURCE, 'utf8')).obligations;
 for (const agency of DATA) {
   const mine = rows.filter(r => r.kind === 'duty' && r.agency === agency.code &&

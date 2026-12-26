@@ -7,3 +7,16 @@ Rebuild (from the `data_website` root): `python3 pipeline/duty_calls/build_game.
 `games/duty-calls/index.html` is generated. Never edit it by hand: change `build_game.py` or `game_logic.js` and rebuild. The header, footer and chrome CSS come from `games/index.html`, so rebuild after changing them. The data comes from `tools/legislation/implementation/data/obligations.json`.
 
 Test: `node pipeline/duty_calls/test_game_logic.js` (run after a build). Keys in the game: Tab and Enter staff a law, P pauses, M mutes. Demo: add `?demo=DOT:normal:2019` or `?demo=DOT:hard:end` to the page URL.
+
+## Build only from the committed tracker file
+
+Other jobs edit `tools/legislation/implementation/data/obligations.json` in the working tree before they publish it. Build and test against the committed copy so the game never shows counts the live tracker does not:
+
+```bash
+git show HEAD:tools/legislation/implementation/data/obligations.json > /tmp/obligations_committed.json
+DUTY_CALLS_DATA=/tmp/obligations_committed.json python3 pipeline/duty_calls/build_game.py
+DUTY_CALLS_DATA=/tmp/obligations_committed.json node pipeline/duty_calls/test_game_logic.js
+```
+
+Rebuild after each tracker refresh is published, since the page embeds the data.
+
