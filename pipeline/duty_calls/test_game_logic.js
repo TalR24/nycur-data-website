@@ -181,7 +181,7 @@ console.log('ok ran out year: 2017, and Never');
 // Chart bars: duties in force each year
 for (const agency of DATA) {
   agency.in_force.forEach((v, i) => assert.strictEqual(v,
-    sum(agency.cards.filter(c => c.year <= 2014 + i && !(c.sunset_year && c.sunset_year <= 2014 + i)), c => c.s)));
+    sum(agency.cards.filter(c => c.year <= 2014 + i && !(c.sunset_year && c.sunset_year <= 2014 + i && 2014 + i > c.year)), c => c.s)));
 }
 console.log('ok in-force chart values');
 console.log('ALL TESTS PASSED');
