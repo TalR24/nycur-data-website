@@ -1,0 +1,65 @@
+name: NYS nightly packets (fetch only)
+
+# Prepares the cloud nightly cycle (Tal, Dec 25 2026). The cloud routine holds no Open Legislation key, so this job does the two things
+# that need it, two hours before the routine starts: it fetches the text of newly signed laws and builds their packets in the private
+# nys-cache branch, and it checks every quoted sentence against today's State law. No model calls and no Anthropic key.
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nys-prepare-packets
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      TZ: America/Chicago          # batch tags and answer times are compared in the clock the cache was written in
+      NYS_OPENLEG_KEY: ${{ secrets.NYS_OPENLEG_KEY }}
+      NYS: tools/nys-legislation
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Fetch the private cache
+        env:
+          PREMIUM_PUSH_TOKEN: ${{ secrets.PREMIUM_PUSH_TOKEN }}
+        run: |
+          pip install --quiet -r tools/legislation/implementation/pipeline/requirements.txt
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          python3 "$NYS"/pipeline/cache_sync.py pull --remote "https://TalR24:${PREMIUM_PUSH_TOKEN}@github.com/TalR24/nycur-data-premium.git"
+
+      - name: Texts and packets for newly signed laws
+        run: |
+          python3 "$NYS"/pipeline/next_packet_batch.py --prepare-only
+          python3 "$NYS"/pipeline/cache_sync.py push -m "NYS tracker cache: packets for newly signed laws"
+          python3 "$NYS"/pipeline/next_packet_batch.py --check
+
+      - name: Quoted sentences against today's law
+        run: python3 "$NYS"/pipeline/current_text.py
+
+      - name: Commit
+        run: |
+          git add "$NYS"/data/current_text.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "NYS trackers: daily check against current law"
+            pushed=0
+            for attempt in 1 2 3 4 5; do
+              if git -c rebase.autoStash=true pull --rebase origin main && git push; then pushed=1; break; fi
+              sleep $((attempt * 10))
+            done
+            if [ "$pushed" != 1 ]; then echo "::error::push failed after 5 attempts"; exit 1; fi
+          fi

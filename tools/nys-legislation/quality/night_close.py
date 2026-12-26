@@ -31,6 +31,10 @@ def main(argv=None):
         print("night close: FAILED at " + step)
         return 1
 
+    rc, out = run(["pipeline/cache_sync.py", "behind"])          # Dec 25 2026: nights run in the cloud, so a local cache can be a night old
+    if rc:
+        return fail("cache", out)
+
     if not a.skip_ingest:
         rc, out = run(["quality/build_gold.py"])          # Dec 19 2026: the ingest pins audited not-real records from gold.json, so a ruling in gold_overrides.json must reach it first
         if rc:
