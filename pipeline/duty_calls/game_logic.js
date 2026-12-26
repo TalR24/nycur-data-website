@@ -5,9 +5,10 @@ var CivicGame = (function () {
   var LAST_YEAR = 2026;
 
   // agency = {capacity, cards: [{id, year, s, o, reportLaws, sunset_year?, ...}]}, one card per law.
-  // Statuses: new, staffed, deferred (missed, on the pile), stopped (on the pile), done (sunset reached).
+  // Statuses: new, staffed, deferred (missed, on the pile), stopped (on the pile), done (sunset reached
+  // while staffed), expired (sunset reached while on the pile).
   function newGame() {
-    return { year: FIRST_YEAR, over: false, cards: {}, filledYear: null, score: 0, bonused: {}, pileHistory: [], released: [] };
+    return { year: FIRST_YEAR, over: false, cards: {}, ranOutYear: null, score: 0, bonused: {}, pileHistory: [], released: [] };
   }
 
   // A law past its sunset can no longer be staffed (a law that ends the year it passed stays open that year).
@@ -70,12 +71,15 @@ var CivicGame = (function () {
     if (!fits(agency, state, id)) return state;
     var e = entry(state, id);
     var restore = e.status === 'stopped' && e.stoppedYear === state.year && e.priorStaffedYear < state.year;
-    return withEntry(state, id, {
+    var next = withEntry(state, id, {
       status: 'staffed',
       staffedYear: restore ? e.priorStaffedYear : state.year,
       everStaffed: true,
       before: restore ? null : { status: e.status, everStaffed: e.everStaffed }
     });
+    // Staffing is the only move that uses up free staff, so this catches the first moment none are left.
+    if (next.ranOutYear === null && load(agency, next) >= agency.capacity) next.ranOutYear = next.year;
+    return next;
   }
 
   // Defer a new card, or take back a staffing made this year.
@@ -148,12 +152,11 @@ var CivicGame = (function () {
       if (c.sunset_year && c.sunset_year <= moved.year && statusOf(moved, c.id) === 'staffed') {
         moved = withEntry(moved, c.id, { status: 'done', staffedYear: null, everStaffed: true });
         released.push(c.id);
+      } else if (ended(c, moved.year) && (statusOf(moved, c.id) === 'deferred' || statusOf(moved, c.id) === 'stopped')) {
+        moved = withEntry(moved, c.id, { status: 'expired', staffedYear: null, everStaffed: entry(moved, c.id).everStaffed });
       }
     });
     moved.released = released;
-    if (moved.filledYear === null && 10 * carriedStanding(agency, moved) >= 9 * agency.capacity) {
-      moved.filledYear = moved.year;
-    }
     return moved;
   }
 
@@ -168,7 +171,7 @@ var CivicGame = (function () {
 
   function results(agency, state) {
     var r = {
-      carriedOut: 0, duties: 0, standingStaffed: 0, standing: 0, reportLawsUnstaffed: 0, filledYear: state.filledYear,
+      carriedOut: 0, duties: 0, standingStaffed: 0, standing: 0, reportLawsUnstaffed: 0, ranOutYear: state.ranOutYear === null ? 'Never' : state.ranOutYear,
       pileLaws: pile(agency, state).length, pileByYear: state.pileHistory.map(function (p) { return p.laws; }),
       peakPile: state.pileHistory.reduce(function (m, p) { return Math.max(m, p.laws); }, 0), score: state.score
     };

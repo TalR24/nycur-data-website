@@ -39,11 +39,11 @@ const strategies = {
   'staff all that fits': (a, s) => G.staffEverythingThatFits(a, s),
   'defer everything': (a, s) => a.cards.filter(c => c.year === s.year).reduce((n, c) => G.defer(a, n, c.id), s),
   // Stop every carried card in even years, then staff whatever fits (re-staffs stopped ones)
-  'staff then stop': (a, s) => {
-    let n = G.staffEverythingThatFits(a, s);
+  'staff then stop': (a, s, see) => {
+    let n = see(G.staffEverythingThatFits(a, s));
     if (s.year % 2 === 0) {
       a.cards.forEach(c => { n = G.stop(a, n, c.id); });
-      n = G.staffEverythingThatFits(a, n);
+      n = see(G.staffEverythingThatFits(a, n));
       a.cards.filter(c => c.year < s.year).slice(0, 2).forEach(c => { n = G.stop(a, n, c.id); });
     }
     return n;
@@ -63,7 +63,7 @@ for (const base of DATA) {
       let state = freeze(G.newGame());
       // Independent record of the game, built only from statuses and the card data
       const ever = new Set(), done = new Set(), bonused = new Set(), history = [];
-      let held = new Set(), filled = null, peak = 0, years = 0, score = 0, pileNow = [];
+      let held = new Set(), ranOut = null, peak = 0, years = 0, score = 0, pileNow = [];
       while (!state.over) {
         const year = state.year;
         // Sunsets: held laws return at the start of their sunset year
@@ -81,9 +81,9 @@ for (const base of DATA) {
           const carried = sum(agency.cards.filter(c => before.has(c.id)), c => c.s);
           assert.strictEqual(G.carriedStanding(agency, state), carried);
           assert.strictEqual(G.load(agency, state), carried, 'sunset staff must be returned');
-          if (filled === null && carried >= 0.9 * agency.capacity - 1e-9) filled = year;
         }
-        state = freeze(play(agency, state));
+        const see = s => { if (ranOut === null && G.load(agency, s) === agency.capacity) ranOut = year; return s; };
+        state = freeze(see(play(agency, state, see)));
         const used = G.load(agency, state);
         assert.ok(used <= agency.capacity, `${agency.code} ${level} ${label} ${year}: ${used} > ${agency.capacity}`);
         peak = Math.max(peak, used);
@@ -94,7 +94,10 @@ for (const base of DATA) {
         held.forEach(id => ever.add(id));
         const reports = agency.cards.filter(c => held.has(c.id) && c.reportLaws && !bonused.has(c.id));
         reports.forEach(c => bonused.add(c.id));
-        pileNow = agency.cards.filter(c => c.year <= year && !held.has(c.id) && !done.has(c.id));
+        const over = c => !!c.sunset_year && year > c.year && year >= c.sunset_year;
+        agency.cards.filter(c => over(c) && !held.has(c.id)).forEach(c =>
+          assert.ok(!['deferred', 'stopped'].includes(G.statusOf(state, c.id)), `${c.num} still on the pile in ${year}`));
+        pileNow = agency.cards.filter(c => c.year <= year && !held.has(c.id) && !done.has(c.id) && !over(c));
         const unmet = sum(pileNow, c => c.s + (ever.has(c.id) ? 0 : c.o));
         score += 10 * own + 5 * reports.length - 2 * unmet;
         history.push(pileNow.length);
@@ -107,9 +110,9 @@ for (const base of DATA) {
         carriedOut: sum(kept, c => c.s) + sum(agency.cards.filter(c => done.has(c.id)), c => c.s) + sum(agency.cards.filter(c => ever.has(c.id)), c => c.o),
         duties: agency.duties,
         standingStaffed: sum(kept, c => c.s),
-        standing: agency.cumulative[12],
+        standing: sum(agency.cards, c => c.s),
         reportLawsUnstaffed: sum(agency.cards.filter(c => !held.has(c.id) && !done.has(c.id)), c => c.reportLaws),
-        filledYear: filled,
+        ranOutYear: ranOut === null ? 'Never' : ranOut,
         pileLaws: pileNow.length,
         pileByYear: history,
         peakPile: Math.max(...history),
@@ -117,7 +120,7 @@ for (const base of DATA) {
       };
       const got = G.results(agency, state);
       assert.deepStrictEqual(got, expected, `${agency.code} ${level} ${label}`);
-      console.log(`ok ${agency.code.padEnd(5)} ${level.padEnd(6)} ${label.padEnd(19)} C=${String(agency.capacity).padEnd(3)} peak=${peak} done=${got.carriedOut}/${got.duties} (${Math.round(100 * got.carriedOut / got.duties)}%) pile=${got.pileLaws} full=${got.filledYear || 'never'} score=${got.score}`);
+      console.log(`ok ${agency.code.padEnd(5)} ${level.padEnd(6)} ${label.padEnd(19)} C=${String(agency.capacity).padEnd(3)} peak=${peak} done=${got.carriedOut}/${got.duties} (${Math.round(100 * got.carriedOut / got.duties)}%) pile=${got.pileLaws} ranOut=${got.ranOutYear} score=${got.score}`);
     }
   }
 }
@@ -135,7 +138,11 @@ assert.strictEqual(G.results(t, z).carriedOut, 3);
 assert.strictEqual(G.results(t, z).reportLawsUnstaffed, 0);
 let missed = G.nextYear(t, G.nextYear(t, G.newGame()));
 assert.strictEqual(G.fits(t, missed, 'z'), false, 'an ended law cannot be staffed from the pile');
-assert.strictEqual(G.pile(t, missed).length, 1);
+assert.deepStrictEqual([G.pile(t, missed).length, G.statusOf(missed, 'z')], [0, 'expired']);
+// On the pile in 2014 and 2015 only: 3 duties at -2 each, twice
+assert.strictEqual(missed.score, -12);
+assert.strictEqual(G.nextYear(t, missed).score, -12);
+assert.strictEqual(G.results(t, missed).carriedOut, 0);
 console.log('ok sunset rules');
 
 // Undo and restore rules
@@ -157,4 +164,24 @@ assert.strictEqual(G.results(a, stopped).carriedOut, 3);
 assert.strictEqual(G.load(a, G.staff(a, stopped, 'x')), 2);
 assert.strictEqual(G.cost(a.cards[0], G.nextYear(a, stopped)), 5);
 console.log('ok undo, stop and restore rules');
+
+// Year the staff ran out: the first moment free staff reached 0
+const r = { capacity: 4, cards: [{ id: 'p', year: 2014, s: 2, o: 0, reportLaws: 0 }, { id: 'q', year: 2017, s: 1, o: 1, reportLaws: 0 }] };
+let k = G.staff(r, G.newGame(), 'p');
+while (k.year < 2017) k = G.nextYear(r, k);
+k = G.staff(r, k, 'q');
+assert.strictEqual(G.results(r, G.stop(r, k, 'q')).ranOutYear, 2017, 'taking the staffing back keeps the year');
+while (!k.over) k = G.nextYear(r, k);
+assert.strictEqual(G.results(r, k).ranOutYear, 2017);
+let n = G.staff(r, G.newGame(), 'p');
+while (!n.over) n = G.nextYear(r, n);
+assert.strictEqual(G.results(r, n).ranOutYear, 'Never');
+console.log('ok ran out year: 2017, and Never');
+
+// Chart bars: duties in force each year
+for (const agency of DATA) {
+  agency.in_force.forEach((v, i) => assert.strictEqual(v,
+    sum(agency.cards.filter(c => c.year <= 2014 + i && !(c.sunset_year && c.sunset_year <= 2014 + i)), c => c.s)));
+}
+console.log('ok in-force chart values');
 console.log('ALL TESTS PASSED');

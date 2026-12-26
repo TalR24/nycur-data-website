@@ -95,10 +95,9 @@ def agency_payload(code, rows):
     built.sort(key=lambda l: (l["year"], law_order(l)))
     standing = sum(l["s"] for l in built)
     once = sum(l["o"] for l in built)
-    cumulative, running = [], 0
-    for year in YEARS:
-        running += sum(1 for r in rows if law_year(r) == year and r["recurrence"] != "one-time")
-        cumulative.append(running)
+    # Ongoing and repeating duties in force each year: a law's duties drop out from its sunset year on.
+    in_force = [sum(l["s"] for l in built if l["year"] <= year and not l.get("sunset_year", 9999) <= year)
+                for year in YEARS]
     filing = collections.Counter()
     for r in rows:
         if r["deliverable_type"] == "report":
@@ -110,7 +109,7 @@ def agency_payload(code, rows):
     return {
         "code": code, "full": full, "laws": len(built), "duties": len(rows),
         "capacities": {k: capacity(standing, once, p) for k, p in LEVELS.items()},
-        "cards": built, "cumulative": cumulative,
+        "cards": built, "in_force": in_force,
         "filing": sorted(filing.items(), key=lambda kv: (-kv[1], kv[0])),
     }, names
 
@@ -147,11 +146,12 @@ h1:focus, h2:focus { outline: none; }
 .tiles b { font: 700 21px var(--b-mono); }
 .tiles .full { font-size: 11px; font-weight: 400; min-height: 40px; }
 .tiles .n { font: 500 12px var(--b-mono); }
-.tiles button[aria-pressed="true"] svg { stroke: var(--b-ink); }
+.tiles button[aria-pressed="true"] svg { background: var(--b-surface); border-radius: var(--b-radius-sm); }
 .tiles button:hover { transform: translateY(-3px); }
 .levels { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .levels button { min-width: 100px; font-size: 16px; }
 .levels b { display: block; font: 700 24px var(--b-mono); }
+.levels small { font-size: 13px; }
 .startrow { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .rank { font: 500 clamp(36px, 7vw, 64px) var(--b-display); }
 .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
@@ -193,6 +193,8 @@ h1:focus, h2:focus { outline: none; }
 .ctl button.primary { padding: 4px 14px; font-size: 14px; }
 .belt { grid-area: belt; position: relative; min-height: 0; border-radius: var(--b-radius); background: var(--b-line); border: 2px solid var(--b-line-strong); }
 .belt::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 34px, var(--b-line-strong) 34px 38px); animation: roll 1.6s linear infinite; }
+.belt.scroll { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.belt.scroll::before { bottom: auto; height: max(100%, var(--belt-h)); }
 .stage.still .belt::before { animation-play-state: paused; }
 @keyframes roll { to { background-position: 38px 0; } }
 .folder { position: absolute; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 1px; text-align: left; padding: 3px 5px; min-height: 44px; overflow: visible; background: var(--b-marigold); border: 2px solid var(--b-brown); border-radius: 2px 6px 6px 6px; box-shadow: var(--b-shadow-lg); touch-action: manipulation; }
@@ -207,7 +209,7 @@ h1:focus, h2:focus { outline: none; }
 .bd span { background: var(--b-surface); border-radius: 3px; padding: 0 3px; white-space: nowrap; }
 .bd .ends { background: var(--b-ink); color: var(--b-surface); position: absolute; right: -2px; top: -9px; font-size: 9px; }
 .folder.small .bd { flex-wrap: nowrap; font-size: 9px; gap: 1px; }
-.folder.small .bd span { padding: 0 2px; }
+.folder.small .bd span { padding: 0 1px; }
 .folder.shake { animation: shake 0.4s; }
 @keyframes shake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
 .shelf { grid-area: shelf; display: flex; align-items: flex-end; gap: 8px; padding: 2px 8px 0; min-width: 0; border: 0; border-bottom: 6px solid var(--b-brown); border-radius: 0; background: var(--b-surface); }
@@ -246,16 +248,19 @@ h1:focus, h2:focus { outline: none; }
 .paused h2 { font: 500 44px var(--b-display); }
 .panel { position: absolute; z-index: 9; right: 8px; top: 8px; bottom: 8px; width: min(440px, calc(100% - 16px)); display: flex; flex-direction: column; background: var(--b-surface); border: 2px solid var(--b-ink); border-radius: var(--b-radius); box-shadow: var(--b-shadow-lg); }
 .panel[hidden] { display: none; }
-.panel header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--b-line); }
+.phead { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--b-line); background: var(--b-surface); color: var(--b-ink); }
 .panel ul { overflow-y: auto; list-style: none; padding: 0 12px; }
 .panel li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--b-line); font-size: 13px; }
 .panel li button { flex-shrink: 0; width: 64px; padding: 4px; }
+a.law { display: inline-block; padding: 4px 0; font-weight: 600; }
 .panel li.shake { animation: shake 0.4s; }
 .panel li small { display: block; font: 11px var(--b-mono); color: var(--b-ink-3); }
 .tip { position: fixed; z-index: 20; max-width: min(320px, calc(100vw - 16px)); background: var(--b-ink); color: var(--b-surface); border-radius: var(--b-radius-sm); padding: 8px 10px; font-size: 12px; pointer-events: none; text-align: left; }
 .tip[hidden] { display: none; }
 .tip b { display: block; margin-bottom: 4px; }
 .hint { position: absolute; z-index: 6; max-width: 190px; background: var(--b-ink); color: var(--b-surface); border-radius: var(--b-radius-sm); padding: 8px 10px; font-size: 13px; font-weight: 600; text-align: center; pointer-events: none; animation: bob 1.4s ease-in-out infinite; }
+.hintstack { position: absolute; z-index: 6; left: 8px; right: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.hintstack .hint { position: static; max-width: none; padding: 6px 10px; animation: none; }
 dialog { margin: auto; max-width: min(440px, calc(100vw - 24px)); border: 2px solid var(--b-ink); border-radius: var(--b-radius); padding: 18px; background: var(--b-surface); color: var(--b-ink); line-height: var(--b-lh-prose); font-size: 15px; }
 dialog button { margin-top: 12px; }
 .help { font-size: 13px; }
@@ -266,6 +271,9 @@ dialog button { margin-top: 12px; }
   .tiles button { padding: 8px 4px; gap: 4px; }
   .tiles button svg { width: 34px; height: 34px; }
   .tiles .full { min-height: 39px; }
+  .levels b { font-size: 20px; }
+  .levels { gap: 8px; }
+  .levels button { min-width: 0; padding: 4px 8px; }
   .stage { width: 100%; height: 100%; aspect-ratio: auto; grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) 46px minmax(0, 24%) 84px; grid-template-areas: "hud" "belt" "shelf" "floor" "pile"; gap: 4px; padding: 4px; }
   .hud { flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; padding: 4px 6px; }
@@ -383,7 +391,7 @@ JS = r"""
           + '<svg viewBox="0 0 64 64" aria-hidden="true">' + ART[d.code] + '</svg><b>' + d.code + '</b><span class="full">' + esc(d.full)
           + '</span><span class="n">' + d.laws + ' laws</span></button>';
       }).join('') + '</div><div class="levels">' + ['easy', 'normal', 'hard'].map(function (l) {
-        return '<button type="button" data-act="level" data-id="' + l + '" aria-pressed="' + (l === level) + '">' + LEVEL_NAMES[l] + '<b>' + a.capacities[l] + '</b></button>';
+        return '<button type="button" data-act="level" data-id="' + l + '" aria-pressed="' + (l === level) + '">' + LEVEL_NAMES[l] + '<b>' + a.capacities[l] + ' <small>staff</small></b></button>';
       }).join('') + '</div><div class="startrow"><button type="button" role="switch" data-act="clock" aria-checked="' + noClock + '" aria-pressed="' + noClock + '">No clock</button>'
       + '<button type="button" class="primary" data-act="start">Start 2014</button></div>' + helpButton() + '</div>';
   }
@@ -407,18 +415,18 @@ JS = r"""
     setup();
     document.body.classList.add('playing');
     app.innerHTML = '<div class="wrap"><div class="stage">'
-      + '<header class="hud">' + hall()
+      + '<div class="hud">' + hall()
       + '<div class="yr"><b id="year"></b><div class="prog"><i id="prog"></i></div></div>'
       + '<div class="stat"><b id="free"></b><span>staff free</span></div>'
       + '<div class="stat"><b id="pilen"></b><span>on pile</span></div>'
       + '<div class="stat"><b id="score"></b><span>score</span></div>'
       + '<div class="ctl">' + (noClock ? '<button type="button" class="primary" data-act="next">Next year</button>' : '')
       + '<button type="button" data-act="pause">Pause</button><button type="button" data-act="sound" aria-pressed="' + !muted + '">Sound</button>'
-      + (document.fullscreenEnabled ? '<button type="button" data-act="full" aria-pressed="' + !!document.fullscreenElement + '">Full screen</button>' : '') + helpButton() + '</div></header>'
+      + (document.fullscreenEnabled ? '<button type="button" data-act="full" aria-pressed="' + !!document.fullscreenElement + '">Full screen</button>' : '') + helpButton() + '</div></div>'
       + '<div class="belt" id="belt"></div>'
       + '<button type="button" class="shelf" data-act="shelf" aria-label="Shelf"><span>Shelf</span><span class="spines" id="spines"></span></button>'
       + '<div class="floor" id="floor"><div class="zone bull" id="zb"><h4>Bullpen</h4></div><div class="zone temp" id="zt"><h4>' + ICONS.clock + ' One-time</h4></div>'
-      + '<div class="zone perm" id="zp"><h4>' + ICONS.loop + ' Repeating</h4></div><canvas id="cv" aria-hidden="true"></canvas></div>'
+      + '<div class="zone perm" id="zp"><h4>' + ICONS.loop + ' Ongoing</h4></div><canvas id="cv" aria-hidden="true"></canvas></div>'
       + '<button type="button" class="pilebox" id="pilebox" data-act="pile"><span class="head">Pile<b id="pileb"></b></span><span class="stack" id="stack"></span></button>'
       + '<div class="over" id="stamp" hidden></div>'
       + '<div class="over paused" id="pausebox" hidden><h2>Paused</h2><button type="button" class="primary" data-act="pause">Resume</button></div>'
@@ -598,6 +606,7 @@ JS = r"""
 
   /* ---- folders ---- */
   function beltSlots(n) {
+    // A slot under 66 by 52 px cuts off law numbers or stacks folders, so such a year scrolls instead.
     var belt = $('#belt'), w = belt.clientWidth - 12, h = belt.clientHeight - 8, best = null;
     for (var rows = 1; rows <= 8; rows++) {
       var cols = Math.max(1, Math.ceil(n / rows));
@@ -605,23 +614,31 @@ JS = r"""
       cols = Math.max(cols, w > 600 ? 7 : 3);
       var sw = w / cols, sh = h / Math.max(rows, 2);
       var score = Math.min(sw / 1.25, sh);
+      if (sw < 66 || sh < 52) continue;
       if (!best || score > best.score) best = { rows: rows, cols: cols, sw: sw, sh: sh, h: h, score: score };
     }
-    return best;
+    if (best) return best;
+    var across = Math.max(1, Math.floor(w / 66)), down = Math.ceil(n / across);
+    return { scroll: true, rows: down, cols: across, sw: w / across, sh: 64, h: down * 64 };
   }
   function place(el, c, index, n) {
     var s = beltSlots(n);
-    var col = Math.floor(index / s.rows), row = s.rows - 1 - (index % s.rows);
+    // A scrolling belt fills row by row from the top, so the first arrivals are in view.
+    var col = s.scroll ? index % s.cols : Math.floor(index / s.rows);
+    var row = s.scroll ? Math.floor(index / s.cols) : s.rows - 1 - (index % s.rows);
+    var belt = $('#belt');
+    belt.classList.toggle('scroll', !!s.scroll);
+    belt.style.setProperty('--belt-h', (s.h + 8) + 'px');
     var size = 0.8 + 0.2 * Math.min(1, Math.sqrt((c.s + c.o) / 14));
     var w = Math.max(48, Math.min(160, s.sw - 8) * size), h = Math.max(44, Math.min(124, s.sh - 12) * size);
     // A crowded year on a narrow screen uses the whole slot, so the law number is never cut off.
     if (s.sw < 100) { w = s.sw - 4; h = Math.max(44, Math.min(90, s.sh - 10)); }
     // Fill from the pile end (right) toward the chute, standing on the belt.
     var x = 6 + (s.cols - 1 - col) * s.sw + (s.sw - w) / 2;
-    var rowY = s.h - (s.rows - row) * s.sh;
-    var y = Math.max(10, rowY + s.sh - h - 2 - (s.rows === 1 ? (s.h - s.sh) / 2 : 0));
+    var rowY = s.scroll ? row * s.sh + 8 : s.h - (s.rows - row) * s.sh;
+    var y = Math.max(10, rowY + s.sh - h - 2 - (s.rows === 1 && !s.scroll ? (s.h - s.sh) / 2 : 0));
     el.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
-    el.classList.toggle('small', h < 74);
+    el.classList.toggle('small', h < 74 || w < 72);
     el.classList.toggle('tiny', h < 48);
     el.querySelector('.ft').style.webkitLineClamp = String(Math.max(1, Math.min(3, Math.floor((h - 32) / (h < 74 ? 12 : 16)))));
     // Narrow folders write the law number as 155/2023 so it is never cut off.
@@ -637,7 +654,7 @@ JS = r"""
     el.setAttribute('data-act', 'folder');
     el.setAttribute('data-id', id);
     var words = c.title.split(' ');
-    var label = c.num + '. ' + c.title + '. ' + (c.s ? c.s + ' repeating. ' : '') + (c.o ? c.o + ' one-time. ' : '')
+    var label = c.num + '. ' + c.title + '. ' + (c.s ? c.s + ' ongoing. ' : '') + (c.o ? c.o + ' one-time. ' : '')
       + (c.reportLaws ? 'Report. ' : '') + (c.sunset_year ? 'Ends ' + c.sunset_year + '.' : '');
     el.setAttribute('aria-label', label);
     el.innerHTML = '<span class="ln">' + esc(lawNum(c)) + '</span><span class="ft">' + esc(words.slice(0, 5).join(' ').replace(/[,.:\u2026]+$/, '')) + (words.length > 5 ? '\u2026' : '') + '</span><span class="bd">'
@@ -728,6 +745,8 @@ JS = r"""
     ui.t = 0; ui.spawnT = 0;
     Object.keys(ui.folders).forEach(function (id) { ui.folders[id].remove(); });
     ui.folders = {};
+    $('#belt').scrollTop = 0;
+    $('#belt').classList.remove('scroll');
     var list = agency.cards.filter(function (c) { return c.year === year; });
     var gap = noClock ? 0.14 : 0.7 * SECONDS[level] / Math.max(1, list.length);
     ui.queue = list.map(function (c, i) { return { id: c.id, at: 0.3 + i * gap }; });
@@ -828,17 +847,16 @@ JS = r"""
       }).reverse();
     if (ui.pick) list.sort(function (a, b) { return (b.id === ui.pick) - (a.id === ui.pick); });
     return list.map(function (c) {
-      var over = kind === 'pile' && G.ended(c, S.year);
-      return '<li><div>' + esc(c.num) + ' ' + esc(c.title) + '<small>' + (c.s ? c.s + ' repeating ' : '') + (c.o ? c.o + ' one-time' : '') + (c.sunset_year ? ' \u00b7 ends ' + c.sunset_year : '') + '</small></div>'
-        + '<button type="button" data-act="' + (kind === 'pile' ? 'restaff' : 'stop') + '" data-id="' + esc(c.id) + '"' + (over ? ' disabled' : '') + '>'
-        + (over ? 'Ended' : kind === 'pile' ? 'Staff' : 'Stop') + '</button></li>';
+      return '<li><div>' + esc(c.num) + ' ' + esc(c.title) + '<small>' + (c.s ? c.s + ' ongoing ' : '') + (c.o ? c.o + ' one-time' : '') + (c.sunset_year ? ' \u00b7 ends ' + c.sunset_year : '') + '</small><a class="law" href="' + esc(c.url) + '" target="_blank" rel="noopener">Read the law</a></div>'
+        + '<button type="button" data-act="' + (kind === 'pile' ? 'restaff' : 'stop') + '" data-id="' + esc(c.id) + '"' + '>'
+        + (kind === 'pile' ? 'Staff' : 'Stop') + '</button></li>';
     }).join('');
   }
   function openPanel(kind, pick) {
     if (ui.paused || ui.stampLeft > 0) return;
     ui.panel = kind; ui.pick = pick || null;
     var p = $('#panel');
-    p.innerHTML = '<header><h3>' + (kind === 'pile' ? 'Pile' : 'Shelf') + '</h3><button type="button" data-act="close">Close</button></header><ul>' + panelRows(kind) + '</ul>';
+    p.innerHTML = '<div class="phead"><h3>' + (kind === 'pile' ? 'Pile' : 'Shelf') + '</h3><button type="button" data-act="close">Close</button></div><ul>' + panelRows(kind) + '</ul>';
     p.hidden = false;
     p.querySelector('button').focus();
   }
@@ -855,11 +873,20 @@ JS = r"""
 
   function hints() {
     var s = ui.stage.getBoundingClientRect();
-    [['Click a law to staff it.', '#belt', 0.2, 0.15], ['One-time work comes back.', '#zt', 0.5, 0.3], ['Repeating work keeps its staff for good.', '#zp', 0.55, 0.3]].forEach(function (h) {
+    // Upright and short screens get one stack over the desks, clear of the folders.
+    var stacked = null;
+    if (window.matchMedia('(max-aspect-ratio: 1/1), (max-height: 500px)').matches) {
+      stacked = document.createElement('div');
+      stacked.className = 'hintstack';
+      ui.stage.appendChild(stacked);
+      stacked.style.top = ($('#floor').getBoundingClientRect().top - s.top + 4) + 'px';
+    }
+    [['Click a law to staff it.', '#belt', 0.2, 0.15], ['Staff on one-time work come back.', '#zt', 0.5, 0.3], ['Staff on ongoing work stay until the law ends.', '#zp', 0.55, 0.3]].forEach(function (h) {
       var r = $(h[1]).getBoundingClientRect();
       var el = document.createElement('div');
       el.className = 'hint';
       el.textContent = h[0];
+      if (stacked) { stacked.appendChild(el); return; }
       ui.stage.appendChild(el);
       var x = r.left - s.left + r.width * h[2] - el.offsetWidth / 2;
       el.style.left = Math.max(4, Math.min(s.width - el.offsetWidth - 4, x)) + 'px';
@@ -867,7 +894,7 @@ JS = r"""
     });
   }
   function dropHints() {
-    if (ui) Array.prototype.forEach.call(app.querySelectorAll('.hint'), function (h) { h.remove(); });
+    if (ui) Array.prototype.forEach.call(app.querySelectorAll('.hint, .hintstack'), function (h) { h.remove(); });
   }
 
   function togglePause() {
@@ -888,10 +915,10 @@ JS = r"""
   // Rank thresholds are set around what the three difficulties can reach (about 25 to 65 percent).
   function rankFor(share) { return RANKS[share < 0.35 ? 0 : share < 0.45 ? 1 : share < 0.6 ? 2 : 3]; }
   function chart() {
-    var c = agency.cumulative;
-    var max = Math.max(agency.capacity, c[c.length - 1]);
-    return '<section class="chart-card c-lg"><div class="c-head"><h3 class="c-title">' + agency.code + '\'s ongoing and repeating duties grew from '
-      + num(c[0]) + ' to ' + num(c[c.length - 1]) + '</h3></div><div class="c-plot"><div class="cols">'
+    var c = agency.in_force;
+    var max = Math.max.apply(null, c.concat(agency.capacity));
+    return '<section class="chart-card c-lg"><div class="c-head"><h3 class="c-title">' + 'Laws passed since 2014 gave ' + agency.code + ' '
+      + num(c[c.length - 1]) + ' ongoing or repeating duties by 2026</h3></div><div class="c-plot"><div class="cols">'
       + c.map(function (v, i) {
         return '<div class="col"><b>' + num(v) + '</b><i style="height:' + (92 * v / max) + '%;animation-delay:' + (i * 0.08) + 's"></i></div>';
       }).join('')
@@ -908,7 +935,7 @@ JS = r"""
     app.innerHTML = '<div class="screen"><h2 class="rank" tabindex="-1">' + rank + '</h2>'
       + '<div class="nums"><div><b>' + num(r.carriedOut) + ' of ' + num(r.duties) + '</b><span>duties carried out</span></div>'
       + '<div><b>' + num(r.pileLaws) + '</b><span>laws left on the pile</span></div>'
-      + '<div><b>' + (r.filledYear || 'Never') + '</b><span>year your staff ran out</span></div></div>'
+      + '<div><b>' + r.ranOutYear + '</b><span>year your staff ran out</span></div></div>'
       + chart()
       + '<p>Every folder was a real local law. See what each one requires in the <a href="' + TRACKER + '" target="_blank" rel="noopener">Duties Tracker</a>.</p>'
       + '<details><summary>What the City\'s records show for this agency\'s required reports</summary>'
@@ -1009,6 +1036,7 @@ JS = r"""
       if (staffLaw(id, b.closest('li'))) { redrawPanel(); $('#panel button').focus(); }
     } else if (act === 'stop') {
       S = G.stop(agency, S, id);
+      say(card(id).num + ' stopped');
       burst(sync(false));
       fly(b.closest('li'), $('#pilebox'));
       SFX.thud();
@@ -1058,14 +1086,14 @@ JS = r"""
 """
 
 HOW = (
-    "The laws, duties and dates come from the NYC Council Duties Tracker at data.nycuriosity.com. The staff number "
-    "is a game rule set from the agency's ongoing and repeating duties and the difficulty you chose. It is not the "
-    "agency's headcount, and real duties differ widely in the work they take."
+    "The laws, duties, and dates come from the NYC Council Duties Tracker at data.nycuriosity.com. The staff number "
+    "is a game rule set from the agency's ongoing and repeating duties, an average year of one-time duties, "
+    "and the difficulty you chose. It is not the agency's headcount, and real duties differ widely in the work they take."
 )
 
 TITLE = "Duty Calls: Run a New York City Agency Through 13 Years of Real Laws | NYCuriosity"
 DESCRIPTION = ("A browser game built on the NYC Council Duties Tracker. Staff real local laws at one of six "
-               "City agencies and see what repeating duties do to a fixed staff.")
+               "City agencies and see what ongoing duties do to a fixed staff.")
 OG_TITLE = "Duty Calls: can your staff keep up with 13 years of new laws?"
 URL = "https://data.nycuriosity.com/games/duty-calls/"
 OG_IMAGE = "https://data.nycuriosity.com/assets/og/duty-calls.jpg"
@@ -1095,7 +1123,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/chart.css">
 <style>%(chrome)s</style>
 <style>%(css)s</style>
-<script defer src="/assets/site.js"></script>
+<script defer src="/assets/site.js?v=20261225"></script>
 %(beacon)s
 </head>
 <body>
@@ -1157,7 +1185,7 @@ def main():
         laws = len({r["matter_id"] for r in inside})
         cards = data["cards"]
         cs, co = sum(c["s"] for c in cards), sum(c["o"] for c in cards)
-        if (cs, co, len(cards), data["cumulative"][-1]) != (standing, once, laws, standing):
+        if (cs, co, len(cards)) != (standing, once, laws):
             problems.append(code)
         caps = data["capacities"]
         for level, percent in LEVELS.items():
@@ -1173,6 +1201,10 @@ def main():
                 code, other, sum(1 for r in inside if not r.get("agency_matched"))))
     for data in payload:
         print("filing %-6s %s" % (data["code"], ", ".join("%s %d" % (k, v) for k, v in data["filing"])))
+    for data in payload:
+        total = sum(c["s"] for c in data["cards"])
+        print("in force 2026 %-6s %d (all %d, subtracted for sunsets %d)" % (
+            data["code"], data["in_force"][-1], total, total - data["in_force"][-1]))
     if problems:
         print("MISMATCH: %s" % problems)
         return 1
