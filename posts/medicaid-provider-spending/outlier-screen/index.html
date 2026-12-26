@@ -194,6 +194,9 @@
     tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text-mid); vertical-align: top; }
     tbody td.num { text-align: right; font-family: var(--b-mono); white-space: nowrap; }
     tbody tr:hover { background: var(--blue-light); }
+    .show-more { display: block; margin: 20px auto 0; font-family: var(--b-sans); font-size: 0.82rem; font-weight: 600; color: var(--blue); background: var(--surface); border: 1px solid var(--border); border-radius: var(--b-radius-sm); padding: 10px 22px; cursor: pointer; }
+    .show-more:hover { border-color: var(--blue); background: var(--blue-light); }
+    .show-more[hidden] { display: none; }
     .provider-cell { font-weight: 600; color: var(--text); }
     .npi-cell { font-family: var(--b-mono); font-size: 0.72rem; color: var(--text-faint); }
     .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
@@ -269,7 +272,7 @@
 <header>
   <div class="header-inner">
     <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block" width="26" height="32"></a>
-    <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
+    <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" width="217" height="19" style="height:19px;width:auto;display:block"></a>
     <a href="/posts/medicaid-provider-spending/" class="back-link">← Medicaid Provider Spending</a>
     <div class="header-divider"></div>
     <p class="site-header-title">Outlier Screen</p>
@@ -284,12 +287,12 @@
 <div class="pill-nav">
   <span class="pill-label">Visuals in this post:</span>
   <a href="../eyepic-case/">EyePic Case</a>
-  <a href="../spending-trend/">Per-Enrollee Spending</a>
+  <a href="../spending-trend/">Per-enrollee spending</a>
   <a href="../concentration/">Concentration</a>
-  <a href="../top-providers/">Top Providers</a>
-  <a href="./" class="active">Outlier Screen</a>
-  <a href="../provider-lookup/">Provider Lookup</a>
-  <a href="../random-sample/">Random Sample</a>
+  <a href="../top-providers/">Top providers</a>
+  <a href="./" class="active">Outlier screen</a>
+  <a href="../provider-lookup/">Provider lookup</a>
+  <a href="../random-sample/">Random sample</a>
   <a href="../methodology/">Methodology</a>
 </div>
 
@@ -345,6 +348,7 @@
           <tbody></tbody>
         </table>
       </div>
+        <button class="show-more" id="outMore" type="button" hidden></button>
       </div>
       <figcaption class="c-foot">
         <div class="c-foot-text">
@@ -428,7 +432,10 @@
     history.replaceState(null, '', u);
   }
 
-  function render() {
+  // The table opens on 50 rows; the button adds 50 more, and a new tab or sort starts again at 50.
+  const OUT_STEP = 50; let outLimit = OUT_STEP;
+  function render(keepLimit) {
+    if (keepLimit !== true) outLimit = OUT_STEP;
     const isDefault = sortKey === 'g' && sortDir === -1;
     setUrl({ state: curState === 'ALL' ? null : curState, sort: isDefault ? null : sortKey, dir: isDefault ? null : (sortDir === 1 ? 'asc' : 'desc') });
     const rows = ROWS.filter(r => curState === 'ALL' || r.st === curState).slice().sort((a, b) => {
@@ -439,7 +446,7 @@
       const base = th.textContent.replace(/ [\u2191\u2193]$/, '');
       th.innerHTML = th.dataset.k === sortKey ? base + ' <span class="arrow">' + (sortDir === 1 ? '\u2191' : '\u2193') + '</span>' : base;
     });
-    document.querySelector('#outTable tbody').innerHTML = rows.map(r => `
+    document.querySelector('#outTable tbody').innerHTML = rows.slice(0, outLimit).map(r => `
       <tr>
         <td><span class="provider-cell">${r.p}</span><br><span class="npi-cell">NPI ${r.npi}</span></td>
         <td>${r.st}</td>
@@ -449,7 +456,11 @@
         <td class="num">${fmt(r.paid)}</td>
         <td class="num" style="color:var(--alert); font-weight:600;">${r.g.toFixed(1)}x</td>
       </tr>`).join('');
+    const more = document.getElementById('outMore'), left = rows.length - outLimit;
+    more.hidden = left <= 0;
+    if (left > 0) more.textContent = 'Show ' + Math.min(OUT_STEP, left) + ' more of ' + left + ' providers';
   }
+  document.getElementById('outMore').addEventListener('click', () => { outLimit += OUT_STEP; render(true); });
   const q = new URLSearchParams(location.search);
   const startTab = [...tabsEl.children][tabDefs.map(d => d[0]).indexOf(q.get('state'))];
   const startSort = [...document.querySelectorAll('#outTable thead th')].map(th => th.dataset.k).find(k => k === q.get('sort'));
