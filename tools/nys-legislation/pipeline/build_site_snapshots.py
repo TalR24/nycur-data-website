@@ -53,7 +53,7 @@ def row(r, laws, ag, has_deadline):
     full = (ag.get(r["a"]) or {}).get("full_name") or r["a"]
     year = str(law.get("session") or r["i"][:4])
     cell = ('<td class="agency-cell" title="%s">%s%s%s%s</td>' % (
-        esc(r["a"] + " · " + full if full != r["a"] else r["a"]), esc(full),
+        esc(r["a"] + ", " + full if full != r["a"] else r["a"]), esc(full),
         '<span class="agency-unit">%s</span>' % esc(r["au"]) if r.get("au") else "",
         '<span class="agency-unit note">%s</span>' % esc(r["hn"]) if r.get("hn") else "",
         '<span class="agency-unit note">%s</span>' % esc(MS_NOTE) if r.get("ms") else ""))

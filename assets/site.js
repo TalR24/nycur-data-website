@@ -89,7 +89,7 @@
     '.sitenav-item.open .sitenav-menu{display:block;}' +
     '.sitenav-menu a{display:block;padding:7px 10px;border-radius:var(--b-radius-sm);color:#4A3B2C;font-family: var(--b-sans);font-size:0.74rem;font-weight:600;text-decoration:none;white-space:normal;line-height:1.4;}' +
     '.sitenav-menu a:hover{background:#FAF6F1;color:#C84609;}' +
-    '.menu-cat{font-family: var(--b-sans);font-size:0.62rem;font-weight:600;text-transform:uppercase;letter-spacing: normal;color:#A44D00;padding:10px 10px 4px;}' +
+    '.menu-cat{font-family: var(--b-sans);font-size:0.8rem;font-weight:600;letter-spacing: normal;color:#A44D00;padding:10px 10px 4px;}' +
     '.menu-cat:first-child{padding-top:4px;}' +
     '.sitenav-menu .menu-seeall{color:#C84609;font-size:0.7rem;padding-top:3px;padding-bottom:9px;border-bottom:1px solid #F2EBE1;border-radius:0;margin-bottom:2px;}' +
     '.sitenav-menu .menu-all{color:#C84609;border-top:1px solid #E7DDCE;border-radius:0 0 var(--b-radius-sm) var(--b-radius-sm);margin-top:6px;padding-top:10px;}' +
@@ -159,7 +159,7 @@
     '.bar-label .sublabel,.footnotes h3,.filter-panel-title,.c-foot-text span,footer .footer-links a,.view-card-stat,.col-label,.chart-note,.hub-card-stat,.hero-updated,.proto-section-label,.proto-stat,.category-name,.cy-empty{color:var(--b-ink-3);}' +
     '.relwork{padding:8px clamp(20px,5vw,48px) 44px;}' +
     '.relwork-inner{max-width:900px;margin:0 auto;}' +
-    '.relwork-label{font-family: var(--b-sans);font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing: normal;color:#A44D00;margin-bottom:14px;}' +
+    '.relwork-label{font-family: var(--b-sans);font-size:0.8rem;font-weight:600;letter-spacing: normal;color:#A44D00;margin-bottom:14px;}' +
     // always one row (Tal, Sep 24 2026): cards share the width; 4+ cards get
     // tighter type; on phones the single row scrolls sideways instead of wrapping
     '.relwork-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;}' +
@@ -169,7 +169,7 @@
     '@media (max-width:640px){.relwork-grid,.relwork-grid.dense{grid-auto-columns:minmax(210px,78%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch;}.relwork-card{scroll-snap-align:start;}}' +
     '.relwork-card{background:#fff;border:1px solid #E7DDCE;border-radius:var(--b-radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;text-decoration:none;box-shadow:0 1px 3px rgba(26,18,8,0.08);transition:border-color 0.2s,box-shadow 0.2s,transform 0.15s;}' +
     '.relwork-card:hover{border-color:#C84609;transform:translateY(-2px);box-shadow:0 4px 16px rgba(207,75,12,0.10);}' +
-    '.relwork-tag{font-family: var(--b-sans);font-size:0.62rem;font-weight:600;text-transform:uppercase;letter-spacing: normal;color:#A44D00;}' +
+    '.relwork-tag{font-family: var(--b-sans);font-size:0.8rem;font-weight:600;letter-spacing: normal;color:#A44D00;}' +
     '.relwork-title{font-family: var(--b-display);font-size:0.85rem;font-weight: 500;color:#1A1208;line-height:1.35;}' +
     '.relwork-cta{font-family: var(--b-sans);font-size:0.72rem;font-weight:600;color:#C84609;margin-top:auto;padding-top:4px;}' +
     /* The footer nav is a flex row with no wrap in every page's local CSS, so

@@ -52,7 +52,7 @@ def bronx_terms_block(boards):
         return '<p class="loading-note">No confirmed term data in the current build.</p>'
     dates = sorted({d for b in bronx for d in b["term_clock"]["projected_expirations"]})
     h = '<table><thead><tr><th>Board</th>'
-    h += "".join('<th class="num">class of %s</th>' % esc(d) for d in dates)
+    h += "".join('<th class="num">Class of %s</th>' % esc(d) for d in dates)
     h += "</tr></thead><tbody>"
     for b in bronx[:TOP_N]:
         h += '<tr><td class="nm"><a href="../board/?cd=%d">%s</a></td>' % (b["cd"], esc(b["name"]))

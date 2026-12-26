@@ -260,9 +260,9 @@ def build_workload(obl):
     put(p, "aw-laws", num(len(laws)))
     put(p, "aw-recurring", num(recurring))
     put(p, "aw-lapsed", (lapsed_text(lapsed) + ' <a href="../deadline-timeline/#lapsed">See them</a>') if lapsed else "")
-    put(p, "aw-foot", "<span>Created by Tal Roded \u00b7 NYCuriosity \u00b7 Source: Author's analysis of enacted local law text from "
+    put(p, "aw-foot", '<span class="meta-parts"><span>Created by Tal Roded, NYCuriosity</span><span>Source: Author\'s analysis of enacted local law text from '
         '<a href="https://nyc.legistar.com" target="_blank" rel="noopener">NYC Legistar</a>'
-        + (". %s duties name no identifiable agency and are not in the bars." % num(unmatched) if unmatched else "") + "</span>")
+        + (". %s duties name no identifiable agency and are not in the bars." % num(unmatched) if unmatched else "") + "</span></span>")
     put(p, "aw-legend", "".join(
         '<li class="c-legend-item"><span class="sw" style="background:%s"></span>%s</li>' % (c, esc(l))
         for _k, l, c, _m in BUCKETS))
@@ -287,8 +287,8 @@ def tl_card(o):
                esc(o.get("law_number_display") or o.get("file_number")))
             + '<div class="tl-action">%s</div><div class="tl-detail">' % esc(o.get("action_summary"))
             + ('<div class="tl-quote">\u201c%s\u201d</div>' % esc(o["quote"]) if o.get("quote") else "")
-            + '<div class="tl-meta">%s%s</div>' % (cite_html(o.get("citation")),
-                                                  " \u00b7 " + esc(o["deadline_text"]) if o.get("deadline_text") else "")
+            + '<div class="tl-meta meta-parts"><span>%s</span>%s</div>' % (cite_html(o.get("citation")),
+                                                  "<span>%s</span>" % esc(o["deadline_text"]) if o.get("deadline_text") else "")
             + '<div class="tl-links"><a href="../law/?law=%s">Full law checklist \u2192</a>'
               '<a href="%s" target="_blank" rel="noopener">View on Legistar \u2197</a></div></div></div>'
             % (quote(str(o["matter_id"]), safe=""), esc(o.get("legistar_url"))))
@@ -397,7 +397,7 @@ def base_row(o):
             esc(o.get("law_number_display") or o.get("file_number")),
             ' <span class="existing-code-tag">existing code</span>' if o.get("restated") else "",
             esc(o.get("file_number"))))
-    title = (o["agency"] + " \u00b7 " + (o.get("agency_full") or "")) if o.get("agency_matched") else o.get("agency_full")
+    title = (o["agency"] + ", " + (o.get("agency_full") or "")) if o.get("agency_matched") else o.get("agency_full")
     h += ('<td class="agency-cell%s" title="%s">%s%s</td>'
           % (" unspec" if o.get("agency") == "Unspecified" else "", esc(title), esc(agency_display(o)),
              '<span class="agency-unit">%s</span>' % esc(o["agency_unit"]) if o.get("agency_unit") else ""))
@@ -539,10 +539,10 @@ def build_agency_powers(pw):
     put(p, "ap-legend", "".join('<li class="c-legend-item"><span class="sw" style="background:%s"></span>%s</li>'
                                 % (c, esc(l)) for _k, l, c in POWER_TYPES))
     put(p, "ap-chart", stacked_bars(ag, POWER_TYPES))
-    put(p, "ap-foot", '<span>Created by Tal Roded \u00b7 NYCuriosity \u00b7 Source: Author\'s analysis of enacted local law text from '
+    put(p, "ap-foot", '<span class="meta-parts"><span>Created by Tal Roded, NYCuriosity</span><span>Source: Author\'s analysis of enacted local law text from '
         '<a href="https://nyc.legistar.com" target="_blank" rel="noopener">NYC Legistar</a>'
         + ("." + " %s powers name no identifiable agency and are not in the bars." % num(unmatched)
-           if unmatched else "") + "</span>")
+           if unmatched else "") + "</span></span>")
 
 
 # ------------------------------------------------------------------- hub home
@@ -667,7 +667,7 @@ def member_card(m):
     sess = m.get("sessions") or []
     span = (sess[0][:4] + "\u2013" + ("now" if m.get("current") else str(m.get("end_year") or ""))) if sess else ""
     return ('<a class="member-card" href="?member=%s"><div class="mc-top"><span class="mc-name">%s</span>'
-            '<span class="party-badge %s">%s</span>%s</div><div class="mc-sub">District %s \u00b7 %s \u00b7 %s</div>'
+            '<span class="party-badge %s">%s</span>%s</div><div class="mc-sub">District %s, %s, %s</div>'
             '<div class="mc-stats"><span class="mc-stat"><span class="n">%s</span><span class="l">tracked bills</span></span>'
             '<span class="mc-stat"><span class="n">%s</span><span class="l">duties</span></span>'
             '<span class="mc-stat"><span class="n">%s</span><span class="l">net fiscal impact</span></span></div></a>'

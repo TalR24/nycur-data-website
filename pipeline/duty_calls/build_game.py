@@ -1046,7 +1046,7 @@ JS = r"""
       }).reverse();
     if (ui.pick) list.sort(function (a, b) { return (b.id === ui.pick) - (a.id === ui.pick); });
     return list.map(function (c) {
-      return '<li><div>' + esc(c.num) + ' ' + esc(c.title) + '<small>' + (c.s ? c.s + ' ongoing ' : '') + (c.o ? c.o + ' one-time' : '') + (c.sunset_year ? ' \u00b7 ends ' + c.sunset_year : '') + '</small><a class="law" href="' + esc(c.url) + '" target="_blank" rel="noopener">Read the law</a></div>'
+      return '<li><div>' + esc(c.num) + ' ' + esc(c.title) + '<small>' + (c.s ? c.s + ' ongoing ' : '') + (c.o ? c.o + ' one-time' : '') + (c.sunset_year ? ', ends ' + c.sunset_year : '') + '</small><a class="law" href="' + esc(c.url) + '" target="_blank" rel="noopener">Read the law</a></div>'
         + '<button type="button" data-act="' + (kind === 'pile' ? 'restaff' : 'stop') + '" data-id="' + esc(c.id) + '"' + '>'
         + (kind === 'pile' ? 'Staff' : 'Stop') + '</button></li>';
     }).join('');
@@ -1409,7 +1409,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/chart.css">
 <style>%(chrome)s</style>
 <style>%(css)s</style>
-<script defer src="/assets/site.js?v=20261225"></script>
+<script defer src="/assets/site.js?v=20261226"></script>
 %(beacon)s
 </head>
 <body>
@@ -1553,7 +1553,7 @@ BOARD_PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/chart.css">
 <style>%(chrome)s</style>
 <style>%(css)s</style>
-<script defer src="/assets/site.js?v=20261225"></script>
+<script defer src="/assets/site.js?v=20261226"></script>
 %(beacon)s
 </head>
 <body>

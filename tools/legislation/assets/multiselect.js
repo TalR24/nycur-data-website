@@ -26,7 +26,7 @@
 
   var CSS = ''
     + '.msf{position:relative;display:flex;flex-direction:column;gap:5px;}'
-    + '.msf-label{font-family: var(--b-sans);font-size:0.62rem;font-weight:600;text-transform:uppercase;letter-spacing: normal;color:var(--b-ink-3, #6B5B4A);}'
+    + '.msf-label{font-family: var(--b-sans);font-size:0.8rem;font-weight:600;letter-spacing: normal;color:var(--b-ink-3, #6B5B4A);}'
     + '.msf-btn{width:100%;text-align:left;padding:8px 26px 8px 10px;border:1px solid var(--b-line, #E7DDCE);border-radius:7px;font-family: var(--b-sans);font-size:0.75rem;background:#FEFBF9;color:#4B443D;cursor:pointer;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}'
     + '.msf-btn::after{content:"\\25BE";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#AEA69D;font-size:0.7rem;}'
     + '.msf-btn:focus{outline:2px solid #F8D6C5;border-color:var(--blue, #C84609);}'
