@@ -9,7 +9,7 @@
 | `seo` | `seo_monthly.yml` (`seo/gsc_pull.py --ops-pending`) | `.html` `.txt` `.json` |
 | `trackers_quality` | `monthly_quality_report.yml` (`email_quality_summary.py`) | `.html` `.txt` `.json` |
 | `block_party_quality` | resolution_engine `monthly-quality-report.yml` (needs repo secret `PREMIUM_PUSH_TOKEN`; until Tal adds it the section shows under "Did not report", and the repo has no GMAIL secrets either, so the Block Party cloud routine's delta summary is the only Block Party email) | `.html` `.txt` `.json` |
-| `fiscal_drafts`, `copy_currency`, `brand_qa` | cloud routines | `.md` |
+| `fiscal_drafts`, `copy_currency`, `brand_qa`, `maintenance` | cloud routines (`maintenance` since Dec 26 2026, written on the 3rd) | `.md` |
 | `trackers_refresh` | the monthly tracker refresh routine, committed to THIS public repo as `ops_digest/tracker_refresh_report.md` (counts and validator lines only; header `Subject:`, `needs_tal:`, body line `Report date: YYYY-MM-DD`; ignored when older than 35 days). Never moved or filed. The routine emails Tal itself only on a problem | `.md` |
 
 Action sections come with a `.json`: `{source, title, generated_at, needs_tal}`. Routine `.md` files start with `Subject: <subject line>` and `needs_tal: <integer>`, then a blank line and the plain-text body (CAPS headings, numbered TO DO items, prompts between lines of dashes, rendered in `<pre>` blocks).

@@ -41,10 +41,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "seo"))
 from common import archive_sent, extract_asks, send_email, write_asks  # noqa: E402
 
-EXPECTED = ["seo", "trackers_quality", "trackers_refresh", "block_party_quality", "fiscal_drafts", "copy_currency", "brand_qa"]
+EXPECTED = ["seo", "trackers_quality", "trackers_refresh", "block_party_quality", "fiscal_drafts", "copy_currency", "brand_qa", "maintenance"]
 LABELS = {"seo": "SEO report", "trackers_quality": "Legislation trackers quality report",
           "trackers_refresh": "Tracker refresh report", "block_party_quality": "Block Party quality report", "fiscal_drafts": "Fiscal tracker drafts",
-          "copy_currency": "Copy currency review", "brand_qa": "Brand QA"}
+          "copy_currency": "Copy currency review", "brand_qa": "Brand QA",
+          "maintenance": "Repo maintenance"}
 REPOS = [("TalR24/nycur-data-website", "GITHUB_TOKEN"),
          ("TalR24/nycur-data-premium", "PREMIUM_PUSH_TOKEN"),
          ("TalR24/talroded_personal", "PREMIUM_PUSH_TOKEN"),
