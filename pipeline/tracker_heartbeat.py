@@ -1,5 +1,5 @@
-"""Fails when no State tracker night has closed in 48 hours (Tal, Dec 24 2026). The nightly job lives in a Claude session on Tal's Mac and dies quietly when
-the session ends, the job expires or the Mac sleeps. Reads the newest record in gold_history.jsonl, which every close-out writes.
+"""Fails when no State tracker night has closed in 48 hours (Tal, Dec 24 2026). The nightly job is a cloud
+routine since Dec 26 2026 (before that, a session on Tal's Mac). Reads the newest record in gold_history.jsonl, which every close-out writes.
 It fails on the first day past the limit and then once a week, so GitHub sends one email and not one a day. PAUSE.json silences it."""
 import json, sys
 from datetime import datetime
@@ -23,7 +23,7 @@ def main(q=Q, now=None):
     hours = ((now or datetime.now(ZoneInfo("America/Chicago")).replace(tzinfo=None)) - datetime.fromisoformat(last["recorded_at"])).total_seconds() / 3600
     print("heartbeat: night %s closed %d hours ago (limit %d)" % (last["night"], hours, LIMIT))
     if due(hours):
-        print("::error::No State tracker night has closed in %d hours. Open the nightly Claude session, check the 2:17 AM job with CronList, and keep the Mac plugged in with the lid open." % hours)
+        print("::error::No State tracker night has closed in %d hours. Open claude.ai/code/routines, read the last run of 'NYS trackers nightly cycle', or ask Claude Code from ~/nycur why the State nightly run did not close." % hours)
         return 1
     return 0
 
