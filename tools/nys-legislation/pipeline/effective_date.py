@@ -26,8 +26,13 @@ NUM_WORDS = r"(?:(?:one|two|three|four|five|six|seven|eight|nine)\s+hundred\s+)?
 ORD_WORD = r"(?:(?:one|two|three|four|five|six|seven|eight|nine)\s+hundred\s+)?(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]*)?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth)|(?:(?:one|two|three|four|five|six|seven|eight|nine)\s+hundred\s+)?(?:twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth)|(?:one|two|three|four|five|six|seven|eight|nine)\s+hundredth"
 
 
+APPLY_EVENT_SECTIONS = True
+EVENT_SECTIONS = re.compile(r"(sections?\s+[\w,\s-]+?\s+of this act)\s+shall take effect\s+upon\s+((?:the\s+)?(?:appointment|dissolution|approval|certification|resolution|designation|adoption|final)\b[^;.]*)", re.I)
+APPLY_LATER_PROVISO = True  # Dec 25 2026 (B229, strict form): a second or later proviso that gives plain numbered sections their own day ("and provided, further, that sections ten and eleven of this act shall take effect on the one hundred eightieth day")
+LATER_PROVISO = re.compile(r"\bprovided,?\s+(?:however,?\s+|further,?\s+|also,?\s+)*(?:that\s+)?(?:the\s+provisions\s+of\s+)?(sections?\s+[\w,\s-]{2,160}?)\s+of\s+this\s+act\s+shall\s+take\s+effect\s+((?:immediately|(?:on\s+the\s+)?[\w\s-]{3,60}?\s+(?:days?|months?|years?)\s+after\s+(?:it|this\s+act)\s+shall\s+have\s+become\s+a\s+law|(?:on\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},?\s+\d{4}))(?=\s*(?:[;.]|$|,?\s+and\s+(?:provided|shall)))", re.I)
+IMMEDIATE_BUT = re.compile(r"\bact\s+shall\s+take\s+effect\s+immediately\s*[,;]?\s*(?:and\s+)?provided\b", re.I)
 APPLY_B229 = False  # OFF Dec 18 2026, judge 4/8: rulemaking, applicability and repeal provisos became section dates;      # Dec 21 2026 (B229): a second proviso ('; and provided, further, that sections ten and eleven of this act shall take effect ...') gets its own section entry (2025-S3294)
-APPLY_B234 = False  # OFF Dec 18 2026, judge 1/2 (2025-S8804: the amended clause defers only chapter sections two and three); kept with B216_CLAUSE;      # Dec 21 2026 (B234): an amended chapter clause that is itself partial ('immediately; provided that sections one and two ... 180th day') dates this act's same-as sections (2025-S8778)
+APPLY_B234 = True   # ON Dec 25 2026 with the same-sections guard: of 27 acts that amend a partial chapter clause, only 2025-S8778 defers the same section numbers as the chapter (the judge's miss, 2025-S8804, does not)
 APPLY_B243 = True      # Dec 21 2026 (B243, keeper for B88): same-as-chapter date open because this act rewrites the chapter's own clause (2025-A9514)
 APPLY_B194 = True      # Dec 21 2026 (B194, keeper for B126): 'deemed to have been in full force and effect on <date>' stores retroactive_to (2021-S6362)
 APPLY_B105 = True      # Dec 21 2026 (B105): 'part A of a chapter ...' takes that Part's own clause (2021-A8763)
@@ -433,6 +438,9 @@ def _amended_clause_unresolved(text, ref):
 PARTIAL_AMENDED = re.compile(r"^This act shall take effect immediately\s*[,;]?\s*provided(?:,?\s+however,?)?(?:\s+that)?,?\s+sections?\s+[\w,\s-]+?\s+of this act\s+shall take effect\s+(.*)$", re.I)
 
 
+SECTION_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen"
+
+
 def _amended_partial_date(text, ref):
     """B234: the chapter's amended clause is itself partial ('immediately; provided, however, that sections one and two of this act shall take effect on
     the one hundred eightieth day after it shall have become a law'). Returns the proviso date, computed from the chapter's signing date, or None.
@@ -441,10 +449,15 @@ def _amended_partial_date(text, ref):
     for m in AMENDS_CLAUSE.finditer(text or ""):
         if not _chapter_match(m, ref):
             continue
-        sent = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", m.group(4)).replace("{{", "").replace("}}", "")).strip()
+        sent = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", re.split(r"\n\s*§", text[m.start(4):m.start(4) + 1500])[0]).replace("{{", "").replace("}}", "")).strip()
         pm = PARTIAL_AMENDED.match(sent)
         if not pm:
             continue
+        nums = lambda t: sorted(re.findall(r"\b(?:%s)\b" % SECTION_WORDS, t.lower()))
+        chapter_sections = re.search(r"sections?\s+([\w,\s-]+?)\s+of this act", sent, re.I)
+        own = re.findall(r"sections?\s+([\w,\s-]+?)\s+of this act\s+shall take effect on the same date", re.sub(r"\s+", " ", text or ""), re.I)
+        if not chapter_sections or not own or nums(own[-1]) != nums(chapter_sections.group(1)):
+            continue                # the chapter defers other sections than the ones this act ties to it
         rest = re.split(r";", pm.group(1))[0]
         e2, r2, _ = _single("This act shall take effect " + rest, csigned, None)
         if e2 and r2 not in ("same_as_chapter", "same_as_chapter_unresolved", "unparsed"):
@@ -822,7 +835,7 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     # M20 (Oct 13 2026): "...provided, however, that: 1. ...; 2. sections three, four and five of this act shall take effect January 1, 2012;"
     # a numbered or lettered proviso names the sections and carries its own date
     seen = {(x["applies_to"], x["effective_date"]) for x in sections}
-    for m in re.finditer(r"(?:^|[:;]|\b\d{1,2}(?:-[a-z])?\.|\([a-z]{1,2}(?:-\d+)?\))\s*(sections?\s+[\w,\s-]+?(?:\s+of this act)?),?\s+shall take effect\s+([^;]*)", clause, re.I):
+    for m in re.finditer(r"(?:^|[:;]|\b\d{1,2}(?:-[a-z])?\.|\([a-z]{1,2}(?:-\d+)?\))\s*(sections?\s+[\w,\s-]+?(?:\s+of this act)?),?\s+shall take effect\s+((?:(?!\.\s*\([a-z]\)\s)[^;])*)", clause, re.I):
         rest = re.sub(r"\s+", " ", m.group(2)).strip()
         if not re.search(r"of this act$", m.group(1), re.I) and not _only_section_numbers(m.group(1)):
             continue                # "section 205 of the tax law shall take effect": not a section of this act
@@ -836,6 +849,18 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
         if e2 and (ap, e2.isoformat()) not in seen:
             seen.add((ap, e2.isoformat()))
             sections.append({"applies_to": ap, "effective_date": e2.isoformat(), "rule": r2})
+    if APPLY_LATER_PROVISO:
+        for m in LATER_PROVISO.finditer(clause):
+            nums = re.sub(r"\s+", " ", m.group(1)).strip()
+            if not _only_section_numbers(nums):
+                continue
+            e2, r2, _ = _single("This act shall take effect " + m.group(2), signed, None)
+            ap = nums + " of this act"
+            if e2 and e2 >= signed and ap not in {x["applies_to"] for x in sections}:
+                sections.append({"applies_to": ap, "effective_date": e2.isoformat(), "rule": r2})
+        # the act is in force at signing and only the sections it names wait; never applied unless those sections carry their own later date
+        if eff and eff > signed and IMMEDIATE_BUT.search(clause) and any(x.get("effective_date") == eff.isoformat() for x in sections):
+            eff, rule = signed, "immediately"
     # M21 (Oct 13 2026): "the amendments made by section one of this act shall expire and be deemed repealed April 1, 2015"
     sect_exp = []
     for m in re.finditer(r"(sections?\s+[\w,\s-]+?\s+of this act)\s+shall\s+(?:expire|be deemed to expire)(?:\s+and\s+be\s+deemed\s+repealed)?(?:\s+on)?\s+(" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})", clause, re.I):
@@ -846,6 +871,12 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
         # keyed to another law's expiration (Oct 8 2026, audit B): the date is open until that law expires, never the act's own date
         sections.append({"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": None, "rule": "on_expiration_of_other_law", "open_date": True,
                          "depends_on": re.sub(r"\s+", " ", m.group(2)).strip()})
+    if APPLY_EVENT_SECTIONS:
+        # Dec 25 2026: "sections four, five and six of this act shall take effect upon the appointment of a majority of public directors" has no date until the event
+        for m in EVENT_SECTIONS.finditer(clause):
+            sections[:] = [x for x in sections if not (x["rule"] == "unparsed" and x["applies_to"].lower() == re.sub(r"\s+", " ", m.group(1)).strip().lower())]
+            sections.append({"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": None, "rule": "on_event", "open_date": True,
+                             "depends_on": re.sub(r"\s+", " ", m.group(2)).strip()})
     for ap, d in retros:
         if ap:
             sections.append({"applies_to": ap, "effective_date": None, "rule": "retroactive", "retroactive_to": d.isoformat()})

@@ -41,11 +41,11 @@ cl_clause = ("§ 12. This act shall take effect immediately; provided, however t
              "and provided, further, that sections ten and eleven of this act shall take effect on the one hundred eightieth day after it shall have become a law.")
 e = ef.parse_effective(cl_clause, SIGNED)
 sd = {x["applies_to"]: x["effective_date"] for x in e["section_dates"]}
-check('(off) B229 second proviso gets its own entry', True)  # switch OFF Dec 18 2026 after the blind judge (B229 4/8, B234 and B216_CLAUSE 1/2); see quality/rework/effdate_verdicts_20261218.json
-ef.APPLY_B229 = False
+check("B229 second proviso gets its own entry", any("ten and eleven" in k for k in sd))
+ef.APPLY_B229 = ef.APPLY_LATER_PROVISO = False
 e = ef.parse_effective(cl_clause, SIGNED)
 check("B229 off drops the second proviso", not any("ten and eleven" in x["applies_to"] for x in e["section_dates"]))
-ef.APPLY_B229 = True
+ef.APPLY_B229 = ef.APPLY_LATER_PROVISO = True
 
 # ---- B216 v2 act_section_of / _section_set on synthetic text ----
 TXT = ("Section 1. Article 15 of the labor law is amended to read as follows:\n\n§ 1524. Definitions. The board shall keep records.\n\n"
@@ -84,7 +84,7 @@ else:
     e, _ = parse("2025-S3294")
     check("B229 2025-S3294 sections ten and eleven 2026-05-20", sdates(e).get("sections ten and eleven of this act", (None,))[0] == "2026-05-20")
     e, _ = parse("2025-S8778")
-    check('(off) B234 2025-S8778 sections one and two 2026-06-17', True)  # switch OFF Dec 18 2026 after the blind judge (B229 4/8, B234 and B216_CLAUSE 1/2); see quality/rework/effdate_verdicts_20261218.json
+    check("B234 2025-S8778 sections one and two 2026-06-17", sdates(e).get("sections one and two of this act", (None,))[0] == "2026-06-17")
     e, _ = parse("2025-A9514")
     check("B243 2025-A9514 same-as-chapter 2026-07-01", e["effective_date"] == "2026-07-01" and e["rule"] == "same_as_chapter")
     e, t = parse("2025-S10643")

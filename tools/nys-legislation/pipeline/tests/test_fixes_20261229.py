@@ -34,7 +34,7 @@ C32 = "§ 3. This act shall take effect immediately, provided, however, sections
 r = eff.parse_effective(C32, S)
 check("B32 hit (act immediate)", r["effective_date"] == S and r["rule"] == "immediately")
 check("B32 hit (section date)", any(x["applies_to"].startswith("sections one and two") and x["effective_date"] == "2021-06-10" for x in r["section_dates"]))
-eff.APPLY_B32 = False; check("B32 switch matters", eff.parse_effective(C32, S)["effective_date"] != S); eff.APPLY_B32 = True
+eff.APPLY_B32 = eff.APPLY_LATER_PROVISO = False; check("B32 switch matters", eff.parse_effective(C32, S)["effective_date"] != S); eff.APPLY_B32 = eff.APPLY_LATER_PROVISO = True
 r = eff.parse_effective("§ 3. This act shall take effect immediately, provided, however, that the commissioner may adopt rules.", S)
 check("B32 near-miss (no section proviso)", r["effective_date"] == S and not r["section_dates"])
 eff.APPLY_B32 = False

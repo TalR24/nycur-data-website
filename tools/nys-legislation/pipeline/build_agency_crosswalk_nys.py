@@ -127,7 +127,6 @@ CURATED = [
     ("Local veterans' service agencies", "Local veterans' service agencies", "local government group", ["veterans service agency", "veterans service agencies", "veterans' service agency", "veterans' service agencies", "county veterans service agency", "local veterans service agency"]),
     ("Public schools (all)", "Public schools (all)", "local government group", ["public schools", "public school", "each public school", "all public schools", "every public school", "every public school including charter schools", "public schools including charter schools"]),
     ("RJSCB", "Rochester Joint Schools Construction Board", "board/commission", ["rjscb", "rochester joint schools construction board"]),
-    ("MCFFA", "New York State Medical Care Facilities Finance Agency", "public authority", ["medical care facilities finance agency", "new york state medical care facilities finance agency", "mcffa"]),
     ("Municipalities (all)", "Municipalities (all)", "local government group", ["municipality", "municipalities", "any municipality", "each municipality", "political subdivision", "political subdivisions", "local government", "local governments", "local governmental entity", "public corporation", "public corporations", "governmental entity", "local agency"]),
     ("Counties", "Counties", "local government group", ["county", "counties", "each county", "any county", "county legislature", "board of supervisors", "county executive", "county board of elections", "local social services districts", "local social services district", "social services district"]),
     ("Cities", "Cities", "local government group", ["city", "cities", "each city", "any city", "city council", "common council", "city manager", "city comptroller"]),
@@ -156,6 +155,14 @@ def acronym_and_name(raw):
     if m:
         return m.group(2).split("/")[0].strip(), (m.group(1) + " " + m.group(3)).strip()
     return None, s
+
+
+# Corrections made on the live table, applied after the official lists are read so that a rebuild keeps them (Dec 25 2026, B33).
+FULL_NAMES = {"ABC": "State Liquor Authority (Division of Alcoholic Beverage Control)"}
+EXTRA_VARIANTS = {"OER": ["Governor's Office of Employee Relations"]}
+EXTRA_LOOKUP = {"division of alcoholic beverage control": "ABC", "state liquor authority": "ABC",
+                "justice center": "Justice Center for the Protection of People with Special Needs",
+                "the justice center": "Justice Center for the Protection of People with Special Needs"}
 
 
 def main():
@@ -212,9 +219,11 @@ def main():
                 for f in forms | {pa}:
                     lookup_probe[norm(f)] = canon
                     lookup_probe[skel(f)] = canon
+    for a in agencies:
+        a["variants"] = sorted(set(a["variants"]) | set(EXTRA_VARIANTS.get(a["canonical"], [])))
     # generated variants
     for a in agencies:
-        if a["jurisdiction"] != "state":
+        if a["jurisdiction"] != "state" or a.get("multi_state"):
             continue
         vs = set(a["variants"])
         for v in list(vs):
@@ -237,6 +246,16 @@ def main():
                 clash.append((k, lookup[k], a["canonical"]))
                 continue
             lookup[k] = a["canonical"]
+        if a.get("multi_state"):
+            lookup.setdefault("the " + a["canonical"].lower(), a["canonical"])
+    for k, c in EXTRA_LOOKUP.items():
+        if c in by_canon:
+            lookup.setdefault(k, c)
+    for c, full in FULL_NAMES.items():
+        if c in by_canon:
+            by_canon[c]["full_name"] = by_canon[c]["display_name"] = full
+            by_canon[c]["variants"] = sorted(set(by_canon[c]["variants"]) | {full})
+            lookup.setdefault(norm(full), c)
     out = {"source": "data.ny.gov kjw8-pupa (Agency Contacts, Office of the Governor, %d distinct names) and xzfr-sv3m (Directory of State Authorities, %d State authorities), fetched %s via the Socrata API; plus a curated table of constitutional officers, courts, the Legislature, local-government groups and the actors in the pilot laws" % (len(names), len(auths), date.today().isoformat()),
            "source_urls": ["https://data.ny.gov/resource/kjw8-pupa.json", "https://data.ny.gov/resource/xzfr-sv3m.json"],
            "fetched": date.today().isoformat(), "org_types": ORG_TYPES, "agencies": agencies, "lookup": lookup}

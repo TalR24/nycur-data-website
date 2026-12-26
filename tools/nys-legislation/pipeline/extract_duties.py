@@ -826,7 +826,7 @@ def section_effective(o, text, eff):
                         return (None, "open") if not x.get("effective_date") else (x["effective_date"], "part_section")
             return e["effective_date"], "part" if e["effective_date"] else "open"          # a Part whose clause turns on an event has no date; the act's own would be wrong
     for e in eff.get("section_dates") or []:                  # keyed to another law's expiration: the date is open, not the act's own
-        if e.get("rule") == "on_expiration_of_other_law" and secno and secno in _section_set(e["applies_to"]):
+        if e.get("rule") in ("on_expiration_of_other_law", "on_event") and secno and secno in _section_set(e["applies_to"]):
             return None, "open"
     for e in eff.get("section_dates") or []:
         if not e.get("effective_date"):
@@ -4166,6 +4166,9 @@ def gate_record(o, text, has_markers):
                     bump("b63b_designator_named_kept")          # B63b: the designator is the record's actor
                 elif APPLY_B198 and b198_sunset_item(q, text, o.get("agency")):
                     bump("b198_sunset_item_kept")          # B198: a sunset extension of a list item whose holder the law names
+                elif judged_passage(o):
+                    o["kind_from_lead_in"] = o.get("kind_model") or o.get("provision_kind") or "duty"
+                    bump("judged_passage_kept")
                 else:
                     if IMPERATIVE_B17.match(q):
                         bump("b17_imperative_exception_kept_dropped")
@@ -4387,10 +4390,24 @@ def distinct_provisions(a, b):
     return len(ua) >= 1 and len(ub) >= 1 and len(ua) + len(ub) >= 4
 
 
+APPLY_JUDGED_ADDITIONS = True          # Dec 25 2026: a passage addition two blind readers both called real is not undone by a merge or by the no-lead-in rule
+
+
+def judged_appointer(o):
+    """X-05: one record per appointing officer. An appointer added by two readers never merges into a record whose quote runs over several clauses."""
+    return APPLY_JUDGED_ADDITIONS and str(o.get("passage_reread") or "").startswith("B121")
+
+
+def judged_passage(o):
+    return APPLY_JUDGED_ADDITIONS and str(o.get("passage_reread") or "").startswith(("B121", "B251", "B275"))
+
+
 def merge_key(o, text):
     """B13 (Oct 27 2026): what two records must share to be one provision: the normalized citation (law name, section and sub-parts; empty matches empty only)
     and the act section the quote sits in. The same sentence enacted in different sections for different bodies, taxes or statutes stays as separate records."""
     cit = re.sub(r"[^a-z0-9]+", " ", (o.get("citation") or "").lower()).strip()
+    if judged_appointer(o):
+        return cit, "judged appointer", o.get("obligation_id")
     if APPLY_P4:          # P4: joint actors of one sentence (each appointing members) are separate records
         return cit, act_section_of(o.get("quote") or "", text), _norm_actor(o.get("actor_resolved_model"))
     return cit, act_section_of(o.get("quote") or "", text)
@@ -6941,6 +6958,8 @@ def collapse_window_seams(lst, text, law_key=None):
         oa, sa, ka = info[i]
         for j in range(i + 1, len(info)):
             ob, sb, kb = info[j]
+            if judged_appointer(oa) or judged_appointer(ob):
+                continue
             if ka != kb and not ("Unspecified" in (ka[0], kb[0]) and (oa.get("actor_raw") or "").strip().lower() == (ob.get("actor_raw") or "").strip().lower()):
                 continue
             if sa and sb:
@@ -8891,10 +8910,56 @@ def post_pass_backlog1225(law, law_d, law_p):
                 o["matter_id"] = law["key"]; drop(o, "notice_contents", "contents of the notice of liability, part of the duty to send it (Dec 1 ruling 5, Dec 14 2026)"); bump("notice_contents"); continue
             keep.append(o)
         law_d[:] = keep
+    if APPLY_LOCAL_BODIES:
+        for o in law_d + law_p:
+            h = local_bodies(o)
+            if h:
+                bump(h)
     if APPLY_MENTAL_HEALTH_BONDS:
         for o in law_d + law_p:
             if o.get("agency") in ("State agencies", "State authorities") and MENTAL_HEALTH_BONDS.search(o.get("quote") or ""):
                 o.update({"agency": MCFFA, "agency_full": MCFFA, "agency_matched": True, "agency_group": None, "jurisdiction": "state", "agency_org_type": "named body"}); bump("mental_health_bonds")
+
+
+APPLY_LOCAL_BODIES = True             # Dec 25 2026 (B147, B285): a public body whose name holds a place name is its own agency, never the place
+PLACE_GROUPS = {"Municipalities (all)", "Counties", "Cities", "Towns", "Villages"}
+UNIT_IS_BODY = re.compile(r"^(?:(?:City|Town|Village|County) of |[A-Z]\w+ Community )[\w .'-]*(?:Parking Authority|Housing Authority|Water Authority|Sewer Authority|Industrial Development Agency|Civil Service Commission|Public Library)$")
+NOT_THE_BODY = re.compile(r"\b(?:mayor|entity|yjsc|council|clerk|treasurer)\b", re.I)
+JUNK_UNIT = re.compile(r"^(?:City|Town|Village|County) of (?:One Million|Its|Which|Such|This|Any)\b|\bServing As\b", re.I)
+MILLION_CITY = re.compile(r"\b(?:a|any|such|each) city (?:of|having a population of|with a population of) one million\b", re.I)
+DISTRICT_ATTORNEY = re.compile(r"^(?:(?:a|an|the|any|every|each|such) )?(?:county )?district attorney(?:s|'s|s')?(?: offices?)?(?: of (?:a|any|each|every|the|such) county)?(?: of a county located in .*)?$", re.I)
+TAX_LAW = re.compile(r"^Tax Law\b")
+TAX_ACTOR = re.compile(r"^(?:(?:the|such) )?(?:(?:officers and employees|any officer or employee) of the department|(?:commissioner|department|tax department|commission of taxation and finance|commissioner of taxation and finance)(?:,? (?:or|and) (?:the |their )?(?:commissioner's |commissioner’s )?(?:(?:duly )?(?:authorized )?(?:representatives?|designees?)|department))?)$", re.I)
+DA_LABELS = {"District Attorneys' Offices", "District Attorney", "County District Attorneys", "District Attorney's Office"}
+LOCAL_AUTHORITY = re.compile(r"^(?:South Nassau Water Authority|Water Authority of .*|Syracuse Regional Airport Authority|(?:Middletown|Yonkers|Albany|Troy|Auburn|Village of|Town of|City of|County of|Montgomery, Otsego|[A-Z]\w+ County)\b.*(?:Parking|Water|Sewer|Housing|Solid Waste|Industrial Development|Urban Renewal)\b.*(?:Authority|Agency)|Buffalo Sewer Authority|Nassau Health Care Corporation|Erie County Medical Center Corporation|Yonkers Joint Schools Construction Board|Traffic and Parking Violations Agency)$")
+
+
+def local_bodies(o):
+    """Names of local public bodies. Returns the name of the rule that changed the record, or None."""
+    unit, agency, actor = (o.get("agency_unit") or "").strip(), o.get("agency"), o.get("actor_raw") or ""
+    hit = None
+    if agency in DA_LABELS or (agency in PLACE_GROUPS and DISTRICT_ATTORNEY.search(actor.strip())):
+        o.update({"agency": "District Attorneys", "agency_full": "District Attorneys", "agency_matched": True, "agency_group": None, "jurisdiction": "local", "agency_org_type": "named body"})
+        if agency in PLACE_GROUPS:
+            o["agency_unit"] = None
+        hit = "district_attorneys"
+    elif agency in PLACE_GROUPS and UNIT_IS_BODY.search(unit) and not NOT_THE_BODY.search(actor):
+        o.update({"agency": unit, "agency_full": unit, "agency_unit": None, "agency_matched": True, "agency_group": None, "jurisdiction": "local",
+                  "agency_org_type": "public authority" if unit.endswith("Authority") else "named body"})
+        hit = "unit_is_body"
+    elif agency in PLACE_GROUPS and TAX_LAW.search(o.get("citation") or "") and TAX_ACTOR.search(actor.strip()):
+        o.update({"agency": "DTF", "agency_full": "Department of Taxation and Finance", "agency_unit": None, "agency_matched": True, "agency_group": None, "jurisdiction": "state", "agency_org_type": "department"})
+        hit = "tax_department"
+    elif agency == "Cities" and MILLION_CITY.search(actor) and not re.search(r"\b(?:outside|other than|except)\b", actor, re.I):
+        o.update({"agency": "New York City", "agency_full": "New York City", "agency_unit": None, "agency_matched": True, "agency_group": None, "jurisdiction": "nyc", "agency_org_type": "local government group"})
+        hit = "million_city"
+    if o.get("agency_unit") and (JUNK_UNIT.search(o["agency_unit"]) or (o["agency_unit"].count(";") >= 4 and o.get("agency") in PLACE_GROUPS)):
+        o["agency_unit"] = None; hit = hit or "junk_unit"
+    if o.get("jurisdiction") == "state" and LOCAL_AUTHORITY.search(o.get("agency") or ""):
+        o["jurisdiction"] = "local"; hit = hit or "local_jurisdiction"
+    if o.get("agency") == "New York City Transit Authority" and o.get("jurisdiction") == "local":
+        o["jurisdiction"] = "nyc"; hit = hit or "local_jurisdiction"
+    return hit
 
 
 APPLY_JUDGED_RESTORES = True          # Dec 25 2026: data/judged_restores.json, records a rule had left out that two blind readers called real

@@ -56,11 +56,14 @@ def unanswered(skip: set[str] | None = None) -> list[Path]:
     pilot = pilot_keys()
     skip = deferred_skipped() if skip is None else skip
     out = []
+    extracted = PACKETS.parent / "extracted"
     for y in SESSIONS:
         d = PACKETS / str(y)
         for f in sorted(d.glob("*.txt")):
             key = f.stem
-            if key in skip or re.sub(r"[A-Z]$", "", key) in pilot or (d / "results" / f"{key}.json").exists():
+            if key in skip or (d / "results" / f"{key}.json").exists():
+                continue
+            if re.sub(r"[A-Z]$", "", key) in pilot and (extracted / f"{key}.json").exists():     # a pilot law counts as read only when its answer exists (2025-S10544 never had one)
                 continue
             if windows_all_answered(key, d):          # B224 (Dec 11 2026): a law read window by window is answered, even after the ingest takes it off deferred_skipped
                 continue

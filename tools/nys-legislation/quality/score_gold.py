@@ -88,6 +88,24 @@ def best_match(rec, items, quote_only=False, taken=None):
     return tied[0]
 
 
+def swap_siblings(pairs):
+    """B19 (Dec 25 2026): records that share one quote (joint actors) can hold each other's gold item after a law is renumbered. Two records swap items
+    when that gives more agency matches. A swap covers the same gold items as before, so it can never credit one item twice."""
+    fits = lambda r, it: bool((it.get("expected_fields") or {}).get("agency")) and agency_equal(norm(r.get("agency")), norm(it["expected_fields"]["agency"]), r.get("agency_full"))
+    usable = [p for p in pairs if p[1] is not None and p[1].get("quote") and p[1]["status"] == "real" and not p[1].get("linked")]
+    changed = True
+    while changed:
+        changed = False
+        for i, a in enumerate(usable):
+            for b in usable[i + 1:]:
+                if a[1] is b[1] or fits(a[0], a[1]) + fits(b[0], b[1]) >= fits(a[0], b[1]) + fits(b[0], a[1]):
+                    continue
+                if quote_score(a[1]["quote"], b[1]["quote"]) >= 0.9 and a[0].get("kind") == b[0].get("kind"):
+                    a[1], b[1] = b[1], a[1]
+                    changed = True
+    return pairs
+
+
 def norm(v):
     return None if v in ("", None) else v
 
@@ -123,7 +141,7 @@ def score(gold, data_dir):
         live = lambda i: not i.get("excluded") and not i["disputed"]
         total_real += sum(1 for i in items if live(i) and i["status"] == "real")
         qonly = quote_only_law(by_law.get(law, []), items)
-        taken_ids = set()
+        taken_ids, pairs = set(), []
         for r in by_law.get(law, []):
             if is_act_clause(r.get("quote")) and not is_sunset_extension(r):
                 act_clause += 1
@@ -131,6 +149,8 @@ def score(gold, data_dir):
             it = best_match(r, items, qonly, taken_ids)
             if it is not None:
                 taken_ids.add(it["gold_id"])
+            pairs.append([r, it])
+        for r, it in swap_siblings(pairs):
             if it is not None and not live(it):
                 ignored += 1
                 continue
