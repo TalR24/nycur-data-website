@@ -134,3 +134,6 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 - **A sentence the law prints in two sections is two duties,** one per section, and the build does not merge records whose citations name different sections (Local Law 5 of 2017: the CPR report in § 14-165(c) and the AED report in (d) share a lead-in).
 - **A deadline kind is one of six:** none, fixed_date, on_effective_date, days_after_effective, days_after_enactment, days_after_other. A cycle ("on an annual basis") belongs in recurrence, and an undated record with any other kind is stored as none.
 - **A record a blind reader left as stored leaves the lead screens** (`quality/leads_judged.json`), keyed by its sentence and stored type, so each screen counts unread records only and a changed record is screened again.
+- **Charter amendments adopted by voters are out of scope** (Tal, Dec 26 2026). The yearly filing that gives them a local law number (211 of 2018, 215 of 2019, 121 of 2022, 117 of 2024, 177 of 2025) is not a Council bill and carries no record.
+- **Where a whole-sentence record and split records hold the same duties, the split records stay** and take the whole-sentence record's deadline (Tal, Dec 26 2026: the ballot design law, matter 5812787).
+

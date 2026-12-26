@@ -261,6 +261,11 @@ def load_nys_upcoming(today: date, cutoff: date) -> tuple[list, dict[str, str]]:
     return out, full
 
 
+def all_sends_failed(sent: int, failed: int) -> bool:
+    """True when at least one email was attempted and none went out."""
+    return failed > 0 and sent == 0
+
+
 def main() -> None:
     dry = alert_engine.is_dry()
     subs_path, state_path = load_premium_paths()
@@ -481,6 +486,7 @@ def main() -> None:
         nys_new = [r for r in nys_window if r["i"] not in nys_known]
         print(f"{len(nys_new)} newly upcoming NYS deadlines.")
     sent = 0
+    failed = 0
     for sub_no, sub in enumerate(subscribers, 1):
         email = sub["email"].strip()
 
@@ -680,8 +686,16 @@ def main() -> None:
             subject = "NYCuriosity alert: your monthly legislation update"
 
         if not alert_engine.deliver(email, subject, body, sub_no, len(subscribers), total, dry):
+            failed += 1
             continue
         sent += 1
+
+    if not dry and all_sends_failed(sent, failed):
+        # every send failed (the mail login, most likely): leave the state as it
+        # was so the next run sends this month's items, and fail the step so the
+        # workflow flags it (Tal, Dec 26 2026)
+        print(f"All {failed} sends failed. State not updated.")
+        sys.exit(1)
 
     if not dry:
         state["announced_matter_ids"] = sorted({l["matter_id"] for l in laws})
