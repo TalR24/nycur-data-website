@@ -293,6 +293,7 @@ def fix_boces(o):
 
 # M15 (Oct 12 2026): actors the model left generic that the text resolves. Only records still stored as Unspecified are touched.
 BOROUGH_PRESIDENT = re.compile(r"^(?:the |such |each |every )?(?:borough presidents?|presidents? of the borough(?: of [A-Za-z ]+)?)$", re.I)
+PUBLIC_ADVOCATE = re.compile(r"^(?:the )?(?:new york city )?public advocate(?: (?:of|for) the city of new york)?$", re.I)
 ENFORCEMENT_ACTOR = re.compile(r"^(?:the |such |each |every |an? |any )?(?:(?:code )?enforcement (?:officers?|officials?)|officials? of this state\b[^.]*?\bcharged with (?:the )?enforcement\b.*)$", re.I)
 STATE_OFFICIAL = re.compile(r"^(?:no |any |an? |the |each |every )?(?:(?:officials?|officers?) of (?:this|the) state(?: of new york)?|state (?:officials?|officers?))(?:\s+charged with (?:the )?enforcement\b.*)?$", re.I)   # Nov 1 2026: 'any official of this state charged with enforcement' (2013-S3810-11)
 LOCAL_WORDS = re.compile(r"\b(?:cit(?:y|ies)|count(?:y|ies)|towns?|villages?|municipal(?:ity|ities)?|local)\b", re.I)
@@ -311,6 +312,12 @@ def fix_resolvable_actor(o, nyc_by):
                  agency_org_type=a.get("org_type"), agency_group=None, agency_unit=None, agency_source="borough_president")
         o.pop("actor_unresolved", None)
         return "m15_borough_president"
+    if PUBLIC_ADVOCATE.match(raw) and "PUB ADV" in nyc_by:          # Dec 26 2026
+        name = nyc_by["PUB ADV"].get("full_name") or "Office of the Public Advocate"
+        o.update(agency=name, agency_full=name, agency_matched=True, jurisdiction="nyc", agency_org_type=nyc_by["PUB ADV"].get("org_type"),
+                 agency_group=None, agency_unit=None, agency_source="public_advocate")
+        o.pop("actor_unresolved", None)
+        return "public_advocate"
     if STATE_OFFICIAL.match(raw):          # R10 (Oct 31 2026)
         o.update(agency="State agencies", agency_full="State agencies", agency_matched=True, jurisdiction="state", agency_org_type="state agency group",
                  agency_group=None, agency_unit=None, agency_source="state_official")
@@ -883,6 +890,46 @@ def fix_pal_section_r22(o, pal_map):
     t = pal_map[sec]
     o.update(agency=t["agency"], agency_full=t.get("agency_full") or t["agency"], agency_matched=True, jurisdiction=t.get("jurisdiction") or o.get("jurisdiction"),
              agency_org_type=t.get("agency_org_type"), agency_group=t.get("agency_group"), agency_unit=t.get("agency_unit"), agency_source="pal_section_r22")
+    o.pop("actor_unresolved", None)
+    return True
+
+
+BARE_AUTHORITY = re.compile(r"^(?:(?:the|such|said) )?authority$", re.I)
+AUTHORITY_TYPES = ("public authority", "local authority", "industrial development agency")
+
+
+def authority_words(name):
+    """The words of an authority's name without order or small words: 'North Shore water authority' and 'Water Authority of North Shore' are one body."""
+    return frozenset(re.findall(r"[a-z]+", (name or "").lower())) - {"of", "the", "and", "for", "state", "new", "york"}
+
+
+def build_authority_names(records):
+    """{words of a named public authority: a stored record of it}; a set of words two different names share is left out."""
+    seen = {}
+    for r in records:
+        a = r.get("agency")
+        if a in GENERIC_PAL or r.get("agency_group") or r.get("agency_org_type") not in AUTHORITY_TYPES or r.get("agency_unit"):
+            continue
+        for name in {a, r.get("agency_full") or a}:
+            if "authority" in name.lower() and len(authority_words(name)) > 1:
+                seen.setdefault(authority_words(name), {})[a] = r
+    return {w: next(iter(v.values())) for w, v in seen.items() if len(v) == 1}
+
+
+def fix_model_named_authority(o, text, names):
+    """Dec 26 2026: a bare 'the authority' belongs to the authority the model named, when that name is printed in the law and is a known authority. Two laws of 2021
+    gave two water authorities the same Public Authorities Law section numbers, and the section map (R22) put one's powers under the other."""
+    if o.get("agency") != "Local agencies and authorities" and o.get("agency_source") != "pal_section_r22":
+        return False
+    model = o.get("actor_resolved_model") or ""
+    if o.get("agency_unit") or not BARE_AUTHORITY.match((o.get("actor_raw") or "").strip(" .,;:")) or "authority" not in model.lower():
+        return False
+    t = names.get(authority_words(model))
+    plain = " ".join(re.findall(r"[a-z]+", re.sub(r"[{}\[\]]", "", text or "").lower()))
+    if not t or t["agency"] == o.get("agency") or " ".join(re.findall(r"[a-z]+", model.lower())) not in plain:
+        return False
+    o.update(agency=t["agency"], agency_full=t.get("agency_full") or t["agency"], agency_matched=True, jurisdiction=t.get("jurisdiction") or o.get("jurisdiction"),
+             agency_org_type=t.get("agency_org_type"), agency_group=None, agency_unit=None, agency_source="model_named_authority")
     o.pop("actor_unresolved", None)
     return True
 

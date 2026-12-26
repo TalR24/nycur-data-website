@@ -772,6 +772,8 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     if APPLY_B32 and not re.search(r"same\s+(?:date|manner)", clause, re.I):
         # B32 (Dec 18 2026): 'immediately, provided, however, sections one and two of this act shall take effect on the ninetieth day ...' reads like the ';' proviso
         clause = re.sub(r",\s*provided(?:,?\s+however,?|,?\s+further,?)?,?\s+(?=(?:that\s+)?sections?\s+[\w,\s-]+?\s+of this act\s+shall take effect\b)", "; provided that ", clause, count=1, flags=re.I)
+    # Dec 26 2026: 'immediately except that the provisions of sections one, two, three, and four of this act shall take effect January 1, 2028' is the same proviso (2025-S10626)
+    clause = re.sub(r"(?<=take effect immediately)\s*[,;]?\s*except(?:\s+that)?\s+(?:the\s+provisions\s+of\s+)?(?=sections?\s+[\w,\s-]+?\s+of this act\s+shall take effect\b(?!\s+(?:on|upon)\s+the\s+(?:expiration|repeal)))", "; provided that ", clause, count=1, flags=re.I)
     refinfo = None
     if re.search(r"same date and|same manner|chapter\s+\d+\s+of the laws", clause, re.I):
         r = find_reference(clause)

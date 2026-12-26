@@ -1,0 +1,1789 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261226",
+  "laws": 11,
+  "stored_records": 100,
+  "correct": 79,
+  "wrong_fields": 9,
+  "not_real": 12,
+  "missed": 3,
+  "precision_strict": "79/100 = 79.0% (Wilson 95% 70.0-85.8)",
+  "precision_real": "88/100 = 88.0% (Wilson 95% 80.2-93.0)",
+  "recall": "88/91 = 96.7% (Wilson 95% 90.8-98.9)",
+  "effective_dates": "10/11 correct"
+ },
+ "_classes": [
+  {
+   "name": "co-actor split at the 'and' inside an agency name",
+   "criteria": [
+    "3",
+    "9"
+   ],
+   "instances": [
+    "2025-A9245-07",
+    "2025-A9245-08"
+   ],
+   "rule": "Quote holds a full agency name containing ' and ' (children and family services, housing preservation and development, health and mental hygiene, ...) and actor_raw is only the fragment before or after that 'and'. Candidates: 2025-A9245-07/-08 and 2021-A9387-03 are true fragments; other matches need a look (a real co-named department can match).",
+   "db_matches": 8,
+   "db_examples": [
+    "2019-A10566-01",
+    "2019-S7506-212",
+    "2021-A9387-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "named NYC officer or State unit left Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S9459-40",
+    "2021-S9459-20",
+    "2025-S9761-07"
+   ],
+   "rule": "agency == 'Unspecified' and actor_raw matches public advocate|borough president|nonprofit unit|mayor|city of new york",
+   "db_matches": 28,
+   "db_examples": [
+    "2009-A10770-03",
+    "2009-A8903-15",
+    "2009-A8903-18"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "listed contents of one policy stored as separate records (X-02)",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2009-A3661-03",
+    "2009-A3661-04",
+    "2009-A3661-05"
+   ],
+   "rule": "Quote's first clause has no modal, and the same law has another record with the same actor_raw whose quote matches '(policies|guidelines|regulations|plan|program|report|study|notice) ... shall (include|contain|address) ...:$'. Noisy upper bound (some matches are genuine list duties); it does not catch 2009-A3661-03, whose quote contains 'are'.",
+   "db_matches": 138,
+   "db_examples": [
+    "2009-A3661-04",
+    "2009-A3661-05",
+    "2009-A9706-436"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "stub agency built from a generic actor phrase",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-S9761-09",
+    "2021-S9459-08",
+    "2009-A3661-03",
+    "2009-A3661-04"
+   ],
+   "rule": "agency equals actor_raw (articles removed) and is a bare generic body (Advisory Committee/Council/Board, Committee, Board, Task Force, Commission) or starts 'Appropriate' / 'Board of Education and'",
+   "db_matches": 18,
+   "db_examples": [
+    "2009-A3661-03",
+    "2009-A3661-04",
+    "2009-A7432-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "quote clipped before or after the operative words",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2021-S9459-10",
+    "2021-S9459-30"
+   ],
+   "rule": "kind_list_item false, quote has no shall/must/may/will/is/are/be/authorized/..., and starts with the|a|an|any|each|every|all|such|in. Noisy; misses 2021-S9459-30.",
+   "db_matches": 228,
+   "db_examples": [
+    "2009-A10984-28",
+    "2009-A159-24",
+    "2009-A159-30"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted clause recorded for an exception, narrowing or renamed term (X-12, X-21)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S9459-06",
+    "2021-S9459-23",
+    "2021-S9459-24"
+   ],
+   "rule": "No mechanical rule on stored fields: needs the braced words. Affects 2021-S9459. db_matches is 0 because no rule was run.",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "raised loan or payment cap stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-S9761-04"
+   ],
+   "rule": "duty with extends_existing true and quote matching (loan|grant|award|fee|reimbursement|payment|nomination|contract) ... 'shall not exceed'. Candidates; rate limits on aid need judgment.",
+   "db_matches": 27,
+   "db_examples": [
+    "2009-A157-31",
+    "2011-A9057-20",
+    "2013-A8073-73"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "continuing 'shall provide' duty given on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A9245-03"
+   ],
+   "rule": "deadline_kind == on_effective_date and recurrence == ongoing and quote matches shall ... (provide|maintain)",
+   "db_matches": 101,
+   "db_examples": [
+    "2009-A2311-02",
+    "2009-A7742-09",
+    "2011-A8932-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'the appointing authority' resolved to State agencies",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S9459-05"
+   ],
+   "rule": "agency == 'State agencies' and actor_raw matches ^(the )?(appropriate )?appointing authorit. Wrong only where the law is about a local body; most State civil service matches are right.",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A11144-04",
+    "2009-A40011-02",
+    "2009-S7777-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "actor_raw is a passive subject or an act, not a body (known class, recurrence)",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2011-S6363-02",
+    "2011-S6363-03"
+   ],
+   "rule": "actor_raw matches ^(such|the|said|this) ... act$ or ^such (district|application|report|fund|moneys|record). Both instances are in a calibration law, none in the 11 sample laws.",
+   "db_matches": 131,
+   "db_examples": [
+    "2009-A10213-02",
+    "2009-A158-55",
+    "2011-A9057-108"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'There shall be a council' establishment clause stored as the body's duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2021-S9459-11"
+   ],
+   "rule": "duty, quote starts 'there (shall be|is hereby|is) (a|an|created|established)' and actor_raw names a council|committee|board|commission|task force. Candidates; a quote that goes on to give the body work is a real record.",
+   "db_matches": 55,
+   "db_examples": [
+    "2009-A10355-01",
+    "2009-A40021-01",
+    "2009-A8867-13"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "effective date: 'immediately except sections N take effect DATE' takes the section date",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2025-S10626"
+   ],
+   "rule": "effective_dates rule == 'fixed_date' and raw_clause opens 'This act shall take effect immediately,? (except|provided)'. Matches are law keys.",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-S10626"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "appointment clause dropped as sub_item_of_parent (miss)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S9459-22"
+   ],
+   "rule": "data/dropped: rule == sub_item_of_parent and quote matches 'appointed by|shall appoint'. Matches are dropped ids; some (2021-S9459-18) are right drops because a twin is stored.",
+   "db_matches": 5,
+   "db_examples": [
+    "2021-S3503-07",
+    "2021-S3503-08",
+    "2021-S9459-18"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2021-S9459": {
+  "records": {
+   "2021-S9459-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before July fifteenth, two thousand twenty-two, the chancellor shall promulgate regulations establishing a process for community district education council presidents to elect members of the board, and processes for removal of such members and for the filling of such positions in the event of a vacancy.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "one member to be appointed by each borough president of the city of New York; five members, one from each borough of the city of New York, to be elected by community district education council presidents; and thirteen members to be appointed by the mayor of the city of New York.",
+    "note": ""
+   },
+   "2021-S9459-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "one member to be appointed by each borough president of the city of New York; five members, one from each borough of the city of New York, to be elected by community district education council presidents; and thirteen members to be appointed by the mayor of the city of New York.",
+    "note": "Agency 'New York City' is the database's standing resolution for the mayor (65 records), so accepted; the text names the mayor."
+   },
+   "2021-S9459-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chancellor and comptroller of the city of New York shall serve as ex-officio non-voting members of the city board.",
+    "note": "Named officer keeps its own name; matches 20 other records."
+   },
+   "2021-S9459-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Borough Presidents / Mayor (NYC)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "the appointing authority, who shall provide written notice to the member and public explaining the reasons therefor at least ten days in advance of the removal and provide the member a full and fair opportunity to refute such reasons before removal",
+    "note": "The appointing authorities of the city board are the borough presidents and the mayor ('one member to be appointed by each borough president ... thirteen members to be appointed by the mayor'), never State agencies."
+   },
+   "2021-S9459-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Any vacancy other than by an expiration of term shall be filled by appointment by the appropriate appointing authority within ninety days of such vacancy and shall serve for the remainder of the unexpired term.",
+    "note": "Reprinted vacancy duty; the new matter is only the exception 'other than by an expiration of term' (X-21: an exception that only excuses a duty carries no record) and a tenure clause 'shall serve for the remainder of the unexpired term' (X-10)."
+   },
+   "2021-S9459-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Any vacancy other than by an expiration of term shall be filled by appointment by the appropriate appointing authority within ninety days of such vacancy and shall serve for the remainder of the unexpired term.",
+    "note": "Duplicate of -06, same quote, under a stub agency 'Appropriate Appointing Authority' with jurisdiction state."
+   },
+   "2021-S9459-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every appointed and elected member of the city board shall, within the first three months of his or her term, complete a minimum of six hours of training on the financial oversight, accountability and fiduciary responsibilities of a city board member",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "shall be held in the borough of the city of New York where the school that is subject to such proposed school closing or significant change in school utilization is located."
+    },
+    "quote": "A city board meeting that includes an item subject to a city board vote related to approval of a school closure or significant change in school utilization including the phase-out, grade reconfiguration, re-siting, or co-location of a school",
+    "note": "Quote stops before the operative words 'shall be held in the borough'; it states no duty."
+   },
+   "2021-S9459-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "There shall be a city-wide council on district seventy-five created pursuant to this section.",
+    "note": "'There shall be a city-wide council on district seventy-five created pursuant to this section' creates the body and directs no actor; the stored actor is the council itself."
+   },
+   "2021-S9459-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Vacancies shall be filled for an unexpired term by the city-wide council for district seventy-five, pursuant to a process developed by the chancellor that shall include consultation with parents of students attending district seventy-five schools or programs",
+    "note": "Kept for the chancellor's process duty; the vacancy-filling part alone would fall under X-10.",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date",
+     "deadline_date": "2022-06-30"
+    },
+    "quote": "to be selected by parents of students who receive such services pursuant to a representative process developed by the chancellor.",
+    "note": "One-time setup duty with no stated deadline ('a representative process developed by the chancellor'); -16 and -21, same wording, carry on_effective_date."
+   },
+   "2021-S9459-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "one non-voting member who is a high school senior appointed by the administrator designated by the chancellor to supervise district seventy-five schools and programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "where a vacancy occurs in a position appointed by the public advocate, the public advocate shall appoint a member to serve the remainder of the unexpired term.",
+    "note": "X-10 vacancy clause with no stated deadline: 'the public advocate shall appoint a member to serve the remainder of the unexpired term'. Agency also Unspecified though the public advocate is named."
+   },
+   "2021-S9459-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be elected by parents of children attending such schools or programs in accordance with a process developed by the chancellor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Vacancies in positions that were not appointed by a borough president or elected by parents of children attending district seventy-five schools or programs shall be filled for an unexpired term by the community district education council after consultation",
+    "note": "X-21/X-10: reprinted vacancy clause; the new matter 'or elected by parents of children attending district seventy-five schools or programs' only excepts seats from it."
+   },
+   "2021-S9459-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where a vacancy occurs in a position elected by parents of children attending district seventy-five schools or programs, the chancellor shall develop a process for parents of children attending district seventy-five schools or programs to select a member to serve the remainder of the unexpired term.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such training and continuing education programs shall be offered by the chancellor on an annual basis or more frequently, as needed, to enable community council members to comply with this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provide assistance to the school leadership teams where possible, and serve on the district leadership team by designating a representative",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such consultation shall include an opportunity for the community council to interview a minimum of three final candidates the chancellor is considering appointing and to provide feedback to the chancellor, which may include a ranked list of such candidates, prior to the appointment being made.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board shall provide such council an explanation for its determination within thirty days of such determination",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-30": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "Respond, at a regular public meeting, to the recommendations raised in the annual reports issued by the city-wide council on special education, the city-wide council on English language learners, the city-wide council on high schools and the city-wide council on district seventy-five."
+    },
+    "quote": "the city-wide council on high schools and the city-wide council on district seventy-five.",
+    "note": "Quote is only the tail of the list; the operative words 'Respond, at a regular public meeting' are missing."
+   },
+   "2021-S9459-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "require each public school under the chancellor's jurisdiction to have a parent coordinator who shall be responsible for engaging with and involving parents in the school community",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The community district education council of each school shall be consulted prior to the selection of the parent coordinator.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Render written responses to resolutions passed by the city-wide education councils and community district education councils within thirty days of receipt.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall conduct a comprehensive review and assessment of the overall effectiveness of the city of New York's school governance system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall contract with an institute of higher education to assist in conducting such review and assessment.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall hold at least one public hearing in each borough of the city of New York and engage and solicit input from a broad and diverse range of stakeholders",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall issue a report to the governor, the temporary president of the senate, and the speaker of the assembly of its findings and recommendations on or before December 1, 2023.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-40": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5",
+     "6"
+    ],
+    "fields": {
+     "agency": "NYC Public Advocate",
+     "jurisdiction": "nyc",
+     "deadline_kind": "on_effective_date",
+     "deadline_date": "2022-06-30",
+     "recurrence": "biennial"
+    },
+    "quote": "two voting members appointed by the public advocate of the city of New York, who shall be individuals with extensive experience and knowledge in the areas of educating, training or employing individuals with disabilities",
+    "note": "'two voting members appointed by the public advocate of the city of New York ... shall serve a two year term': named holder stored Unspecified; sibling appointments (-02, -03, -19) carry on_effective_date and the term's recurrence."
+   },
+   "2021-S9459-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The city-wide council on district seventy-five shall have the power to: (i) advise and comment on any educational or instructional policy involving the provision of district seventy-five services;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "issue an annual report on the effectiveness of the city district in providing services to district seventy-five students and make recommendations, as appropriate, on how to improve the efficiency and delivery of such services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "hold at least one meeting per month open to the public and during which the public may discuss issues facing district seventy-five students.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-23": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the community district education council may appoint an administrative assistant, pursuant to the policies of the city board, who shall perform the following functions",
+    "note": "X-12: only new matter is a renamed term, '[a secretary] {{an administrative assistant}}'."
+   },
+   "2021-S9459-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any provision in sections one, two, three, four, five, six, seven, eight, nine, ten and eleven of this act not otherwise set to expire pursuant to section 34 of chapter 91 of the laws of 2002, as amended, or section 17 of chapter 123 of the laws of 2003, as amended, shall expire and be deemed repealed June 30, 2024.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S9459-39": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "sections one through twenty, twenty-four, and twenty-six through thirty of this act shall expire and be deemed repealed June 30, 2024",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b17",
+    "quote": "Two non-voting members who are high school seniors residing in the district, shall be appointed by the superintendent from among the elected student leadership.",
+    "kind": "duty",
+    "agency": "NYCPS",
+    "dropped_by": "sub_item_of_parent",
+    "note": "Named appointer (community superintendent), number raised from one to two: '[one] {{two}} non-voting [member] {{members}}'; an appointment duty per named appointer (Nov 24), extends_existing true."
+   }
+  ],
+  "effective_date": {
+   "stored": "2022-06-30",
+   "computed": "2022-06-30",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A10351": {
+  "records": {
+   "2025-A10351-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall be granted leave from work with pay to participate in emergency services during a declared state of emergency upon a written request from a unit commander and the approval of the chief administrative officer of the state agency, department or bureau for which the public officer or employee serves or during an air force assigned mission",
+    "note": "Beneficiary-subject entitlement: 'public officers and employees of the state ... shall be granted leave from work with pay'; the only body named (chief administrative officer) appears as approver ('the approval of'), never as the one acting. Borderline: a reader could see an extension of the employing agencies' duty."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A9026": {
+  "records": {
+   "2025-A9026-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, in collaboration with the commissioner of health, is hereby authorized and directed to promulgate such rules and regulations as may be necessary to implement and give full effect to the provisions of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9026-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall establish and maintain a system for consumer reporting consistent with this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9026-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may share information received pursuant to this subdivision with federal and state authorities, consistent with applicable law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Stored date right. The clause's later applicability dates for subdivisions 2-5 bind manufacturers, not the act date."
+  }
+ },
+ "2025-S10626": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2028-01-01",
+   "computed": "2026-12-19",
+   "verdict": "wrong",
+   "note": "'immediately except that the provisions of sections one, two, three, and four of this act shall take effect January 1, 2028': the act takes the signing date and sections 1-4 the 2028 date (section_dates, stored empty)."
+  }
+ },
+ "2025-S9761": {
+  "records": {
+   "2025-S9761-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All written directives shall include a schedule for submission of invoices for work completed by the not-for-profit organization and the state agency's scheduled payment dates for submitted invoices.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9761-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All written directives shall also include instructions on how to access the not-for-profit short-term revolving loan fund pursuant to section one hundred seventy-nine-z of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9761-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the written directive shall provide a schedule and procedure for the not-for-profit organization to receive payment for work performed, including a commencement date for services that the state agency is requesting",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9761-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "The amount of each such loan shall not exceed the full payment of the subject contract.",
+    "note": "Raised cap on what the comptroller may lend: '[one-half of the first quarter] {{the full}} payment'; Nov 12 ruling: a raised cap widens a power (extends_existing true)."
+   },
+   "2025-S9761-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Instructions on how to access the not-for-profit short-term revolving loan fund shall be provided to every not-for-profit organization that receives a written directive, contract, or renewal contract from a state agency.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9761-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such instructions shall also be posted in a conspicuous manner on the websites of the state comptroller and the New York State Nonprofit Unit.",
+    "note": "One-time posting set up at the effective date; on_effective_date accepted.",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S9761-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York State Nonprofit Unit"
+    },
+    "quote": "Such instructions shall also be posted in a conspicuous manner on the websites of the state comptroller and the New York State Nonprofit Unit.",
+    "note": "The law names the body: 'on the websites of the state comptroller and the New York State Nonprofit Unit'; stored agency is Unspecified."
+   },
+   "2025-S9761-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall: comment and report on the implementation and operation of the not-for-profit short-term revolving loan fund; advise the governor, comptroller, legislature, attorney general and state agencies on the implementation and operation of this article;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Not-for-profit Contracting Advisory Committee"
+    }
+   },
+   "2025-S9761-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Governor"
+    },
+    "quote": "evaluate and provide feedback on improvements to the statewide financial system; review annually the report of the office of the state comptroller",
+    "note": "Same actor as -08, -10 and -11 (Governor, unit Not-for-profit Contracting Advisory Committee) but stored under a stub agency 'Advisory Committee'."
+   },
+   "2025-S9761-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The committee shall report to the comptroller's office, the office of the attorney general, the governor and the legislature with recommendations on improving the contracting procedures with not-for-profit organizations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": "Not-for-profit Contracting Advisory Committee"
+    }
+   },
+   "2025-S9761-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be made available to the general public, including a conspicuous posting on the website of the New York State Nonprofit Unit.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Not-for-profit Contracting Advisory Committee"
+    }
+   },
+   "2025-S9761-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each state agency shall have fifteen calendar days after receipt of an invoice by the state agency at its designated payment office, or in the case of an invoice received from a small business, seven calendar days, to notify the contractor of (a) material defects",
+    "note": "Borderline: only new matter in the quoted sentence is 'material', which changes the object of the notice duty (X-16).",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A755": {
+  "records": {
+   "2025-A755-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At least one such model used by the department shall utilize sensitive statistical methods that assess daily temperature as a continuous variable in relation to daily mortality to estimate heat-exacerbated deaths",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A755-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall issue an annual report examining heat vulnerability and heat-related deaths in the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A755-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such report shall be conspicuously posted on the department's website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A755-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No report required by this section shall contain personal identifying information.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A755-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall promulgate rules and regulations as may be necessary to implement the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A755-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may enter into an agreement with the city of New York whereby the city department of health and mental hygiene provides to the state department of health any data and analysis related to such report.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S120": {
+  "records": {
+   "2025-S120-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A utility or municipality supplying residential heat, electricity, or water shall not terminate such service the day preceding, the day of, and the two days following a forecast of extreme temperature.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S120-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A utility or municipality shall also immediately halt any scheduled termination if, at any point, during that day, the heat index, wind chill, or ambient air temperature reaches or exceeds the threshold",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A9245": {
+  "records": {
+   "2025-A9245-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such training shall be completed in a form and manner prescribed by the commissioner in regulation, and shall include, but not be limited to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9245-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The office of children and family services, in consultation with the department, shall provide child day care providers information on how to obtain epinephrine devices.",
+    "note": "Continuing duty ('shall provide child day care providers information'), stored recurrence ongoing; Dec 17 ruling: a continuing function is never on_effective_date."
+   },
+   "2025-A9245-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of children and family services shall create informational materials outlining the anaphylaxis policy required by this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9245-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of children and family services and the department shall post these materials on their respective websites within six months of the effective date of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9245-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of children and family services and the department shall post these materials on their respective websites within six months of the effective date of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9245-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "3",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The office of children and family services and the department shall post these materials on their respective websites within six months of the effective date of this subdivision.",
+    "note": "No such body: the name 'office of children and family services' was cut at its internal 'and'; duplicate of -05 and -06."
+   },
+   "2025-A9245-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "3",
+     "9"
+    ],
+    "fields": {},
+    "quote": "The office of children and family services and the department shall post these materials on their respective websites within six months of the effective date of this subdivision.",
+    "note": "No such body: 'the office of children' is a fragment of 'The office of children and family services'; duplicate of -05."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S1280": {
+  "records": {
+   "2025-S1280-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of state shall adopt regulations regarding the placement and format of such labels outlined in subdivision two of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S1280-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of state shall make available on its website a model label, outlined in subdivision two of this section that can be used to comply with the provisions of this section.",
+    "note": "One-time posting set up at the effective date; on_effective_date accepted.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S1280-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A hearing or opportunity to be heard shall be provided prior to the assessment of any civil penalty.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S1280-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A hearing or opportunity to be heard shall be provided prior to the assessment of any civil penalty.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S1280-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of state and the office of the attorney general are authorized to enforce the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S1280-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of state and the office of the attorney general are authorized to enforce the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-12-19",
+   "computed": "2027-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S4602": {
+  "records": {
+   "2025-S4602-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of elections shall toll, adjust, and extend the scheduled timeframe for voting on that day of election to account for the lost time to voters of all such impacted election districts.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such additional time for voting shall be scheduled on the next day for voting or a successive day for voting scheduled for the same election, but not later than election day, in the same polling place",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In any polling place in which a voting machine or voting system was used prior to a disruption, such machine or system shall be used for the additional time for voting unless found to be inoperable",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the original seal on such machines shall not be removed nor shall the machines be unlocked until the reopening of the polls and the board of elections shall provide additional seals as necessary",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state board of elections shall promulgate rules and/or regulations to ensure the fair, transparent, and uniform administration of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of elections shall, in coordination with the state board of elections, make use of all reasonable means and channels of communications to publicize the polling places impacted",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At a minimum, such information shall be made available publicly on the state and local board of elections' websites and communicated electronically or telephonically to the following:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state or local board of elections shall employ best efforts to inform local media",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At a minimum, such information shall be made available publicly on the state and local board of elections' websites and communicated electronically or telephonically to the following:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state or local board of elections shall employ best efforts to inform local media",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any ballots cast by eligible voters during an extended timeframe for voting shall not be segregated from other ballots cast by eligible voters or subject to challenge or judicial review",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the polling place coordinator, election district chairperson, or, if such persons are unavailable, any inspector of election, shall immediately notify the board of elections.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "are authorized to inform local news media organizations and non-partisan civic organizations and community-based groups including media and civic organizations primarily serving prevalent language-minority communities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "are authorized to inform local news media organizations and non-partisan civic organizations and community-based groups including media and civic organizations primarily serving prevalent language-minority communities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event of a disruption to voting, the board of elections is authorized to toll, adjust, and extend the timeframe for voting pursuant to section 3-109 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S4602-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided, however, no such location change may occur within forty-eight hours of such commencement unless there is any disaster within the meaning of section 3-108 of this chapter or disruption within the meaning of section 3-109 of this chapter",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-A3661": {
+  "records": {
+   "2009-A3661-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of Education and the trustees or sole trustee of every school district shall create policies and guidelines that shall include, but not be limited to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Guidelines to be used in school training programs to discourage the development of discrimination or harassment and that are designed:",
+    "note": "X-02: listed content of 'shall create policies and guidelines that shall include, but not be limited to:', already record -01; agency is also a stub."
+   },
+   "2009-A3661-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "B. To enable employees to prevent and respond to discrimination or harassment; And",
+    "note": "X-02: sub-item B of the guidelines listed under record -01; agency is also a stub."
+   },
+   "2009-A3661-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "Guidelines relating to the development of nondiscriminatory instructional and counseling methods, and requiring that at least one staff member at every school be thoroughly trained to handle human relations in the areas of race, color, weight, national origin, ethnic group, religion, religious practice, disability, sexual orientation, gender, and sex.",
+    "note": "X-02: item 3 of the guidelines listed under record -01."
+   },
+   "2009-A3661-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An age-appropriate version of the policy outlined in subdivision one of this section, written in plain-language, shall be included in the code of conduct adopted by boards of Education and the trustees or sole trustee pursuant to section twenty-eight hundred one of this chapter and a summary of such policy",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no school district or employee shall take, request or cause a retaliatory action against any such person who, acting reasonably and in good faith, either makes such a report or initiates, testifies, participates or assists in such formal or informal proceedings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide direction, which may include development of model policies and, to the extent possible, direct services, to school districts related to preventing discrimination and harassment and to fostering an environment in every school where all children can learn free of manifestations of bias;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provide grants, from funds appropriated for such purpose, to local school districts to assist them in implementing the guidelines set forth in this section;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Promulgate regulations to assist school districts in implementing this article including, but not limited to, regulations to assist school districts in developing measured, balanced, and age-appropriate responses to violations of this policy, with remedies and procedures focusing on intervention and Education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall create a procedure under which material incidents of discrimination and harassment on school grounds or at a school function are reported to the department at least on an annual basis.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A3661-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department may conduct research or undertake studies to determine compliance throughout the state with the provisions of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b8",
+    "quote": "the commissioner may comply with the requirements of this section through use of the existing uniform violent incident reporting system",
+    "kind": "power",
+    "agency": "SED",
+    "dropped_by": null,
+    "note": "Proviso gives the commissioner a choice of means. Moderate confidence."
+   },
+   {
+    "blind": "b11",
+    "quote": "Provisions to comply with article two of this chapter.",
+    "kind": "duty",
+    "agency": "School districts",
+    "dropped_by": "designation_no_actor",
+    "note": "New paragraph n of Education Law 2801(2): content added to the code of conduct school boards must adopt; extends_existing true (X-16). The reprinted lead-in naming the holder is not in the packet text."
+   }
+  ],
+  "effective_date": {
+   "stored": "2012-07-01",
+   "computed": "2012-07-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-S6363": {
+  "records": {
+   "2011-S6363-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the town board of the town of Oyster Bay shall establish by resolution, the date of such election, which date shall not be later than October 31, 2013.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Town of Oyster Bay"
+    }
+   },
+   "2011-S6363-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the town board of the town of Oyster Bay"
+    },
+    "quote": "If a majority of those voting approve both the formation of the Brookville library funding district and the proposed budget, then such district shall be established on the terms and conditions set forth in this act on or before January 1, 2014.",
+    "note": "actor_raw 'such district' is the passive subject of 'such district shall be established'; the resolved agency (Town of Oyster Bay) is right."
+   },
+   "2011-S6363-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "actor_raw": "the town of Oyster Bay"
+    },
+    "quote": "This act shall take effect immediately and shall be deemed repealed on November 1, 2013 if the creation of the Brookville library funding district shall not have been approved before November 1, 2013 pursuant to section four of this act",
+    "note": "actor_raw is an act, not a body ('the Brookville library funding district act'); the holder per the title is the town of Oyster Bay, which the agency field has right."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2012-07-18",
+   "computed": "2012-07-18",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A6804": {
+  "records": {
+   "2025-A6804-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Court records in a proceeding under this article shall not be perused, examined, disclosed, taken or copied by any other person than a party, the attorney or counsel of a party, the guardian, the court evaluator, the court examiner except by order of the court",
+    "note": "County clerk supported by section 2: 'The obligation of a county clerk to limit access to the records'.",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6804-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A court may also seal or limit access to the records of proceedings held prior to the effective date of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Blind item b2 (section 2, limit on the clerk's obligation) withdrawn: it only excuses the duty held in record -01 (X-21)."
+  }
+ }
+}

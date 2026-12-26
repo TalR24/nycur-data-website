@@ -809,6 +809,9 @@ B42_CITE = re.compile(r"§\s*([\w.-]+)\s*\((\w+)\)\s*\((\w+)\)\s*\((\w+)\)")
 B42_APPLIES = re.compile(r"(?i)\bsubparagraph\s*\(?(\w+)\)?\s+of\s+paragraph\s*\(?(\w+)\)?\s+of\s+subdivision\s*\(?(\w+)\)?\s+of\s+section\s+([\w.-]+)")
 
 
+LATE_SUBDIVISION = re.compile(r"^sections?\s+[\w,\s-]+?\s+of this act,?\s+and\s+subdivision\s+(\w+)\s+of\s+section\s+([\w.-]+)\s+of\s+the\b", re.I)
+
+
 def section_effective(o, text, eff):
     """The effective date that governs this record: a paragraph-level entry matching its citation, else the entry for the act
     section its quote sits in, else the law's own date (D1 in effective_date.py decides the values)."""
@@ -849,6 +852,11 @@ def section_effective(o, text, eff):
             pm4 = B42_APPLIES.search(e.get("applies_to") or "") if e.get("effective_date") and c4 else None
             if pm4 and [x.lower() for x in c4.groups()] == [x.lower() for x in (pm4.group(4), pm4.group(3), pm4.group(2), pm4.group(1))]:
                 return e["effective_date"], "paragraph"
+    for e in eff.get("section_dates") or []:          # Dec 26 2026: 'sections one and two of this act, and subdivision 2 of section 3556 of the public health law ... shall take effect' reaches '§ 3556(2)' (2017-S565)
+        sm = LATE_SUBDIVISION.search(e.get("applies_to") or "") if e.get("effective_date") else None
+        c1 = re.search(r"§\s*([\w.-]+)\s*\((\w+)\)", o.get("citation") or "") if sm else None
+        if c1 and (c1.group(1).lower(), c1.group(2).lower()) == (sm.group(2).lower(), sm.group(1).lower()):
+            return e["effective_date"], "paragraph"
     for e in eff.get("section_dates") or []:
         if e.get("effective_date") and secno and secno in _section_set(e["applies_to"]):
             return e["effective_date"], "section"
@@ -2582,6 +2590,9 @@ def ag11_power(quote, text):
     return bool(ld) and bool(AG11_JURIS_LEAD.search(re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", ld)).strip()[-500:]))
 
 
+OFFICE_APPOINTS = re.compile(r"\bappointed\s+by\s+the\s+(?:(?:[\w'-]+\s+){0,4}?(?:superintendent|public\s+advocate)\b|(?:office|bureau|division|department)\s+of\b)", re.I)
+
+
 def q1_item(q, lead):
     """Q1: a list item with no modal of its own under a membership / scope / report-content lead is part of the parent record."""
     if not lead or not Q1_LEAD.search(re.sub(r"\s+", " ", lead.strip())[-700:]):
@@ -2592,6 +2603,8 @@ def q1_item(q, lead):
         return False          # AI1: the same for any appointment-list lead ('comprised of fifteen members to be appointed as follows:') and a government appointer
     if b63a_keep(q, lead=lead) or b110_keep(q) or b159_keep(q):
         return False          # B63a: any membership lead; B110: an item naming its own appointing actor
+    if OFFICE_APPOINTS.search(q):
+        return False          # Dec 26 2026: the same for an appointer AG6 and B110 did not name (a superintendent, an office, a bureau, the public advocate)
     m = re.search(r"\b(?:shall|must|may|will)\b", q)
     return not m or bool(SUBORDINATE_MARK.search(q[:m.start()]))
 
@@ -2800,7 +2813,7 @@ ONGOING_DELIVERABLE = re.compile(r"\b(?:report|submit|no\s+later\s+than|within\s
 
 # Nov 7 2026 night (AA): closing-class rules from the open not-real list; dry run over stored ids in tests/test_fixes_20261107.py
 APPLY_V1_ADOPT = True     # Nov 7 2026 (coordinator V1): 'is hereby authorized to adopt a local law to provide that ... exempt from taxation' is the body's power, kept; eligibility sentences still drop
-V1_ADOPT_POWER = re.compile(r"\b(?:is|are)\s+hereby\s+(?:authorized|empowered)\s+to\s+(?:adopt|enact)\s+a\s+local\s+law\b|\bmay\s+(?:adopt|enact)\s+a\s+local\s+law\b", re.I)
+V1_ADOPT_POWER = re.compile(r"\b(?:is|are)\s+hereby\s+(?:authorized|empowered)\s+to\s+(?:adopt|enact)\s+a\s+local\s+law\b|\bmay\s+(?:adopt|enact)\s+a\s+local\s+law\b|\bonly\s+if\s+the\s+govern(?:ing)?\s+(?:body|board)\s+of\s+such\s+\w+\b[^.;]{0,60}\badopts\s+a\s+local\s+law\b", re.I)          # Dec 26 2026: 'only if the governing body of such municipality ... adopts a local law' is a local option of its own
 APPLY_AA1 = False         # OFF: 115 stored ids match, over the cap of 40 (Nov 7 2026); cost allocation: 'All ... costs associated with implementing this act shall be borne by X'
 AA1_COSTS_BORNE = re.compile(r"\bcosts?\b[^.]{0,120}\bassociated\s+with\b[^.]{0,120}\bshall\s+be\s+borne\s+by\b", re.I)
 APPLY_AA2 = True          # an abatement or benefit computed from stored information ('shall be based on the information contained in the application')
@@ -5702,6 +5715,7 @@ def r6_ok(rule, o):
 
 
 _PAL_MAP = None
+_AUTHORITY_NAMES = {}
 
 
 def pal_map():
@@ -5716,6 +5730,7 @@ def pal_map():
                 except (OSError, ValueError):
                     pass
         _PAL_MAP = agency_resolve_nys.build_pal_map_r22(recs)
+        _AUTHORITY_NAMES.update(agency_resolve_nys.build_authority_names(recs))
     return _PAL_MAP
 
 
@@ -5749,6 +5764,8 @@ def run_agency_fixes(o, text, law, _model_pass=False):
         bump(r27)
     if agency_resolve_nys.fix_pal_section_r22(o, pal_map()):      # R22 (Nov 7 2026)
         bump("r22_pal_section")
+    if agency_resolve_nys.fix_model_named_authority(o, text, _AUTHORITY_NAMES):      # Dec 26 2026
+        bump("model_named_authority")
     if agency_resolve_nys.fix_title_authority(o, (law or {}).get("title"), LOOKUP, BY_CANON):      # U3
         bump("u3_title_authority")
     if agency_resolve_nys.fix_ida_agency(o, text, (law or {}).get("title"), BY_CANON):      # T1
@@ -5824,6 +5841,8 @@ def reresolve_after_rescue(o, text, law):
         o.update(saved)
         return False
     o["actor_resolved_model"] = saved["actor_resolved_model"]
+    if agency_resolve_nys.fix_model_named_authority(o, text, _AUTHORITY_NAMES):      # Dec 26 2026: the chain above ran without the model's actor
+        bump("model_named_authority")
     changed = (o.get("agency"), o.get("agency_unit")) != before
     if changed:
         bump("o4_agency_reresolved_after_rescue")
