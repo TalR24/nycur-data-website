@@ -99,6 +99,9 @@
     .ob-deadline { font-family: var(--b-mono); font-size: 0.7rem; font-weight: 600; margin-left: auto; white-space: nowrap; }
     .ob-deadline.overdue { color: var(--red); }
     .ob-action { font-size: 0.9rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 8px; }
+    .show-more { display: block; margin: 20px auto 0; font-family: var(--b-sans); font-size: 0.82rem; font-weight: 600; color: var(--blue); background: var(--surface); border: 1px solid var(--border); border-radius: var(--b-radius-sm); padding: 10px 22px; cursor: pointer; }
+    .show-more:hover { border-color: var(--blue); background: var(--blue-light); }
+    .show-more[hidden] { display: none; }
     .ob-quote { background: var(--blue-light); padding: 10px 14px; border-radius: var(--b-radius-sm); font-style: italic; font-size: 0.82rem; color: var(--text-mid); line-height: 1.6; margin: 10px 0 8px; display: none; }
     .ob-card.open .ob-quote { display: block; }
     .ob-meta { font-family: var(--b-mono); font-size: 0.68rem; color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; }
@@ -192,7 +195,7 @@
 <header>
   <div class="header-inner">
     <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block" width="26" height="32"></a>
-    <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" style="height:19px;width:auto;display:block"></a>
+    <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" width="217" height="19" style="height:19px;width:auto;display:block"></a>
     <a href="../" class="back-link">← Duties Tracker</a>
     <div class="header-divider"></div>
     <p class="site-header-title">Law Explorer</p>
@@ -261,7 +264,7 @@
   </div>
 </footer>
 
-<script src="/tools/legislation/assets/multiselect.js?v=4"></script>
+<script src="/tools/legislation/assets/multiselect.js?v=5"></script>
 <script src="/tools/legislation/assets/law-links.js?v=1"></script>
 <script>
 (function () {
@@ -324,7 +327,8 @@
       + '</select>'
       + '</div>'
       + '<p class="result-count" id="resultCount"></p>'
-      + '<div class="law-list" id="lawList"></div>';
+      + '<div class="law-list" id="lawList"></div>'
+      + '<button class="show-more" id="lawMore" type="button" hidden></button>';
 
     var years = {};
     DATA.laws.forEach(function (l) {
@@ -336,6 +340,7 @@
     ['fSearch', 'fSort'].forEach(function (id) {
       document.getElementById(id).addEventListener('input', drawList);
     });
+    document.getElementById('lawMore').addEventListener('click', function () { lawLimit += LAW_STEP; drawList(true); });
     var sp = new URLSearchParams(location.search), sortEl = document.getElementById('fSort');
     if (sp.get('q')) document.getElementById('fSearch').value = sp.get('q');
     if (sp.get('sort') === 'obligations') sortEl.value = 'obligations';
@@ -348,13 +353,16 @@
     var sp = new URLSearchParams();
     var q = document.getElementById('fSearch').value.trim(), sort = document.getElementById('fSort').value, years = MS.year.selected();
     if (q) sp.set('q', q);
-    if (years) sp.set('year', Array.from(years).join('~'));
+    if (years) sp.set('year', (years.size ? Array.from(years).join('~') : 'none'));
     if (sort !== 'newest') sp.set('sort', sort);
     var qs = sp.toString();
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
   }
 
-  function drawList() {
+  // The list opens on 50 laws; the button adds 50 more, and any filter change starts again at 50.
+  var LAW_STEP = 50, lawLimit = LAW_STEP;
+  function drawList(keepLimit) {
+    if (keepLimit !== true) lawLimit = LAW_STEP;
     writeUrl();
     var q = document.getElementById('fSearch').value.toLowerCase().trim();
     var sort = document.getElementById('fSort').value;
@@ -375,7 +383,7 @@
     document.getElementById('resultCount').innerHTML =
       'Showing <strong>' + rows.length.toLocaleString() + '</strong> of ' + DATA.laws.length.toLocaleString() + ' laws';
     var html = '';
-    rows.forEach(function (l) {
+    rows.slice(0, lawLimit).forEach(function (l) {
       html += '<a class="law-item" href="?law=' + encodeURIComponent(l.matter_id) + '">'
         + '<div class="law-item-top">'
         + '<span class="law-no">' + esc(l.law_number_display || l.file_number) + '</span>'
@@ -387,6 +395,9 @@
     });
     document.getElementById('lawList').innerHTML =
       html || '<p class="loading-note">No laws match these filters.</p>';
+    var more = document.getElementById('lawMore'), left = rows.length - lawLimit;
+    more.hidden = left <= 0;
+    if (left > 0) more.textContent = 'Show ' + Math.min(LAW_STEP, left) + ' more of ' + left.toLocaleString() + ' laws';
   }
 
   function shortTitle(l) {
