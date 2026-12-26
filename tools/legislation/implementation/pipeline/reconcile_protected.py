@@ -52,7 +52,8 @@ from extract_obligations import normalize_quote, quote_similarity  # noqa: E402
 
 _JOINED_KEYS = {"file_number", "law_number_display", "law_title", "committee",
                 "prime_sponsor", "enactment_date", "effective_date",
-                "legistar_url", "law_sunset_date", "quotes_restated_text", "filing"}
+                "legistar_url", "law_sunset_date", "quotes_restated_text", "filing",
+                "law_contingent"}
 
 FIELDS_TO_DIFF = ["kind", "agency", "agency_unit", "deadline_date",
                   "deadline_kind", "recurrence", "existing_code", "restated"]  # records' own name (was deadline_type)

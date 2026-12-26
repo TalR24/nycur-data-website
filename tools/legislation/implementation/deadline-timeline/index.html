@@ -256,7 +256,7 @@
 (1,191)
 <!-- static:dt-cnt-overdue:end --></span></button>
       <button class="tab-btn" data-tab="recurring">Recurring duties <span class="count" id="cntRecurring"><!-- static:dt-cnt-recurring:start -->
-(4,638)
+(4,635)
 <!-- static:dt-cnt-recurring:end --></span></button>
     </div>
 
@@ -328,6 +328,9 @@ function loadFolded(url, key, agUrl) {
   // a recurring duty of a law whose sunset date has passed no longer binds anyone: counted aside, not in the standing counts
   function isLapsed(o, today) { return !!o.law_sunset_date && o.law_sunset_date < today; }
 
+  // a duty of a law not yet in effect: left out of the standing counts
+  function isContingent(o) { return !!o.law_contingent; }
+
   loadFolded('../data/obligations.json', 'obligations', '../../data/agencies.json')
     .then(function (data) {
       ALL = data.obligations || [];
@@ -393,7 +396,7 @@ function loadFolded(url, key, agUrl) {
     var upcoming = [], overdue = [], recurring = [], lapsed = [], todayStr = todayIso();
     rows.forEach(function (o) {
       // same rule as the duties table and agency workload: one-time and as-needed duties are not recurring
-      if (o.recurrence !== 'one-time') { if (o.recurrence !== 'as-needed') (isLapsed(o, todayStr) ? lapsed : recurring).push(o); return; }
+      if (o.recurrence !== 'one-time') { if (o.recurrence !== 'as-needed' && !isContingent(o)) (isLapsed(o, todayStr) ? lapsed : recurring).push(o); return; }
       if (!o.deadline_date) return;
       var d = new Date(o.deadline_date + 'T00:00:00');
       if (d < today) overdue.push(o); else upcoming.push(o);

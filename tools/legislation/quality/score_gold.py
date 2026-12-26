@@ -125,6 +125,12 @@ def override_gold_conflicts(overrides: dict | None = None, gold: list | None = N
                     continue
                 if exp.get("agency") and e.get("agency") and e["agency"] != exp["agency"]:
                     continue          # the entry targets another agency's copy
+                if e.get("where") and not all(exp.get(k) == v for k, v in e["where"].items()):
+                    # a `where` set picks one of two records cut from one sentence.
+                    # It is a conflict only when gold names the same record by the
+                    # same field. Damage to the sibling shows as a regression, since
+                    # gold's expected values are scored against the built data.
+                    continue
                 if action == "remove":
                     if e.get("keep"):
                         continue      # removes the duplicates and keeps that many copies

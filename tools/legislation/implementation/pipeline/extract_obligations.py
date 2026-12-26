@@ -979,6 +979,33 @@ RECORD_OVERRIDES: dict = (json.loads(_RECORD_OVERRIDES_PATH.read_text())
                           if _RECORD_OVERRIDES_PATH.exists() else {})
 
 
+# laws that take effect only on a later condition (Dec 25 2026): matter_id -> the
+# condition, written to every duty and power record as law_contingent
+_CONTINGENT_PATH = HERE / "contingent_laws.json"
+CONTINGENT_LAWS: dict = (json.loads(_CONTINGENT_PATH.read_text())
+                         if _CONTINGENT_PATH.exists() else {})
+
+
+def contingent_fields(matter_id) -> dict:
+    c = CONTINGENT_LAWS.get(str(matter_id))
+    return {"law_contingent": c} if c else {}
+
+
+def report_counts(records) -> tuple[int, int]:
+    """(new report duties, report records that only add contents to an earlier law's report)."""
+    reports = [o for o in records if o.get("deliverable_type") == "report"]
+    amending = sum(1 for o in reports if o.get("amends_existing_report"))
+    return len(reports) - amending, amending
+
+
+def reports_without_filing(records) -> int:
+    """New report duties (the reports_total side of report_counts) with no DORIS
+    mandate of any status. Counted directly: subtracting the matched totals was
+    off by every matched record that is not a counted report (Dec 25 2026)."""
+    return sum(1 for o in records if o.get("deliverable_type") == "report"
+               and not o.get("amends_existing_report") and not o.get("filing"))
+
+
 def _quote_prefix_match(prefix: str, quote: str) -> bool:
     if not prefix or not quote:
         return False
@@ -1103,6 +1130,13 @@ def apply_record_overrides(records: list[dict], matter_id: str,
     for entry in ov.get("set", []):
         prefix = entry.get("quote_prefix", "")
         all_cands = _find_candidates(records, prefix, entry.get("agency"))
+        # "where": {field: value} narrows a set to the records that carry those
+        # stored values, for two duties cut from one sentence (Dec 25 2026:
+        # a meeting duty and a hearing duty of 6874681 share quote and agency).
+        # Name a field the set itself does not change, so a rerun still finds it.
+        if entry.get("where"):
+            all_cands = [c for c in all_cands
+                         if all(c.get(k) == v for k, v in entry["where"].items())]
         cands = [c for c in all_cands if not _is_add_product(c)]
         if all_cands and not cands:
             continue          # only the add's own record matches: nothing to set
@@ -1343,6 +1377,7 @@ def apply_unspecified_agency_rules(o: dict, agencies_by_canon: dict) -> bool:
 # split_markers/restated_spans/condense/locate logic sweep_restated_duties.py
 # uses to find these blocks in the first place.
 import law_definitions  # noqa: E402
+import lead_classes  # noqa: E402
 from sweep_restated_duties import (  # noqa: E402
     split_markers, restated_spans, condense, locate, AMENDED, _squash,
 )
@@ -2100,7 +2135,7 @@ def merge_split_list_duplicates(obs: list[dict]) -> int:
 
 _JOINED_KEYS = {"file_number", "law_number_display", "law_title", "committee",
                 "prime_sponsor", "enactment_date", "effective_date",
-                "legistar_url", "law_sunset_date", "quotes_restated_text", "filing"}
+                "legistar_url", "law_sunset_date", "law_contingent", "quotes_restated_text", "filing"}
 
 
 def committed_records(matter_id: str) -> list[dict]:
@@ -2605,7 +2640,7 @@ def main() -> None:
         joined_keys = {"file_number", "law_number_display", "law_title",
                        "committee", "prime_sponsor", "enactment_date",
                        "effective_date", "legistar_url", "law_sunset_date",
-                       "quotes_restated_text", "filing"}
+                       "law_contingent", "quotes_restated_text", "filing"}
         # "restated"/"origin" are kept: in CI only newly fetched laws have
         # cached text, so every other law must keep its prior re-attribution
         # powers live in their own file; without them here, CI (no cache)
@@ -2870,6 +2905,7 @@ def main() -> None:
                 "effective_date": res["effective_date"],
                 "legistar_url": law["legistar_url"],
                 "law_sunset_date": law.get("sunset_date"),
+                **contingent_fields(res["matter_id"]),
                 "quotes_restated_text": o["obligation_id"] in RESTATED_IDS,
                 **({"filing": REPORT_FILINGS[o["obligation_id"]]}
                    if o["obligation_id"] in REPORT_FILINGS and kind == "duty" else {}),
@@ -2894,7 +2930,7 @@ def main() -> None:
                          "committee": law["committee"], "prime_sponsor": law["prime_sponsor"],
                          "enactment_date": law["enactment_date"], "effective_date": res["effective_date"],
                          "legistar_url": law["legistar_url"], "law_sunset_date": law.get("sunset_date"),
-                         "quotes_restated_text": False}.items():
+                         "quotes_restated_text": False, **contingent_fields(law["matter_id"])}.items():
                 o.setdefault(k, v)
             if "agency_matched" not in o:
                 canon, full = match_agency(o.get("agency") or "", lookup, agencies_by_canon)
@@ -3080,7 +3116,12 @@ def main() -> None:
     #   laws_with_records      laws with at least one duty or power record
     #   doris_matched          duties whose DORIS filing status is known (unknown excluded)
     #   doris_unknown          duties matched to a DORIS mandate whose status is "unknown"
-    #   reports_without_doris  reports_total - doris_matched - doris_unknown
+    #   reports_total          duty records typed report, less those flagged amends_existing_report
+    #   reports_amending_existing  duty records typed report with that flag
+    #   contingent_duties      duty records with law_contingent (contingent_laws.json)
+    #   duty_distinct_sentences  distinct (law, sentence) pairs among duty records, the
+    #                          figure validate_obligations.py prints in its INFO line
+    #   reports_without_doris  counted reports (reports_total) with no DORIS mandate
     #                          (a report with a DORIS mandate of any status is "with")
     #   sunset_dates_passed    dated sunsets strictly before generated_at's date
     #   lapsed_recurring_duties  recurring duties (recurrence not one-time/as-needed,
@@ -3093,7 +3134,7 @@ def main() -> None:
     _today = (out.get("generated_at") or "")[:10]
     _doris_unknown = _filing_status.get("unknown", 0)
     _doris_matched = sum(_filing_status.values()) - _doris_unknown
-    _reports_total = sum(1 for o in flat if o.get("deliverable_type") == "report")
+    _reports_total, _reports_amending = report_counts(flat)
     _type_counts = _Counter(o.get("deliverable_type") for o in flat)
     _sunset_rows = [l for l in law_summaries if l.get("sunset_clause")]
     (DATA / "summary.json").write_text(json.dumps({
@@ -3116,7 +3157,10 @@ def main() -> None:
         "duties_agency_matched": sum(1 for o in flat if o.get("agency_matched")),
         "powers_agency_matched": sum(1 for o in powers if o.get("agency_matched")),
         "reports_total": _reports_total,
-        "reports_without_doris": _reports_total - _doris_matched - _doris_unknown,
+        "reports_amending_existing": _reports_amending,
+        "contingent_duties": sum(1 for o in flat if o.get("law_contingent")),
+        "duty_distinct_sentences": len({(o["matter_id"], lead_classes.alnum(o.get("quote"))) for o in flat}),
+        "reports_without_doris": reports_without_filing(flat),
         "sunset_laws": len(_sunset_rows),
         "sunset_laws_dated": sum(1 for l in _sunset_rows if l.get("sunset_date")),
         "sunset_dates_passed": sum(1 for l in _sunset_rows

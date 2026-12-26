@@ -122,6 +122,11 @@ def is_lapsed(o, now=None):
     return is_recurring(o) and bool(o.get("law_sunset_date")) and o["law_sunset_date"] < (now or today())
 
 
+def is_contingent(o):
+    """A duty of a law not yet in effect (mirrors isContingent() on the pages): left out of standing counts."""
+    return bool(o.get("law_contingent"))
+
+
 def lapsed_text(n):
     if not n:
         return ""
@@ -234,7 +239,7 @@ def build_workload(obl):
     recurring = lapsed = unmatched = 0
     for o in obs:
         laws.add(o.get("matter_id"))
-        if is_recurring(o):
+        if is_recurring(o) and not is_contingent(o):
             if is_lapsed(o):
                 lapsed += 1
             else:
@@ -296,7 +301,7 @@ def build_timeline(obl):
     upcoming, overdue, recurring = [], [], []
     for o in obs:
         if o.get("recurrence") != "one-time":
-            if o.get("recurrence") != "as-needed" and not is_lapsed(o, now):  # same rule as the obligations table and agency workload
+            if o.get("recurrence") != "as-needed" and not (is_lapsed(o, now) or is_contingent(o)):  # same rule as the obligations table and agency workload
                 recurring.append(o)
         elif o.get("deadline_date"):
             (overdue if o["deadline_date"] < now else upcoming).append(o)
@@ -342,13 +347,15 @@ def build_methodology():
     def have(*ks):
         return all(d.get(k) is not None for k in ks)
     vals["as-of-2"] = vals["as-of"]
+    vals["duties-2"] = vals["duties"]
     # DORIS law-by-law figures, written monthly by build_report_filings.py
     rf = HERE / "data" / "report_filings.json"
     lc = (load(rf).get("law_crosscheck") if rf.exists() else None) or {}
     for src, key in (("mandates_traced", "doris-traced"), ("laws_in_both", "doris-laws"), ("relabelled_laws", "doris-relabelled")):
         if lc.get(src) is not None:
             vals[key] = num(lc[src])
-    for k in ("crosswalk_variants", "sunset_laws", "sunset_laws_dated", "sunset_dates_passed", "reports_total", "reports_without_doris"):
+    for k in ("crosswalk_variants", "sunset_laws", "sunset_laws_dated", "sunset_dates_passed", "reports_total", "reports_without_doris",
+              "reports_amending_existing", "duty_distinct_sentences"):
         if have(k):
             vals[k.replace("_", "-")] = num(d[k])
     if have("reports_total", "reports_without_doris") and d["reports_total"]:
@@ -412,8 +419,8 @@ def build_obligations_table(obl):
     put(p, "ot-agencies", num(len(ag)))
     put(p, "ot-laws", num(len(laws)))
     put(p, "ot-dated", num(sum(1 for o in obs if o.get("deadline_date"))))
-    put(p, "ot-recurring", num(sum(1 for o in obs if is_recurring(o) and not is_lapsed(o, now))))
-    n_lapsed = sum(1 for o in obs if is_lapsed(o, now))
+    put(p, "ot-recurring", num(sum(1 for o in obs if is_recurring(o) and not (is_lapsed(o, now) or is_contingent(o)))))
+    n_lapsed = sum(1 for o in obs if is_lapsed(o, now) and not is_contingent(o))
     put(p, "ot-lapsed", (lapsed_text(n_lapsed) + ' <button type="button" id="lapsedToggle">List them</button>') if n_lapsed else "")
     put(p, "ot-count", "Showing <strong>1\u2013%d</strong> of %s matching duties" % (TOP_N, num(len(obs))))
     rows = sorted(obs, key=lambda o: o.get("deadline_date") or "9999-12-31")  # default sort: deadline
@@ -424,6 +431,8 @@ def build_obligations_table(obl):
             dl_class = "overdue" if o["deadline_date"] < now else "upcoming"
         dl_text = fmt_date(o["deadline_date"]) if o.get("deadline_date") else ("\u2014" if o.get("deadline_kind") == "none" else "not dated")
         h += base_row(o)
+        if o.get("deadline_date") and o.get("recurrence") != "one-time":
+            dl_text = '<span class="agency-unit">first due</span>' + dl_text
         h += '<td class="deadline-cell %s">%s</td><td class="recur-cell">%s</td></tr>' % (dl_class, dl_text, esc(o.get("recurrence")))
     put(p, "ot-rows", h)
     notes = ["Duties a law only reprints are listed under the law that created them, or marked as existing code."]

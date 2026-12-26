@@ -409,6 +409,8 @@
 
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var html = '<div class="section-head">Implementation checklist (' + obs.length + ' action' + (obs.length === 1 ? '' : 's') + ')</div>';
+    var contingent = allObs.concat(POWERS.filter(function (p) { return p.matter_id === lawId; })).some(function (o) { return !!o.law_contingent; });
+    if (contingent) html = '<p class="existing-code-note">This law takes effect only if voters approve it, so its duties are not counted in the standing totals.</p>' + html;
     if (!obs.length) {
       html += '<p class="loading-note">No agency duties were extracted from this law. It may be a street naming law, which requires nothing of an agency in its text, or the text may impose duties only on private parties.</p>';
     }

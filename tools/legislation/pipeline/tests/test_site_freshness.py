@@ -331,7 +331,8 @@ def check_bindings():
     months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     want["as_of"] = "%s %d, %s" % (months[int(gen[5:7]) - 1], int(gen[8:10]), gen[:4])
     pending = []
-    for k in ("crosswalk_variants", "sunset_laws", "sunset_laws_dated", "sunset_dates_passed", "reports_total", "reports_without_doris"):
+    for k in ("crosswalk_variants", "sunset_laws", "sunset_laws_dated", "sunset_dates_passed", "reports_total", "reports_without_doris",
+              "reports_amending_existing", "duty_distinct_sentences"):
         if k in s:
             want[k] = fmt(s[k])
         else:

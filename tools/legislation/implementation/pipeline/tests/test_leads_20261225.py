@@ -183,6 +183,28 @@ def test_flagged_contents_record_is_not_screened_again():
     assert not lc.report_contents_typed_report(dict(o, amends_existing_report=True))
 
 
+def test_set_where_picks_one_of_two_records_sharing_a_sentence():
+    import extract_obligations as X
+    q = "The board shall meet at least 2 times per year and shall hold an annual public hearing"
+    recs = [{"obligation_id": "9-01", "matter_id": "9", "agency": "DEP", "quote": q, "deliverable_type": "other", "recurrence": "semiannual"},
+            {"obligation_id": "9-02", "matter_id": "9", "agency": "DEP", "quote": q, "deliverable_type": "outreach or education", "recurrence": "semiannual"}]
+    ov = {"9": {"add": [], "remove": [], "set": [{"quote_prefix": q, "agency": "DEP", "where": {"deliverable_type": "outreach or education"}, "fields": {"recurrence": "annual"}}]}}
+    for _ in range(2):
+        _, rep = X.apply_record_overrides(recs, "9", ov)
+        assert [r["recurrence"] for r in recs] == ["semiannual", "annual"] and not rep, (recs, rep)
+    ov["9"]["set"][0]["where"] = {"deliverable_type": "report"}
+    _, rep = X.apply_record_overrides(recs, "9", ov)
+    assert rep and rep[0]["status"] == "stale", rep
+
+
+def test_reports_without_filing_counts_only_counted_reports():
+    import extract_obligations as X
+    recs = [{"deliverable_type": "report"}, {"deliverable_type": "report", "filing": {"status": "overdue"}},
+            {"deliverable_type": "report", "amends_existing_report": True}, {"deliverable_type": "report", "amends_existing_report": True, "filing": {"status": "current"}},
+            {"deliverable_type": "other", "filing": {"status": "never filed"}}]
+    assert X.report_counts(recs) == (2, 2) and X.reports_without_filing(recs) == 1
+
+
 def test_keep_one_remove_is_idempotent():
     """A remove with "keep": 2 run twice keeps the survivor (the second run sees one record)."""
     import extract_obligations as X
@@ -217,6 +239,36 @@ def test_judged_type_and_flag_reach_an_override_added_record():
     assert not added and recs[0]["deliverable_type"] == "other" and recs[0]["amends_existing_report"] is True
     recs = [dict(rec)]; added, _ = X.apply_record_overrides(recs, "9", {"9": {"set": [], "remove": [], "add": [dict(add, type_judged=True)]}})
     assert not added and recs[0]["deliverable_type"] == "report" and "type_judged" not in recs[0]
+
+
+def test_contingent_flag_only_for_listed_matter():
+    assert ex.contingent_fields("6702301") == {"law_contingent": "voter approval"}
+    assert ex.contingent_fields("1") == {}
+    assert {"law_contingent"} <= ex._JOINED_KEYS
+
+
+def test_reports_total_excludes_amending_records():
+    report = {"deliverable_type": "report"}
+    records = [report, dict(report, amends_existing_report=True), {"deliverable_type": "other", "amends_existing_report": True}]
+    assert ex.report_counts(records) == (1, 1)
+
+
+def test_standing_counts_leave_out_contingent():
+    import build_static_snapshots as bss
+    base = {"agency": "DOT", "agency_matched": True, "matter_id": "1", "recurrence": "annual", "obligation_id": "x",
+            "deliverable_type": "report"}
+    obs = [base, dict(base, law_contingent="voter approval"),
+           dict(base, law_contingent="voter approval", law_sunset_date="2000-01-01")]
+    got, old = {}, bss.put
+    bss.put = lambda path, key, html: got.__setitem__(key, html)
+    try:
+        bss.build_workload({"obligations": obs})
+        bss.build_timeline({"obligations": obs})
+        bss.build_obligations_table({"obligations": obs})
+    finally:
+        bss.put = old
+    assert (got["aw-recurring"], got["ot-recurring"], got["dt-cnt-recurring"]) == ("1", "1", "(1)"), got
+    assert got["aw-lapsed"] == "" and got["ot-lapsed"] == "", got
 
 
 if __name__ == "__main__":
