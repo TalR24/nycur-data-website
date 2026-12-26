@@ -153,6 +153,13 @@
   MSFilter.prototype.set = function (values) {
     var want = new Set(Array.from(values || [], String)), self = this, any = false;
     this.options.forEach(function (o) { if (want.has(String(o.v))) any = true; });
+    // A link written after "Select none" carries the single value none.
+    if (!any && want.size === 1 && want.has('none')) {
+      this.options.forEach(function (o) { self.checked[o.v] = false; });
+      this.mount.querySelectorAll('.msf-list input').forEach(function (i) { i.checked = false; });
+      this.updateBtn();
+      return;
+    }
     if (!any) { this.reset(); return; }
     this.options.forEach(function (o) { self.checked[o.v] = want.has(String(o.v)); });
     this.mount.querySelectorAll('.msf-list input').forEach(function (i) { i.checked = !!self.checked[i.value]; });
