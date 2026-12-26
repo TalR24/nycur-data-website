@@ -94,6 +94,7 @@ ALLOW = [
     ("implementation/methodology", r"found 92%|blind review of 37|against 69%", "pilot-2 blind A/B, a fixed experiment (audit_trend.md, 2026-09-26)"),
     ("implementation/methodology", r"check of 350 records|86 of the 90", "one-time blind label check, not recomputed"),
     ("implementation/methodology", r"30 days and years at 365", "method example"),
+    ("implementation/methodology", r"from a list of 40|against 150 laws", "subject list size (test_law_subjects.py) and the one-time subject measurement set"),
     ("fiscal/methodology", r"roughly 300 matters", "a Legistar index behaviour"),
     ("fiscal/methodology", r"\b0\d\b", "section numbers 01 to 09"),
     ("fiscal/methodology", r"\bMN-6\b|~20\d\d|\b\d{4}[–-]\d{4}\b", "example title and year ranges"),

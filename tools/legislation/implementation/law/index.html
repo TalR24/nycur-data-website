@@ -268,6 +268,7 @@
   var DATA = null;
   var POWERS = [];
   var RESTATED_LINKS = {};
+  var SUBJECTS = {};
   var MS = {};
 
   var powersReady = fetch('../data/powers.json')
@@ -287,9 +288,14 @@
     .then(function (data) { RESTATED_LINKS = data || {}; })
     .catch(function () { RESTATED_LINKS = {}; });
 
+  var subjectsReady = fetch('../data/law_subjects.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) { SUBJECTS = data.laws || {}; })
+    .catch(function () { SUBJECTS = {}; });
+
   var lawLinksReady = window.LawLinks ? LawLinks.load('../data/law_links.json') : null;
 
-  Promise.all([obligationsReady, powersReady, restatedLinksReady, lawLinksReady])
+  Promise.all([obligationsReady, powersReady, restatedLinksReady, lawLinksReady, subjectsReady])
     .then(function () {
       if (DATA.generated_at) {
         var gen = new Date(DATA.generated_at);
@@ -393,6 +399,14 @@
 
   /* ── Single-law checklist view ──────────────────────── */
 
+  function subjectChip(lawId) {
+    var r = SUBJECTS[lawId];
+    if (!r || !r.primary || r.primary === 'No subject') return '';
+    var sec = r.secondary || [];
+    return '<span class="law-meta-chip"><strong>Subject:</strong> ' + esc(r.primary)
+      + (sec.length ? ', also ' + sec.map(esc).join(' and ') : '') + '</span>';
+  }
+
   function renderLaw(lawId) {
     var law = null;
     DATA.laws.forEach(function (l) { if (l.matter_id === lawId) law = l; });
@@ -413,6 +427,7 @@
 
     var chips = '<div class="law-meta-row">'
       + (law.committee ? '<span class="law-meta-chip"><strong>Committee:</strong> ' + esc(law.committee) + '</span>' : '')
+      + subjectChip(lawId)
       + '<span class="law-meta-chip"><strong>Prime sponsor:</strong> ' + esc(law.prime_sponsor) + '</span>'
       + (law.enactment_date ? '<span class="law-meta-chip"><strong>Enacted:</strong> ' + fmtDate(law.enactment_date) + '</span>' : '')
       + (law.effective_date ? '<span class="law-meta-chip"><strong>Effective:</strong> ' + fmtDate(law.effective_date) + '</span>' : '')

@@ -896,6 +896,17 @@ def main() -> None:
             soft["law_without_number"].append(
                 f"matter {mid} ({l.get('file_number')})"
                 + (": effect depends on a vote of the electors" if vote else ""))
+    soft["law_without_subject"]
+    if _laws_path.exists():
+        _subj_path = DATA / "law_subjects.json"
+        try:
+            _with_subject = set(json.loads(_subj_path.read_text())["laws"])
+        except (OSError, ValueError, KeyError, TypeError):
+            _with_subject = set()   # missing or unreadable file: every law is listed
+        for l in json.loads(_laws_path.read_text())["laws"]:
+            if str(l["matter_id"]) not in _with_subject:
+                soft["law_without_subject"].append(
+                    f"{l.get('law_number_display') or l.get('file_number')} (matter {l['matter_id']})")
     sentences = len({(o["matter_id"], lead_classes.alnum(o.get("quote"))) for o in obs})
 
     # --- report -------------------------------------------------------------

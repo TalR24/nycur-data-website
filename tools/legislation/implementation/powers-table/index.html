@@ -296,6 +296,7 @@
       <div id="msAgency"></div>
       <div id="msType"></div>
       <div id="msCommittee"></div>
+      <div id="msSubject"></div>
       <div id="msSponsor"></div>
       <div id="msYear"></div>
       <div class="fgroup existing-code-filter">
@@ -383,6 +384,7 @@ Powers a law only reprints are listed under the law that created them, or marked
 <script>
 (function () {
   var ALL = [];
+  var SUBJECTS = null;   // data/law_subjects.json "laws"; null when it did not load
   var GENERATED = '';
   var sortKey = 'enacted';
   var sortDir = 1;
@@ -419,8 +421,14 @@ function loadFolded(url, key, agUrl) {
   ]).then(function (res) { if (res[1]) foldAgencies(res[0][key] || [], res[1]); return res[0]; });
 }
 
-  loadFolded('../data/powers.json', 'powers', '../../data/agencies.json')
-    .then(function (data) {
+  var subjectsReady = fetch('../data/law_subjects.json')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; });
+
+  Promise.all([loadFolded('../data/powers.json', 'powers', '../../data/agencies.json'), subjectsReady])
+    .then(function (res) {
+      var data = res[0];
+      SUBJECTS = res[1] && res[1].laws ? res[1].laws : null;
       ALL = data.powers || [];
       GENERATED = data.generated_at || '';
       if (GENERATED) {
@@ -462,6 +470,21 @@ function loadFolded(url, key, agUrl) {
 
   var MS = {};
 
+  // a law's primary and secondary subjects, never "No subject"
+  function subjectsOf(o) {
+    var r = SUBJECTS && SUBJECTS[String(o.matter_id)];
+    return r ? [r.primary].concat(r.secondary || []).filter(function (s) { return s && s !== 'No subject'; }) : [];
+  }
+
+  function buildSubjectFilter() {
+    var seen = {};
+    ALL.forEach(function (o) { subjectsOf(o).forEach(function (s) { seen[s] = 1; }); });
+    if (!Object.keys(seen).length) { document.getElementById('msSubject').remove(); return; }
+    MS.subject = new MSFilter('msSubject', { label: 'Subject', allLabel: 'All subjects',
+      sort: 'alpha', onChange: applyFilters,
+      options: Object.keys(seen).map(function (v) { return { v: v, l: v }; }) });
+  }
+
   function buildFilters() {
     var agLabel = {};
     ALL.forEach(function (o) {
@@ -487,6 +510,7 @@ function loadFolded(url, key, agUrl) {
     MS.committee = new MSFilter('msCommittee', { label: 'Committee', allLabel: 'All committees',
       sort: 'alpha', onChange: applyFilters,
       options: opts('committee', function (c) { return c.replace(/^Committee on /, ''); }) });
+    buildSubjectFilter();
     MS.sponsor = new MSFilter('msSponsor', { label: 'Prime sponsor', allLabel: 'All sponsors',
       sort: 'alpha', onChange: applyFilters, options: opts('prime_sponsor') });
     var years = {};
@@ -633,6 +657,8 @@ function loadFolded(url, key, agUrl) {
       if (!MS.agency.pass(agencyFilterKey(o))) return false;
       if (!MS.type.pass(o.deliverable_type)) return false;
       if (!MS.committee.pass(o.committee)) return false;
+      var subSel = MS.subject ? MS.subject.selected() : null;
+      if (subSel !== null && !subjectsOf(o).some(function (s) { return subSel.has(s); })) return false;
       if (!MS.sponsor.pass(o.prime_sponsor)) return false;
       if (!MS.year.pass(o.enactment_date ? o.enactment_date.slice(0, 4) : '')) return false;
       if (q) {
