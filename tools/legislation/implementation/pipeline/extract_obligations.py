@@ -998,6 +998,21 @@ def report_counts(records) -> tuple[int, int]:
     return len(reports) - amending, amending
 
 
+DEADLINE_KINDS = ("none", "fixed_date", "on_effective_date", "days_after_effective",
+                  "days_after_enactment", "days_after_other")
+
+
+def normalize_deadline_kind(o) -> bool:
+    """A deadline kind off the list with no date becomes `none` (Dec 25 2026: 122
+    duties carried a blank, `annual`, `event` or `ongoing` kind, where the cycle
+    belongs in recurrence and the wording stays in deadline_text). A record that
+    holds a date is left for a reader (validator: deadline_kind_off_list)."""
+    if o.get("deadline_kind") in DEADLINE_KINDS or o.get("deadline_date"):
+        return False
+    o["deadline_kind"] = "none"
+    return True
+
+
 def reports_without_filing(records) -> int:
     """New report duties (the reports_total side of report_counts) with no DORIS
     mandate of any status. Counted directly: subtracting the matched totals was
@@ -1244,6 +1259,8 @@ def apply_record_overrides(records: list[dict], matter_id: str,
                     if k == "kind":
                         match["kind_override"] = fields[k]
                     match[k] = fields[k]
+            if fields.get("citation") and not match.get("citation"):
+                match["citation"] = fields["citation"]   # a judged citation fills a blank one
             continue
         # next free -ovNN: counting records reused an id already in the
         # committed data on a rebuild (2 duplicate ids, Sep 28 2026)
@@ -2081,6 +2098,19 @@ def log_left_out(rows, path=None):
     return len(old)
 
 
+_CITE_SECTION = re.compile(r"\d[\w.\-]*(?:\([\w]+\))*")
+
+
+def cites_differ(ca, cb) -> bool:
+    """True when both citations name a section and neither names the other's
+    (a prefix counts as the same: § 14-165 and § 14-165(c))."""
+    sa = [x.lower() for x in _CITE_SECTION.findall(ca or "") if "-" in x or "(" in x or len(x) > 2]
+    sb = [x.lower() for x in _CITE_SECTION.findall(cb or "") if "-" in x or "(" in x or len(x) > 2]
+    if not sa or not sb:
+        return False
+    return not any(x.startswith(y) or y.startswith(x) for x in sa for y in sb)
+
+
 def merge_split_list_duplicates(obs: list[dict]) -> int:
     """Merge duplicate list-item splits within one law: same agency, same
     deliverable type, one quote a sub-span of the other's sentence. Keeps the
@@ -2113,6 +2143,11 @@ def merge_split_list_duplicates(obs: list[dict]) -> int:
                     continue
                 da, db = a.get("deadline_date") or None, b.get("deadline_date") or None
                 if da and db and da != db:
+                    continue
+                # a sentence the law prints in two sections is two duties (Dec 25
+                # 2026: Local Law 5 of 2017 orders a CPR report in § 14-165(c) and
+                # an AED report in (d) with the same lead-in)
+                if cites_differ(a.get("citation"), b.get("citation")):
                     continue
                 if qa in qb or qb in qa:
                     loser = a if len(qa) < len(qb) else b
@@ -3003,6 +3038,8 @@ def main() -> None:
             if (o.get("deadline_kind") in (None, "none") and o.get("deadline_date")
                     and o["deadline_date"] == o.get("effective_date")):
                 o["deadline_date"] = None
+        for o in law_flat:
+            normalize_deadline_kind(o)
         overrides_applied += sum(len(RECORD_OVERRIDES.get(str(res["matter_id"]), {}).get(k, []))
                                  for k in ("set", "remove", "add")) if RECORD_OVERRIDES.get(str(res["matter_id"])) else 0
         merged_away += merge_split_list_duplicates(law_flat)

@@ -42,6 +42,9 @@ FIELD_ALIAS = {
 RECORD_OVERRIDES = LIT / "pipeline" / "record_overrides.json"
 
 
+_DEADLINE_KINDS = ("none", "fixed_date", "on_effective_date", "days_after_effective",
+                   "days_after_enactment", "days_after_other")
+
 def get_path(rec: dict, field: str):
     """Read a gold field from a record. Fiscal gold names nested values by path
     ("fiscal_table_columns[0].expenditure", and "a / b" for a pair, returned as
@@ -241,6 +244,10 @@ def score_obligations() -> dict:
             actual = match.get(FIELD_ALIAS.get(field, field))
             if field == "existing_code":
                 actual = bool(actual)          # an absent flag means new matter
+            if (field in ("deadline_kind", "deadline_type") and not isinstance(expected, dict)
+                    and expected not in _DEADLINE_KINDS and actual == "none"
+                    and not match.get("deadline_date")):
+                expected = "none"              # an off-list kind on an undated duty is stored as none (Dec 25 2026)
             field_total[field] = field_total.get(field, 0) + 1
             if isinstance(expected, dict) and "not" in expected:
                 ok = actual != expected["not"]

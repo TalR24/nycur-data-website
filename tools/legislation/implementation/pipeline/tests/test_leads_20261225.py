@@ -205,6 +205,43 @@ def test_reports_without_filing_counts_only_counted_reports():
     assert X.report_counts(recs) == (2, 2) and X.reports_without_filing(recs) == 1
 
 
+def test_judged_records_leave_the_screens_and_return_when_the_type_changes():
+    import lead_classes as lc
+    o = {"matter_id": "9", "agency": "DOT", "deliverable_type": "report", "quote": "such report shall include the number of complaints received"}
+    b = dict(o, quote="such report shall include the number of complaints received and closed")
+    saved = lc._JUDGED
+    try:
+        lc._JUDGED = {}
+        assert lc.report_contents_typed_report(o) and len(lc.repeated_sentence_pairs([o, b])) == 1
+        lc._JUDGED = {"report_contents_typed_report": {lc.record_key(o)}, "repeated_sentence_same_agency": {lc.pair_key(b, o)}}
+        assert not lc.report_contents_typed_report(o) and lc.repeated_sentence_pairs([o, b]) == []
+        assert lc.report_contents_typed_report(dict(o, agency="DEP"))          # another agency's copy is unread
+        assert lc.repeated_sentence_pairs([o, dict(b, quote=b["quote"] + " each year")])  # a different pair is unread
+    finally:
+        lc._JUDGED = saved
+
+
+def test_off_list_deadline_kind_without_a_date_becomes_none():
+    for kind in (None, "annual", "event", "ongoing"):
+        o = {"deadline_kind": kind, "deadline_date": None, "deadline_text": "on an annual basis"}
+        assert ex.normalize_deadline_kind(o) and o["deadline_kind"] == "none" and o["deadline_text"]
+    dated = {"deadline_kind": "annual", "deadline_date": "2020-01-01"}
+    assert not ex.normalize_deadline_kind(dated) and dated["deadline_kind"] == "annual"   # left for a reader
+    ok = {"deadline_kind": "fixed_date", "deadline_date": None}
+    assert not ex.normalize_deadline_kind(ok)
+
+
+def test_same_sentence_in_two_sections_is_not_merged():
+    q = "No later than March 1, 2017 and every March 1 thereafter, the department shall publish a report which shall include:"
+    base = {"agency": "NYPD", "deliverable_type": "report", "deadline_kind": "fixed_date", "deadline_date": "2017-03-01", "recurrence": "annual"}
+    two = [dict(base, quote=q, citation="NYC Admin. Code § 14-165(c)"), dict(base, quote="d. AED report. " + q, citation="NYC Admin. Code § 14-165(d)")]
+    assert ex.merge_split_list_duplicates(two) == 0 and len(two) == 2
+    same = [dict(base, quote=q, citation="NYC Admin. Code § 14-165(c)"), dict(base, quote="c. " + q, citation="Section 14-165")]
+    assert ex.merge_split_list_duplicates(same) == 1          # a prefix names the same section
+    blank = [dict(base, quote=q, citation=""), dict(base, quote="c. " + q, citation="NYC Admin. Code § 14-165(c)")]
+    assert ex.merge_split_list_duplicates(blank) == 1         # no citation on one side: the old rule
+
+
 def test_keep_one_remove_is_idempotent():
     """A remove with "keep": 2 run twice keeps the survivor (the second run sees one record)."""
     import extract_obligations as X

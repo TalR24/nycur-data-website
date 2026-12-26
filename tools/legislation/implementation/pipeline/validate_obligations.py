@@ -864,6 +864,12 @@ def main() -> None:
                 soft[key].append(
                     f"matter {mid} {s['action']}: {s.get('quote_prefix', '')[:60]!r}")
 
+    # --- HARD: a deadline kind off the list (the build folds undated ones to `none`) ---
+    for o in obs:
+        if o.get("deadline_kind") not in ("none", "fixed_date", "on_effective_date", "days_after_effective",
+                                          "days_after_enactment", "days_after_other"):
+            hard["deadline_kind_off_list"].append(f"{o['obligation_id']}: {o.get('deadline_kind')!r}")
+
     # --- SOFT: Dec 25 2026 lead classes (lead_classes.py; each needs a reader) ---
     soft["repeated_sentence_same_agency"]
     for overlap, a, b in lead_classes.repeated_sentence_pairs(obs):

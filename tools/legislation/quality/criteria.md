@@ -131,4 +131,6 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 - **A provision that names several agencies keeps one record per agency.** The validator prints the count of distinct sentences next to the record count.
 - **A recurring duty's date is its first due date.** It is never shown as passed or overdue unless DORIS says so.
 - **A law that takes effect only if voters approve it stays in the tracker, labelled as such,** and its duties are left out of standing counts (Int 0908-2024).
-
+- **A sentence the law prints in two sections is two duties,** one per section, and the build does not merge records whose citations name different sections (Local Law 5 of 2017: the CPR report in § 14-165(c) and the AED report in (d) share a lead-in).
+- **A deadline kind is one of six:** none, fixed_date, on_effective_date, days_after_effective, days_after_enactment, days_after_other. A cycle ("on an annual basis") belongs in recurrence, and an undated record with any other kind is stored as none.
+- **A record a blind reader left as stored leaves the lead screens** (`quality/leads_judged.json`), keyed by its sentence and stored type, so each screen counts unread records only and a changed record is screened again.
