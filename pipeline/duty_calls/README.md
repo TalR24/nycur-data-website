@@ -22,3 +22,19 @@ DUTY_CALLS_DATA=/tmp/obligations_committed.json node pipeline/duty_calls/test_ga
 
 The page embeds the data, so it is rebuilt whenever the tracker file is published: `.github/workflows/rebuild_duty_calls.yml` runs on a push that changes `obligations.json` or this folder, after the monthly refresh workflow finishes, every Monday at 12:30 UTC, and by hand. It builds from the checked-out main branch and commits the page only when the tests pass and the page changed.
 
+## Leaderboard
+
+Server: `https://games-api.nycuriosity.com` (source and API in the premium repo, `games_worker/`). The build writes, besides the game page:
+
+- `games/duty-calls/data.json`: `{"data_version", "logic_version", "agencies"}`. `agencies` is the same list the page embeds. The server replays each posted game against this file. The page still plays from its inline copy.
+- `games/duty-calls/leaderboard/index.html`: the public boards.
+
+`logic_version` is the first 12 hex of the sha256 of `game_logic.js`. `data_version` is the first 12 hex of the sha256 of `agencies` as canonical JSON (sorted keys, no spaces). The page embeds both and sends them with a score.
+
+**After changing `game_logic.js`, re-run the `deploy_games_worker` workflow in the `nycur-data-premium` repo.** Until then every score answers `updating` and nothing posts.
+
+### Move log
+
+While a game is played, every change goes through `applyMove` in the page script: `["s", lawId]` (staffed from the belt or the Pile panel), `["x", lawId]` (Stop), `["n"]` (a year closes by clock, fast-forward or Next year). Refused clicks are not recorded. A new way to change the game state must go through `applyMove`, or the server's replay will not match.
+
+The end screen offers to post only a game played with the clock on, and never the `?demo=` shortcut. The page checks a name's length and characters before sending; the blocked-word list is applied by the server only.

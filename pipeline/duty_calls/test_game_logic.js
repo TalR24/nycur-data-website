@@ -1,6 +1,7 @@
 // Run: node pipeline/duty_calls/test_game_logic.js (after build_game.py)
 // This file is an ES module, so game_logic.js is loaded through its module.exports by hand.
 import assert from 'assert';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -214,4 +215,55 @@ assert.deepStrictEqual(badShort(shorts), [], 'bad short titles for these matter_
 const cards = DATA.flatMap(x => x.cards);
 assert.strictEqual(cards.filter(c => 'short' in c).length, cards.filter(c => String(c.id) in shorts).length, 'rebuild the page after changing short titles');
 console.log(`ok short titles: ${Object.keys(shorts).length} entries, ${cards.filter(c => !('short' in c)).length} laws without one`);
+// data.json and the versions the page embeds, computed the way the leaderboard server's build does
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+const sent = JSON.parse(fs.readFileSync(path.join(__dirname, '../../games/duty-calls/data.json'), 'utf8'));
+const embedded = JSON.parse(html.split('<script type="application/json" id="versions">')[1].split('</script>')[0]);
+assert.deepStrictEqual(sent.agencies, DATA);
+assert.deepStrictEqual([sent.data_version, sent.logic_version], [embedded.data_version, embedded.logic_version]);
+assert.strictEqual(sent.logic_version, sha(fs.readFileSync(path.join(__dirname, 'game_logic.js'))));
+assert.match(sent.data_version, /^[0-9a-f]{12}$/);
+console.log(`ok data.json: data_version ${sent.data_version}, logic_version ${sent.logic_version}`);
+
+// Move log: the page's own recording function, then a replay of the log as the server does it
+const source = html.split('// move-log-start')[1].split('// move-log-end')[0];
+const applyMove = new Function('G', source + 'return applyMove;')(G);
+for (const code of ['DOT', 'HPD']) {
+  const base = DATA.find(a => a.code === code);
+  const agency = freeze({ ...base, capacity: base.capacities.hard });
+  const log = [], used = { belt: 0, pile: 0, undo: 0, stop: 0, restore: 0, refused: 0, close: 0 };
+  let state = G.newGame();
+  const act = (kind, move) => {
+    const next = applyMove(agency, state, log, move);
+    if (next === state) used.refused++; else used[kind]++;
+    state = next;
+  };
+  while (!state.over) {
+    const year = state.year;
+    agency.cards.filter(c => c.year === year).forEach(c => act('belt', ['s', c.id]));
+    const fresh = agency.cards.find(c => c.year === year && G.statusOf(state, c.id) === 'staffed');
+    if (fresh) { act('undo', ['x', fresh.id]); act('belt', ['s', fresh.id]); }
+    const old = agency.cards.find(c => c.year < year && c.s && G.statusOf(state, c.id) === 'staffed');
+    if (old) {
+      act('stop', ['x', old.id]);
+      if (year % 2) act('restore', ['s', old.id]);
+    }
+    G.pile(agency, state).forEach(c => act('pile', ['s', c.id]));
+    act('close', ['n']);
+  }
+  const length = log.length;
+  act('close', ['n']);
+  assert.strictEqual(log.length, length, 'a refused move is not recorded');
+  Object.entries(used).forEach(([kind, n]) => assert.ok(n > 0, `${code} never used: ${kind}`));
+  assert.strictEqual(used.close, 13);
+  let again = G.newGame();
+  for (const [kind, id] of JSON.parse(JSON.stringify(log))) {
+    const next = kind === 'n' ? G.nextYear(agency, again) : (kind === 's' ? G.staff : G.stop)(agency, again, id);
+    assert.notStrictEqual(next, again, `replay refused ${kind} ${id}`);
+    again = next;
+  }
+  assert.strictEqual(again.over, true);
+  assert.deepStrictEqual(G.results(agency, again), G.results(agency, state));
+  console.log(`ok move log ${code}: ${log.length} moves replay to score ${G.results(agency, again).score} ${JSON.stringify(used)}`);
+}
 console.log('ALL TESTS PASSED');

@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Build games/duty-calls/index.html, the Duty Calls game on the Duties Tracker data.
 
+Also writes games/duty-calls/data.json (read by the leaderboard server) and
+games/duty-calls/leaderboard/index.html.
+
 Page chrome (header, footer, chrome CSS) is read from games/index.html.
 """
 import collections
 import datetime
+import hashlib
+import html
 import json
 import math
 import os
@@ -19,6 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SOURCE = os.environ.get("DUTY_CALLS_DATA") or os.path.join(ROOT, "tools", "legislation", "implementation", "data", "obligations.json")
 HUB = os.path.join(ROOT, "games", "index.html")
 OUT = os.path.join(ROOT, "games", "duty-calls", "index.html")
+DATA_OUT = os.path.join(ROOT, "games", "duty-calls", "data.json")
+BOARD_OUT = os.path.join(ROOT, "games", "duty-calls", "leaderboard", "index.html")
 # Optional {"<matter_id>": "short title"} for the folder faces. The test checks length and form.
 SHORT_TITLES = os.environ.get("DUTY_CALLS_SHORT_TITLES") or os.path.join(HERE, "short_titles.json")
 AGENCIES = ["DOT", "DOHMH", "DOB", "HPD", "DCWP", "NYPD"]
@@ -207,6 +214,8 @@ h1:focus, h2:focus { outline: none; }
 .ctl { display: flex; gap: 6px; }
 .ctl button { padding: 4px 9px; font-size: 13px; }
 .ctl button.primary { padding: 4px 14px; font-size: 14px; }
+/* A folder flying in from the chute passes under the top bar's buttons, never over them. */
+.ctl button { position: relative; z-index: 6; }
 /* Menu stays clickable over the pause and year-closed covers. */
 .ctl [data-act="menu"] { position: relative; z-index: 9; }
 /* Nothing left this year fits: point at Next year. The ring stays when motion is off. */
@@ -239,6 +248,8 @@ h1:focus, h2:focus { outline: none; }
 .folder.small { padding: 2px 3px; }
 .folder.small .ln { font-size: 10px; }
 .folder .bd { display: flex; flex-wrap: wrap; gap: 1px; font: 700 13px var(--b-mono); }
+.folder.both .bd { align-self: stretch; }
+.folder.both .bd .bs { margin-left: auto; }
 .bd span { display: inline-flex; align-items: center; background: var(--b-surface); border-radius: 3px; padding: 0; line-height: 18px; white-space: nowrap; }
 .folder .bd svg.ic, .zone h4 svg.ic { width: 16px; height: 16px; }
 .bd .ends { background: var(--b-ink); color: var(--b-surface); position: absolute; right: -2px; top: -9px; font-size: 9px; line-height: 12px; padding: 0 3px; }
@@ -281,7 +292,7 @@ h1:focus, h2:focus { outline: none; }
 @keyframes slam { from { transform: scale(2.2); opacity: 0; } }
 .paused { flex-direction: column; gap: 14px; background: color-mix(in srgb, var(--b-cream) 92%, transparent); }
 .paused h2 { font: 500 44px var(--b-display); }
-.panel { position: absolute; z-index: 9; right: 8px; top: 8px; bottom: 8px; width: min(440px, calc(100% - 16px)); display: flex; flex-direction: column; background: var(--b-surface); border: 2px solid var(--b-ink); border-radius: var(--b-radius); box-shadow: var(--b-shadow-lg); }
+.panel { position: absolute; z-index: 9; grid-column: 1 / -1; grid-row: 2 / -1; right: 2px; top: 0; bottom: 2px; width: min(440px, calc(100% - 4px)); display: flex; flex-direction: column; background: var(--b-surface); border: 2px solid var(--b-ink); border-radius: var(--b-radius); box-shadow: var(--b-shadow-lg); }
 .panel[hidden] { display: none; }
 .phead { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--b-line); background: var(--b-surface); color: var(--b-ink); }
 .panel ul { overflow-y: auto; list-style: none; padding: 0 12px; }
@@ -301,7 +312,20 @@ dialog button { margin-top: 12px; }
 #leave { text-align: center; }
 #leave h2 { font: 500 28px var(--b-display); margin-bottom: 8px; }
 .menurow { align-self: flex-end; }
+a.tap { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
 .help { font-size: 13px; }
+
+/* ---- leaderboard form on the end screen ---- */
+.post { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; background: var(--b-surface); border: 1px solid var(--b-line); border-radius: var(--b-radius); padding: 16px; }
+.post h3 { font: 500 22px var(--b-display); }
+.post form { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.post label { font-weight: 600; font-size: 14px; }
+.post .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.post input { flex: 1; min-width: 0; min-height: 44px; font: 16px var(--b-sans); color: var(--b-ink); background: var(--b-surface); border: 1px solid var(--b-line-strong); border-radius: var(--b-radius-sm); padding: 4px 10px; }
+.post form button.primary { font-size: 16px; padding: 4px 20px; }
+.post form p { font-size: 13px; color: var(--b-ink-2); }
+.post [aria-live]:empty { display: none; }
+.post [aria-live] { font-weight: 600; }
 
 @media (max-aspect-ratio: 1/1) {
   .screen { gap: 10px; }
@@ -355,6 +379,20 @@ JS = r"""
 
   var code = 'DOT', level = 'normal', noClock = reduced, muted = false;
   var agency = null, S = null, ui = null;
+  var moves = [], demoGame = false;
+  var API = 'https://games-api.nycuriosity.com';
+  var BOARD = '/games/duty-calls/leaderboard/';
+  var VERSIONS = JSON.parse(document.getElementById('versions').textContent);
+
+  // move-log-start
+  // Every change a player makes to the game goes through here, so the leaderboard server can replay it.
+  // ['s', lawId] staff, ['x', lawId] stop, ['n'] the year closes. A refused move is not recorded.
+  function applyMove(agency, state, log, move) {
+    var next = move[0] === 'n' ? G.nextYear(agency, state) : (move[0] === 's' ? G.staff : G.stop)(agency, state, move[1]);
+    if (next !== state) log.push(move);
+    return next;
+  }
+  // move-log-end
 
   function $(sel) { return app.querySelector(sel); }
   function esc(s) {
@@ -435,7 +473,7 @@ JS = r"""
         return '<button type="button" data-act="level" data-id="' + l + '" aria-pressed="' + (l === level) + '">' + LEVEL_NAMES[l] + '<b>' + a.capacities[l] + ' <small>staff</small></b></button>';
       }).join('') + '</div><div class="startrow"><button type="button" role="switch" data-act="clock" aria-checked="' + noClock + '" aria-pressed="' + noClock + '">No clock</button>'
       + '<button type="button" class="primary" data-act="start">Start 2014</button></div>' + helpButton()
-      + '<a href="/games/">All games</a></div>';
+      + '<div class="startrow"><a class="tap" href="/games/">All games</a><a class="tap" href="' + BOARD + '">Leaderboard</a></div></div>';
   }
 
   /* ---------------- game ---------------- */
@@ -443,6 +481,7 @@ JS = r"""
     var d = byCode(code);
     agency = Object.assign({}, d, { capacity: d.capacities[level] });
     S = G.newGame();
+    moves = [];
   }
 
   function hall() {
@@ -455,6 +494,7 @@ JS = r"""
 
   function startGame(demo) {
     setup();
+    demoGame = !!demo;
     document.body.classList.add('playing');
     app.innerHTML = '<div class="wrap"><div class="stage">'
       + '<div class="hud">' + hall()
@@ -462,7 +502,7 @@ JS = r"""
       + '<div class="stat"><b id="free"></b><span>staff free</span></div>'
       + '<div class="stat"><b id="pilen"></b><span>on pile</span></div>'
       + '<div class="stat"><b id="score"></b><span>score</span></div>'
-      + '<div class="ctl">' + (noClock ? '<button type="button" class="primary" data-act="next">Next year</button>' : '')
+      + '<div class="ctl"><button type="button" class="primary" data-act="next">Next year</button>'
       + '<button type="button" data-act="pause">Pause</button><button type="button" data-act="sound" aria-pressed="' + !muted + '">Sound</button>'
       + (document.fullscreenEnabled ? '<button type="button" data-act="full" aria-pressed="' + !!document.fullscreenElement + '">Full screen</button>' : '') + helpButton()
       + '<button type="button" data-act="menu">Menu</button></div></div>'
@@ -729,6 +769,14 @@ JS = r"""
       return el.offsetTop + el.offsetHeight > edge + 1;
     }));
   }
+  // Two-colour folders: blue takes about the one-time share, moved as needed so each badge sits on its own colour.
+  function cutColours(el, c) {
+    if (!c.s || !c.o) return;
+    var once = el.querySelector('.b1'), ongoing = el.querySelector('.bs');
+    var low = once.offsetLeft + once.offsetWidth, high = ongoing.offsetLeft;
+    var share = el.clientWidth * c.o / (c.s + c.o);
+    el.style.setProperty('--cut', Math.round(low <= high ? Math.min(high, Math.max(low, share)) : low) + 'px');
+  }
   function replaceFolders() {
     var list = agency.cards.filter(function (c) { return c.year === S.year; });
     list.forEach(function (c, i) { if (ui.folders[c.id]) place(ui.folders[c.id], c, i, list.length); });
@@ -762,14 +810,13 @@ JS = r"""
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.height = h + 'px';
+    cutColours(el, c);
     return { x: x, y: y };
   }
   function folderEl(c) {
     var el = document.createElement('button');
     el.type = 'button';
     el.className = 'folder ' + kindOf(c);
-    // One-time share of a two-colour folder, held within 20 to 80 percent so both colours show.
-    el.style.setProperty('--cut', Math.round(100 * Math.min(0.8, Math.max(0.2, c.o / (c.s + c.o)))) + '%');
     el.setAttribute('data-act', 'folder');
     el.setAttribute('data-id', c.id);
     var words = c.title.split(' ');
@@ -778,7 +825,7 @@ JS = r"""
     el.setAttribute('aria-label', label);
     var face = c.short || words.slice(0, 5).join(' ').replace(/[,.:\u2026]+$/, '') + (words.length > 5 ? '\u2026' : '');
     el.innerHTML = '<span class="ln">' + esc(lawNum(c)) + '</span><span class="ft' + (c.short ? ' short' : '') + '">' + esc(face) + '</span><span class="bd">'
-      + (c.s ? '<span>' + ICONS.loop + c.s + '</span>' : '') + (c.o ? '<span>' + ICONS.clock + c.o + '</span>' : '')
+      + (c.o ? '<span class="b1">' + ICONS.clock + c.o + '</span>' : '') + (c.s ? '<span class="bs">' + ICONS.loop + c.s + '</span>' : '')
       + (c.reportLaws ? '<span>' + ICONS.paper + '</span>' : '') + (c.sunset_year ? '<span class="ends">ends ' + c.sunset_year + '</span>' : '') + '</span>';
     return el;
   }
@@ -903,7 +950,7 @@ JS = r"""
       var el = ui.folders[c.id];
       if (el) { fly(el, $('#pilebox')); el.remove(); delete ui.folders[c.id]; }
     });
-    S = G.nextYear(agency, S);
+    S = applyMove(agency, S, moves, ['n']);
     var pileNow = G.pile(agency, S).length;
     var freed = sync(false, S.released);
     burst(freed);
@@ -920,14 +967,14 @@ JS = r"""
   }
 
   function drawClock() { $('#prog').style.width = Math.min(100, 100 * ui.t / SECONDS[level]) + '%'; }
-  // Once the year's last law has arrived: close a fully staffed year quickly, or point at Next year when nothing fits.
+  // Once the year's last law has arrived: point at Next year when this year's laws no longer fit, and close the
+  // year quickly when all of them are staffed and nothing on the pile fits either.
   function pace() {
     var arrived = !ui.queue.length;
-    if (noClock) {
-      $('[data-act="next"]').classList.toggle('attn', arrived && G.yearStuck(agency, S));
-      return;
-    }
-    var done = arrived && G.yearStaffed(agency, S);
+    $('[data-act="next"]').classList.toggle('attn', arrived && G.yearStuck(agency, S));
+    if (noClock) return;
+    var done = arrived && G.yearStaffed(agency, S)
+      && !G.pile(agency, S).some(function (c) { return G.fits(agency, S, c.id); });
     if (ui.fast && !done) {
       ui.t = ui.fast.from;
       ui.fast = null;
@@ -976,7 +1023,7 @@ JS = r"""
       return false;
     }
     var before = S.score + G.pendingScore(agency, S);
-    S = G.staff(agency, S, id);
+    S = applyMove(agency, S, moves, ['s', id]);
     var gain = S.score + G.pendingScore(agency, S) - before;
     floatAt(el, '+' + gain);
     fly(el, $('#spines'));
@@ -1085,6 +1132,7 @@ JS = r"""
       + '<div class="nums"><div><b>' + num(r.carriedOut) + ' of ' + num(r.duties) + '</b><span>duties carried out</span></div>'
       + '<div><b>' + num(r.pileLaws) + '</b><span>laws left on the pile</span></div>'
       + '<div><b>' + r.ranOutYear + '</b><span>year your staff ran out</span></div></div>'
+      + postBox()
       + chart()
       + '<p>Every folder was a real local law. See what each one requires in the <a href="' + TRACKER + '" target="_blank" rel="noopener">Duties Tracker</a>.</p>'
       + '<details><summary>What the City\'s records show for this agency\'s required reports</summary>'
@@ -1093,12 +1141,75 @@ JS = r"""
       + '</tbody></table></details>'
       + '<div class="startrow"><button type="button" class="primary" data-act="again">Play again</button>'
       + '<button type="button" data-act="another">Try another agency</button><button type="button" data-act="copy">Copy my result</button></div>'
+      + '<a class="tap" href="' + BOARD + '">Leaderboard</a>'
       + helpButton() + '</div>';
     ui = null;
     var text = 'I ran ' + agency.code + ' for 13 years in Duty Calls: ' + r.carriedOut + ' of ' + r.duties + ' duties carried out, ' + r.pileLaws + ' laws left on the pile.';
     $('[data-act="copy"]').setAttribute('data-text', text);
+    wirePost();
     focusHeading();
     say(rank);
+  }
+
+  /* ---------------- leaderboard ---------------- */
+  // The server's name rules (length and characters). Its blocked-word list stays on the server.
+  function cleanName(raw) {
+    var n = String(raw).normalize('NFC').trim().replace(/\s+/g, ' ');
+    var length = Array.from(n).length;
+    if (length < 2 || length > 20) return null;
+    if (!/^(?:\p{L}\p{M}{0,3}|[0-9 .'\u2019-])+$/u.test(n)) return null;
+    if (/\p{Default_Ignorable_Code_Point}/u.test(n)) return null;
+    return n;
+  }
+  function postBox() {
+    if (demoGame) return '';
+    if (noClock) return '<p>Games played with the clock off are not ranked.</p>';
+    return '<section class="post"><h3>Put your score on the leaderboard</h3><form novalidate><label for="pname">Name</label>'
+      + '<div class="row"><input id="pname" type="text" autocomplete="nickname" aria-describedby="phelp"><button type="submit" class="primary">Post score</button></div>'
+      + '<p id="phelp">2 to 20 characters. Your name and score will be public.</p></form><p id="pmsg" aria-live="polite"></p></section>';
+  }
+  function wirePost() {
+    var form = $('.post form');
+    if (!form) return;
+    var input = $('#pname'), button = form.querySelector('button'), msg = $('#pmsg');
+    var game = { agency: agency.code, difficulty: level, moves: moves.slice() };
+    var board = agency.code + ' ' + LEVEL_NAMES[level];
+    try { input.value = window.localStorage.getItem('dutyCallsName') || ''; } catch (e) { /* storage is off */ }
+    var badName = 'That name can\'t be used. Try another.';
+    function fail(status, error) {
+      button.disabled = false;
+      msg.textContent = error === 'name_not_allowed' || error === 'invalid name' ? badName
+        : status === 429 || error === 'rate_limited' ? 'Too many tries. Wait a minute and try again.'
+        : status === 409 && error === 'updating' ? 'The game was just updated. Reload the page and play again to post a score.'
+        : 'The leaderboard could not be reached. Try again.';
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (button.disabled) return;
+      msg.textContent = '';
+      var player = cleanName(input.value);
+      if (player === null) { fail(0, 'invalid name'); return; }
+      button.disabled = true;
+      window.fetch(API + '/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: player, agency: game.agency, difficulty: game.difficulty, clock: true, moves: game.moves,
+          data_version: VERSIONS.data_version, logic_version: VERSIONS.logic_version })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          if (res.status !== 201) { fail(res.status, body.error); return; }
+          try { window.localStorage.setItem('dutyCallsName', player); } catch (e) { /* storage is off */ }
+          form.remove();
+          var link = document.createElement('a');
+          link.href = BOARD + '?agency=' + game.agency + '&difficulty=' + game.difficulty;
+          link.className = 'tap';
+          link.textContent = 'See the leaderboard';
+          msg.textContent = 'You are number ' + body.position + ' on the ' + board + ' board. ';
+          msg.appendChild(link);
+          link.focus({ preventScroll: true });
+        });
+      }).catch(function () { fail(0); });
+    });
   }
 
   function copy(button) {
@@ -1191,7 +1302,7 @@ JS = r"""
     else if (act === 'restaff') {
       if (staffLaw(id, b.closest('li'))) { redrawPanel(); $('#panel button').focus(); }
     } else if (act === 'stop') {
-      S = G.stop(agency, S, id);
+      S = applyMove(agency, S, moves, ['x', id]);
       say(card(id).num + ' stopped');
       burst(sync(false));
       fly(b.closest('li'), $('#pilebox'));
@@ -1303,12 +1414,169 @@ PAGE = """<!DOCTYPE html>
 <dialog id="leave" aria-labelledby="leaveh"><h2 id="leaveh">Leave this game?</h2><p>Your progress in this game will be lost.</p><div class="startrow"><button type="button" data-act="leave">Leave game</button><button type="button" class="primary" data-act="stay" autofocus>Keep playing</button></div></dialog>
 %(footer)s
 <script type="application/json" id="data">%(blob)s</script>
+<script type="application/json" id="versions">%(versions)s</script>
 <script>
 %(logic)s
 %(js)s</script>
 </body>
 </html>
 """
+
+
+BOARD_TITLE = "Duty Calls Leaderboard: Top Scores by Agency | NYCuriosity"
+BOARD_DESCRIPTION = ("The highest verified scores in Duty Calls, the game built on the NYC Council Duties Tracker, "
+                     "ranked for each of six City agencies at three difficulty levels.")
+BOARD_URL = URL + "leaderboard/"
+CONTACT = "tal@nycuriosity.com"
+
+BOARD_CSS = """
+body { background: var(--b-cream); }
+.pill-nav { background: var(--b-surface); border-bottom: 1px solid var(--b-line); padding: 10px clamp(12px, 5vw, 48px); display: flex; gap: 8px; flex-wrap: wrap; justify-content: safe center; }
+.pill-nav button { font: 600 14px var(--b-sans); min-height: 44px; min-width: 44px; padding: 4px 12px; border-radius: var(--b-radius-pill); border: 1px solid var(--b-line-strong); background: var(--b-cream); color: var(--b-ink-2); cursor: pointer; }
+.pill-nav button[aria-pressed="true"] { background: var(--b-ink); border-color: var(--b-ink); color: var(--b-surface); }
+.board { flex: 1; width: 100%; padding: clamp(20px, 4vw, 40px) clamp(8px, 5vw, 48px); }
+.charts-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; font-family: var(--b-sans); color: var(--b-ink); }
+.board .chart-card { width: 100%; }
+.board table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.board th, .board td { padding: 10px 12px; border-bottom: 1px solid var(--b-line); vertical-align: top; }
+.board th { font-size: 12px; color: var(--b-ink-3); vertical-align: bottom; }
+.board td.n { font-family: var(--b-mono); }
+.board td.who { overflow-wrap: anywhere; font-weight: 600; }
+#state:empty { display: none; }
+.play { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 24px; border-radius: var(--b-radius-sm); background: var(--b-tangerine-deep); color: var(--b-surface); font-weight: 600; text-decoration: none; }
+.note { font-size: 13px; color: var(--b-ink-2); }
+.note a { color: var(--b-link); }
+@media (max-width: 560px) {
+  .pill-nav { gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .pill-nav button { font-size: 13px; padding: 4px 6px; }
+  .board table { font-size: 12px; }
+  .board th, .board td { padding: 8px 3px; }
+  .board th { font-size: 10px; }
+}
+"""
+
+# Top-level names on purpose: renderBoard is callable from the console and from browser checks.
+BOARD_JS = r"""
+var LEVEL_IDS = ['easy', 'normal', 'hard'];
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var choice = { agency: 'DOT', difficulty: 'normal' };
+var boards = null;
+
+function shortDate(iso) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? MONTHS[+m[2] - 1] + ' ' + +m[3] + ', ' + m[1] : '';
+}
+// Player names are untrusted: every cell is set with textContent.
+function renderBoard(rows) {
+  var body = document.getElementById('rows');
+  body.textContent = '';
+  rows.forEach(function (r, i) {
+    var tr = document.createElement('tr');
+    [['n', i + 1], ['who', r.name], ['n', Number(r.score).toLocaleString('en-US')], ['', r.rank_title],
+      ['n', r.ran_out_year === null ? 'Never' : r.ran_out_year], ['', shortDate(r.created_at)]].forEach(function (cell) {
+      var td = document.createElement('td');
+      td.className = cell[0];
+      td.textContent = cell[1];
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  document.getElementById('card').hidden = !rows.length;
+  document.getElementById('state').textContent = rows.length ? '' : 'No scores yet. Play a game to be the first.';
+}
+function show() {
+  Array.prototype.forEach.call(document.querySelectorAll('.pill-nav button'), function (b) {
+    b.setAttribute('aria-pressed', String(choice[b.getAttribute('data-key')] === b.getAttribute('data-id')));
+  });
+  if (boards) renderBoard((boards[choice.agency] || {})[choice.difficulty] || []);
+}
+(function () {
+  var query = new URLSearchParams(window.location.search);
+  var agency = query.get('agency'), difficulty = query.get('difficulty');
+  if (document.querySelector('[data-key="agency"][data-id="' + String(agency).replace(/[^A-Z]/g, '') + '"]')) choice.agency = agency;
+  if (LEVEL_IDS.indexOf(difficulty) >= 0) choice.difficulty = difficulty;
+  Array.prototype.forEach.call(document.querySelectorAll('.pill-nav button'), function (b) {
+    b.addEventListener('click', function () {
+      choice[b.getAttribute('data-key')] = b.getAttribute('data-id');
+      window.history.replaceState(null, '', '?agency=' + choice.agency + '&difficulty=' + choice.difficulty);
+      show();
+    });
+  });
+  show();
+  window.fetch('https://games-api.nycuriosity.com/leaderboard').then(function (res) {
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }).then(function (data) {
+    if (!data.boards) throw new Error('no boards');
+    boards = data.boards;
+    show();
+  }).catch(function () {
+    document.getElementById('state').textContent = 'The leaderboard could not be loaded. Try again in a minute.';
+  });
+})();
+"""
+
+BOARD_PAGE = """<!DOCTYPE html>
+<!-- Generated by pipeline/duty_calls/build_game.py. Do not edit by hand. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170C03">
+<title>%(title)s</title>
+<meta name="description" content="%(description)s">
+<link rel="canonical" href="%(url)s">
+<meta property="og:type" content="website">
+<meta property="og:url" content="%(url)s">
+<meta property="og:title" content="%(title)s">
+<meta property="og:description" content="%(description)s">
+<meta property="og:image" content="%(og_image)s">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="%(og_image)s">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/brand.css">
+<link rel="stylesheet" href="/assets/chart.css">
+<style>%(chrome)s</style>
+<style>%(css)s</style>
+<script defer src="/assets/site.js?v=20261225"></script>
+%(beacon)s
+</head>
+<body>
+%(header)s
+<div class="hero"><div class="hero-inner">
+<div class="breadcrumb"><a href="/">Data</a><span>\u203a</span><a href="/games/">Games</a><span>\u203a</span><a href="/games/duty-calls/">Duty Calls</a><span>\u203a</span><span>Leaderboard</span></div>
+<h1>Who kept their agency running the longest?</h1>
+<p>Every score here was checked against the game's rules before it was listed, and each board ranks one agency at one difficulty.</p>
+</div></div>
+<div class="pill-nav" role="group" aria-label="Agency">%(agencies)s</div>
+<div class="pill-nav" role="group" aria-label="Difficulty">%(levels)s</div>
+<main class="board"><div class="charts-inner">
+<p id="state" aria-live="polite"></p>
+<div class="chart-card" id="card" hidden><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Rank</th><th scope="col">Staff ran out</th><th scope="col">Date</th></tr></thead><tbody id="rows"></tbody></table></div>
+<a class="play" href="/games/duty-calls/">Play Duty Calls</a>
+<p class="note">Names are chosen by players. To report a name, email <a href="mailto:%(contact)s">%(contact)s</a>.</p>
+</div></main>
+%(footer)s
+<script>%(js)s</script>
+</body>
+</html>
+"""
+
+
+def board_page(payload):
+    button = '<button type="button" data-key="%s" data-id="%s" aria-pressed="false"%s>%s</button>'
+    agencies = "".join(button % ("agency", a["code"], ' aria-label="%s" title="%s"' % ((html.escape(a["full"]),) * 2), a["code"])
+                       for a in payload)
+    levels = "".join(button % ("difficulty", k, "", k.capitalize()) for k in LEVELS)
+    return BOARD_PAGE % dict(chrome_parts(), title=BOARD_TITLE, description=BOARD_DESCRIPTION, url=BOARD_URL,
+                             og_image=OG_IMAGE, css=BOARD_CSS, js=BOARD_JS, agencies=agencies, levels=levels, contact=CONTACT)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()[:12]
 
 
 def chrome_parts():
@@ -1380,14 +1648,25 @@ def main():
     print("law sums match direct counts for all %d agencies" % len(payload))
     cards = [c for data in payload for c in data["cards"]]
     print("laws without a short title: %d of %d" % (sum(1 for c in cards if "short" not in c), len(cards)))
-    with open(os.path.join(HERE, "game_logic.js"), encoding="utf-8") as fh:
-        logic = fh.read()
+    with open(os.path.join(HERE, "game_logic.js"), "rb") as fh:
+        logic_bytes = fh.read()
+    logic = logic_bytes.decode("utf-8")
+    # The leaderboard server compares both: the rules as games_worker/sync_logic.py hashes them, and the game data.
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    versions = {"data_version": digest(canonical.encode("utf-8")), "logic_version": digest(logic_bytes)}
     blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(OUT, "w", encoding="utf-8") as fh:
-        fh.write(PAGE % dict(chrome_parts(), css=CSS, blob=blob, logic=logic, js=JS,
+        fh.write(PAGE % dict(chrome_parts(), css=CSS, blob=blob, logic=logic, js=JS, versions=json.dumps(versions),
                              how=HOW + " Data as of %s." % month,
                              title=TITLE, description=DESCRIPTION, og_title=OG_TITLE, url=URL, og_image=OG_IMAGE))
-    print("wrote %s (%d KB)" % (OUT, os.path.getsize(OUT) // 1024))
+    with open(DATA_OUT, "w", encoding="utf-8") as fh:
+        json.dump(dict(versions, agencies=payload), fh, ensure_ascii=False, separators=(",", ":"))
+    os.makedirs(os.path.dirname(BOARD_OUT), exist_ok=True)
+    with open(BOARD_OUT, "w", encoding="utf-8") as fh:
+        fh.write(board_page(payload))
+    print("data_version %(data_version)s logic_version %(logic_version)s" % versions)
+    for path in (OUT, DATA_OUT, BOARD_OUT):
+        print("wrote %s (%d KB)" % (path, os.path.getsize(path) // 1024))
     return 0
 
 
