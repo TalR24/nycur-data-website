@@ -33,8 +33,20 @@ Server: `https://games-api.nycuriosity.com` (source and API in the premium repo,
 
 **After changing `game_logic.js`, re-run the `deploy_games_worker` workflow in the `nycur-data-premium` repo.** Until then every score answers `updating` and nothing posts.
 
+### Responses the end screen handles
+
+`POST /scores` is sent as `application/json` (any other content type answers 415).
+
+- 201: `name_pending` true adds that the name will appear after review.
+- 409 `updating`: the server is behind. The form stays usable so the same game can be posted again later.
+- 409 `stale_page`: the page is old. The player is told to reload and play again.
+- 409 `duplicate`: this game is already on the board.
+- Any other 409 is shown as `updating`. 429, a refused name, and every other failure have their own messages.
+
+The leaderboard page shows `name` as sent (a name awaiting review arrives as `Player 1234`) and gives up on the request after 10 seconds.
+
 ### Move log
 
 While a game is played, every change goes through `applyMove` in the page script: `["s", lawId]` (staffed from the belt or the Pile panel), `["x", lawId]` (Stop), `["n"]` (a year closes by clock, fast-forward or Next year). Refused clicks are not recorded. A new way to change the game state must go through `applyMove`, or the server's replay will not match.
 
-The end screen offers to post only a game played with the clock on, and never the `?demo=` shortcut. The page checks a name's length and characters before sending; the blocked-word list is applied by the server only.
+The end screen offers to post only a game played with the clock on, and never the `?demo=` shortcut. The page checks a name's length and characters (2 to 20, at least 2 letters, Latin letters only) before sending; the blocked-word list is applied by the server only.

@@ -88,3 +88,34 @@ jobs:
             sleep $((attempt * 30))
           done
           if [ "$pushed" != 1 ]; then echo "::error::push failed after 5 attempts"; exit 1; fi
+
+      # The leaderboard server (private repo, games_worker/) pins the version of
+      # game_logic.js and refuses scores from a page built on another version. When
+      # the rules here differ from what the live server reports, write the wanted
+      # version into the private repo: that push redeploys the server (its deploy
+      # workflow downloads game_logic.js from this repo's main branch).
+      - name: Redeploy the leaderboard server if the rules changed
+        env:
+          PREMIUM_PUSH_TOKEN: ${{ secrets.PREMIUM_PUSH_TOKEN }}
+        run: |
+          want=$(sha256sum pipeline/duty_calls/game_logic.js | cut -c1-12)
+          have=$(curl -fsS --max-time 30 --retry 2 https://games-api.nycuriosity.com/version | jq -r '.logic_version // empty') || have=""
+          echo "rules $want, live server ${have:-unknown}"
+          if [ -z "$have" ]; then echo "::warning::could not read the leaderboard server's version; nothing changed"; exit 0; fi
+          if [ "$want" = "$have" ]; then echo "Leaderboard server already has these rules."; exit 0; fi
+          if [ -z "$PREMIUM_PUSH_TOKEN" ]; then echo "::error::rules changed but PREMIUM_PUSH_TOKEN is not set; run deploy_games_worker.yml by hand"; exit 1; fi
+          git clone --depth 1 "https://TalR24:${PREMIUM_PUSH_TOKEN}@github.com/TalR24/nycur-data-premium.git" "$RUNNER_TEMP/premium"
+          cd "$RUNNER_TEMP/premium"
+          echo "$want" > games_worker/rules_version.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add games_worker/rules_version.txt
+          if git diff --cached --quiet; then echo "Version file already says $want; a deploy should be in progress."; exit 0; fi
+          git commit -m "Duty Calls rules changed to $want: redeploy the leaderboard server"
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push; then pushed=1; break; fi
+            sleep $((attempt * 10))
+          done
+          if [ "$pushed" != 1 ]; then echo "::error::could not push the redeploy marker"; exit 1; fi
+

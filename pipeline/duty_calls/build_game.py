@@ -181,6 +181,9 @@ h1:focus, h2:focus { outline: none; }
 .nums div { background: var(--b-surface); border: 1px solid var(--b-line); border-radius: var(--b-radius); padding: 12px 6px; }
 .nums b { display: block; font: 700 clamp(17px, 4.4vw, 46px) var(--b-mono); white-space: nowrap; }
 .nums span { font-size: 13px; color: var(--b-ink-2); }
+.nums.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nums.four b { font-size: clamp(17px, 3vw, 32px); }
+@media (max-width: 700px) { .nums.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .screen .chart-card { width: 100%; text-align: left; flex-shrink: 0; }
 .cols { position: relative; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; height: 260px; margin-top: 28px; }
 .col { display: flex; flex-direction: column; justify-content: flex-end; text-align: center; height: 100%; }
@@ -1129,9 +1132,10 @@ JS = r"""
     document.body.classList.remove('playing');
     var rank = rankFor(r.carriedOut / r.duties);
     app.innerHTML = '<div class="screen"><div class="menurow"><button type="button" data-act="menu">Menu</button></div><h2 class="rank" tabindex="-1">' + rank + '</h2>'
-      + '<div class="nums"><div><b>' + num(r.carriedOut) + ' of ' + num(r.duties) + '</b><span>duties carried out</span></div>'
+      + '<div class="nums four"><div><b>' + num(r.carriedOut) + ' of ' + num(r.duties) + '</b><span>duties carried out</span></div>'
       + '<div><b>' + num(r.pileLaws) + '</b><span>laws left on the pile</span></div>'
-      + '<div><b>' + r.ranOutYear + '</b><span>year your staff ran out</span></div></div>'
+      + '<div><b>' + r.ranOutYear + '</b><span>year your staff ran out</span></div>'
+      + '<div><b>' + num(r.score) + '</b><span>score</span></div></div>'
       + postBox()
       + chart()
       + '<p>Every folder was a real local law. See what each one requires in the <a href="' + TRACKER + '" target="_blank" rel="noopener">Duties Tracker</a>.</p>'
@@ -1152,12 +1156,13 @@ JS = r"""
   }
 
   /* ---------------- leaderboard ---------------- */
-  // The server's name rules (length and characters). Its blocked-word list stays on the server.
+  // The server's name rules (length, Latin letters, at least two of them). Its blocked-word list stays on the server.
   function cleanName(raw) {
     var n = String(raw).normalize('NFC').trim().replace(/\s+/g, ' ');
     var length = Array.from(n).length;
     if (length < 2 || length > 20) return null;
-    if (!/^(?:\p{L}\p{M}{0,3}|[0-9 .'\u2019-])+$/u.test(n)) return null;
+    if (!/^(?:(?=\p{Script=Latin})\p{L}\p{M}{0,3}|[0-9 .'\u2019-])+$/u.test(n)) return null;
+    if ((n.match(/\p{L}/gu) || []).length < 2) return null;
     if (/\p{Default_Ignorable_Code_Point}/u.test(n)) return null;
     return n;
   }
@@ -1180,7 +1185,9 @@ JS = r"""
       button.disabled = false;
       msg.textContent = error === 'name_not_allowed' || error === 'invalid name' ? badName
         : status === 429 || error === 'rate_limited' ? 'Too many tries. Wait a minute and try again.'
-        : status === 409 && error === 'updating' ? 'The game was just updated. Reload the page and play again to post a score.'
+        : status === 409 && error === 'stale_page' ? 'The game was just updated. Reload the page and play again to post a score.'
+        : status === 409 && error === 'duplicate' ? 'This game is already on the leaderboard.'
+        : status === 409 ? 'The leaderboard is updating. Try again in a few minutes.'
         : 'The leaderboard could not be reached. Try again.';
     }
     form.addEventListener('submit', function (e) {
@@ -1204,7 +1211,8 @@ JS = r"""
           link.href = BOARD + '?agency=' + game.agency + '&difficulty=' + game.difficulty;
           link.className = 'tap';
           link.textContent = 'See the leaderboard';
-          msg.textContent = 'You are number ' + body.position + ' on the ' + board + ' board. ';
+          msg.textContent = 'You are number ' + body.position + ' on the ' + board + ' board. '
+            + (body.name_pending === true ? 'Your name will appear after it is reviewed. ' : '');
           msg.appendChild(link);
           link.focus({ preventScroll: true });
         });
@@ -1503,11 +1511,15 @@ function show() {
     });
   });
   show();
-  window.fetch('https://games-api.nycuriosity.com/leaderboard').then(function (res) {
+  // A request that hangs counts as failed after 10 seconds.
+  var abort = new AbortController();
+  var timer = window.setTimeout(function () { abort.abort(); }, 10000);
+  window.fetch('https://games-api.nycuriosity.com/leaderboard', { signal: abort.signal }).then(function (res) {
     if (!res.ok) throw new Error(res.status);
     return res.json();
   }).then(function (data) {
     if (!data.boards) throw new Error('no boards');
+    window.clearTimeout(timer);
     boards = data.boards;
     show();
   }).catch(function () {
@@ -1548,7 +1560,7 @@ BOARD_PAGE = """<!DOCTYPE html>
 %(header)s
 <div class="hero"><div class="hero-inner">
 <div class="breadcrumb"><a href="/">Data</a><span>\u203a</span><a href="/games/">Games</a><span>\u203a</span><a href="/games/duty-calls/">Duty Calls</a><span>\u203a</span><span>Leaderboard</span></div>
-<h1>Who kept their agency running the longest?</h1>
+<h1>Who got the most done with a fixed staff?</h1>
 <p>Every score here was checked against the game's rules before it was listed, and each board ranks one agency at one difficulty.</p>
 </div></div>
 <div class="pill-nav" role="group" aria-label="Agency">%(agencies)s</div>
@@ -1557,7 +1569,7 @@ BOARD_PAGE = """<!DOCTYPE html>
 <p id="state" aria-live="polite"></p>
 <div class="chart-card" id="card" hidden><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Rank</th><th scope="col">Staff ran out</th><th scope="col">Date</th></tr></thead><tbody id="rows"></tbody></table></div>
 <a class="play" href="/games/duty-calls/">Play Duty Calls</a>
-<p class="note">Names are chosen by players. To report a name, email <a href="mailto:%(contact)s">%(contact)s</a>.</p>
+<p class="note">Names are chosen by players and reviewed before they appear. To report a name, email <a href="mailto:%(contact)s">%(contact)s</a>.</p>
 </div></main>
 %(footer)s
 <script>%(js)s</script>

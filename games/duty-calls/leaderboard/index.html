@@ -182,7 +182,7 @@ body { background: var(--b-cream); }
 </header>
 <div class="hero"><div class="hero-inner">
 <div class="breadcrumb"><a href="/">Data</a><span>›</span><a href="/games/">Games</a><span>›</span><a href="/games/duty-calls/">Duty Calls</a><span>›</span><span>Leaderboard</span></div>
-<h1>Who kept their agency running the longest?</h1>
+<h1>Who got the most done with a fixed staff?</h1>
 <p>Every score here was checked against the game's rules before it was listed, and each board ranks one agency at one difficulty.</p>
 </div></div>
 <div class="pill-nav" role="group" aria-label="Agency"><button type="button" data-key="agency" data-id="DOT" aria-pressed="false" aria-label="New York City Department of Transportation" title="New York City Department of Transportation">DOT</button><button type="button" data-key="agency" data-id="DOHMH" aria-pressed="false" aria-label="Department of Health and Mental Hygiene" title="Department of Health and Mental Hygiene">DOHMH</button><button type="button" data-key="agency" data-id="DOB" aria-pressed="false" aria-label="Department of Buildings" title="Department of Buildings">DOB</button><button type="button" data-key="agency" data-id="HPD" aria-pressed="false" aria-label="Department of Housing Preservation and Development" title="Department of Housing Preservation and Development">HPD</button><button type="button" data-key="agency" data-id="DCWP" aria-pressed="false" aria-label="Department of Consumer and Worker Protection" title="Department of Consumer and Worker Protection">DCWP</button><button type="button" data-key="agency" data-id="NYPD" aria-pressed="false" aria-label="New York City Police Department" title="New York City Police Department">NYPD</button></div>
@@ -191,7 +191,7 @@ body { background: var(--b-cream); }
 <p id="state" aria-live="polite"></p>
 <div class="chart-card" id="card" hidden><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Rank</th><th scope="col">Staff ran out</th><th scope="col">Date</th></tr></thead><tbody id="rows"></tbody></table></div>
 <a class="play" href="/games/duty-calls/">Play Duty Calls</a>
-<p class="note">Names are chosen by players. To report a name, email <a href="mailto:tal@nycuriosity.com">tal@nycuriosity.com</a>.</p>
+<p class="note">Names are chosen by players and reviewed before they appear. To report a name, email <a href="mailto:tal@nycuriosity.com">tal@nycuriosity.com</a>.</p>
 </div></main>
 <footer>
   <div class="footer-inner">
@@ -256,11 +256,15 @@ function show() {
     });
   });
   show();
-  window.fetch('https://games-api.nycuriosity.com/leaderboard').then(function (res) {
+  // A request that hangs counts as failed after 10 seconds.
+  var abort = new AbortController();
+  var timer = window.setTimeout(function () { abort.abort(); }, 10000);
+  window.fetch('https://games-api.nycuriosity.com/leaderboard', { signal: abort.signal }).then(function (res) {
     if (!res.ok) throw new Error(res.status);
     return res.json();
   }).then(function (data) {
     if (!data.boards) throw new Error('no boards');
+    window.clearTimeout(timer);
     boards = data.boards;
     show();
   }).catch(function () {
