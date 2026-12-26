@@ -36,6 +36,10 @@ The site holds four kinds of content:
 | `new/` | "What's New" page, fed by `assets/whats-new.json`. |
 | `privacy/`, `terms/`, `tiktok-callback/` | Legal pages and the TikTok OAuth callback page. |
 | `cb-resolutions/`, `nyc_council_fiscal_impacts_tracker/`, `nyc-gov-bodies-explorer/`, `state_capacity_ecosystem/` | Redirect stubs for retired URLs. Keep them so old links work. |
+| `cb-tools/`, `nycuriosity_substack_posts/` | Old addresses from before the Nov 2026 restructure: 152 redirect pages pointing to `tools/community-boards/` and `posts/`, plus four talk decks (2 PDF, 2 PPTX) still linked at their original URLs. Never add new pages here. |
+| `talks/` | Talk decks served from the site (`nyu-cusp-2026/`). |
+| `ops_digest/` | `assemble.py`, which builds the one monthly ops email from sections waiting in the premium repo. Own README. |
+| `tiktokWzFe2Dmb6P6IfvZsA8Uxa7fRBSyTuCFz.txt` | TikTok developer site verification file. It must stay at the root under this exact name. |
 | `.github/workflows/` | 11 workflows (see Automation). `.github/tracker_refresh_routine_prompt.md` is the input to a live cloud routine; do not edit it casually. |
 | Root files | `sitemap.xml`, `llms.txt`, `robots.txt` (all generated or SEO-managed), `favicon.svg`, `apple-touch-icon.png`, `site.webmanifest`, `website_logo.png`, `CNAME`. |
 
