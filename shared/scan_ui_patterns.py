@@ -13,6 +13,8 @@ Usage:
   scan_ui_patterns.py --all                               the four sites, one line each
   scan_ui_patterns.py --hook <file>                       one file; exit 1 and list the lines if any hit
   add --list to print every hit as path:line
+  scan_ui_patterns.py --selftest                          prove each pattern fires on an injected failure and stays quiet on allowed text
+  scan_ui_patterns.py --tall [--site data|personal|sce]   render every live page at 1440 wide; fail any taller than 20,000 px
 
 Not checked on purpose: <title>, <meta>, JSON-LD, comments and alt text; the folders in SKIP
 (Block Party map copies and slide decks, which are produced elsewhere,
@@ -150,9 +152,105 @@ def summarise(site, files, hits):
     return "%-8s %4d files scanned (git ls-files, skips applied): %s" % (site, len(files), body)
 
 
+# One injected failure per pattern, and the lookalikes that must pass. Each blind spot an audit finds
+# becomes a line here (the Dec 26 2026 review found the template-literal, escape, width and .tl- cases).
+SELFTEST = [
+    ("separator", "a.html", "<p>Budget · Finance</p>", True),
+    ("separator", "a.html", "<p>Budget &middot; Finance</p>", True),
+    ("separator", "a.html", "<p>Budget | Finance</p>", True),
+    ("separator", "a.html", "<script>el.textContent = `${month} · ${label}`;</script>", True),
+    ("separator", "a.html", "<script>el.textContent = a + ' \\u00b7 ends ' + b;</script>", True),
+    ("separator", "a.html", "<script>parts.join(' · ');</script>", True),
+    ("separator", "a.html", "<p>Café · Été</p>", True),
+    ("separator", "a.html", "<head><title>Budget · NYCuriosity</title></head>", False),
+    ("separator", "a.html", "<p>Budget, finance, 2002–2026</p>", False),
+    ("left-border", "a.css", ".callout { border-left: 4px solid var(--b-tangerine); }", True),
+    ("left-border", "a.css", ".callout { border-left-width: 4px; }", True),
+    ("left-border", "a.css", ".tl-quote { border-left: 3px solid var(--blue); }", True),
+    ("left-border", "a.css", ".tl { border-left: 2px solid var(--b-line); }", False),
+    ("left-border", "a.css", ".card { border-left: 1px solid var(--b-line); }", False),
+    ("uppercase", "a.css", ".label { text-transform: uppercase; }", True),
+    ("uppercase", "a.css", ".label { text-transform: none; }", False),
+    ("hero-pill", "a.html", "<style>.hero-tag { background: var(--blue-light); padding: 2px 8px; }</style>", True),
+    ("hero-pill", "a.html", "<style>.hero-tag { font-weight: 700; color: var(--orange); }</style>", False),
+    ("submit", "a.html", "<button type=\"submit\">Submit</button>", True),
+    ("submit", "a.html", "<button type=\"submit\">Send the message</button>", False),
+]
+
+
+def selftest():
+    import tempfile
+    bad = 0
+    with tempfile.TemporaryDirectory() as d:
+        root = pathlib.Path(d)
+        for name, rel, content, want in SELFTEST:
+            (root / rel).write_text(content + "\n", encoding="utf-8")
+            got = any(h[0] == name for h in scan_file("data", root, rel))
+            if got != want:
+                bad += 1
+                print("SELFTEST FAIL  %s should %s: %s" % (name, "fire" if want else "stay quiet", content))
+    print("selftest: %d cases, %d failed" % (len(SELFTEST), bad))
+    return 1 if bad else 0
+
+
+TALL_LIMIT = 20000
+
+
+def tall(site):
+    """Render every live page from disk (no port opened) and report any over TALL_LIMIT px at 1440 wide."""
+    import mimetypes
+    import os
+    from playwright.sync_api import sync_playwright
+    root = SITES[site]
+    pages = []
+    for f in site_files(site):
+        if not f.endswith("index.html"):
+            continue
+        head = (root / f).read_text(encoding="utf-8", errors="ignore")[:2500]
+        if 'http-equiv="refresh"' not in head:
+            pages.append(f)
+
+    def handler(route):
+        path = route.request.url.split("ds.local", 1)[1].split("?")[0]
+        fp = os.path.join(str(root), path.lstrip("/"))
+        if os.path.isdir(fp):
+            fp = os.path.join(fp, "index.html")
+        if not os.path.isfile(fp):
+            return route.fulfill(status=404, body="")
+        route.fulfill(body=open(fp, "rb").read(), content_type=mimetypes.guess_type(fp)[0] or "application/octet-stream")
+
+    over, failed = [], 0
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        ctx.route("http://ds.local/**", handler)
+        ctx.route(lambda u: not u.startswith("http://ds.local"), lambda r: r.abort())
+        page = ctx.new_page()
+        for f in pages:
+            try:
+                page.goto("http://ds.local/" + f[:-len("index.html")], wait_until="load", timeout=20000)
+                page.wait_for_timeout(700)
+                h = page.evaluate("document.documentElement.scrollHeight")
+            except Exception:
+                failed += 1
+                continue
+            if h > TALL_LIMIT:
+                over.append((h, f))
+        browser.close()
+    print("%-8s %4d pages rendered at 1440 wide (%d did not load): %s" % (
+        site, len(pages), failed, "none over %d px" % TALL_LIMIT if not over else "%d over %d px" % (len(over), TALL_LIMIT)))
+    for h, f in sorted(over, reverse=True):
+        print("  %d px  %s  (cap the list and add a Show more button, site-design 6b lesson 6)" % (h, f))
+    return 1 if over else 0
+
+
 def main():
     args = sys.argv[1:]
     show = "--list" in args
+    if "--selftest" in args:
+        return selftest()
+    if "--tall" in args:
+        return tall(args[args.index("--site") + 1] if "--site" in args else "data")
     if "--hook" in args:
         fp = pathlib.Path(args[args.index("--hook") + 1]).resolve()
         for site, root in SITES.items():
