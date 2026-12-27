@@ -104,7 +104,7 @@ if have("2019-A7564"):
 if have("2015-A9200"):
     r, _d = build("2015-A9200", "APPLY_AJ3")
     o = byq(r, "Commencing July first, two thousand sixteen")
-    check("AJ3 2015-A9200-01 start date is still none", o is not None and o.get("deadline_kind") == "none")
+    check("AJ3 2015-A9200 benefit increase with no payer is no record (Tal, Dec 27 2026)", o is None)
 if have("2011-A55"):
     r, _d = build("2011-A55", "APPLY_B58")
     for pre, want in (("To borrow, accept, hire", "power"), ("To sell, convey", "power"), ("M. To establish a budget", "power"), ("To enforce compliance", "duty"), ("To report annually", "duty")):

@@ -29,7 +29,8 @@ from effective_date import parse_effective  # noqa: E402
 import effective_date as efd  # noqa: E402
 import chapter_lookup  # noqa: E402
 import other_state_dates  # noqa: E402
-import agency_resolve_nys  # noqa: E402
+import agency_resolve_nys
+import parkland_conditions  # noqa: E402
 from validate_duties import PASSIVE_SUBJECT  # noqa: E402  (J1 reuses the validator's detection)
 
 MAX_CHARS = 120_000
@@ -474,6 +475,7 @@ def parsed_clause(key):
 
 
 APPLY_PASSAGE_ADDITIONS = True        # Dec 25 2026 (B272): records a second reading of flagged passages found, appended after the law's own answer
+APPLY_PARKLAND_CONDITIONS = True      # Dec 27 2026 (Tal): "effective only upon the condition that the town dedicate" is a duty of the town
 PASSAGE_ADDITIONS = None
 PASSAGE_CTX = {}          # key -> (law, marked text) of the laws being ingested
 
@@ -486,11 +488,14 @@ def add_passage_records(mid, res, additions=None):
             f = DATA / "passage_additions.json"
             PASSAGE_ADDITIONS = json.load(open(f))["laws"] if f.exists() else {}
         additions = PASSAGE_ADDITIONS
-    if not APPLY_PASSAGE_ADDITIONS or mid not in PASSAGE_CTX or not additions.get(mid):
+    if not APPLY_PASSAGE_ADDITIONS or mid not in PASSAGE_CTX:
         return 0
     law, text = PASSAGE_CTX[mid]
+    found = parkland_conditions.conditions(text, res["obligations"] + (additions.get(mid) or [])) if APPLY_PARKLAND_CONDITIONS else []      # Dec 27 2026: a dedication stated as a condition
+    if not additions.get(mid) and not found:
+        return 0
     have = {eo.alnum(o.get("quote", "")) for o in res["obligations"]}
-    new = [json.loads(json.dumps(o)) for o in additions[mid] if eo.alnum(o["quote"]) not in have]
+    new = [json.loads(json.dumps(o)) for o in (additions.get(mid) or []) + found if eo.alnum(o["quote"]) not in have]
     for o in new:
         eo._offset_to_days(o.get("deadline"))
     fin = eo.finalize_extraction({"effective_clause": parsed_clause(mid), "obligations": new}, law, text, eo.operative_text(text), LOOKUP, BY_CANON, res.get("model"))["obligations"]
@@ -7694,6 +7699,7 @@ def build_records(laws):
         judged_restores(law, law_d, law_p)
         post_pass_backlog1225(law, law_d, law_p)
         standing_no_deadline(law_d)
+        benefit_increase_no_payer(law, law_d)
         widen_quotes(law, law_d + law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
@@ -9012,6 +9018,24 @@ def widen_quotes(law, records, text):
             o.setdefault("quote_original", o["quote"])          # a relocated quote keeps its first wording
             o["quote"], o["quote_widened"] = v["new"], True
             bump("b290_quote_widened")
+
+
+APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty
+BENEFIT_ESCALATED = re.compile(r"\bshall be escalated by adding\b", re.I)
+BENEFIT_PAYER = re.compile(r"\bshall be paid by\b|\b(?:comptroller|city|county|town|village|system|fund) shall (?:pay|escalate|increase)\b", re.I)
+
+
+def benefit_increase_no_payer(law, law_d):
+    if not APPLY_BENEFIT_NO_PAYER:
+        return
+    keep = []
+    for o in law_d:
+        q = re.sub(r"\s+", " ", o.get("quote") or "")
+        if BENEFIT_ESCALATED.search(q) and not BENEFIT_PAYER.search(q):
+            o["matter_id"] = law["key"]
+            drop(o, "benefit_increase_no_payer", "sets how much a benefit rises and names no public body that pays it (X-19)"); bump("benefit_increase_no_payer"); continue
+        keep.append(o)
+    law_d[:] = keep
 
 
 def post_pass_backlog1225(law, law_d, law_p):

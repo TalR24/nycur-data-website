@@ -170,3 +170,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   date. The effective date stays when the sentence itself names it ("commencing on the effective date of this section") and for a one-time setup duty [X-14].
 - "Shall be granted leave from work with pay" for State employees is a duty of the State as the employer that must grant the leave, not an entitlement
   that carries no record (2025-A10351, 2021-A1414).
+
+## Rulings (Tal, Dec 27 2026)
+- "The authorization shall be effective only upon the condition that the town dedicate" land or money is a duty of the town, the same as "the town shall
+  dedicate". When a later section orders the same lands dedicated, that section's duty is the record and the condition adds none.
+- A death benefit or pension that "shall be escalated by adding an additional percentage", with no payer named, carries no record [X-19]. A sentence that
+  names the body that pays it ("shall be paid by the county, city, town or village") is that body's duty.
