@@ -1173,6 +1173,18 @@ JS = r"""
       + '<div class="row"><input id="pname" type="text" autocomplete="nickname" aria-describedby="phelp"><button type="submit" class="primary">Post score</button></div>'
       + '<p id="phelp">2 to 20 characters. Your name and score will be public.</p></form><p id="pmsg" aria-live="polite"></p></section>';
   }
+  // a random key for this browser, so an approved name stays with the player who earned it
+  function playerKey() {
+    try {
+      var key = window.localStorage.getItem('dutyCallsPlayer');
+      // a stored value that is not a key is replaced, or every post from this browser would wait for review
+      if (!key || key.length !== 36 || !/^[0-9a-f-]+$/.test(key)) {
+        key = window.crypto.randomUUID();
+        window.localStorage.setItem('dutyCallsPlayer', key);
+      }
+      return key;
+    } catch (e) { return undefined; }
+  }
   function wirePost() {
     var form = $('.post form');
     if (!form) return;
@@ -1201,7 +1213,7 @@ JS = r"""
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: player, agency: game.agency, difficulty: game.difficulty, clock: true, moves: game.moves,
-          data_version: VERSIONS.data_version, logic_version: VERSIONS.logic_version })
+          data_version: VERSIONS.data_version, logic_version: VERSIONS.logic_version, player: playerKey() })
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (body) {
           if (res.status !== 201) { fail(res.status, body.error); return; }
