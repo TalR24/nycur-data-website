@@ -49,7 +49,7 @@ for folder, name in (("duties", "obligations"), ("powers", "powers")):
             stored.setdefault(r["matter_id"], []).append(r)
 norm = lambda s: N.eo.alnum(s or "")
 lost = [r["obligation_id"] for law, L in json.load(open(N.DATA / "judged_restores.json"))["laws"].items() for r in L
-        if not any(norm(o["quote"]) == norm(r["quote"]) for o in stored.get(law, []))]
+        if not any(norm(r["quote"]) in (norm(o["quote"]), norm(o.get("quote_original"))) for o in stored.get(law, []))]
 check("every judged restore is stored %s" % lost[:5], not lost)
 left = [o["obligation_id"] for L in stored.values() for o in L if N.NOTICE_CONTENTS.search(o["quote"]) and any(N.NOTICE_SENT.search(x["quote"]) and not N.NOTICE_CONTENTS.search(x["quote"]) for x in L)]
 check("no stored record holds only the contents of a notice of liability %s" % left[:5], not left)

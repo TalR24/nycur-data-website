@@ -43,7 +43,7 @@ have = {}
 for y in N.PILOT_SESSIONS:
     for folder, name in (("duties", "obligations"), ("powers", "powers"), ("dropped", "dropped")):
         for r in json.load(open(N.DATA / folder / ("%d.json" % y)))[name]:
-            have.setdefault(r["matter_id"], []).append(N.eo.alnum(r["quote"]))
+            have.setdefault(r["matter_id"], []).extend(N.eo.alnum(q) for q in (r["quote"], r.get("quote_original")) if q)          # a widened quote keeps its first wording
 lost = [(k, o["quote"][:60]) for k, v in adds.items() for o in v if not any(N.eo.alnum(o["quote"])[:120] in q or q in N.eo.alnum(o["quote"]) for q in have.get(k, []))]
 check("every addition is stored or listed as dropped %s" % lost[:5], not lost)
 row = {"agency": "State Legislature", "agency_full": "State Legislature", "quote": "q"}

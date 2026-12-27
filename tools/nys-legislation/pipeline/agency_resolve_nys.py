@@ -292,7 +292,7 @@ def fix_boces(o):
 
 
 # M15 (Oct 12 2026): actors the model left generic that the text resolves. Only records still stored as Unspecified are touched.
-BOROUGH_PRESIDENT = re.compile(r"^(?:the |such |each |every )?(?:borough presidents?|presidents? of the borough(?: of [A-Za-z ]+)?)$", re.I)
+BOROUGH_PRESIDENT = re.compile(r"^(?:the |such |each |every )?(?:(?:manhattan |bronx |brooklyn |queens |staten island )?borough presidents?(?: of the city of new york| where [^,;]{3,60})?|presidents? of the borough(?: of [A-Za-z ]+)?)$", re.I)          # Dec 27 2026: 'each borough president of the city of New York'
 PUBLIC_ADVOCATE = re.compile(r"^(?:the )?(?:new york city )?public advocate(?: (?:of|for) the city of new york)?$", re.I)
 ENFORCEMENT_ACTOR = re.compile(r"^(?:the |such |each |every |an? |any )?(?:(?:code )?enforcement (?:officers?|officials?)|officials? of this state\b[^.]*?\bcharged with (?:the )?enforcement\b.*)$", re.I)
 STATE_OFFICIAL = re.compile(r"^(?:no |any |an? |the |each |every )?(?:(?:officials?|officers?) of (?:this|the) state(?: of new york)?|state (?:officials?|officers?))(?:\s+charged with (?:the )?enforcement\b.*)?$", re.I)   # Nov 1 2026: 'any official of this state charged with enforcement' (2013-S3810-11)

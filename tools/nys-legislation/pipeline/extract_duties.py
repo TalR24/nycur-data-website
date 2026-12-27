@@ -3502,6 +3502,20 @@ def x10_board_procedure(q):
     return not (re.search(r"(?i)\bvacanc", q or "") and X10_DEADLINE.search(q or ""))          # Tal's X-10 carve-out: a VACANCY with a deadline stays a duty (Dec 17 2026: the guard had covered chair selection too)
 
 
+APPLY_B291 = True          # Dec 27 2026 (B291, X-10): a vacancy clause with a named appointer and no deadline is board procedure too; 34 stored records, all read
+B291_VACANCY = re.compile(
+    r"(?i)^\W*(?:provided,?\s+(?:however,?\s+)?that\s+)?(?:(?:any|all|each|a|an|the|such|other)\s+){0,3}vacanc(?:y|ies)\b[^;]*?\bshall\b(?:\s+only)?\s+be\s+filled\b"
+    r"|^\W*(?:where|if|when(?:ever)?|upon|in\s+(?:the\s+)?(?:event|case))\b[^;]*?\bvacanc(?:y|ies)\b[^;]*?\b(?:vacancy\s+shall\s+be\s+filled|shall\s+appoint\s+a\s+(?:successor|member\s+to\s+serve\s+the\s+remainder))\b")
+B291_MORE = re.compile(r"(?i)\breceiver\b|\belections\s+shall\b|\bproclamation\b|\btimely\b")          # a duty to run a process or an election, staff hiring: more than filling a seat
+
+
+def b291_vacancy(q, actor=""):
+    """B291: the sentence only says who fills a vacant seat, with no time limit. 'pursuant to a process developed by the chancellor' stays the chancellor's record."""
+    if re.search(r"(?i)\bprocess\s+(?:developed|established)\s+by\b", q or "") and not re.search(r"(?i)\bcouncil\b", actor or ""):
+        return False
+    return bool(APPLY_B291 and B291_VACANCY.search(q or "") and not B291_MORE.search(q or "") and not X10_DEADLINE.search(q or ""))
+
+
 APPLY_B231 = True          # Dec 12 2026 (Tal ruling): AI-use labor protections and similar savings clauses are not records; audit 20261211 A (2025-S7599); 19 records
 B231_SAVINGS = re.compile(r"(?i)^\W*(?:provided,?\s+(?:however,?\s+)?(?:that\s+)?)?(?:nothing\s+(?:contained\s+)?in\s+this\s+(?:act|section|article|chapter|subdivision)|this\s+(?:act|section|article|chapter|subdivision)|the\s+provisions\s+of\s+this\s+(?:act|section|article)|the\s+use\s+of\s+(?:such\s+|an?\s+)?artificial\s+intelligence[^.;]{0,80}?)\b[^.;]{0,80}?\bshall\s+(?:not\s+)?(?:be\s+(?:construed|deemed)\s+to\s+)?(?:affect|alter|impair|diminish|abrogate|limit|supersede|result\s+in\s+the|modify)\b|\bshall\s+not\s+alter\s+the\s+rights\s+or\s+benefits\b")
 B231_LABOR = re.compile(r"(?i)\bemploy|\bbargaining\b|\bcivil\s+service\b|\bworkers?\b")
@@ -3928,6 +3942,8 @@ def gate_record(o, text, has_markers):
         return "rate_table_row", "a row of a retirement-system rate table (system, rate, period) with no verb; the actuary's duty is recorded elsewhere"
     if APPLY_B241 and b241_study_topic(q, text):          # B241 (Dec 15 2026), Tal ruling 5: 'Such study shall: 1. Determine ...; 2. Assess ...'
         return "sub_item_of_parent", "a topic of a study listed under 'such study shall:' (Tal ruling 5): the study is one record"
+    if b291_vacancy(q, o.get("actor_raw")):
+        return "board_procedure", "a vacancy clause with no deadline is board procedure, not a duty (Tal, Dec 13 2026, X-10; B291)"
     if APPLY_X10 and x10_board_procedure(q):          # X-10, Tal ruling Dec 13 2026 (cross-tracker ledger)
         return "board_procedure", "board procedure (vacancy filled in the same manner, members choosing their own chair, tenure), not a duty of the body; a vacancy with its own deadline stays a duty (Tal, Dec 13 2026, X-10)"
     if APPLY_B231 and (B231_SAVINGS.search(q) or B231_PRESERVED.search(q)) and B231_LABOR.search(q):          # B231, Tal ruling Dec 12 2026
@@ -6861,10 +6877,12 @@ def apply_recheck_fixes(law, text, lists):
     for li, lst in enumerate(lists):
         keep = []
         for o in lst:
-            cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw")))
-            if not cands:
+            cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw"))) or []
+            hit = next((c for c in cands if not c[1].get("citation") or c[1]["citation"] == o.get("citation")), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence
+            if hit is None:
                 keep.append(o); continue
-            fid, v = cands.pop(0)
+            cands.remove(hit)
+            fid, v = hit
             if v.get("drop"):
                 o["matter_id"] = law["key"]
                 drop(o, "recheck_not_real", "blind recheck judged this record not real (%s)" % (v.get("why") or "")[:160])
@@ -7676,6 +7694,7 @@ def build_records(laws):
         judged_restores(law, law_d, law_p)
         post_pass_backlog1225(law, law_d, law_p)
         standing_no_deadline(law_d)
+        widen_quotes(law, law_d + law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
@@ -8973,6 +8992,28 @@ def standing_no_deadline(law_d):
             o.update({"deadline_kind": "none", "deadline_date": None, "deadline_text": None, "deadline_fix": "standing_no_deadline"}); bump("standing_no_deadline")
 
 
+APPLY_QUOTE_WIDEN = True          # Dec 27 2026 (B290): 389 clipped quotes widened to the words that say who must do what; the cutting rule alone was right on 389 of 518, so only judged ones are applied
+QUOTE_WIDEN_FILE = DATA / "quote_widen.json"
+QUOTE_WIDEN = {}
+
+
+def widen_quotes(law, records, text):
+    """B290: runs last, so every rule, fix and restore above still matches the earlier wording; the new wording holds the old one, so gold still matches."""
+    if not APPLY_QUOTE_WIDEN:
+        return
+    if not QUOTE_WIDEN:
+        QUOTE_WIDEN[None] = None
+        for v in json.load(open(QUOTE_WIDEN_FILE))["records"] if QUOTE_WIDEN_FILE.exists() else []:
+            QUOTE_WIDEN.setdefault(v["law"], {})[_rc_key(v["old"], v["actor_raw"])] = v
+    todo = QUOTE_WIDEN.get(law["key"])
+    for o in records if todo else ():
+        v = todo.get(_rc_key(o.get("quote"), o.get("actor_raw")))
+        if v and eo.alnum(v["old"]) == eo.alnum(o["quote"]) and eo.quote_present(v["new"], text):
+            o.setdefault("quote_original", o["quote"])          # a relocated quote keeps its first wording
+            o["quote"], o["quote_widened"] = v["new"], True
+            bump("b290_quote_widened")
+
+
 def post_pass_backlog1225(law, law_d, law_p):
     """Two standing rules from the Dec 25 2026 backlog reading. The notice rule needs the law's own record for sending the notice, so a law never loses its only one."""
     if APPLY_NOTICE_CONTENTS and any(NOTICE_SENT.search(o.get("quote") or "") and not NOTICE_CONTENTS.search(o.get("quote") or "") for o in law_d):
@@ -8995,6 +9036,7 @@ def post_pass_backlog1225(law, law_d, law_p):
 
 APPLY_LOCAL_BODIES = True             # Dec 25 2026 (B147, B285): a public body whose name holds a place name is its own agency, never the place
 PLACE_GROUPS = {"Municipalities (all)", "Counties", "Cities", "Towns", "Villages"}
+ELECTION_BOARDS = re.compile(r"(?i)^(?:(?:the|a|an|any|each|every|all|such)\s+)?(?:(?:local|county or city|county and city)\s+boards?\s+of\s+elections?$|polling\s+place\s+coordinator\b.*\binspectors?\s+of\s+election$)")
 UNIT_IS_BODY = re.compile(r"^(?:(?:City|Town|Village|County) of |[A-Z]\w+ Community )[\w .'-]*(?:Parking Authority|Housing Authority|Water Authority|Sewer Authority|Industrial Development Agency|Civil Service Commission|Public Library)$")
 NOT_THE_BODY = re.compile(r"\b(?:mayor|entity|yjsc|council|clerk|treasurer)\b", re.I)
 JUNK_UNIT = re.compile(r"^(?:City|Town|Village|County) of (?:One Million|Its|Which|Such|This|Any)\b|\bServing As\b", re.I)
@@ -9010,6 +9052,12 @@ def local_bodies(o):
     """Names of local public bodies. Returns the name of the rule that changed the record, or None."""
     unit, agency, actor = (o.get("agency_unit") or "").strip(), o.get("agency"), o.get("actor_raw") or ""
     hit = None
+    if agency in ("Unspecified", "Local Board of Elections") and ELECTION_BOARDS.search(re.sub(r"\s+", " ", actor.strip())):          # Dec 27 2026: 'the local board of elections' was filed as a State body
+        for k in ("holder_unnamed", "holder_note", "actor_unresolved"):
+            o.pop(k, None)
+        o.update({"agency": "Boards of elections", "agency_full": "Boards of elections", "agency_unit": None, "agency_matched": True, "agency_group": "Boards of elections",
+                  "jurisdiction": "local", "agency_org_type": "local government group"})
+        return "local_election_boards"
     if agency in DA_LABELS or (agency in PLACE_GROUPS and DISTRICT_ATTORNEY.search(actor.strip())):
         o.update({"agency": "District Attorneys", "agency_full": "District Attorneys", "agency_matched": True, "agency_group": None, "jurisdiction": "local", "agency_org_type": "named body"})
         if agency in PLACE_GROUPS:
