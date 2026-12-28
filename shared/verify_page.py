@@ -4,14 +4,20 @@ Check that unpushed local pages work in a real browser.
 
 Serves a site repo on a temporary 127.0.0.1 port, loads each page in headless
 Chromium, scrolls it, and reports JavaScript errors, console errors, failed or
-4xx/5xx requests, blank charts and text stuck on "Loading". Saves a full-page
-screenshot of each page. File names are matched case-sensitively, as on GitHub
+4xx/5xx requests, data requests answered with HTML, load-failure messages,
+sideways overflow, blank or empty charts, broken images, NaN or undefined in
+the text, blank pages and text stuck on "Loading". Saves a full-page screenshot
+of each page at the viewport width, plus viewport-height slices of pages taller
+than 2000 px. File names are matched case-sensitively, as on GitHub
 Pages. A redirect to another origin is reported and its destination is not
 loaded. Each page runs in its own process, which is killed when it passes
 --page-timeout.
 
 Usage:
   python3 verify_page.py --root <repo root> <page path> [<page path> ...]
+
+A page path may carry a query string or a hash. --allow silences console
+errors, JavaScript errors and failed requests, and nothing else.
 
 Exit code: 0 when no page has an error, 1 when any page does, 2 for a usage or
 startup problem.
@@ -32,6 +38,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.request
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -46,6 +53,8 @@ SCROLL_PAUSE_MS = 100
 SCROLL_SETTLE_MS = 500
 MAX_SCROLL_STEPS = 200
 ANALYTICS_HOST = "cloudflareinsights.com"
+SLICE_OVER_PX = 2000
+MAX_SLICES = 12
 CORS_BLOCK = re.compile(r"Access to .+? at '([^']+)' from origin .+blocked by CORS policy")
 INSTALL_HINT = (
     "Install hint: pip3 install --user playwright, then "
@@ -58,7 +67,7 @@ INSTALL_HINT = (
 # be read back reliably, so only their size is checked.
 BLANK_CHART_JS = """
 () => {
-  const bad = [];
+  const bad = [], unsure = [];
   const shown = el => el.checkVisibility({checkVisibilityCSS: true});
   const name = el => el.id || el.getAttribute('class') || 'unnamed';
   document.querySelectorAll('canvas').forEach(el => {
@@ -72,9 +81,17 @@ BLANK_CHART_JS = """
       const ctx = el.getContext('2d');
       if (!ctx) return;
       const data = ctx.getImageData(0, 0, el.width, el.height).data;
-      for (let i = 3; i < data.length; i += 4) if (data[i]) return;
-      bad.push('blank chart canvas (nothing drawn): ' + name(el));
-    } catch (e) {}
+      let drawn = false, varied = false;
+      for (let i = 0; i < data.length && !(drawn && varied); i += 4) {
+        if (data[i + 3]) drawn = true;
+        if (data[i] !== data[0] || data[i + 1] !== data[1] || data[i + 2] !== data[2]
+            || data[i + 3] !== data[3]) varied = true;
+      }
+      if (!drawn) bad.push('blank chart canvas (nothing drawn): ' + name(el));
+      else if (!varied) unsure.push('blank chart canvas (one colour): ' + name(el));
+    } catch (e) {
+      unsure.push('canvas could not be read, it may be tainted: ' + name(el));
+    }
   });
   document.querySelectorAll('svg').forEach(el => {
     if (!shown(el)) return;
@@ -90,28 +107,249 @@ BLANK_CHART_JS = """
       bad.push('blank chart container: ' + name(el));
     }
   });
-  return bad;
+  return {errors: bad, warnings: unsure};
 }
 """
 
-# Reads innerText, so text split across child elements still counts. Only the
-# outermost matching element is reported.
-STUCK_TEXT_JS = """
-() => {
-  const hits = [], found = [];
-  document.querySelectorAll('body *').forEach(el => {
-    if (!(el instanceof HTMLElement) || found.some(f => f.contains(el))) return;
-    if (!el.checkVisibility({checkVisibilityCSS: true}) || !el.getBoundingClientRect().height) return;
-    const text = (el.innerText || '').trim();
-    if (text.length < 80 && /^Loading/i.test(text)) {
-      found.push(el);
-      hits.push(text);
+# Everything else that is read from the finished page.
+PAGE_JS = r"""
+async () => {
+  const errors = [], warnings = [];
+  const shown = el => el.checkVisibility({checkVisibilityCSS: true});
+  const box = el => el.getBoundingClientRect();
+  const name = el => el.id || el.getAttribute('class') || 'unnamed';
+  const squash = text => (text || '').replace(/\s+/g, ' ').trim();
+  const textOf = el => {
+    if (el instanceof HTMLElement) {
+      return /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName) ? '' : squash(el.innerText);
+    }
+    return el.tagName === 'text' ? squash(el.textContent) : '';
+  };
+  const all = Array.from(document.querySelectorAll('body *'));
+
+  // Load-failure messages: the page caught its own data error.
+  const FAILED = /failed to (load|fetch)|(could not|couldn't) (be )?(load|fetched)|data failed|unable to load|error loading|did not load/i;
+  const plain = el => textOf(el).replace(/\u2019/g, "'");
+  const count = text => text ? text.split(' ').length : 0;
+  const said = all.filter(el => shown(el) && box(el).height && FAILED.test(plain(el)));
+  // Judge the innermost element that carries the message.
+  said.filter(el => !said.some(other => other !== el && el.contains(other))).forEach(el => {
+    if (!el.closest('[role="alert"], [class*="error" i]')) {
+      // A notice is short. A sentence in a paragraph is prose.
+      const p = el.closest('p'), text = plain(p || el);
+      if (count(text) > 25 || (p && count(text) > 12)) return;
+      // In a short sentence, a notice still opens with its message.
+      if (p && count(text) > 8 && count(text.slice(0, text.search(FAILED)).trim()) > 3) return;
+    }
+    errors.push('load failure message: "' + textOf(el).slice(0, 200) + '"');
+  });
+
+  // Stuck on "Loading". The notice has to be the whole text of the element.
+  const notice = (text, el) => {
+    if (!/^(loading|fetching|please wait)\b.{0,40}(\u2026|\.\.\.)?$/i.test(text)) return false;
+    if (/(\u2026|\.\.\.)$/.test(text) || /^please wait/i.test(text)) return true;
+    // Without an ellipsis, a longer phrase or a heading is a title, not a notice.
+    return text.split(' ').length <= 3 && !el.closest('h1, h2, h3, h4, h5, h6');
+  };
+  // Table cells, list items, links, labels and headings name things that load.
+  const NAMES = 'td, th, li, a, option, label, h1, h2, h3, h4, h5, h6';
+  const titled = (el, text) => !/(\u2026|\.\.\.)$/.test(text)
+    && Boolean(el.closest(NAMES) || (el.parentElement && el.parentElement.closest('p'))
+               || Array.from(el.querySelectorAll(NAMES)).some(k => textOf(k) === text));
+  const stuck = [];
+  for (const el of all) {
+    if (stuck.some(f => f.contains(el)) || !shown(el)) continue;
+    const r = box(el);
+    if (!r.height) continue;
+    const text = textOf(el);
+    const cls = el.getAttribute('class') || '';
+    const seen = () => r.width && el.checkVisibility({checkVisibilityCSS: true, checkOpacity: true});
+    if (notice(text, el) && !titled(el, text)) {
+      errors.push('stuck on "' + text + '"');
+    } else if (seen() && (el.getAttribute('aria-busy') === 'true'
+        || (/spinner/i.test(cls) && text.length < 80)
+        // A "loading" class with words in it is a status note, not a loader.
+        || (/loading/i.test(cls) && !text && !el.querySelector('img, svg, canvas')))) {
+      errors.push('stuck loading indicator: ' + el.tagName.toLowerCase() + ' ' + name(el));
+    } else continue;
+    stuck.push(el);
+  }
+
+  // Chart containers squashed to nothing.
+  document.querySelectorAll('[id*="chart" i], [class*="chart" i], [class*="c-body"]').forEach(el => {
+    if (!(el instanceof HTMLElement) || !shown(el)) return;
+    const style = getComputedStyle(el), r = box(el);
+    if (style.display === 'inline' || style.display === 'contents') return;
+    if (r.width < 100 || r.height >= 1) return;
+    // Collapsed on purpose.
+    if (el.closest('details:not([open]), [hidden], [aria-hidden="true"]')) return;
+    if (/note|caption|foot|legend|tooltip|actions|controls|toolbar/i.test(name(el))) return;
+    if (!el.children.length && !el.textContent.trim()) return;  // reported as an empty container
+    const spills = style.overflowY === 'visible' && Array.from(el.querySelectorAll('*'))
+      .some(k => box(k).width > 1 && box(k).height > 1);
+    if (!spills) errors.push('chart container with zero height: ' + name(el));
+  });
+
+  // Charts with no data marks.
+  // The shared chart classes (c-grid, c-refline) are chart furniture too.
+  const GRID = /^(c-)?([xy][-_]?)?grid([-_]?lines?)?([-_]?[xy])?$/i;
+  const axis = el => (el.getAttribute('class') || '').split(/\s+/)
+    .some(c => /axis|tick|domain|^c-refline$/i.test(c) || GRID.test(c));
+  const SHAPES = 'path, rect, circle, ellipse, line, polyline, polygon, image, use, foreignObject';
+  document.querySelectorAll('svg').forEach(svg => {
+    const r = box(svg);
+    if (!shown(svg) || r.width <= 200 || r.height <= 100) return;
+    if (svg.closest('header, nav, footer, button, a')) return;  // decoration or an icon
+    // An svg with no shape at all is left to the blank SVG detector.
+    if (!svg.querySelector(SHAPES + ', text')) return;
+    const drawn = Array.from(svg.querySelectorAll(SHAPES)).filter(m => {
+      for (let n = m; n && n !== svg; n = n.parentElement) {
+        if (/^(defs|symbol|clipPath|mask|marker|pattern)$/.test(n.tagName)) return false;
+      }
+      return true;
+    });
+    const rects = drawn.map(box).filter(b => b.width || b.height);
+    const across = Math.max(...rects.map(b => b.right)) - Math.min(...rects.map(b => b.left));
+    const down = Math.max(...rects.map(b => b.bottom)) - Math.min(...rects.map(b => b.top));
+    // A straight line from one side of the plot to the other is a gridline.
+    const gridline = m => {
+      if (m.tagName !== 'line') return false;
+      const b = box(m);
+      return (b.height < 1.5 && b.width >= 0.5 * r.width && b.width >= 0.9 * across)
+          || (b.width < 1.5 && b.height >= 0.5 * r.height && b.height >= 0.9 * down);
+    };
+    const size = m => m.getBBox ? m.getBBox() : box(m);
+    const data = drawn.filter(m => {
+      for (let n = m; n && n !== svg; n = n.parentElement) {
+        if (axis(n)) return false;
+      }
+      const b = size(m);
+      const solid = /^(rect|image|foreignObject)$/.test(m.tagName);
+      if (solid ? !(b.width && b.height) : !(b.width || b.height)) return false;
+      return !gridline(m);
+    });
+    if (data.some(m => size(m).width && size(m).height)) return;
+    const kids = Array.from(svg.children).filter(k => !/^(defs|title|desc|style)$/.test(k.tagName));
+    if (data.length && data.every(m => m.tagName === 'line')) {
+      warnings.push('chart SVG may have no data (only lines and text): ' + name(svg));
+    } else if (data.length) {
+      errors.push('chart SVG has no data, every mark has zero area: ' + name(svg));
+    } else if (kids.every(k => k.tagName === 'g' && axis(k))) {
+      errors.push('chart SVG has axes but no data: ' + name(svg));
+    } else {
+      errors.push('chart SVG has no data marks: ' + name(svg));
     }
   });
-  return hits;
+
+  document.querySelectorAll('table').forEach(t => {
+    if (!shown(t) || !t.tHead) return;
+    if (!Array.from(t.tBodies).some(b => b.rows.length)) {
+      warnings.push('table has headings and no rows: ' + name(t));
+    }
+  });
+
+  // Broken values in the text. NaN counts wherever it is glued; "undefined" is
+  // also an English word, so it counts only where a value belongs.
+  const NAN = /(?<![a-z])NaN(?![a-z])/;
+  const EMPTY = /(?<![\w-])undefined(?![\w-])|\[object Object\]/;
+  const valueSlot = (token, el) => {
+    const whole = squash(el.textContent);
+    const word = token.replace(/[[\]]/g, '\\$&');
+    return whole.replace(/^[^A-Za-z[]+|[^A-Za-z\]]+$/g, '') === token
+      || new RegExp('[:=$\u20ac\u00a3]\\s*' + word + '(?![\\w-])').test(whole)
+      || new RegExp('^' + word + ' [A-Za-z]+\\.?$').test(whole);  // a count before its noun
+  };
+  const walker = document.createTreeWalker(document.body || document.documentElement,
+                                           NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement;
+    if (!el || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName)) continue;
+    let found = node.textContent.match(NAN);
+    if (!found) {
+      found = node.textContent.match(EMPTY);
+      if (found && !valueSlot(found[0], el)) found = null;
+    }
+    if (!found || !shown(el) || !el.getClientRects().length) continue;
+    errors.push('"' + found[0] + '" in the text: "' + squash(node.textContent).slice(0, 80) + '"');
+  }
+
+  for (const img of document.querySelectorAll('img')) {
+    if (!img.getAttribute('src') || !img.complete || img.naturalWidth || !shown(img)) continue;
+    // decode() succeeds for a valid SVG that has no size of its own.
+    try { await img.decode(); } catch (e) { errors.push('broken image: ' + img.src.slice(0, 200)); }
+  }
+
+  const words = squash(document.body && document.body.innerText);
+  if (words.length < 50 && !Array.from(document.querySelectorAll('img, canvas, svg')).some(shown)) {
+    errors.push('blank page: ' + words.length + ' visible characters and no image or chart');
+  }
+
+  // Upright bars that stop at one height although their numbers differ.
+  const series = new Map();
+  for (const bar of all) {
+    if (!/(^|[\s_-])bar($|[\s_-])/i.test(bar.getAttribute('class') || '') || !shown(bar)) continue;
+    const r = box(bar), item = bar.parentElement;
+    const number = (item.textContent.match(/\d[\d,]*(\.\d+)?/) || [])[0];
+    if (!number) continue;
+    const key = item.parentElement;
+    if (!series.has(key)) series.set(key, []);
+    series.get(key).push({height: r.height, width: r.width, value: parseFloat(number.replace(/,/g, ''))});
+  }
+  series.forEach((bars, parent) => {
+    if (bars.length < 4) return;
+    const top = Math.max(...bars.map(b => b.height));
+    const tallest = bars.filter(b => top - b.height < 1);
+    // Upright bars only: a horizontal bar's height is its thickness.
+    if (top < 40 || tallest.some(b => top <= b.width * 1.2)) return;
+    const values = tallest.map(b => b.value);
+    const high = Math.max(...values), low = Math.min(...values);
+    if (values.length >= 3 && high - low > 0.05 * high) {
+      warnings.push(values.length + ' bars stop at the same height while their numbers run from '
+                    + low + ' to ' + high + ': ' + name(parent));
+    }
+  });
+  return {errors, warnings};
 }
 """
 
+# How far the page runs past the viewport, and the widest thing doing it.
+OVERFLOW_JS = """
+width => {
+  const extra = document.documentElement.scrollWidth - width;
+  if (extra <= 2) return null;
+  // Excess that the page clips cannot be scrolled to.
+  if ([document.documentElement, document.body]
+      .some(el => /hidden|clip/.test(getComputedStyle(el).overflowX))) return null;
+  const past = Array.from(document.querySelectorAll('body *')).filter(el => {
+    if (el.getBoundingClientRect().right + window.scrollX <= width + 2) return false;
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement;
+         p = p.parentElement) {
+      if (getComputedStyle(p).overflowX !== 'visible') return false;
+    }
+    return true;
+  });
+  let widest = document.body;
+  let best = 0;
+  past.forEach(el => {
+    const w = el.getBoundingClientRect().width;
+    if (w >= best) { widest = el; best = w; }
+  });
+  if (!past.length) {  // text running out of a box that fits: take the deepest such box
+    document.querySelectorAll('body *').forEach(el => {
+      if (getComputedStyle(el).overflowX === 'visible'
+          && el.getBoundingClientRect().left + window.scrollX + el.scrollWidth > width + 2) widest = el;
+    });
+  }
+  const label = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id :
+    Array.from(el.classList).slice(0, 3).map(c => '.' + c).join(''));
+  const path = [];
+  for (let el = widest; el && el !== document.body && path.length < 3; el = el.parentElement) {
+    path.unshift(label(el));
+    if (el.id) break;
+  }
+  return {extra: extra, selector: path.join(' > ') || 'body'};
+}
+"""
 
 class LaunchError(Exception):
     """The browser did not start."""
@@ -202,6 +440,15 @@ def url_for(base, rel):
     return "%s/%s" % (base, quote(text))
 
 
+def split_page(root, arg):
+    """Split a page argument into its path and its query string or hash."""
+    if not (root / arg).exists():
+        found = re.search(r"[?#]", arg)
+        if found:
+            return arg[:found.start()], arg[found.start():]
+    return arg, ""
+
+
 def shot_name(rel, suffix):
     stem = rel.as_posix()
     if stem.endswith(".html"):
@@ -224,15 +471,83 @@ def scroll_through(page):
     page.wait_for_timeout(SCROLL_SETTLE_MS)
 
 
+def asks_for_data(request):
+    """True when the address or the Accept header says data is expected back."""
+    if urlparse(request.url).path.lower().endswith((".json", ".geojson", ".topojson", ".csv")):
+        return True
+    return (request.resource_type in ("fetch", "xhr")
+            and re.search("json|csv", request.headers.get("accept", "").lower()) is not None)
+
+
+def answered_with_html(response):
+    """True when a data request got a web page back."""
+    path = urlparse(response.url).path.lower()
+    content_type = response.headers.get("content-type", "").lower()
+    if not path.endswith(".json"):
+        if response.request.resource_type not in ("fetch", "xhr"):
+            return False
+        if "svg" in content_type or "xml" in content_type:
+            return False  # these start with "<" and are meant to
+    if content_type.startswith("text/html"):
+        return True
+    try:
+        return response.body().lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"<")
+    except Exception:
+        return False  # no body to read, as after a navigation
+
+
+def file_is_html(url):
+    """Ask the local server again, for a .json answer the page never finished reading."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(url, timeout=5) as answer:
+            return answer.read(512).lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"<")
+    except OSError:
+        return False
+
+
+def take_screenshots(page, shot):
+    """Full page at the viewport width, then slices of a tall page."""
+    width, step = page.viewport_size["width"], page.viewport_size["height"]
+    height = max(step, page.evaluate("() => document.documentElement.scrollHeight"))
+
+    def capture(path, top, size):
+        page.screenshot(path=str(path), full_page=True, timeout=30000,
+                        clip={"x": 0, "y": top, "width": width, "height": size})
+        saved.append(str(path))
+
+    saved = []
+    capture(shot, 0, height)
+    left_out = 0
+    if height > SLICE_OVER_PX:
+        count = -(-height // step)
+        left_out = max(0, count - MAX_SLICES)
+        for number in range(min(count, MAX_SLICES)):
+            top = number * step
+            capture(shot.with_name("%s__part%02d.png" % (shot.stem, number + 1)),
+                    top, min(step, height - top))
+    return saved, left_out
+
+
 def check_load(browser, detectors, url, viewport, wait_ms, shot):
-    """Load one page in a fresh context. Returns a dict of findings."""
+    """Load one page in a fresh context. Returns a dict of findings.
+
+    errors can be silenced with --allow; hard errors cannot.
+    """
     errors = []
+    hard = []
+    responses = []
+    finished = set()
     warnings = []
     seen_urls = set()
     ignored = set()  # requests this script stopped itself
     pending = {}
     offsite = []  # cross-origin addresses the page tried to move to
     note = None
+    document = 0  # how many documents the main frame has committed
+    navigating = False
+    issued = {}  # request to the document that made it
+    aborted = []
     netloc = urlparse(url).netloc
 
     def network(finding, request_url):
@@ -261,7 +576,8 @@ def check_load(browser, detectors, url, viewport, wait_ms, shot):
             errors.append("console.error: %s%s" % (msg.text[:200], where))
 
     context = browser.new_context(viewport=viewport)
-    saved = None
+    saved = []
+    left_out = 0
     try:
         page = context.new_page()
         context.new_cdp_session(page).send("Network.setCacheDisabled", {"cacheDisabled": True})
@@ -284,20 +600,58 @@ def check_load(browser, detectors, url, viewport, wait_ms, shot):
         context.route("**/*", on_route)
         page.on("console", on_console)
         page.on("pageerror", lambda err: errors.append("JS error: %s" % str(err)[:200]))
-        page.on("request", lambda req: pending.__setitem__(req, req.url))
-        page.on("requestfinished", lambda req: pending.pop(req, None))
+
+        def on_response(resp):
+            request = resp.request
+            pending.pop(request, None)  # answered, whether or not the body arrives
+            if (request.is_navigation_request() and resp.status >= 400
+                    and request.frame == page.main_frame
+                    and urlparse(resp.url).netloc == netloc):
+                seen_urls.add(resp.url)
+                hard.append("main document HTTP %d: %s" % (resp.status, resp.url))
+            elif resp.status >= 400:
+                network("HTTP %d: %s" % (resp.status, resp.url), resp.url)
+            elif urlparse(resp.url).netloc == netloc:
+                responses.append(resp)
+                # The headers are enough, whether or not the body is ever read.
+                if (200 <= resp.status < 300 and asks_for_data(request)
+                        and resp.headers.get("content-type", "").lower().startswith("text/html")):
+                    hard.append("JSON request answered with HTML: %s" % resp.url)
+
+        def on_request(req):
+            nonlocal navigating
+            pending[req] = req.url
+            issued[req] = document
+            if req.is_navigation_request() and req.frame == page.main_frame:
+                navigating = True
+
+        def on_navigated(frame):
+            nonlocal document, navigating
+            # A history change also lands here, with no navigation request before it.
+            if frame == page.main_frame and navigating:
+                document += 1
+                navigating = False
+
+        page.on("request", on_request)
+        page.on("framenavigated", on_navigated)
+
+        def on_request_finished(req):
+            pending.pop(req, None)
+            finished.add(req)
+
+        page.on("requestfinished", on_request_finished)
 
         def on_request_failed(req):
             pending.pop(req, None)
-            network("request failed: %s %s" % (req.failure, req.url), req.url)
+            finding = "request failed: %s %s" % (req.failure, req.url)
+            if req.failure == "net::ERR_ABORTED":
+                aborted.append((req, finding))  # judged once the page stops moving
+            else:
+                network(finding, req.url)
 
         page.on("requestfailed", on_request_failed)
-        page.on(
-            "response",
-            lambda resp: network("HTTP %d: %s" % (resp.status, resp.url), resp.url)
-            if resp.status >= 400 else None,
-        )
-        shot_timeout = 30000
+        page.on("response", on_response)
+        loaded = False
         try:
             page.goto(url, wait_until="load", timeout=LOAD_TIMEOUT_MS)
             page.wait_for_timeout(wait_ms)
@@ -311,28 +665,50 @@ def check_load(browser, detectors, url, viewport, wait_ms, shot):
                 if final.path != urlparse(url).path:
                     note = "redirects to %s" % final.path
                 for name in page.evaluate(detectors.BLANK_SVG_JS):
-                    errors.append("blank chart SVG: %s" % name)
-                errors.extend(page.evaluate(BLANK_CHART_JS))
-                for text in page.evaluate(STUCK_TEXT_JS):
-                    errors.append('stuck on "%s"' % text)
+                    hard.append("blank chart SVG: %s" % name)
+                for script in (BLANK_CHART_JS, PAGE_JS):
+                    found = page.evaluate(script)
+                    hard.extend(found["errors"])
+                    warnings.extend(found["warnings"])
+                wide = page.evaluate(OVERFLOW_JS, viewport["width"])
+                if wide:
+                    hard.append("sideways overflow: %d px past the %d px viewport, widest: %s"
+                                % (wide["extra"], viewport["width"], wide["selector"]))
+            for resp in list(responses):
+                if resp.request in finished:
+                    bad = answered_with_html(resp)
+                else:
+                    bad = urlparse(resp.url).path.lower().endswith(".json") and file_is_html(resp.url)
+                if bad:
+                    hard.append("JSON request answered with HTML: %s" % resp.url)
+            loaded = True
         except Exception as e:
-            errors.append("load failed: %s" % str(e)[:200])
-            shot_timeout = 10000  # keeps a hung load inside the default page limit
+            hard.append("load failed: %s" % str(e)[:200])
         for request_url in list(pending.values()):
             if urlparse(request_url).netloc == netloc:
                 warnings.append("request still pending: %s" % request_url)
         try:
-            page.screenshot(path=str(shot), full_page=True, timeout=shot_timeout)
-            saved = str(shot)
+            if loaded:
+                saved, left_out = take_screenshots(page, shot)
+            else:  # a short limit keeps a hung load inside the default page limit
+                page.screenshot(path=str(shot), full_page=True, timeout=10000)
+                saved = [str(shot)]
         except Exception as e:
-            errors.append("screenshot failed: %s" % str(e)[:200])
+            hard.append("screenshot failed: %s" % str(e)[:200])
+        # A page that moves on cancels its own requests; that is not a failure.
+        for req, finding in list(aborted):
+            if offsite or issued.get(req, document) < document:
+                seen_urls.add(req.url)
+            else:
+                network(finding, req.url)
         # A resource error with no matching network event still has to be reported.
         for text, source in list(resource_messages):
             if source not in seen_urls:
                 network("console.error: %s (%s)" % (text, source), source)
     finally:
         context.close()
-    return {"errors": errors, "warnings": warnings, "screenshot": saved, "note": note}
+    return {"errors": errors, "hard": hard, "warnings": warnings, "screenshots": saved,
+            "left_out": left_out, "note": note}
 
 
 def _worker(conn, url, loads, wait_ms):
@@ -419,29 +795,37 @@ def run_isolated(url, loads, wait_ms, page_timeout):
 
 def verify(root, base, arg, opts, out):
     result = {"page": arg, "url": None, "redirect": None, "errors": [], "warnings": [],
-              "allowed": [], "screenshots": []}
-    found = []
+              "allowed": [], "screenshots": [], "slices_left_out": 0}
+    found = []  # (finding, whether --allow may silence it)
     try:
-        rel = resolve_page(root, arg)
+        path, suffix = split_page(root, arg)
+        rel = resolve_page(root, path)
     except (ValueError, OSError) as e:
-        found.append(str(e))
+        found.append((str(e), False))
     else:
-        result["url"] = url_for(base, rel)
+        result["url"] = url_for(base, rel) + suffix
+        tag = "-" + re.sub(r"[^A-Za-z0-9_.-]", "-", suffix[1:])[:40] if suffix else ""
         loads = [("", {"width": opts.width, "height": DESKTOP_HEIGHT},
-                  out / shot_name(rel, ""))]
+                  out / shot_name(rel, tag))]
         if opts.mobile:
-            loads.append(("[mobile] ", MOBILE_VIEWPORT, out / shot_name(rel, "-mobile")))
+            loads.append(("[mobile] ", MOBILE_VIEWPORT, out / shot_name(rel, tag + "-mobile")))
         done, failure = run_isolated(result["url"], loads, opts.wait_ms, opts.page_timeout)
         for label, load in done:
-            found.extend(label + e for e in load["errors"])
+            found.extend((label + e, True) for e in load["errors"])
+            found.extend((label + e, False) for e in load["hard"])
             result["warnings"].extend(label + w for w in load["warnings"])
             result["redirect"] = result["redirect"] or load["note"]
-            if load["screenshot"]:
-                result["screenshots"].append(load["screenshot"])
+            result["screenshots"].extend(load["screenshots"])
+            result["slices_left_out"] += load["left_out"]
         if failure:
-            found.append(failure)
-    for finding in dict.fromkeys(found):
-        allowed = any(rx.search(finding) for rx in opts.allow)
+            found.append((failure, False))
+        elif len(done) < len(loads):
+            found.append(("checker returned no result", False))
+    merged = {}
+    for finding, allowable in found:
+        merged[finding] = merged.get(finding, True) and allowable
+    for finding, allowable in merged.items():
+        allowed = allowable and any(rx.search(finding) for rx in opts.allow)
         result["allowed" if allowed else "errors"].append(finding)
     result["warnings"] = list(dict.fromkeys(result["warnings"]))
     result["ok"] = not result["errors"]
@@ -456,6 +840,8 @@ def report(result):
             print("    %s: %s" % (label, " ".join(finding.split())))
     for shot in result["screenshots"]:
         print("    screenshot: %s" % shot)
+    if result["slices_left_out"]:
+        print("    %d more slice(s) left out; see the full-page screenshot" % result["slices_left_out"])
     sys.stdout.flush()
 
 
@@ -485,7 +871,8 @@ def parse_args(argv):
                     help="seconds allowed per page before it is stopped")
     ap.add_argument("--json", help="also write the results to this file")
     ap.add_argument("--allow", action="append", default=[], type=_regex,
-                    help="regex; matching errors are listed as allowed (repeatable)")
+                    help="regex; matching console errors and failed requests are listed "
+                         "as allowed (repeatable)")
     return ap.parse_args(argv)
 
 
