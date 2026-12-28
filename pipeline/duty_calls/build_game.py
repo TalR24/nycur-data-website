@@ -1579,7 +1579,7 @@ BOARD_PAGE = """<!DOCTYPE html>
 <div class="pill-nav" role="group" aria-label="Difficulty">%(levels)s</div>
 <main class="board"><div class="charts-inner">
 <p id="state" aria-live="polite"></p>
-<div class="chart-card" id="card" hidden><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Rank</th><th scope="col">Staff ran out</th><th scope="col">Date</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="chart-card c-lg" id="card" hidden><table><thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Score</th><th scope="col">Rank</th><th scope="col">Staff ran out</th><th scope="col">Date</th></tr></thead><tbody id="rows"></tbody></table></div>
 <a class="play" href="/games/duty-calls/">Play Duty Calls</a>
 <p class="note">Names are chosen by players and reviewed before they appear. To report a name, email <a href="mailto:%(contact)s">%(contact)s</a>.</p>
 </div></main>
