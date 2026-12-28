@@ -123,11 +123,20 @@ check("N3 2021-S7159 clause (subsequent to)", e["effective_date"] == "2021-12-22
 # N4 (night 20261110): fixed date before the signing date
 A33 = "\u00a7 2. This act shall take effect January 1, 2024."
 e = parse_effective(A33, "2024-01-30", _parts=False)
-check("N4 A3340 fixed date before signing: effective = signing", e["effective_date"] == "2024-01-30" and e["rule"] == "fixed_date_before_signing" and e["retroactive_to"] is None, (e["effective_date"], e["rule"], e["retroactive_to"]))
+check("N4 A3340 fixed date before signing: effective = signing, stated date kept (B294)", e["effective_date"] == "2024-01-30" and e["rule"] == "fixed_date_before_signing" and e["retroactive_to"] == "2024-01-01", (e["effective_date"], e["rule"], e["retroactive_to"]))
 e = parse_effective(A33, "2023-12-01", _parts=False)
 check("N4 fixed date after signing unchanged", e["effective_date"] == "2024-01-01" and e["rule"] == "fixed_date", (e["effective_date"], e["rule"]))
 e = parse_effective("\u00a7 2. This act shall take effect January 1, 2024 and shall be deemed to have been in full force and effect on and after January 1, 2024.", "2024-01-30", _parts=False)
 check("N4 deemed in full force: signing + retroactive_to", e["effective_date"] == "2024-01-30" and e["rule"] == "fixed_date_before_signing" and e["retroactive_to"] == "2024-01-01", (e["effective_date"], e["rule"], e["retroactive_to"]))
+
+e = parse_effective("\u00a7 26. This act shall take effect immediately, provided however, that if this act is enacted before April 1, 2013, it shall take effect on April 1, 2013.", "2013-07-31", _parts=False)
+check("B294 a date that only applied to an earlier signing is not kept", e["effective_date"] == "2013-07-31" and e["retroactive_to"] is None, (e["effective_date"], e["retroactive_to"]))
+
+for c in ("This act shall take effect immediately, provided however, that if this act shall have become a law before April 1, 2013, it shall take effect on April 1, 2013.",
+          "This act shall take effect immediately and section one of this act shall take effect April 1, 2013.",
+          "This act shall take effect immediately, except that section one shall take effect on April 1, 2013."):
+    e = parse_effective("\u00a7 9. " + c, "2013-07-31", _parts=False)
+    check("B294 a conditional or one-section date is not the act's", e["retroactive_to"] is None, (c, e["retroactive_to"]))
 
 # N5 (night 20261110): 2021-S9403 two section lists, two offsets
 C5 = "\u00a7 5. This act shall take effect immediately; provided, however, that sections one and three of this act shall take effect one year after it shall have become a law and section four of this act shall take effect on the one hundred twentieth day after it shall have become a law. Effective immediately, rules may be made."

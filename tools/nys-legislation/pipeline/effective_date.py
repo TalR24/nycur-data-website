@@ -34,6 +34,8 @@ IMMEDIATE_BUT = re.compile(r"\bact\s+shall\s+take\s+effect\s+immediately\s*[,;]?
 APPLY_B229 = False  # OFF Dec 18 2026, judge 4/8: rulemaking, applicability and repeal provisos became section dates;      # Dec 21 2026 (B229): a second proviso ('; and provided, further, that sections ten and eleven of this act shall take effect ...') gets its own section entry (2025-S3294)
 APPLY_B234 = True   # ON Dec 25 2026 with the same-sections guard: of 27 acts that amend a partial chapter clause, only 2025-S8778 defers the same section numbers as the chapter (the judge's miss, 2025-S8804, does not)
 APPLY_B243 = True      # Dec 21 2026 (B243, keeper for B88): same-as-chapter date open because this act rewrites the chapter's own clause (2025-A9514)
+APPLY_B294 = True      # Dec 28 2026 (B294): "shall take effect July 1, 2009" in a law signed later keeps July 1 as retroactive_to, as criterion 8 does for chapter dates
+STATED_ACT_DATE = re.compile(r"\bthis act shall take effect(?: on)?(?: the)? (?!immediately)(?:[A-Z][a-z]+ \d|\d|first |[a-z-]+ day of )", re.I)      # the act's own date, not one section's or an "if signed before" date
 APPLY_B194 = True      # Dec 21 2026 (B194, keeper for B126): 'deemed to have been in full force and effect on <date>' stores retroactive_to (2021-S6362)
 APPLY_B105 = True      # Dec 21 2026 (B105): 'part A of a chapter ...' takes that Part's own clause (2021-A8763)
 APPLY_B119 = True      # Dec 21 2026 (B119): 'the first of November in the year next succeeding the year in which it shall have become a law' (2019-S6533)
@@ -801,7 +803,7 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
         if pd:
             refinfo = {**refinfo, "partial_proviso_date": pd}
     eff, rule, ref_used = _single(clause, signed, refinfo)
-    cond_retro = None
+    cond_retro = stated = None
     if rule == "fixed_date" and eff and signed > eff and AFTER_SUCH_DATE.search(clause):
         # night 20261108: "shall take effect D; provided that if this act shall have become a law after such date it shall take effect immediately
         # and shall be deemed to have been in full force and effect on and after D": signed after D, so the signing date is the effective date
@@ -811,6 +813,8 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     if rule == "fixed_date" and eff and eff < signed and not cond_retro and not re.search(r"become a law (?:after|subsequent)", clause, re.I):
         # night 20261110: a plain fixed-date act clause naming a date before the signing cannot take effect before the law exists; the effective
         # date is the signing date, and the named date is kept as retroactive_to only through "deemed in full force" wording (via _retro below)
+        if APPLY_B294 and STATED_ACT_DATE.search(re.sub(r"\s+", " ", clause)) and not re.search(r"\btake effect immediately\b", clause, re.I):
+            stated = eff
         eff, rule = signed, "fixed_date_before_signing"
     retros = _retro(clause, signed)
     expires = _expiry(clause, eff, signed)
@@ -900,6 +904,7 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     retro = min({d for ap, d in retros if not ap}, default=None)
     if cond_retro:
         retro = cond_retro
+    retro = retro or stated
     out = {"effective_date": eff.isoformat() if eff else None, "rule": rule,
            "expires_date": expires.isoformat() if expires else None,
            "retroactive_to": retro.isoformat() if retro else None,

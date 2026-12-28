@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score an auditor's calibration laws against the gold verdicts (Oct 20 2026, audit-and-improve: calibrate every night).
 
-usage: calibration_score.py --night TAG --audit quality/nightly/TAG_A.json --gold-verdicts /path/TAG_calibration_gold.json [--letter A]
+usage: calibration_score.py --night TAG --audit quality/nightly/TAG_A.json --gold-verdicts <scratch>_answers/sample_TAG_calibration_gold.json [--letter A]
 
 The gold verdicts file is the sibling draw_sample.py writes next to the auditors' sample file. For each calibration law the
 auditor's per-record verdict (correct / wrong / not_real) is compared with the gold item status (real -> correct or wrong,

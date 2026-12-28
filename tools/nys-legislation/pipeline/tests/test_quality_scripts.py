@@ -61,7 +61,7 @@ check("20 distinct laws", len(set(r["A"]) | set(r["B"])) == 20)
 check("seed is the night number", r["seed"] == 20261101 and draw_sample.seed_of("20261013b") == 202610132)
 check("calibration: 2 gold laws per auditor, seeded, in the file", len(r["calibration"]["A"]) == 2 and len(r["calibration"]["B"]) == 2
       and len(set(r["calibration"]["A"] + r["calibration"]["B"])) == 4 and json.load(open(out))["calibration"] == r["calibration"])
-gvf = os.path.join(tmp, "s_calibration_gold.json")      # Oct 20 2026: verdicts live in a sibling file the auditors never see
+gvf = os.path.join(tmp + "_answers", "s_calibration_gold.json")      # B295: verdicts live outside the auditors' folder
 gv = json.load(open(gvf))["gold_verdicts"] if os.path.exists(gvf) else {}
 check("calibration verdicts in the sibling file, not the auditors' file",
       "gold_verdicts" not in json.load(open(out))["calibration"] and all(gv[l][0]["status"] == "real" for l in r["calibration"]["A"]))
@@ -152,8 +152,38 @@ for n in range(7):
 check("add assigns ids and counts", [i["id"] for i in backlog.load(bp)["items"]][:2] == ["B1", "B2"] and backlog.load(bp)["items"][3]["count"] == 3)
 check("done closes an item", backlog.done(bp, "B7", "n2")["status"] == "done" and len(backlog.open_items(bp)) == 6)
 check("next limit is 5", backlog.NEXT_LIMIT == 5 and len(backlog.open_items(bp)[:backlog.NEXT_LIMIT]) == 5)
+bc = os.path.join(tmp, "backlog_check.json")          # Dec 28 2026: nights clear what earlier nights found
+backlog.add(bc, "20270102", "new and large", ["x"], 90, "r"); backlog.add(bc, "20270101", "old and small", ["x"], 1, "r")
+check("oldest item first, whatever its size", [i["id"] for i in backlog.open_items(bc)] == ["B2", "B1"])
+check("an item from an earlier night blocks the close", len(backlog.check(bc, "20270102")[0]) == 1 and backlog.check(bc, "20270101")[0] == [])
+backlog.carry(bc, "B2", "20270102", "read 20 of 40, the rest tomorrow")
+check("carried tonight passes, and only tonight", backlog.check(bc, "20270102")[0] == [] and len(backlog.check(bc, "20270103")[0]) == 2)
+backlog.carry(bc, "B2", "20270103", "read 30 of 40, the rest tomorrow"); backlog.carry(bc, "B2", "20270104", "read 35 of 40, the rest tomorrow")
+backlog.done(bc, "B1", "20270104")
+check("three nights carried is told to Tal", backlog.check(bc, "20270104")[0] == [] and backlog.check(bc, "20270104")[1][0].startswith("TELL TAL: B2"))
+backlog.wait(bc, "B2", "20270105", "is this wording a duty? I recommend yes")
+check("a question for Tal waits and is named every night", backlog.check(bc, "20270109") == ([], ["NEEDS TAL: B2 since 20270105: is this wording a duty? I recommend yes"]))
+def refused(f, *x):
+    try:
+        f(bc, *x)
+    except SystemExit:
+        return True
+    return False
+
+
+check("waiting or finished items cannot be carried or put to Tal by a mistyped id", refused(backlog.carry, "B2", "20270106", "a long enough reason to pass") and refused(backlog.wait, "B1", "20270106", "a long enough question to pass"))
+backlog.reopen(bc, "B2", "20270110", "Tal: yes, a duty")
+check("a reopened item counts from its reopening", backlog.check(bc, "20270110") == ([], []) and len(backlog.check(bc, "20270111")[0]) == 1)
+check("carrying needs a real reason", refused(backlog.carry, "B2", "20270111", "later"))
+for n in (1, 2, 3):
+    backlog.carry(bc, "B2", "20270111", "read 20 of 40, corrected note %d" % n)
+check("three notes in one night are one night", backlog.check(bc, "20270111") == ([], []))
+open(os.path.join(tmp, "sample_20261001_calibration_gold.json"), "w").write("{}")
+draw_sample.main(["--night", "20261101", "--out", out, "--packets", pk, "--data-dir", dd, "--nightly-dir", nd, "--gold", gp])
+check("earlier answers leave the auditors' folder too", not [f for f in os.listdir(tmp) if "calibration_gold" in f])
+check("the close runs the backlog check", '"quality/backlog.py", "check"' in (Q / "night_close.py").read_text())
 sb = backlog.load(str(Q / "backlog.json"))["items"]
-check("backlog items are well-formed (open or done)", sb and all(i["status"] in ("open", "done") for i in sb) and {"id", "added", "class", "instances", "count", "rule", "status"} <= set(sb[0]))
+check("backlog items are well-formed (open or done)", sb and all(i["status"] in ("open", "done", "waiting") for i in sb) and {"id", "added", "class", "instances", "count", "rule", "status"} <= set(sb[0]))
 
 # Q6 trend
 md = trend.build(str(Q / "nightly"), str(Q / "gold_history.jsonl"))

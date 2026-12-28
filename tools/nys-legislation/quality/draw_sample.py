@@ -8,6 +8,7 @@ import json
 import os
 import random
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = os.path.dirname(HERE)
@@ -137,13 +138,19 @@ def main(argv=None):
     ap.add_argument("--batch", default=None, help="batch tag to draw from instead of the newest batch folder")
     a = ap.parse_args(argv)
     res = draw(a.night, a.source, a.packets, a.data_dir, a.nightly_dir, a.gold, batch_tag=a.batch)
-    # Blinding (Oct 20 2026): the auditors read a.out, so the gold verdicts of the calibration laws go to a sibling file
-    # the orchestrator alone reads; the auditors' file names the calibration laws but never their verdicts.
+    # Blinding (Oct 20 2026): the auditors read a.out, so the gold verdicts of the calibration laws go to a folder beside
+    # the sample's, "<folder>_answers", which no brief names (B295, Dec 28 2026: a file next to the sample showed its name to both auditors). The orchestrator alone reads it; the auditors' file names the calibration laws but never their verdicts.
     gv = (res.get("calibration") or {}).pop("gold_verdicts", None)
     if gv is not None:
         root, ext = os.path.splitext(a.out)
-        with open(root + "_calibration_gold" + (ext or ".json"), "w") as f:
+        answers = os.path.dirname(os.path.abspath(a.out)) + "_answers"
+        os.makedirs(answers, exist_ok=True)
+        for old in glob.glob(os.path.join(os.path.dirname(os.path.abspath(a.out)), "*_calibration_gold*.json")):
+            os.replace(old, os.path.join(answers, os.path.basename(old)))          # answers of earlier nights
+        path = os.path.join(answers, os.path.basename(root) + "_calibration_gold" + (ext or ".json"))
+        with open(path, "w") as f:
             json.dump({"gold_verdicts": gv}, f, indent=1)
+        print("calibration answers (never name this path to an auditor): " + path, file=sys.stderr)
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1)
     print(json.dumps(res, indent=1))

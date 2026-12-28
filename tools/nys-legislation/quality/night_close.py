@@ -1,7 +1,8 @@
 """Run the nightly close-out in order and stop on the first failure (Dec 14 2026: steps were skipped by hand from Nov 14 to Dec 13).
 
 Steps: ingest every session, validate (HARD FAILURES: 0), build gold, score gold, gold history append + check, rebuild the public
-pages, run every pipeline/tests/test_*.py (each must print 'N passed, 0 failed'), then quality/nightly_steps_check.py.
+pages, run every pipeline/tests/test_*.py (each must print 'N passed, 0 failed'), then quality/nightly_steps_check.py
+and quality/backlog.py check (no item from an earlier night left without an outcome).
 Usage: night_close.py --night YYYYMMDD[x] [--skip-ingest] [--no-record]
 Prints one line per step and a final 'night close: OK' or 'night close: FAILED at <step>'. Exit 0 only when every step passed."""
 import argparse, glob, os, re, subprocess, sys
@@ -106,6 +107,12 @@ def main(argv=None):
     print(out.strip().splitlines()[-1] if out.strip() else "steps check: no output")
     if rc != 0:
         return fail("nightly steps check", out)
+    r = subprocess.run([sys.executable, "quality/backlog.py", "check", "--night", a.night], cwd=T, capture_output=True, text=True)
+    rc, out = r.returncode, r.stdout + (r.stderr if r.returncode else "")          # not run(): it drops lines holding "warn", and these carry free text
+    # Dec 28 2026 (Tal): an item an earlier night found is fixed, carried with a reason, or put to Tal
+    print(out.strip() or "backlog: no output")
+    if rc != 0:
+        return fail("backlog", out)
     print("night close: OK")
     return 0
 
