@@ -4314,6 +4314,20 @@ def drop_prepare_duplicates(lst):
 PROVISO_START = re.compile(r"^\W*provided\b", re.I)
 
 
+APPLY_NEW_UNIT_PROVISO = True          # Dec 28 2026 (audit 20261228): a proviso inside a wholly new subdivision belongs to that new provision (criterion 7)
+NEW_UNIT_LABEL = re.compile(r"^\W*(?:§\s*)?(?:\d{1,3}(?:-[a-z])?|[a-z]{1,4}(?:-\d)?)[.)]\s", re.I)
+OWN_MODAL = re.compile(r"\b(?:shall|may|must|is authorized|is hereby)\b", re.I)
+
+
+def proviso_of_new_unit(sp, text):
+    """True when the new matter around a proviso starts with its own label ('(4) (a) ...') and states its own rule before the proviso: both are new."""
+    iv = next(((a, b) for a, b in braced_intervals(text) if a <= sp[0] < b), None)
+    if not iv:
+        return False
+    before = text[iv[0]:sp[0]].replace("{{", "")
+    return bool(NEW_UNIT_LABEL.match(before) and OWN_MODAL.search(before))
+
+
 def proviso_widens_existing(quote, text):
     """F4 (Oct 9 2026). A quote that opens with 'Provided' / 'Provided, further' / 'Provided, however' and whose words are braced new matter
     inside an amended section that keeps existing prose widens an existing provision: extends_existing is true even though the proviso
@@ -4325,6 +4339,8 @@ def proviso_widens_existing(quote, text):
         return False
     hdr, sec = section_of_span(sp, text)
     if not hdr or not AMENDED.search(hdr):
+        return False
+    if APPLY_NEW_UNIT_PROVISO and proviso_of_new_unit(sp, text):
         return False
     body = sec[len(hdr):]
     body = re.sub(r"\{\{.*?\}\}", " ", body, flags=re.S)
@@ -7700,6 +7716,7 @@ def build_records(laws):
         post_pass_backlog1225(law, law_d, law_p)
         standing_no_deadline(law_d)
         benefit_increase_no_payer(law, law_d)
+        post_pass_audit_1228(law, law_d, law_p)
         widen_quotes(law, law_d + law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
@@ -9018,6 +9035,49 @@ def widen_quotes(law, records, text):
             o.setdefault("quote_original", o["quote"])          # a relocated quote keeps its first wording
             o["quote"], o["quote_widened"] = v["new"], True
             bump("b290_quote_widened")
+
+
+APPLY_AUDIT_1228 = True               # Dec 28 2026 (audit 20261228): New York City behind a population phrase, the mayoral control extension, "deemed timely filed"
+NYC_BY_SIZE = r"population\s+of\s+(?:more\s+than\s+)?(?:one\s+million|1,000,000)\b(?!\s+or\s+(?:less|fewer))"
+NYC_SCHOOLS_BY_SIZE = re.compile(r"^(?:(?:the\s+chancellor\s+of\s+)?(?:a|an|any|each|the)\s+)?city\s+school\s+district\s+(?:of|in|located\s+in),?\s+a\s+city\s+(?:having|with)\s+a\s+" + NYC_BY_SIZE, re.I)
+NYC_BODY_BY_SIZE = re.compile(r"^(?:the\s+(?:governing\s+body|(?:appropriate\s+)?officer,\s+board\s+or\s+agency)\s+of\s+)?(?:a|an|any|each|the)\s+city\s+(?:in\s+this\s+state\s+)?(?:having|with)\s+a\s+" + NYC_BY_SIZE, re.I)
+NYC_SOCIAL_SERVICES = re.compile(r"^Local Social Services District With a Population of Five Million Or More$", re.I)
+SCA_LAW_TITLE = re.compile(r"new\s+york\s+city\s+school\s+construction\s+authority,\s+board\s+of\s+education,?\s+and\s+community\s+boards", re.I)
+DEEMED_TIMELY = re.compile(r"\bshall\s+be\s+deemed\s+(?:as\s+|to\s+be\s+)?timely\s+filed\b", re.I)
+NYCPS_FIELDS = dict(agency="NYCPS", agency_full="New York City Public Schools", agency_matched=True, jurisdiction="nyc", agency_org_type="Mayoral Agency", agency_group=None, agency_unit=None)
+NYC_FIELDS = dict(agency="New York City", agency_full="New York City", agency_matched=True, jurisdiction="nyc", agency_org_type="local government group", agency_group="New York City", agency_unit=None)
+
+
+def nyc_by_size(o):
+    """The New York City holder behind a description by population or behind the title of chapter 91 of 2002, else None."""
+    actor, agency = re.sub(r"\s+", " ", o.get("actor_raw") or "").strip(), o.get("agency") or ""
+    if agency == "SCA" and SCA_LAW_TITLE.search(actor):
+        return NYCPS_FIELDS          # the extended sections are about the board of education, the chancellor and the community councils
+    if agency in ("NYCPS", "New York City"):
+        return None
+    if NYC_SCHOOLS_BY_SIZE.search(actor):
+        return NYCPS_FIELDS
+    if NYC_SOCIAL_SERVICES.search(agency) or (agency in ("Unspecified", "Cities") and not o.get("agency_unit") and NYC_BODY_BY_SIZE.search(actor)):
+        return NYC_FIELDS
+    return None
+
+
+def post_pass_audit_1228(law, law_d, law_p):
+    if not APPLY_AUDIT_1228:
+        return
+    for o in law_d + law_p:
+        f = nyc_by_size(o)
+        if f:
+            o.update(f, agency_source="nyc_by_size_20261228"); bump("nyc_by_size")
+            for k in ("holder_unnamed", "holder_note", "actor_unresolved"):
+                o.pop(k, None)
+    keep = []
+    for o in law_d:
+        if DEEMED_TIMELY.search(o.get("quote") or ""):
+            o["matter_id"] = law["key"]
+            drop(o, "deemed_timely", "says when a paper counts as filed on time and orders no act (criterion 1)"); bump("deemed_timely"); continue
+        keep.append(o)
+    law_d[:] = keep
 
 
 APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty
