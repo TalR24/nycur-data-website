@@ -37,7 +37,7 @@ TOOLS = {
 }
 
 # Cards on the tool hubs (Obligations, Powers, Fiscal overview, /tools/community-boards/): file name -> target page.
-# A target with nothing visual (methodology) gets no file and the card shows a flat palette block.
+# A target with nothing visual gets no file and the card shows a flat palette block, unless OVERRIDES names what to show (the methodology pages).
 LT = '/tools/legislation/implementation/'
 FT = '/tools/legislation/fiscal/'
 TOOL_CARDS = {
@@ -161,6 +161,9 @@ OVERRIDES = {
     # Nov 11 2026: these two showed the nav pills and page title; capture the tool itself
     '/tools/legislation/implementation/deadline-timeline/': {'sel': '#content', 'top': True},
     '/tools/legislation/implementation/law/': {'sel': '#lawList', 'top': True},
+    # Dec 28 2026: a flat block read as a broken image on the tracker hubs; show the first section at readable size
+    '/tools/legislation/implementation/methodology/': {'sel': '.main-inner', 'clip': (0, 0, 720, 360)},
+    '/tools/legislation/fiscal/methodology/': {'sel': '.main-inner', 'clip': (0, 0, 720, 360)},
 }
 
 
