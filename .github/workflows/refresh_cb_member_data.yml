@@ -50,6 +50,15 @@ jobs:
         working-directory: tools/community-boards/member-tracker
         run: python3 pipeline/build_static_boards.py
 
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Pre-render the 59 board pages
+        working-directory: tools/community-boards/member-tracker
+        run: python3 pipeline/build_static_board_pages.py
+
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
@@ -57,6 +66,7 @@ jobs:
           git add tools/community-boards/member-tracker/data/boards.json \
                   tools/community-boards/member-tracker/data/members.json \
                   tools/community-boards/member-tracker/pipeline/extracted/rosters \
+                  tools/community-boards/member-tracker/board \
                   tools/community-boards/member-tracker/index.html \
                   tools/community-boards/member-tracker/openings/index.html \
                   tools/community-boards/member-tracker/methodology/index.html

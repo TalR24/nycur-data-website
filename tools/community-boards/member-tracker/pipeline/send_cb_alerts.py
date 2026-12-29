@@ -158,6 +158,8 @@ def main() -> None:
     members_doc = json.loads((DATA / "members.json").read_text())
     board_names = {str(b["cd"]): b["name"] for b in boards_doc["boards"]}
     boroughs = {str(b["cd"]): b["borough"] for b in boards_doc["boards"]}
+    slugs = {str(b["cd"]): b.get("slug") or b["name"].lower().replace(" ", "-")
+             for b in boards_doc["boards"]}
 
     cur = snapshot(boards_doc, members_doc)
 
@@ -207,7 +209,7 @@ def main() -> None:
         ]
         for e in matches:
             lines.append(f"- {e['text']}")
-            lines.append(f"  Board page: {TRACKER_URL}board/?cd={e['cd']}")
+            lines.append(f"  Board page: {TRACKER_URL}board/{slugs[e['cd']]}/")
             lines.append("")
         lines += [
             "--",

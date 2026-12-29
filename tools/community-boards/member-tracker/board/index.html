@@ -10,6 +10,7 @@
   <title>Board Profile — CB Member Tracker — NYCuriosity</title>
   <meta name="description" content="Leadership, committees, published roster, term clock, and recent decisions for an NYC community board.">
   <link rel="canonical" href="https://data.nycuriosity.com/tools/community-boards/member-tracker/board/">
+  <meta name="robots" content="noindex">
   <meta property="og:image" content="https://data.nycuriosity.com/website_logo.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
@@ -21,146 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/brand.css">
   <link rel="stylesheet" href="/assets/chart.css?v=20261226">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --blue: #C84609; --blue-hover: #A44D00; --blue-light: #FAF6F1; --blue-mid: #EDC3A5;
-      --text: #1A1208; --text-mid: #4A3B2C; --text-muted: #6B5B4A; --text-faint: #9A8B7A;
-      --bg: #FAF6F1; --surface: #ffffff; --border: #E7DDCE;
-      --shadow-sm: 0 1px 3px rgba(26,18,8,0.08); --radius: 10px;
-      --green: #226287; --red: #A44D00; --orange: #A44D00;
-    }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    header { background: #170C03; border-bottom: 1px solid #2E1C0C; padding: 0 clamp(20px, 5vw, 48px); }
-    .header-inner { max-width: 1000px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 16px; }
-    .back-link { font-family: var(--b-sans); font-size: 0.75rem; font-weight: 600; color: #9A8B7A; text-decoration: none; white-space: nowrap; }
-    .back-link:hover { color: #FFD23F; }
-    .header-divider { width: 1px; height: 20px; background: #4A3B2C; }
-    header .site-header-title { margin: 0; font-weight: 500; font-family: var(--b-display); font-size: 0.95rem; font-weight: 500; color: #E7DDCE; letter-spacing: -0.02em; }
-
-    .pill-nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px clamp(20px, 5vw, 48px); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pill-nav a { font-size: 0.78rem; font-family: var(--b-sans); font-weight: 600; padding: 4px 12px; border-radius: var(--b-radius-pill); text-decoration: none; border: 1px solid var(--border); color: var(--text-muted); background: var(--bg); transition: all 0.15s; white-space: nowrap; }
-    .pill-nav a:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
-    .pill-label { font-size: 0.72rem; color: var(--text-faint); font-family: var(--b-sans); white-space: nowrap; }
-
-    .hero { background: var(--surface); border-bottom: 1px solid var(--border); padding: clamp(26px, 4vw, 40px) clamp(20px, 5vw, 48px); }
-    .hero-inner { max-width: 1000px; margin: 0 auto; }
-    .breadcrumb { font-family: var(--b-sans); font-size: 0.72rem; color: var(--text-faint); margin-bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .breadcrumb a { color: var(--text-muted); text-decoration: none; }
-    .breadcrumb a:hover { color: var(--blue); }
-    .breadcrumb span.here { color: var(--orange); font-weight: 600; }
-    .hero h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 500; letter-spacing: -0.012em; line-height: 1.25; margin-bottom: 8px; }
-    .hero h1 span { color: var(--blue); }
-    .hero p { font-size: 0.92rem; color: var(--text-muted); max-width: 720px; line-height: 1.65; }
-    .hero-pills { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-    .stat-pill { display: flex; flex-direction: column; gap: 2px; padding: 11px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); min-width: 130px; }
-    .stat-pill .sp-num { font-family: var(--b-mono); font-size: 1.15rem; font-weight: 700; color: var(--blue); letter-spacing: -0.03em; line-height: 1; }
-    .stat-pill .sp-label { font-size: 0.7rem; color: var(--text-muted); line-height: 1.3; }
-
-    main { flex: 1; padding: clamp(24px, 4vw, 40px) clamp(20px, 5vw, 48px); }
-    .main-inner { max-width: 1000px; margin: 0 auto; }
-    .loading-note { font-family: var(--b-sans); font-size: 0.8rem; color: var(--text-faint); padding: 12px 0; }
-    .district-note { font-family: var(--b-sans); font-size: 0.85rem; color: var(--text-mid); line-height: 1.55; margin: 0 0 10px; }
-    .section-head { font-family: var(--b-display); font-size: 0.85rem; font-weight: 500; margin: 26px 0 12px; }
-    .panel { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px 18px; margin-bottom: 12px; }
-
-    .chair-card { display: flex; flex-direction: column; gap: 8px; }
-    .cc-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .cc-name { font-family: var(--b-sans); font-size: 1.05rem; font-weight: 700; }
-    .cc-role { font-family: var(--b-sans); font-size: 0.68rem; font-weight: 700; color: var(--blue); border: 1px solid var(--blue-mid); background: var(--blue-light); border-radius: var(--b-radius); padding: 2px 9px; }
-    .cc-note { font-size: 0.78rem; color: var(--red); }
-    .cc-links { display: flex; gap: 8px; flex-wrap: wrap; }
-    .link-chip { font-family: var(--b-sans); font-size: 0.7rem; font-weight: 600; padding: 4px 11px; border-radius: var(--b-radius); border: 1px solid var(--border); background: var(--bg); color: var(--text-mid); text-decoration: none; }
-    .link-chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
-    .news-item { font-size: 0.8rem; color: var(--text-mid); line-height: 1.55; padding: 6px 0; border-top: 1px dashed var(--border); }
-    .news-item:first-of-type { border-top: 0; }
-    .news-item a { color: var(--blue); text-decoration: none; }
-    .news-item a:hover { text-decoration: underline; }
-    .news-item .meta { font-family: var(--b-mono); font-size: 0.65rem; color: var(--text-faint); }
-
-    .officer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-    .officer-row { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--b-radius-sm); background: var(--surface); }
-    .officer-row .nm { font-family: var(--b-sans); font-size: 0.78rem; font-weight: 600; }
-    .officer-row .rl { font-size: 0.68rem; color: var(--text-faint); }
-
-    .committee-row { display: flex; align-items: baseline; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--b-radius-sm); margin-bottom: 6px; background: var(--surface); flex-wrap: wrap; }
-    .committee-row .cn { font-family: var(--b-sans); font-size: 0.8rem; font-weight: 600; }
-    .committee-row .ch { font-size: 0.75rem; color: var(--text-mid); margin-left: auto; }
-    .committee-row .ch b { font-weight: 600; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th { font-family: var(--b-sans); font-size: 0.8rem; letter-spacing: normal; color: var(--text-faint); text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--border); }
-    td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text-mid); }
-    td.nm { font-family: var(--b-mono); font-weight: 600; color: var(--text); }
-    td.num { font-family: var(--b-mono); white-space: nowrap; }
-    .roster-filter { width: 100%; max-width: 380px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--b-radius-sm); font-family: 'Inter', sans-serif; font-size: 0.85rem; background: var(--bg); margin: 26px 0 10px; }
-    .table-scroll { overflow-x: auto; }
-
-    .context-box { background: var(--blue-light); border: 1px solid var(--blue-mid); border-radius: var(--radius); padding: 14px 18px; font-size: 0.85rem; color: var(--text-mid); line-height: 1.65; margin: 14px 0; }
-    .context-box b { color: var(--text); }
-    .context-box a { color: var(--blue); }
-
-    .yr-bars { display: flex; align-items: flex-end; gap: 3px; height: 64px; margin: 10px 0 4px; }
-    .yr-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; min-width: 0; }
-    .yr-bar { width: 100%; max-width: 26px; background: var(--blue); border-radius: 2px 2px 0 0; }
-    .yr-lab { font-family: var(--b-mono); font-size: 0.55rem; color: var(--text-faint); }
-
-    .footnotes { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; font-size: 0.78rem; color: var(--text-muted); line-height: 1.65; margin-top: 20px; }
-    .footnotes a { color: var(--blue); text-decoration: none; }
-    .footnotes p { margin-bottom: 8px; }
-    .footnotes p:last-child { margin-bottom: 0; }
-
-    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 20px clamp(20px, 5vw, 48px); }
-    .footer-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    .footer-copy { font-size: 0.8rem; color: var(--text-faint); }
-    .footer-links { display: flex; gap: 20px; align-items: center; }
-    .footer-links a { font-size: 0.8rem; color: var(--text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-    .footer-links a:hover { color: var(--blue); }
-    .footer-support { font-family: var(--b-sans); font-size: 0.75rem; font-weight: 600; color: var(--blue); border: 1px solid var(--blue-mid); border-radius: var(--b-radius); padding: 4px 12px; background: var(--blue-light); }
-  
-    /* ── TOPIC COLOUR (2026 rebrand) ──────────────────────
-       Colour encodes what KIND of thing something is. The bright fills are
-       decorative only; the -ink twins are the only variants safe for text
-       (each is tuned to 4.5:1 on Canvas Cream). Tokens: assets/brand.css */
-    .card[data-topics~="transit"] .card-category { color: var(--b-topic-transit-ink); }
-    .card[data-topics~="cb"]      .card-category { color: var(--b-topic-cb-ink); }
-    .card[data-topics~="budget"]  .card-category { color: var(--b-topic-budget-ink); }
-    .card[data-topics~="govtech"] .card-category { color: var(--b-topic-govtech-ink); }
-    .tf-pill[data-topic="transit"]:hover  { border-color: var(--b-topic-transit-ink); color: var(--b-topic-transit-ink); }
-    .tf-pill[data-topic="cb"]:hover       { border-color: var(--b-topic-cb-ink); color: var(--b-topic-cb-ink); }
-    .tf-pill[data-topic="budget"]:hover   { border-color: var(--b-topic-budget-ink); color: var(--b-topic-budget-ink); }
-    .tf-pill[data-topic="govtech"]:hover  { border-color: var(--b-topic-govtech-ink); color: var(--b-topic-govtech-ink); }
-    .tf-pill[data-topic="transit"].active { background: var(--b-topic-transit-ink); border-color: var(--b-topic-transit-ink); color: #fff; }
-    .tf-pill[data-topic="cb"].active      { background: var(--b-topic-cb-ink); border-color: var(--b-topic-cb-ink); color: #fff; }
-    .tf-pill[data-topic="budget"].active  { background: var(--b-topic-budget-ink); border-color: var(--b-topic-budget-ink); color: #fff; }
-    .tf-pill[data-topic="govtech"].active { background: var(--b-topic-govtech-ink); border-color: var(--b-topic-govtech-ink); color: #fff; }
-    /* A row of figures should not read as one colour. */
-    .stat-pill:nth-child(4n+1) .sp-num { color: var(--b-topic-budget-ink); }
-    .stat-pill:nth-child(4n+2) .sp-num { color: var(--b-topic-transit-ink); }
-    .stat-pill:nth-child(4n+3) .sp-num { color: var(--b-topic-cb-ink); }
-    .stat-pill:nth-child(4n+4) .sp-num { color: var(--b-brown); }
-  
-    /* Header action buttons on subpages (Tal, Sep 2026 — previously hub-only). */
-    .header-actions { display:flex; align-items:center; gap:12px; margin-left:auto; flex-shrink:0; }
-    .header-link { font-size:0.8rem; font-weight:500; color:#9A8B7A; text-decoration:none; display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border:1px solid rgba(255,255,255,0.15); border-radius:var(--b-radius-sm); transition:color .15s,border-color .15s,background .15s; white-space:nowrap; }
-    .header-link:hover { color:#fff; border-color:rgba(255,255,255,0.35); background:rgba(255,255,255,0.08); }
-    .header-link svg, .support-link svg { flex-shrink:0; }
-    .support-link { font-size:0.8rem; font-weight:500; color:#FFD23F; text-decoration:none; display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border:1px solid rgba(200,70,9,0.45); border-radius:var(--b-radius-sm); transition:color .15s,border-color .15s,background .15s; white-space:nowrap; }
-    .support-link:hover { color:#fff; background:#C84609; border-color:#C84609; }
-    /* The subpage header also carries a back-link and a page title, so shed the
-       optional buttons before the row can overflow. The footer keeps all three. */
-  
-    /* The subpage header carries a mark, a back-link, a page title AND the
-       action buttons, so shed the optional links before the row can overflow.
-       These MUST live in the last style block on the page: several pages carry
-       a second <style id="support-btn-css"> that re-declares .header-actions
-       and would otherwise override the media query. */
-    header .header-inner { min-width: 0; }
-    header .site-header-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (max-width: 900px) { .header-actions .header-link { display: none; } }
-    @media (max-width: 560px) { .header-actions { display: none; } }
-    @media (max-width: 560px) { header .site-header-title { white-space: normal; } }
-  </style>
+  <link rel="stylesheet" href="/tools/community-boards/member-tracker/board/board.css?v=20261229">
   <script defer src="/assets/chart.js?v=20260927"></script>
   <script defer src="/assets/site.js?v=20261229"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d0dce16d32c14809bc15038314fb9a13"}'></script><!-- End Cloudflare Web Analytics -->
@@ -172,7 +34,7 @@
   <div class="header-inner">
     <a href="/" class="header-mark" aria-label="NYCuriosity Data home"><img src="/assets/brand/Talbot.svg" alt="" style="height:32px;width:auto;display:block" width="26" height="32"></a>
     <a href="/" class="brand" aria-label="NYCuriosity Data home"><img src="/assets/brand/SubLogo_W.svg" alt="NYCuriosity Data" width="217" height="19" style="height:19px;width:auto;display:block"></a>
-    <a href="../" class="back-link">← CB Member Tracker</a>
+    <a href="/tools/community-boards/member-tracker/" class="back-link">← CB Member Tracker</a>
     <div class="header-divider"></div>
     <p id="headerTitle" class="site-header-title">Board Profile</p>
     <div class="header-actions">
@@ -185,10 +47,10 @@
 
 <div class="pill-nav">
   <span class="pill-label">In this tool:</span>
-  <a href="../">Map &amp; boards</a>
-  <a href="../openings/">Upcoming openings</a>
-  <a href="../alerts/">Email alerts</a>
-  <a href="../methodology/">Methodology &amp; coverage</a>
+  <a href="/tools/community-boards/member-tracker/">Map &amp; boards</a>
+  <a href="/tools/community-boards/member-tracker/openings/">Upcoming openings</a>
+  <a href="/tools/community-boards/member-tracker/alerts/">Email alerts</a>
+  <a href="/tools/community-boards/member-tracker/methodology/">Methodology &amp; coverage</a>
 </div>
 
 <div class="hero">
@@ -198,7 +60,7 @@
       <span>›</span>
       <a href="/tools/community-boards/">cb-tools</a>
       <span>›</span>
-      <a href="../">Member Tracker</a>
+      <a href="/tools/community-boards/member-tracker/">Member Tracker</a>
       <span>›</span>
       <span class="here" id="crumbBoard">Board</span>
     </div>
@@ -231,220 +93,7 @@
   </div>
 </footer>
 
-<script>
-(function () {
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  Promise.all([
-    fetch('../data/boards.json').then(function (r) { return r.json(); }),
-    fetch('../data/members.json').then(function (r) { return r.json(); })
-  ]).then(function (res) {
-    var params = new URLSearchParams(location.search);
-    var cd = parseInt(params.get('cd') || '', 10);
-    var board = null;
-    res[0].boards.forEach(function (b) { if (b.cd === cd) board = b; });
-    if (!board) {
-      document.getElementById('mainContent').innerHTML =
-        '<p class="loading-note">Unknown board. <a href="../">Back to the map</a>.</p>';
-      document.getElementById('heroTitle').textContent = 'Board not found';
-      return;
-    }
-    var members = res[1].members.filter(function (m) { return m.cd === cd; });
-    render(board, members, res[0].term_rules);
-  }).catch(function () {
-    document.getElementById('mainContent').innerHTML = '<p class="loading-note">Data failed to load.</p>';
-  });
-
-  function render(b, members, rules) {
-    document.title = b.name + ' — CB Member Tracker — NYCuriosity';
-    document.getElementById('headerTitle').textContent = b.name;
-    document.getElementById('crumbBoard').textContent = b.name;
-    document.getElementById('heroTitle').innerHTML =
-      esc(b.name) + ' <span>' + esc((b.chair && b.chair.name) ? 'is chaired by ' + b.chair.name : '') + '</span>';
-    document.getElementById('heroDesc').textContent = b.neighborhoods || '';
-
-    var realMembers = members.filter(function (m) { return m.source !== 'cau'; });
-    var pills = '<div class="stat-pill"><span class="sp-num">'
-      + (realMembers.length || '—') + '</span><span class="sp-label">people on the published roster</span></div>'
-      + '<div class="stat-pill"><span class="sp-num">' + (b.committees || []).length + '</span><span class="sp-label">committees</span></div>';
-    if (b.board_meeting) {
-      pills += '<div class="stat-pill"><span class="sp-num" style="font-size:0.82rem;line-height:1.3">' + esc(b.board_meeting) + '</span><span class="sp-label">full board meets</span></div>';
-    }
-    document.getElementById('heroPills').innerHTML = pills;
-
-    var html = '';
-
-    /* Leadership */
-    html += '<div class="section-head">Leadership</div>';
-    html += '<div class="panel chair-card">';
-    if (b.chair && b.chair.name) {
-      html += '<div class="cc-top"><span class="cc-name">' + esc(b.chair.name) + '</span><span class="cc-role">CHAIR</span></div>';
-      if (b.chair.status_note) {
-        html += '<p class="cc-note">' + esc(b.chair.status_note) + '</p>';
-      }
-      var links = '';
-      if (b.chair.linkedin) {
-        links += '<a class="link-chip" href="' + esc(b.chair.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>';
-      }
-      if (b.website) {
-        links += '<a class="link-chip" href="' + esc(b.website) + '" target="_blank" rel="noopener">Board website ↗</a>';
-      }
-      if (links) html += '<div class="cc-links">' + links + '</div>';
-      (b.chair.news || []).forEach(function (n) {
-        html += '<div class="news-item"><a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a> <span class="meta">' + esc([n.outlet, n.year].filter(Boolean).join(', ')) + '</span></div>';
-      });
-    } else {
-      html += '<p class="loading-note">Chair not published in the CAU dataset.</p>';
-    }
-    html += '</div>';
-
-    var others = [];
-    if (b.district_manager) others.push({ name: b.district_manager, role: 'District Manager (staff)' });
-    var chairNameLc = ((b.chair && b.chair.name) || '').toLowerCase();
-    (b.officers || []).forEach(function (o) {
-      if (/^(board\s+)?chair(person|man|woman)?$/i.test((o.role || '').trim())) return;
-      if ((o.name || '').toLowerCase() === chairNameLc) return;
-      others.push(o);
-    });
-    if (others.length) {
-      html += '<div class="officer-grid">' + others.map(function (o) {
-        return '<div class="officer-row"><span class="nm">' + esc(o.name) + '</span><span class="rl">' + esc(o.role) + '</span></div>';
-      }).join('') + '</div>';
-    }
-
-    /* Term clock */
-    html += '<div class="section-head">Term clock</div>';
-    var projected = b.term_clock && b.term_clock.projected_expirations;
-    if (projected) {
-      var dates = Object.keys(projected).sort();
-      html += '<div class="context-box"><b>This board’s seats split into reappointment classes:</b> '
-        + dates.map(function (d) { return '<b>' + projected[d] + '</b> seats next expire ' + d; }).join('; ')
-        + ', projected from the per-member term dates the Bronx BP publishes (roster year '
-        + b.term_clock.bronx_roster_year + '), assuming reappointment. Terms run ' + esc(rules.term_runs) + '. '
-        + '<a href="../openings/">See the openings outlook →</a></div>';
-    } else {
-      html += '<div class="context-box">No per-member term dates are published for this board. '
-        + 'Structurally: half the board comes up for reappointment every April, and members serving '
-        + 'continuously since April 2019 hit the four-term limit on <b>March 31, 2027</b> (the April 2020 '
-        + 'class gets five terms, pushing its wave to 2030). '
-        + '<a href="../openings/">See the openings outlook →</a></div>';
-    }
-
-    /* Committees */
-    html += '<div class="section-head">Committees</div>';
-    if ((b.committees || []).length) {
-      b.committees.forEach(function (c) {
-        html += '<div class="committee-row"><span class="cn">' + esc(c.name) + '</span>'
-          + '<span class="ch">' + (c.chair ? 'Chair: <b>' + esc(c.chair) + '</b>' : 'chair not published') + '</span></div>';
-      });
-    } else {
-      html += '<p class="loading-note">This board does not publish its committee list on the pages the tracker reads; check the <a href="' + esc(b.website || '#') + '">board website</a>.</p>';
-    }
-
-    /* Roster */
-    if (realMembers.length) {
-      var showTerms = realMembers.some(function (m) { return m.term_expires; });
-      html += '<input type="search" class="roster-filter" id="rosterFilter" placeholder="Filter roster…">';
-      html += '<figure class="chart-card" id="chart-box" data-slug="cb-published-roster">'
-        + '<div class="c-head"><h2 class="c-title">Published roster</h2></div>'
-        + '<div class="c-plot">';
-      html += '<div class="table-scroll"><table id="rosterTable"><thead><tr><th>Name</th><th>Roles</th>'
-        + (showTerms ? '<th>Term expires</th><th>Recommended by</th>' : '')
-        + '</tr></thead><tbody>';
-      realMembers.forEach(function (m) {
-        html += '<tr data-name="' + esc((m.name + ' ' + (m.roles || []).join(' ')).toLowerCase()) + '">'
-          + '<td class="nm">' + esc(m.name) + '</td>'
-          + '<td>' + esc((m.roles || []).join(', ') || '—') + '</td>'
-          + (showTerms
-            ? '<td class="num">' + esc(m.term_expires || '—') + '</td><td>' + esc((m.recommending_official || '—').replace('Bronx Borough President ', 'BP ').replace('Council Member', 'CM')) + '</td>'
-            : '')
-          + '</tr>';
-      });
-      html += '</tbody></table></div>'
-        + '</div>'
-        + '<figcaption class="c-foot"><div class="c-foot-text"></div></figcaption>'
-        + '</figure>';
-    } else {
-      html += '<div class="section-head">Published roster</div>';
-      html += '<p class="loading-note">No machine-readable roster on this board’s website. The chair above comes from the citywide CAU dataset; coverage details are on the <a href="../methodology/">methodology page</a>.</p>';
-    }
-
-    /* Block Party activity */
-    if (b.block_party) {
-      html += '<div class="section-head">What this board has been deciding</div>';
-      var bp = b.block_party;
-      html += '<div class="panel">';
-      var years = Object.keys(bp.by_year || {}).sort();
-      if (years.length) {
-        var mx = 0;
-        years.forEach(function (y) { if (bp.by_year[y] > mx) mx = bp.by_year[y]; });
-        html += '<div class="yr-bars">' + years.map(function (y) {
-          var h = Math.max(3, Math.round(52 * bp.by_year[y] / mx));
-          return '<div class="yr-col"><div class="yr-bar" style="height:' + h + 'px" title="' + y + ': ' + bp.by_year[y] + ' resolutions"></div><span class="yr-lab">' + y.slice(2) + '</span></div>';
-        }).join('') + '</div>';
-        html += '<p class="loading-note meta-parts"><span>Resolutions per year since 2015</span><span>' + bp.total_resolutions.toLocaleString() + ' total in the archive (' + bp.first_year + '–' + bp.last_year + ')</span></p>';
-      }
-      (bp.recent || []).slice(0, 6).forEach(function (r) {
-        html += '<div class="news-item">' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a>' : esc(r.title))
-          + ' <span class="meta">' + esc(r.date) + '</span></div>';
-      });
-      html += '</div>';
-      html += '<div class="context-box">Resolution archive from <a href="https://blockparty.studio" target="_blank" rel="noopener">Block Party</a>, which extracts every published resolution from Manhattan board minutes back to the 2000s. Vote tallies in the archive are board-level counts; boards do not publish how individual members voted.</div>';
-    }
-
-    /* District data from BetaNYC (Dec 14 2026). BoardStat and Boundaries Map cover every
-       district; SLAM, a prototype, covers six, listed here until it grows. */
-    var SLAM = { 101: 'mn-cd1', 106: 'mn-cd6', 202: 'bx-cd2', 301: 'bk-cd1', 304: 'bk-cd4', 309: 'bk-cd9' };
-    var cdNum = parseInt(b.cd, 10);
-    if (cdNum) {
-      html += '<div class="section-head">More about this district</div>';
-      var covers = ['the 311 requests its residents file'];
-      if (SLAM[cdNum]) covers.push('the liquor, cannabis, outdoor dining, and street event permits on its blocks');
-      covers.push('every other district boundary that overlaps it');
-      var last = covers.pop();
-      html += '<div class="panel"><p class="district-note">BetaNYC&rsquo;s free civic tools cover the same district: '
-        + covers.join(', ') + (covers.length > 1 ? ',' : '') + ' and ' + last + '.</p>'
-        + '<div class="cc-links">'
-        + '<a class="link-chip" href="https://www.beta.nyc/boardstat/district.html?geo=cd&amp;id=' + cdNum + '" target="_blank" rel="noopener">311 requests on BoardStat ↗</a>'
-        + (SLAM[cdNum] ? '<a class="link-chip" href="https://slam.beta.nyc/' + SLAM[cdNum] + '" target="_blank" rel="noopener">Licenses and permits on SLAM ↗</a>' : '')
-        + '<a class="link-chip" href="https://boundaries.beta.nyc/" target="_blank" rel="noopener">Overlapping districts on Boundaries Map ↗</a>'
-        + '</div></div>';
-    }
-
-    /* Sources */
-    html += '<div class="footnotes"><p><strong>Sources:</strong> board chair and district manager from the '
-      + '<a href="https://data.cityofnewyork.us/City-Government/NYC-Community-Boards/ruf7-3wgc" target="_blank" rel="noopener">NYC Community Boards dataset</a> (Community Affairs Unit); '
-      + 'roster, officers, and committees read from the board’s own website'
-      + (b.roster_sources && b.roster_sources.length ? ' (' + b.roster_sources.map(function (u, i) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener">page ' + (i + 1) + '</a>'; }).join(', ') + ')' : '')
-      + (b.cd >= 201 && b.cd <= 212 ? '; member names and term dates from the <a href="https://data.cityofnewyork.us/City-Government/Bronx-Community-Boards/wbau-xy7g" target="_blank" rel="noopener">Bronx BP roster dataset</a>' : '')
-      + '.</p>'
-      + (b.roster_as_of ? '<p><strong>Roster freshness:</strong> the board’s site stamps this roster ' + esc(b.roster_as_of) + '.</p>' : '')
-      + '<p><strong>Coverage:</strong> boards publish different amounts of information; what’s missing here is missing at the source. The <a href="../methodology/">methodology page</a> maps coverage for all 59 boards.</p>'
-      + '</div>';
-
-    document.getElementById('mainContent').innerHTML = html;
-    if (window.NYCChart) window.NYCChart.injectMarks(document);
-
-    var rf = document.getElementById('rosterFilter');
-    if (rf) {
-      rf.addEventListener('input', function () {
-        var q = rf.value.trim().toLowerCase();
-        document.querySelectorAll('#rosterTable tbody tr').forEach(function (tr) {
-          tr.style.display = !q || tr.getAttribute('data-name').indexOf(q) !== -1 ? '' : 'none';
-        });
-        var params = new URLSearchParams(location.search);
-        if (q) params.set('q', rf.value.trim()); else params.delete('q');
-        history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash);
-      });
-      var initQ = new URLSearchParams(location.search).get('q');
-      if (initQ) { rf.value = initQ; rf.dispatchEvent(new Event('input')); }
-    }
-  }
-})();
-</script>
+<script src="/tools/community-boards/member-tracker/board/board.js?v=20261229"></script>
 
 </body>
 </html>

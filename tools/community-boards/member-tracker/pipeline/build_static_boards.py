@@ -34,11 +34,11 @@ PLACEHOLDER = '<p class="loading-note">Loading boards…</p>'
 
 def card(b):
     chair = (b.get("chair") or {}).get("name") or "not published"
-    return ('<a class="board-card" href="board/?cd=%d">'
+    return ('<a class="board-card" href="board/%s/">'
             '<span class="bc-name">%s</span>'
             '<span class="bc-hood">%s</span>'
             '<span class="bc-chair">Chair: <b>%s</b></span>'
-            '</a>' % (b["cd"], escape(b["name"]), escape(b.get("neighborhoods") or ""), escape(chair)))
+            '</a>' % (b["slug"], escape(b["name"]), escape(b.get("neighborhoods") or ""), escape(chair)))
 
 
 def esc(s):
@@ -55,7 +55,7 @@ def bronx_terms_block(boards):
     h += "".join('<th class="num">Class of %s</th>' % esc(d) for d in dates)
     h += "</tr></thead><tbody>"
     for b in bronx[:TOP_N]:
-        h += '<tr><td class="nm"><a href="../board/?cd=%d">%s</a></td>' % (b["cd"], esc(b["name"]))
+        h += '<tr><td class="nm"><a href="../board/%s/">%s</a></td>' % (b["slug"], esc(b["name"]))
         for d in dates:
             n = b["term_clock"]["projected_expirations"].get(d)
             h += '<td class="num">%s</td>' % (n if n else "—")
@@ -91,16 +91,16 @@ def coverage_block(boards, members):
         terms = ('<span class="cov ok">confirmed dates</span>' if cov["terms"] == "confirmed"
                  else '<span class="cov no">modeled waves</span>')
         votes = '<span class="cov ok">✓</span>' if b.get("block_party") else '<span class="cov no">—</span>'
-        rows.append('<tr><td class="nm"><a href="../board/?cd=%d">%s</a></td><td><span class="cov ok">✓ CAU</span></td>'
+        rows.append('<tr><td class="nm"><a href="../board/%s/">%s</a></td><td><span class="cov ok">✓ CAU</span></td>'
                     '<td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
-                    % (b["cd"], esc(b["name"]), roster, comm_map[cov["committees"]], terms, votes))
+                    % (b["slug"], esc(b["name"]), roster, comm_map[cov["committees"]], terms, votes))
     return ('<table><thead><tr><th>Board</th><th>Chair &amp; DM</th><th>Roster</th><th>Committees</th>'
             '<th>Term dates</th><th>Resolutions</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table>")
 
 
 def subpages():
-    """Static snapshots for the subpages (board/ is a ?cd= template with no
-    no-parameter content, so it is skipped)."""
+    """Static snapshots for the subpages (the board pages have their own
+    generator, build_static_board_pages.py)."""
     doc = json.loads(BOARDS.read_text(encoding="utf-8"))["boards"]
     members = json.loads((HERE / "data" / "members.json").read_text(encoding="utf-8"))["members"]
     for rel, bid, html in (

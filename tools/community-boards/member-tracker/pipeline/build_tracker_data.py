@@ -78,6 +78,35 @@ def strip_honorific(name: str) -> str:
     ).replace(",", " ")
 
 
+MOJIBAKE = re.compile("[\u00c2\u00c3][\u0080-\u00bf]|\u00e2\u20ac")
+
+
+def repair_text(value):
+    """Undo UTF-8 read as Latin-1 (the CAU dataset publishes some names that
+    way). Only strings carrying the damage signature are touched."""
+    if not isinstance(value, str) or not MOJIBAKE.search(value):
+        return value
+    for codec in ("latin-1", "cp1252"):
+        try:
+            return value.encode(codec).decode("utf-8")
+        except UnicodeError:
+            continue
+    return value
+
+
+def web_links_only(activity):
+    """Drop resolution links a browser cannot open (the archive carries a few airtable:// ids)."""
+    for item in (activity or {}).get("recent") or []:
+        if item.get("url") and not str(item["url"]).startswith(("http://", "https://")):
+            item["url"] = None
+    return activity
+
+
+def board_slug(borough: str, number: int) -> str:
+    """URL slug of a board's profile page: manhattan-cb-6, staten-island-cb-2."""
+    return f"{borough.lower().replace(' ', '-')}-cb-{number}"
+
+
 def load_json(path: Path, default):
     if path.exists():
         return json.loads(path.read_text())
@@ -116,7 +145,10 @@ def dedupe_roles(roles: list[str]) -> list[str]:
 
 
 def main() -> None:
-    boards_src = json.loads((CACHE / "cau_boards.json").read_text())
+    boards_src = [
+        {k: repair_text(v) for k, v in row.items()}
+        for row in json.loads((CACHE / "cau_boards.json").read_text())
+    ]
     bronx_rows = load_json(CACHE / "bronx_roster.json", [])
     bp_activity = load_json(EXTRACTED / "block_party_activity.json", {"boards": {}})
     chair_links = {
@@ -350,6 +382,7 @@ def main() -> None:
         out_boards.append(
             {
                 "cd": cd,
+                "slug": board_slug(b["borough"], b["board_number"]),
                 "borough": b["borough"],
                 "number": b["board_number"],
                 "name": f"{b['borough']} CB {b['board_number']}",
@@ -376,7 +409,7 @@ def main() -> None:
                     "projected_expirations": projected or None,
                     "bronx_roster_year": bronx_latest_year if confirmed else None,
                 },
-                "block_party": bp_activity["boards"].get(str(cd)),
+                "block_party": web_links_only(bp_activity["boards"].get(str(cd))),
             }
         )
 
