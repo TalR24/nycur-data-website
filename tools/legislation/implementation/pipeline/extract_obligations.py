@@ -1095,6 +1095,16 @@ def _deadline_fields(fields: dict, target: dict) -> dict:
     return fields
 
 
+def clear_reprint_dates(records: list[dict]) -> int:
+    """A record a law only reprints carries no deadline_date, even when the
+    reprinted sentence states one (Tal, Dec 22 2026). Run last, because the
+    reprint flag is settled after the overrides (Dec 29 2026: 34 had a date)."""
+    hit = [o for o in records if o.get("restated") and o.get("deadline_date")]
+    for o in hit:
+        o["deadline_date"] = None
+    return len(hit)
+
+
 def is_override_add_product(o: dict, matter_id: str, overrides: dict | None = None) -> bool:
     """True when `o` is the record a record_overrides.json `add` entry creates
     (same normalized quote prefix, same agency). Its fields are the judge's, so
@@ -3057,6 +3067,7 @@ def main() -> None:
     if dropped_ids:
         flat = [o for o in flat if o["obligation_id"] not in dropped_ids]
         powers = [o for o in powers if o["obligation_id"] not in dropped_ids]
+    clear_reprint_dates(flat + powers)
     restated_kept = sum(1 for o in flat + powers if o.get("restated"))
     # recomputed only for laws whose text is cached; every other law keeps
     # its saved links (CI has text only for the laws it just fetched)

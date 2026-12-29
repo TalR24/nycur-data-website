@@ -576,7 +576,9 @@ def main() -> None:
     # a record still blank here is either a date phrase the fix's month/day
     # regex missed, or a genuinely undated fixed_date the model mis-typed.
     for o in obs + powers:
-        if o.get("deadline_kind") == "fixed_date" and not o.get("deadline_date"):
+        # a reprinted record carries no date by rule (Tal, Dec 22 2026)
+        if (o.get("deadline_kind") == "fixed_date" and not o.get("deadline_date")
+                and not o.get("restated")):
             soft["fixed_date_without_date"].append(
                 f"{o['obligation_id']}: {(o.get('deadline_text') or '')[:80]}")
     shared = {o["obligation_id"] for o in obs} & {o["obligation_id"] for o in powers}
