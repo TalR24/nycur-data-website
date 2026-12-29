@@ -63,6 +63,10 @@ INSTALL_HINT = (
 )
 
 
+# Legends and tooltips are not chart containers. One rule for every container check.
+ASIDE_JS = r"""const aside = el =>
+    /legend|tooltip/i.test(el.id + ' ' + (el.getAttribute('class') || ''));"""
+
 # Blank charts that check_site's SVG detector does not see. WebGL canvases cannot
 # be read back reliably, so only their size is checked.
 BLANK_CHART_JS = """
@@ -70,6 +74,22 @@ BLANK_CHART_JS = """
   const bad = [], unsure = [];
   const shown = el => el.checkVisibility({checkVisibilityCSS: true});
   const name = el => el.id || el.getAttribute('class') || 'unnamed';
+  __ASIDE__
+  const WRAPPERS = '[class*="c-plot"], [class*="c-bars"]';
+  // Anything inside a container that can be read as data.
+  const holdsMark = el => Array.from(el.querySelectorAll('*')).some(k => {
+    if (!shown(k)) return false;
+    if (/^(svg|canvas|table|img|iframe|video)$/i.test(k.tagName)) return true;
+    for (let n = k; n !== el; n = n.parentElement) if (aside(n)) return false;
+    if (k.matches(WRAPPERS)) return false;
+    const r = k.getBoundingClientRect();
+    if (r.width >= 1 && r.height >= 1
+        && /bar|row|cell|dot|tile|item/i.test(k.getAttribute('class') || '')) return true;
+    const style = getComputedStyle(k);
+    const painted = style.backgroundImage !== 'none'
+      || !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor);
+    return painted && r.width >= 4 && r.height >= 4;
+  });
   document.querySelectorAll('canvas').forEach(el => {
     if (!shown(el)) return;
     const r = el.getBoundingClientRect();
@@ -100,16 +120,28 @@ BLANK_CHART_JS = """
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) bad.push('blank chart SVG (zero size): ' + name(el));
   });
-  document.querySelectorAll('[id*="chart" i], [class*="chart" i]').forEach(el => {
-    if (!(el instanceof HTMLElement) || !shown(el)) return;
+  document.querySelectorAll('[id*="chart" i], [class*="chart" i], ' + WRAPPERS).forEach(el => {
+    if (!(el instanceof HTMLElement) || !shown(el) || aside(el)) return;
     if (/^(CANVAS|IMG|IFRAME|VIDEO|OBJECT|EMBED|INPUT|SELECT|TEXTAREA|HR|BR)$/.test(el.tagName)) return;
-    if (el.getBoundingClientRect().width >= 100 && !el.children.length && !el.textContent.trim()) {
+    const size = el.getBoundingClientRect();
+    if (size.width < 100) return;
+    if (!el.children.length && !el.textContent.trim()) {
       bad.push('blank chart container: ' + name(el));
+      return;
     }
+    // A wrapper with something in it, but nothing that shows a value.
+    if (!/^(DIV|FIGURE|SECTION)$/.test(el.tagName)) return;
+    if (/note|caption|foot|actions|controls|toolbar|title|head|label|deck/i.test(name(el))) return;
+    if (el.closest('details:not([open]), [hidden], [aria-hidden="true"]')) return;
+    // No height of its own, but what it holds spills into view.
+    if (size.height < 1 && getComputedStyle(el).overflowY === 'visible'
+        && Array.from(el.querySelectorAll('*')).some(k => k.getBoundingClientRect().height > 1)) return;
+    if (el.innerText.replace(/\s+/g, ' ').trim().length >= 20 || holdsMark(el)) return;
+    bad.push('blank chart container: ' + name(el));
   });
   return {errors: bad, warnings: unsure};
 }
-"""
+""".replace("__ASIDE__", ASIDE_JS)
 
 # Everything else that is read from the finished page.
 PAGE_JS = r"""
@@ -126,6 +158,7 @@ async () => {
     return el.tagName === 'text' ? squash(el.textContent) : '';
   };
   const all = Array.from(document.querySelectorAll('body *'));
+  __ASIDE__
 
   // Load-failure messages: the page caught its own data error.
   const FAILED = /failed to (load|fetch)|(could not|couldn't) (be )?(load|fetched)|data failed|unable to load|error loading|did not load/i;
@@ -135,11 +168,18 @@ async () => {
   // Judge the innermost element that carries the message.
   said.filter(el => !said.some(other => other !== el && el.contains(other))).forEach(el => {
     if (!el.closest('[role="alert"], [class*="error" i]')) {
-      // A notice is short. A sentence in a paragraph is prose.
       const p = el.closest('p'), text = plain(p || el);
-      if (count(text) > 25 || (p && count(text) > 12)) return;
-      // In a short sentence, a notice still opens with its message.
-      if (p && count(text) > 8 && count(text.slice(0, text.search(FAILED)).trim()) > 3) return;
+      // In a heading, list item or cell, only a short sentence of its own is a notice.
+      const sentence = text.split(/[.!?\u2026](?:\s|$)/).find(s => FAILED.test(s)) || text;
+      if (el.closest('h1, h2, h3, h4, h5, h6, li, td, th') && count(sentence) > 8) return;
+      const names = p && count(text) <= 20 && /(could not|couldn't) be loaded|failed to load/i.test(text)
+        && /\b(data|chart|map|table|results|page)\b/i.test(text);
+      if (!names) {
+        // A notice is short. A sentence in a paragraph is prose.
+        if (count(text) > 25 || (p && count(text) > 12)) return;
+        // In a short sentence, a notice still opens with its message.
+        if (p && count(text) > 8 && count(text.slice(0, text.search(FAILED)).trim()) > 3) return;
+      }
     }
     errors.push('load failure message: "' + textOf(el).slice(0, 200) + '"');
   });
@@ -183,7 +223,7 @@ async () => {
     if (r.width < 100 || r.height >= 1) return;
     // Collapsed on purpose.
     if (el.closest('details:not([open]), [hidden], [aria-hidden="true"]')) return;
-    if (/note|caption|foot|legend|tooltip|actions|controls|toolbar/i.test(name(el))) return;
+    if (aside(el) || /note|caption|foot|actions|controls|toolbar/i.test(name(el))) return;
     if (!el.children.length && !el.textContent.trim()) return;  // reported as an empty container
     const spills = style.overflowY === 'visible' && Array.from(el.querySelectorAll('*'))
       .some(k => box(k).width > 1 && box(k).height > 1);
@@ -195,6 +235,10 @@ async () => {
   const GRID = /^(c-)?([xy][-_]?)?grid([-_]?lines?)?([-_]?[xy])?$/i;
   const axis = el => (el.getAttribute('class') || '').split(/\s+/)
     .some(c => /axis|tick|domain|^c-refline$/i.test(c) || GRID.test(c));
+  // Parts of a chart that say nothing about its data.
+  const furniture = el => axis(el) || (el.getAttribute('class') || '').split(/\s+/)
+    .some(c => /legend|annotation|bracket|background|overlay/i.test(c)
+               || /(^|[-_])(key|band|bg|hover|guide|ref)s?($|[-_])/i.test(c));
   const SHAPES = 'path, rect, circle, ellipse, line, polyline, polygon, image, use, foreignObject';
   document.querySelectorAll('svg').forEach(svg => {
     const r = box(svg);
@@ -219,16 +263,43 @@ async () => {
           || (b.width < 1.5 && b.height >= 0.5 * r.height && b.height >= 0.9 * down);
     };
     const size = m => m.getBBox ? m.getBBox() : box(m);
+    const within = (m, test) => {
+      for (let n = m; n && n !== svg; n = n.parentElement) if (test(n)) return true;
+      return false;
+    };
+    // A small square with its words beside it is a legend key, classed or not.
+    const swatch = m => {
+      const t = m.nextElementSibling, b = box(m);
+      if (m.tagName !== 'rect' || !t || t.tagName !== 'text' || b.width > 20 || b.height > 20) return false;
+      const words = box(t);
+      return words.left >= b.right - 1 && words.left - b.right <= 40
+        && words.top < b.bottom && words.bottom > b.top;
+    };
+    const keys = drawn.filter(swatch);
+    const holdsKey = m => m.tagName === 'rect' && keys.some(k => {
+      const o = box(m), i = box(k);
+      return k !== m && o.left <= i.left && o.right >= i.right && o.top <= i.top && o.bottom >= i.bottom;
+    });
+    // A rect over the whole picture is a background or a hover catcher.
+    const backdrop = m => m.tagName === 'rect'
+      && box(m).width >= 0.9 * r.width && box(m).height >= 0.9 * r.height;
     const data = drawn.filter(m => {
-      for (let n = m; n && n !== svg; n = n.parentElement) {
-        if (axis(n)) return false;
-      }
+      if (within(m, furniture) || keys.includes(m) || holdsKey(m) || backdrop(m)) return false;
       const b = size(m);
       const solid = /^(rect|image|foreignObject)$/.test(m.tagName);
       if (solid ? !(b.width && b.height) : !(b.width || b.height)) return false;
       return !gridline(m);
     });
-    if (data.some(m => size(m).width && size(m).height)) return;
+    const solidShapes = data.filter(m => size(m).width && size(m).height).length;
+    if (solidShapes) {
+      // Axes or gridlines that frame a plot, around a lone shape.
+      const framed = drawn.some(m => (within(m, axis) || gridline(m))
+        && (box(m).width >= 0.5 * r.width || box(m).height >= 0.5 * r.height));
+      if (solidShapes === 1 && framed) {
+        warnings.push('chart SVG may have no data (one shape besides the axes): ' + name(svg));
+      }
+      return;
+    }
     const kids = Array.from(svg.children).filter(k => !/^(defs|title|desc|style)$/.test(k.tagName));
     if (data.length && data.every(m => m.tagName === 'line')) {
       warnings.push('chart SVG may have no data (only lines and text): ' + name(svg));
@@ -250,11 +321,19 @@ async () => {
 
   // Broken values in the text. NaN counts wherever it is glued; "undefined" is
   // also an English word, so it counts only where a value belongs.
-  const NAN = /(?<![a-z])NaN(?![a-z])/;
+  // Units may follow NaN ($NaNk, NaNx). "NaNa" alone is a name.
+  const NAN = /(?<![A-Za-z])NaN(?!a(?![A-Za-z]))/;
   const EMPTY = /(?<![\w-])undefined(?![\w-])|\[object Object\]/;
   const valueSlot = (token, el) => {
     const whole = squash(el.textContent);
     const word = token.replace(/[[\]]/g, '\\$&');
+    // A short label with a word before the value: "District undefined".
+    const short = whole.replace(/\[object Object\]/g, 'x').split(' ')
+      .filter(w => /[A-Za-z0-9]/.test(w)).length <= 4;
+    if (new RegExp(word + '%').test(whole)
+        || (short && new RegExp('[A-Za-z][^A-Za-z[]*\\s[^A-Za-z[]*' + word + '(?![\\w-])').test(whole))) {
+      return true;
+    }
     return whole.replace(/^[^A-Za-z[]+|[^A-Za-z\]]+$/g, '') === token
       || new RegExp('[:=$\u20ac\u00a3]\\s*' + word + '(?![\\w-])').test(whole)
       || new RegExp('^' + word + ' [A-Za-z]+\\.?$').test(whole);  // a count before its noun
@@ -284,6 +363,26 @@ async () => {
     errors.push('blank page: ' + words.length + ' visible characters and no image or chart');
   }
 
+  // The part of the page between header and footer has to hold something.
+  let middle = Array.from(document.querySelectorAll('main'));
+  const header = document.querySelector('body > header');
+  const footer = document.querySelector('body > footer');
+  const between = !middle.length && header && footer;
+  if (between) {
+    for (let el = header.nextElementSibling; el && el !== footer; el = el.nextElementSibling) {
+      middle.push(el);
+    }
+  }
+  if (middle.length || between) {
+    const PICTURES = 'img, canvas, svg, iframe, form';
+    const held = middle.filter(shown);
+    const length = squash(held.map(textOf).join(' ')).length;
+    if (length < 30 && !held.some(el => el.matches(PICTURES)
+        || Array.from(el.querySelectorAll(PICTURES)).some(shown))) {
+      errors.push('empty main: ' + length + ' visible characters and no image, chart or form');
+    }
+  }
+
   // Upright bars that stop at one height although their numbers differ.
   const series = new Map();
   for (const bar of all) {
@@ -310,7 +409,7 @@ async () => {
   });
   return {errors, warnings};
 }
-"""
+""".replace("__ASIDE__", ASIDE_JS)
 
 # How far the page runs past the viewport, and the widest thing doing it.
 OVERFLOW_JS = """

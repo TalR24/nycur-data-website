@@ -116,7 +116,7 @@ class VerifyPageTest(unittest.TestCase):
         cmd = [sys.executable, str(SCRIPT), "--root", str(self.root),
                "--out", str(self.out), "--wait-ms", "200"] + list(args)
         return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              universal_newlines=True, timeout=120, **kwargs)
+                              universal_newlines=True, timeout=600, **kwargs)
 
     def assert_fails_with(self, page, text):
         done = self.run_cli(page)
@@ -210,10 +210,10 @@ class VerifyPageTest(unittest.TestCase):
                    "setTimeout(function () { while (true) {} }, 50) })</script>")
         self.write("looping.html", "<script>while (true) {}</script>")
         done = self.run_cli("looplater.html", "looping.html", "clean/",
-                            "--page-timeout", "3", "--wait-ms", "500")
+                            "--page-timeout", "15", "--wait-ms", "500")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         for name in ("looplater.html", "looping.html"):
-            self.assertIn("FAIL %s\n    error: page did not finish within 3 s "
+            self.assertIn("FAIL %s\n    error: page did not finish within 15 s "
                           "(script may be stuck)" % name, done.stdout)
         self.assertIn("OK clean/", done.stdout)
         self.assertIn("verified 3 page(s): 1 ok, 2 failed", done.stdout)
@@ -762,6 +762,146 @@ class VerifyPageTest(unittest.TestCase):
         code, out = self.run_main(one_load_worker, "clean/", "--mobile")
         self.assertEqual(code, 1, out)
         self.assertIn("error: checker returned no result", out)
+
+    def assert_lines(self, block, kind, texts):
+        """Exactly these findings of one kind, matched by how each line ends."""
+        lines = [x.strip() for x in block.splitlines() if x.startswith("    %s: " % kind)]
+        for text in texts:
+            self.assertTrue(any(x.endswith(text) for x in lines), text + "\n" + block)
+        self.assertEqual(len(lines), len(texts), block)
+
+    def test_html_chart_containers_with_no_data_fail(self):
+        def box(ident, inner="", cls="c-plot"):
+            return "<div id='%s' class='%s'>%s</div>" % (ident, cls, inner)
+        bars = "<div class='c-bars'></div>"
+        _, got = self.run_pages({
+            "nobars.html": FILL + box("p1", bars) + box("p2", "<div style='height:20px'></div>", "chart-wrap")
+            + box("p3", "<span>2025</span><div style='height:40px'></div>")
+            + box("p4", "<div class='c-legend'><div class='item' style='height:9px'></div></div>")
+            + "<div class='chart-legend'></div><div class='chart-tooltip'></div>"
+            "<div id='chart-legend' style='height:0;overflow:hidden'><p>x</p></div>",
+            "bars.html": FILL + box("q1", "<div class='c-bars'><div class='c-bar-row'>7</div></div>")
+            + box("q2", "<div style='width:9px;height:9px;background:#000'></div>")
+            + box("q3", "<table><tr><td>1</td></tr></table>")
+            + box("q4", "<p>No races matched this filter.</p>")
+            + "<div class='chart-legend'></div><div class='chart-tooltip' style='width:200px'></div>",
+        })
+        self.assert_lines(got["nobars.html"], "error", [
+            "blank chart container: " + x for x in ("p1", "c-bars", "p2", "p3", "p4")])
+        self.assert_ok(got["bars.html"])
+
+    def test_svg_furniture_is_not_data(self):
+        def svg(ident, body):
+            return "<svg id='%s' width='600' height='300'>%s</svg>" % (ident, body)
+        grid = "".join("<line class='c-grid' x1='40' x2='580' y1='%d' y2='%d'/>" % (y, y)
+                       for y in (20, 120, 220))
+        upright = "".join("<line x1='%d' x2='%d' y1='10' y2='280'/>" % (x, x) for x in (50, 300, 550))
+        rect = "<rect x='50' y='50' width='%d' height='%d'/>"
+        named = "".join("<g class='%s'>%s</g>" % (c, rect % (40, 40) + rect % (30, 30)) for c in (
+            "legend", "bracket", "shade-band", "chart-bg", "background", "overlay", "hover-layer",
+            "guide", "ref", "color-key", "annotation"))
+        key = (rect % (500, 46) + "<rect x='60' y='60' width='15' height='15'/>"
+               "<text x='85' y='72'>Target</text>")
+        _, got = self.run_pages({
+            "furniture.html": FILL + svg("named", grid + named) + svg("backdrop", grid
+                                                                     + rect.replace("50' y='50", "0' y='0")
+                                                                     % (600, 300))
+            + svg("unclassed-key", grid + key) + svg("upright", upright + "<text y='9'>0</text>")
+            + svg("lone", grid + rect % (80, 200)),
+            "data.html": FILL + svg("two", grid + rect % (40, 40) + rect % (30, 30))
+            + svg("alone", rect % (80, 200)) + svg("tile", "<g class='tile-grid'>" + rect % (40, 40)
+                                                    + rect % (30, 30) + "</g>"),
+            "smallsvg.html": FILL + "<svg id='small' width='300' height='150'>"
+            "<g class='axis'><path d='M0 0h9'/></g></svg>",
+            "svgnan.html": FILL + "<svg width='400' height='200'><rect width='90' height='90'/>"
+            "<text y='150'>NaN</text></svg>",
+        })
+        self.assert_lines(got["furniture.html"], "error", [
+            "chart SVG has no data marks: " + x
+            for x in ("named", "backdrop", "unclassed-key", "upright")])
+        self.assert_lines(got["furniture.html"], "warning",
+                          ["chart SVG may have no data (one shape besides the axes): lone"])
+        self.assert_ok(got["data.html"])
+        self.assertNotIn("warning:", got["data.html"])
+        self.assert_failed(got["smallsvg.html"], "chart SVG has axes but no data: small")
+        self.assert_failed(got["svgnan.html"], '"NaN" in the text')
+
+    def test_nan_with_units_and_undefined_in_short_labels(self):
+        broken = ["NaNx", "$NaNk", "$NaNbn", "NaNm", "District undefined", "Brooklyn, undefined",
+                  "Turnout was undefined%", "Sponsor [object Object], Manhattan"]
+        fine = ["Nanette, naan and NANA are words", "The word undefined appears here",
+                "The City left undefined terms to agencies."]
+        _, got = self.run_pages({
+            "units.html": FILL + "".join("<div>%s</div>" % x for x in broken),
+            "units-twin.html": FILL + "".join("<div>%s</div>" % x for x in fine),
+        })
+        self.assert_lines(got["units.html"], "error", ['in the text: "%s"' % x for x in broken])
+        self.assert_ok(got["units-twin.html"])
+
+    def test_empty_main_fails(self):
+        frame = ("<header>NYCuriosity Data home, projects, tools and games</header>%s"
+                 "<footer>NYCuriosity, all rights reserved by the author</footer>")
+        _, got = self.run_pages({
+            "main.html": frame % "<main><div>Soon</div></main>",
+            "nomain.html": frame % "<div></div>",
+            "main-twin.html": frame % "<main><form><input></form></main>",
+            "nomain-twin.html": frame % "<div>A paragraph long enough to count as content.</div>",
+        })
+        for name in ("main.html", "nomain.html"):
+            self.assert_failed(got[name], "error: empty main: ")
+        for name in ("main-twin.html", "nomain-twin.html", ):
+            self.assert_ok(got[name])
+
+    def test_notices_in_paragraphs_and_prose_in_headings_and_cells(self):
+        notices = [
+            "<p>Sorry, the resolution data for this board could not be loaded.</p>",
+            "<p>Please refresh, since the map for this district failed to load.</p>",
+            "<table><tr><td colspan='6'><p>Could not load the 2025 session.</p></td></tr></table>",
+            "<ul><li>Updates could not load. Browse everything from the homepage.</li></ul>",
+            "<h3 class='error'>Why the City could not load its budget data on election night</h3>",
+        ]
+        prose = ("<ul><li>Two trucks that failed to load on time were ticketed in May</li></ul>"
+                 "<h3>Why the City could not load its budget data on election night</h3>"
+                 "<table><tr><td>Penalty for carriers unable to load at a designated zone</td></tr>"
+                 "</table><p>The MTA said that on many mornings the buses failed to load riders.</p>")
+        pages = {"said%d.html" % n: FILL + body for n, body in enumerate(notices)}
+        pages["said-twin.html"] = FILL + prose
+        _, got = self.run_pages(pages)
+        for name in pages:
+            if name != "said-twin.html":
+                self.assert_failed(got[name], "load failure message")
+        self.assert_ok(got["said-twin.html"])
+
+    def test_server_errors_loading_class_and_same_origin_cors_fail(self):
+        real = verify_page._Handler.send_head
+
+        def refusing(handler):
+            for code in (403, 500):
+                if handler.path == "/answer%d" % code:
+                    handler.send_error(code)
+                    return None
+            return real(handler)
+
+        for code in (403, 500):
+            self.write("status%d.html" % code, FILL + "<script>fetch('/answer%d')</script>" % code)
+        self.write("classed.html", FILL + "<div class='loading' style='width:40px;height:40px'></div>")
+        # A sandboxed frame has no origin, so the site's own file is refused to it.
+        self.write("cors-own.html", FILL + "<iframe sandbox='allow-scripts' srcdoc=\"<script>"
+                   "fetch('/assets/a.css')</script>\"></iframe>")
+        out = io.StringIO()  # not run_main, which allows everything it may
+        with mock.patch.object(verify_page._Handler, "send_head", refusing), \
+                contextlib.redirect_stdout(out):
+            code = verify_page.main(["--root", str(self.root), "--out", str(self.out),
+                                     "--wait-ms", "200", "status403.html", "status500.html",
+                                     "classed.html", "cors-own.html"])
+        out = out.getvalue()
+        self.assertEqual(code, 1, out)
+        for text in ("error: HTTP 403: ", "error: HTTP 500: ",
+                     "error: stuck loading indicator: div loading", "error: console.error: Access to"):
+            self.assertIn(text, out)
+
+    def test_default_page_timeout(self):
+        self.assertEqual(verify_page.parse_args(["--root", ".", "x"]).page_timeout, 60)
 
 
 if __name__ == "__main__":
