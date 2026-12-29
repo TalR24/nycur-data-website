@@ -43,7 +43,12 @@ def neighborhoods(text):
     parts = [re.sub(r"^and ", "", p) for p in parts if p]
     if parts:
         parts[-1:] = [p for p in re.split(r" and ", parts[-1]) if p]
-    return parts
+    seen, unique = set(), []
+    for p in parts:  # the dataset repeats a name now and then (Queens CB 8, Fresh Meadows)
+        if p.lower() not in seen:
+            seen.add(p.lower())
+            unique.append(p)
+    return unique
 
 
 def hood_phrases(hoods):
@@ -114,7 +119,12 @@ def describe(board, member_total):
             text = longest(form, suffix)
             if text and MIN_DESC <= len(text):
                 return text, number, bool(suffix)
-    raise ValueError("no description of %d to %d characters for %s" % (MIN_DESC, MAX_DESC, name))
+    # Nothing reaches the minimum (a board with one neighborhood and no named leadership).
+    # A short description is a warning in the SEO check; raising here would stop the
+    # monthly refresh before its data commit.
+    text = longest(forms[0], PADDING) or longest(forms[2], PADDING) or (name + "." + PADDING)
+    print("WARNING: short description (%d characters) for %s" % (len(text), name), file=sys.stderr)
+    return text, 0, True
 
 
 def load():

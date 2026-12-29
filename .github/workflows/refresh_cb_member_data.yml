@@ -50,12 +50,19 @@ jobs:
         working-directory: tools/community-boards/member-tracker
         run: python3 pipeline/build_static_boards.py
 
+      # A failed pre-render must never cost the month its data commit: these two steps
+      # may fail, the commit and the alerts still run, and the last step turns the run red.
       - name: Install Playwright
+        id: playwright
+        continue-on-error: true
         run: |
           pip install playwright
           playwright install --with-deps chromium
 
       - name: Pre-render the 59 board pages
+        id: board_pages
+        if: steps.playwright.outcome == 'success'
+        continue-on-error: true
         working-directory: tools/community-boards/member-tracker
         run: python3 pipeline/build_static_board_pages.py
 
@@ -98,3 +105,9 @@ jobs:
             git commit -m "Update CB alert state"
             git push
           fi
+
+      - name: Fail the run if the board pages were not rebuilt
+        if: steps.playwright.outcome != 'success' || steps.board_pages.outcome != 'success'
+        run: |
+          echo "The 59 board pages were not rebuilt this run; the data was still committed."
+          exit 1

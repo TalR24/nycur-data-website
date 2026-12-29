@@ -175,7 +175,7 @@
           var h = Math.max(3, Math.round(52 * bp.by_year[y] / mx));
           return '<div class="yr-col"><div class="yr-bar" style="height:' + h + 'px" title="' + y + ': ' + bp.by_year[y] + ' resolutions"></div><span class="yr-lab">' + y.slice(2) + '</span></div>';
         }).join('') + '</div>';
-        html += '<p class="loading-note meta-parts"><span>Resolutions per year since 2015</span><span>' + bp.total_resolutions.toLocaleString() + ' total in the archive (' + bp.first_year + '–' + bp.last_year + ')</span></p>';
+        html += '<p class="loading-note meta-parts"><span>Resolutions per year since 2015</span> <span>' + bp.total_resolutions.toLocaleString() + ' total in the archive (' + bp.first_year + '–' + bp.last_year + ')</span></p>';
       }
       (bp.recent || []).slice(0, 6).forEach(function (r) {
         html += '<div class="news-item">' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + '</a>' : esc(r.title))
