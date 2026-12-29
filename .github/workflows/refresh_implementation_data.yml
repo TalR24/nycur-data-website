@@ -132,6 +132,18 @@ jobs:
                         'tools/legislation/*index.html' \
                         tools/legislation/implementation/data/law_links.json
 
+      # one page per agency (agencies/<id>/), rendered by the page's own JS
+      # from the rebuilt agencies.json. A failure keeps last month's pages,
+      # which re-render from live data in the browser; the daily job retries.
+      - name: Pre-render the agency pages
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python3 tools/legislation/pipeline/build_static_agency_pages.py
+          git add -A -- tools/legislation/agencies
+
       # a failed push must never lose a batch again (Sep 26 2026, copied from
       # claude_backfill.yml): the rebuilt data survives 30 days as an artifact
       - name: Upload refresh output
@@ -373,6 +385,19 @@ jobs:
           git add -u -- 'tools/legislation/implementation/*index.html' \
                         'tools/legislation/*index.html' \
                         tools/legislation/implementation/data/law_links.json
+
+      # one page per agency (agencies/<id>/), rendered by the page's own JS
+      # from the rebuilt agencies.json. A failure keeps last month's pages,
+      # which re-render from live data in the browser; the daily job retries.
+      - name: Pre-render the agency pages
+        continue-on-error: true
+        timeout-minutes: 10
+        if: env.RESUME_RAN == '1'
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python3 tools/legislation/pipeline/build_static_agency_pages.py
+          git add -A -- tools/legislation/agencies
 
       - name: Upload resume output
         if: ${{ always() && env.RESUME_RAN == '1' }}

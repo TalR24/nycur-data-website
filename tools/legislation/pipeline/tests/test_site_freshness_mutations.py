@@ -37,7 +37,8 @@ def scratch():
     for entry in (REPO / "tools").iterdir():
         if entry.name != "legislation" and not (s / "tools" / entry.name).exists():
             os.symlink(entry, s / "tools" / entry.name)
-    for rel in ("assets", "data", "quality", "fiscal/data", "implementation/data", "implementation/pipeline"):
+    for rel in ("assets", "data", "quality", "fiscal/data", "implementation/data", "implementation/pipeline",
+                "agencies/agencies.css", "agencies/agencies.js"):
         os.symlink(T / rel, s / "tools/legislation" / rel)
     return s
 

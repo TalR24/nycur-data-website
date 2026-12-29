@@ -570,7 +570,7 @@ def build_hub_home(obl, pw):
 
 
 # ------------------------------------------------------------ hub: agencies
-SECTOR_LIGHT = {  # mirrors SECTOR_LIGHT / SECTOR_TEXT in agencies/index.html
+SECTOR_LIGHT = {  # mirrors SECTOR_LIGHT / SECTOR_TEXT in agencies/agencies.js
     "Public Safety": "#F2D7C4", "Education": "#EFF7FA", "Health & Human Services": "#DCEDF4",
     "Housing & Development": "#FDF3D8", "Transportation & Infrastructure": "#FCF1EB",
     "Finance & Administration": "#F6F5F4", "Parks & Culture": "#DCEDF4",
@@ -606,7 +606,7 @@ def agency_card(a):
     duties, powers = tr.get("duties") or 0, tr.get("powers") or 0
     b = a["budget"][0]["adopted"] if a.get("budget") else 0
     desc = PUBLIC_BODY_DESC.get("NYCC" if a["id"] == "nycc" else a["name"])
-    h = '<a class="agency-card%s" href="?agency=%s"><div class="ac-top"><span class="ac-name">%s</span></div>' % (
+    h = '<a class="agency-card%s" href="/tools/legislation/agencies/%s/"><div class="ac-top"><span class="ac-name">%s</span></div>' % (
         " public-body" if a.get("public_body") else "", quote(a["id"], safe="-_.!~*'()"), esc(a["name"]))
     if a.get("public_body"):
         h += '<span class="public-body-pill">Public body, not a city agency</span>'

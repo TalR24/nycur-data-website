@@ -19,7 +19,7 @@ concurrency:
 jobs:
   snapshots:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -43,5 +43,23 @@ jobs:
             exit 0
           fi
           git commit -m "Daily static snapshot refresh (date-dependent tracker blocks)"
+          git pull --rebase --autostash
+          git push
+
+      # The agency pages (agencies/<id>/) count open and passed deadlines, so
+      # they are rebuilt daily too: about 15 seconds of rendering after about a
+      # minute of Playwright install. After the commit above, so a failure here
+      # turns the run red without losing the other snapshots.
+      - name: Rebuild the agency pages
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python3 tools/legislation/pipeline/build_static_agency_pages.py
+          git add -A -- tools/legislation/agencies
+          if git diff --cached --quiet; then
+            echo "Agency pages unchanged."
+            exit 0
+          fi
+          git commit -m "Daily agency page refresh"
           git pull --rebase --autostash
           git push

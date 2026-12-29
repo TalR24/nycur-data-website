@@ -15,6 +15,7 @@ Chromium against a local server, so no markup is reimplemented in Python.
         prune_dir,            # folder whose <id>/index.html pages this script owns
         row_cap=10,           # paywall: body rows kept per table in a region
         row_cap_overrides={}, # {css selector of a table: rows kept, None = all}
+        drop=(),              # css selectors removed from the static copy (pagers)
     )
 
 Profile(key, url_path, title, description, header)
@@ -62,7 +63,8 @@ Profile = namedtuple("Profile", "key url_path title description")
 
 # Cuts every table inside the regions to its first `cap` body rows.
 CAP_JS = """
-([regions, cap, overrides]) => {
+([regions, cap, overrides, drop]) => {
+  drop.forEach(sel => document.querySelectorAll(sel).forEach(e => e.remove()));
   regions.forEach(id => document.getElementById(id).querySelectorAll('table').forEach(t => {
     let keep = cap;
     for (const [sel, n] of Object.entries(overrides)) if (t.matches(sel)) keep = n;
@@ -135,7 +137,7 @@ def _serve_text(body):
     return handler
 
 
-def _render(root, pages, regions, row_cap, overrides):
+def _render(root, pages, regions, row_cap, overrides, drop):
     from playwright.sync_api import sync_playwright
     out = {}
     with serve(root) as base, sync_playwright() as pw:
@@ -156,7 +158,7 @@ def _render(root, pages, regions, row_cap, overrides):
                 raise RuntimeError("%s did not render: %s %s" % (profile.url_path, errors, str(e)[:300]))
             if errors:
                 raise RuntimeError("%s raised: %s" % (profile.url_path, errors))
-            page.evaluate(CAP_JS, [regions, row_cap, overrides])
+            page.evaluate(CAP_JS, [regions, row_cap, overrides, drop])
             out[profile.key] = page.evaluate(
                 "ids => Object.fromEntries(ids.map(i => [i, document.getElementById(i).innerHTML]))", regions)
             page.close()
@@ -164,11 +166,11 @@ def _render(root, pages, regions, row_cap, overrides):
     return out
 
 
-def prerender(root, template, profiles, regions, generator, prune_dir, row_cap=10, row_cap_overrides=None):
+def prerender(root, template, profiles, regions, generator, prune_dir, row_cap=10, row_cap_overrides=None, drop=()):
     root, prune_dir = Path(root).resolve(), Path(prune_dir).resolve()
     template_text = Path(template).read_text(encoding="utf-8")
     pages = [(p, skeleton(template_text, p, generator)) for p in profiles]
-    rendered = _render(root, pages, list(regions), row_cap, dict(row_cap_overrides or {}))
+    rendered = _render(root, pages, list(regions), row_cap, dict(row_cap_overrides or {}), list(drop))
 
     result = {"written": [], "unchanged": 0, "removed": []}
     targets = set()
