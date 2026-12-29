@@ -648,6 +648,11 @@ def build_hub_agencies():
     h += '<p class="result-count" id="resultCount">Showing <strong>%d</strong> of %d agencies</p>' % (TOP_N, len(ags))
     h += '<div class="agency-grid" id="agencyGrid">%s</div>' % "".join(
         agency_card(a) for a in sorted(ags, key=duties, reverse=True)[:TOP_N])
+    # Names only for the rest, so each agency page has a link a crawler can follow without
+    # running the script (the cards the script draws carry the same links, with the figures).
+    h += '<ul class="section-note-list">%s</ul>' % "".join(
+        '<li><a href="/tools/legislation/agencies/%s/">%s</a></li>' % (esc(a["id"]), esc(a["name"]))
+        for a in sorted(ags, key=duties, reverse=True)[TOP_N:])
     put(p, "agencies-directory", h)
 
 
