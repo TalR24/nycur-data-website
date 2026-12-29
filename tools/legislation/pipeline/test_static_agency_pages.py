@@ -184,6 +184,9 @@ def check_page(root, a, fail, long_notes):
             long_notes.append("%s description %d" % (aid, len(desc)))
         else:
             fail(aid, "description is %d characters" % len(desc))
+        for mark in (";", "\u2014", "--"):  # head copy carries no semicolon or dash (the title suffix is added later)
+            if mark in desc or mark in body:
+                fail(aid, "title or description contains %r" % mark)
     for key, want in (("og:title", body), ("og:description", desc), ("og:url", SITE + url)):
         if page.meta.get(key) != [want]:
             fail(aid, "%s %r does not match" % (key, page.meta.get(key)))

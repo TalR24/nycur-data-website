@@ -184,7 +184,7 @@ def main() -> None:
         cau_chair = (link or {}).get("canonical_name") or b["chair"]
         site_chair = None
         for o in (roster or {}).get("officers", []):
-            if re.match(r"^(board |b'board )?chair(person|man|woman)?( of the board)?$", (o.get("role") or "").strip(), re.I):
+            if re.match(r"^(board |b'board )?chair(person|man|woman)?( of (the )?board)?$", (o.get("role") or "").strip(), re.I):
                 site_chair = o["name"]
                 break
         override = overrides.get(str(cd))

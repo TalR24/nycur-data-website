@@ -48,7 +48,8 @@ def title_body(a):
         forms = [name + ": Budget and Staff"] if has_budget and a.get("headcount") else []
         forms += [name + ": Budget"] if has_budget else []
     else:
-        forms = [name + ": Budget, Staff, Duties, and Powers", name + ": Budget and Legal Duties"] if has_budget and d else []
+        forms = [name + ": Budget, Staff, Duties, and Powers"] if has_budget and a.get("headcount") and d and p else []
+        forms += [name + ": Budget and Legal Duties"] if has_budget and d else []
         forms += [name + (": Duties and Powers" if d and p else ": Legal Duties" if d else ": Legal Powers")]
     return next((f for f in forms + [name] if len(f) <= MAX_TITLE), name)
 
@@ -95,8 +96,12 @@ def descriptions(a):
         if staff and staff["fy"] == budget["fy"]:
             yield 1, "%s and %s budgeted positions in FY%s." % (money, num(int(staff["total"] + 0.5)), budget["fy"])
         yield 2, "%s in FY%s." % (money, budget["fy"])
-    yield 3, lead + ". Each law that names it is listed with its fiscal estimates."
-    yield 3, lead + ". Each law that names it is listed."
+    if (a.get("trackers") or {}).get("fiscal_bills"):  # only an agency that has fiscal estimates
+        yield 3, lead + ". Each law that names it is listed with its fiscal estimates."
+    if (a.get("trackers") or {}).get("laws"):  # the laws table: law, title, enacted, duties, powers
+        yield 3, lead + ". Each law that names it is listed with its enactment date and its count of duties and powers."
+        yield 3, lead + ". Each law that names it is listed with its enactment date."
+        yield 3, lead + ". Each law that names it is listed."
     yield 3, lead + "."
 
 

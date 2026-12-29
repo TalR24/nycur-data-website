@@ -496,7 +496,7 @@ def check_links():
 # ------------------------------------------------------------- csv, ?v= (e, f)
 def check_downloads():
     for pg in PAGES:
-        text = pg.read_text(encoding="utf-8")
+        text = with_scripts(pg)
         for m in re.finditer(r"<(a|button)\b([^>]*)>(.*?)</\1>", text, re.S):
             label = re.sub(r"<[^>]+>|\s+", " ", m.group(3)).strip()
             attrs = m.group(2)
