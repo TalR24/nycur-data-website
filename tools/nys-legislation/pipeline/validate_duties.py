@@ -25,6 +25,11 @@ GOV_NOUN = re.compile(r"\b(department|commissioner|office|officer|board|commissi
 JURISDICTIONS = {"state", "local", "nyc", None}
 
 
+def page_header():
+    import extract_duties as ed
+    return ed.PAGE_HEADER
+
+
 def transfer_checks(allrec, text_of, hard, soft):
     """L-06 and L-11 (Dec 24 2026): checks the Council validator had and this one lacked. Text checks skip a law whose marked text is not on disk (CI)."""
     import extract_duties as ed
@@ -98,7 +103,7 @@ def main():
             hard["law_text_missing"].append(oid)
         elif not (o.get("quote") or "").strip():
             hard["quote_empty"].append(oid)
-        elif not eo.quote_present(o["quote"], t):
+        elif not eo.quote_present(o["quote"], t) and not (o.get("header_removed") and eo.quote_present(o["header_removed"], t) and eo.alnum(page_header().sub("", o["header_removed"])) == eo.alnum(o["quote"])):          # Dec 29 2026: a page header inside the bill text was cut from the quote
             (hard if o.get("quote_verified") else soft)["quote_not_in_law_text"].append("%s (%s)" % (oid, "flagged verified" if o.get("quote_verified") else "already unverified"))
         if "{{" in (o.get("quote") or "") or "}}" in (o.get("quote") or ""):
             hard["quote_carries_marker"].append(oid)

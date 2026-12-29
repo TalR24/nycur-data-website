@@ -399,6 +399,7 @@ def b202_resolver(text, base=None):
                 return ref
             return {**ref, "effective_date": eff.isoformat(), "original_effective_date": ref["effective_date"], "effective_source": "amended_in_this_law"}
         return ref
+    resolver.b202 = APPLY_B202          # Dec 29 2026 (B297): effective_date.chapter_section_reference reads the rewritten clause under this ruling too
     return resolver
 
 
@@ -429,9 +430,20 @@ def b202_parse(text, signed_date, base=None):
         entry = {"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": e["effective_date"], "rule": "same_as_chapter", "effective_source": ref.get("effective_source") or "chapter_reference"}
         if ed_mod.APPLY_B234 and ref.get("partial_proviso_date"):
             entry["effective_date"], entry["effective_source"] = ref["partial_proviso_date"], "amended_in_this_law"      # B234 (Dec 21 2026): the chapter's own clause is partial; this act's sections take its proviso date (2025-S820)
+        if ed_mod.APPLY_B305:          # Dec 29 2026: the same sections read from the clause by B305, with the date of the chapter that statement names (B297)
+            own = next((x for x in e["section_dates"] if x.get("rule") == "same_as_chapter" and x.get("effective_date") and x["applies_to"] != entry["applies_to"] and ed_mod._entry_key(x) and ed_mod._entry_key(x) == ed_mod._entry_key(entry)), None) or \
+                next((x for x in e["section_dates"] if x.get("applies_to") == entry["applies_to"] and x.get("rule") == "same_as_chapter" and x.get("effective_date")), None)
+            entry = {**entry, **{k: own[k] for k in ("effective_date", "effective_source") if own and k in own}}
+        e["effective_date"], e["rule"] = signed_date, "immediately"
+        rest = [x for x in e["section_dates"] if x.get("applies_to") != entry["applies_to"]]
+        single = [x for x in rest if ed_mod.APPLY_B297 and x.get("effective_source") == "chapter_section" and entry.get("effective_source") != "chapter_section"]      # Dec 29 2026 (B297): one section's own date is read before the date of the whole range (2025-S820)
+        e["section_dates"] = single + [entry] + [x for x in rest if x not in single]
+        e["other_dates"] = [entry] + [x for x in e["other_dates"] if x.get("applies_to") != entry["applies_to"]]
+    if ed_mod.APPLY_B305 and m and e.get("rule") == "same_as_chapter_unresolved" and not e.get("effective_date"):
+        # Dec 29 2026 (B305): 'immediately, provided however that <one provision> shall take effect on the same date as chapter 642 of 2004': the act starts at once, only that provision is open (2011-A3882)
+        entry = {"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": None, "rule": "same_as_chapter_unresolved"}
         e["effective_date"], e["rule"] = signed_date, "immediately"
         e["section_dates"] = [entry] + [x for x in e["section_dates"] if x.get("applies_to") != entry["applies_to"]]
-        e["other_dates"] = [entry] + [x for x in e["other_dates"] if x.get("applies_to") != entry["applies_to"]]
     if APPLY_B208 and signed_date:
         # B208 (Tal ruling, Dec 7 2026): "same as chapter N" where chapter N was already in force at signing takes the signing date;
         # chapter N's earlier date is kept as retroactive_to (how far back the law reaches). 464 laws.
@@ -453,6 +465,10 @@ def effective_table(laws):
             if "take effect" in full:
                 text = full
         tab[law["key"]] = other_state_dates.apply(law["key"], text, b202_parse(text, law["signed_date"]), law["signed_date"])
+    for e in tab.values():          # Dec 29 2026: 'same date and manner as chapter N' reaches back as far as chapter N does (2015-S6002 with 2015-S5958)
+        r = tab.get((e.get("reference") or {}).get("bill")) if e.get("rule") == "same_as_chapter" and not e.get("retroactive_to") else None
+        if r and r.get("retroactive_to") and r.get("effective_date") == e.get("effective_date"):
+            e["retroactive_to"] = r["retroactive_to"]
     return tab
 
 
@@ -814,10 +830,35 @@ B42_CITE = re.compile(r"§\s*([\w.-]+)\s*\((\w+)\)\s*\((\w+)\)\s*\((\w+)\)")
 B42_APPLIES = re.compile(r"(?i)\bsubparagraph\s*\(?(\w+)\)?\s+of\s+paragraph\s*\(?(\w+)\)?\s+of\s+subdivision\s*\(?(\w+)\)?\s+of\s+section\s+([\w.-]+)")
 
 
+def _cited_position(o, text, eff, pos):
+    """Dec 29 2026 (B305): a quote printed more than once in an act ('to be recoverable in a special proceeding ...' in Subparts B and C of 2013-A8555 Part H)
+    is placed at the print whose act section amends the provision the record cites, when the first print amends another one."""
+    cite = efd.citation_path(o.get("citation"))
+    q = eo.alnum(o.get("quote") or "")
+    flat, offs = _flat_index(text)
+    if not cite or len(q) < 25 or flat.find(q, flat.find(q) + 1) < 0:
+        return pos
+    parts = [e for e in eff.get("section_dates") or [] if e.get("part") and e.get("span_start") is not None]
+
+    def fits(p):
+        e = next((e for e in parts if e["span_start"] <= p < e["span_end"]), None)
+        a, b = (e["span_start"], e["span_end"]) if e else (0, len(text))
+        own = [s for s in efd.act_sections(text[a:b]) if s["start"] <= p - a]
+        return bool(own) and any(x[:len(cite)] == cite or cite[:len(x)] == x for x in own[-1]["paths"])
+    if fits(pos):
+        return pos
+    i = flat.find(q)
+    while i >= 0:
+        if fits(offs[i]):
+            return offs[i]
+        i = flat.find(q, i + 1)
+    return pos
+
+
 LATE_SUBDIVISION = re.compile(r"^sections?\s+[\w,\s-]+?\s+of this act,?\s+and\s+subdivision\s+(\w+)\s+of\s+section\s+([\w.-]+)\s+of\s+the\b", re.I)
 
 
-def section_effective(o, text, eff):
+def section_effective(o, text, eff, provisions=True):
     """The effective date that governs this record: a paragraph-level entry matching its citation, else the entry for the act
     section its quote sits in, else the law's own date (D1 in effective_date.py decides the values)."""
     cit = re.search(r"§\s*([\w.-]+)\s*\((\w+)\)\s*\((\w)\)", o.get("citation") or "")
@@ -825,11 +866,18 @@ def section_effective(o, text, eff):
     pos = locate(o.get("quote") or "", text)                  # omnibus Parts (Oct 16 2026): a record inside a Part takes that Part's own clause
     if pos is not None and not isinstance(pos, int):
         pos = pos[0] if isinstance(pos, (tuple, list)) else getattr(pos, "start", lambda: None)()
+    if efd.APPLY_B305 and pos is not None:
+        pos2 = _cited_position(o, text, eff, pos)
+        if pos2 != pos:
+            pos, secno = pos2, _section_at(pos2, text)
     for e in eff.get("section_dates") or []:
         if e.get("part") and pos is not None and e.get("span_start") is not None \
                 and e["span_start"] <= pos < e["span_end"]:
             if e.get("sections"):          # Dec 24 2026: the Part's clause dates some of its own sections apart; section numbers restart in each Part
                 sec = _section_at(pos - e["span_start"], text[e["span_start"]:e["span_end"]])
+                x = efd.provision_entry(e["sections"], sec, text[e["span_start"]:e["span_end"]], efd.citation_path(o.get("citation"))) if provisions and efd.APPLY_B305 and sec else None
+                if x:          # Dec 29 2026 (B305): 'the amendments to subparagraph (ii) of ... made by section twenty-six of this act shall take effect April 1, 2014' (2013-S2606-254)
+                    return (None, "open") if not x.get("effective_date") else (x["effective_date"], "part_section")
                 for x in e["sections"]:
                     if sec and sec in _section_set(x["applies_to"]):
                         return (None, "open") if not x.get("effective_date") else (x["effective_date"], "part_section")
@@ -845,19 +893,26 @@ def section_effective(o, text, eff):
     for e in eff.get("section_dates") or []:                  # keyed to another law's expiration: the date is open, not the act's own
         if e.get("rule") in ("on_expiration_of_other_law", "on_event") and secno and secno in _section_set(e["applies_to"]):
             return None, "open"
-    for e in eff.get("section_dates") or []:
+    if efd.APPLY_B305 and secno:          # Dec 29 2026: a section that starts with a chapter whose date is not known has no known date either, unless another entry dates it
+        own = [e for e in eff.get("section_dates") or [] if not e.get("part") and (secno in _section_set(e["applies_to"]) or efd.provision_entry([{**e, "rule": "on_event"}], secno, text, efd.citation_path(o.get("citation"))))]
+        if any(e.get("rule") == "same_as_chapter_unresolved" for e in own) and not any(e.get("effective_date") for e in own):
+            return None, "open"
+    x = efd.provision_entry([e for e in eff.get("section_dates") or [] if not e.get("part")], secno, text, efd.citation_path(o.get("citation"))) if provisions and efd.APPLY_B305 and secno else None
+    if x:          # Dec 29 2026 (B305)
+        return (None, "open") if not x.get("effective_date") else (x["effective_date"], "paragraph")
+    for e in (eff.get("section_dates") or []) if provisions else []:
         if not e.get("effective_date"):
             continue
         pm = re.search(r"paragraph (\w+) of subdivision (\w+) of section ([\w-]+)", e["applies_to"], re.I)
         if pm and cit and (cit.group(1).lower(), cit.group(2).lower(), cit.group(3).lower()) == (pm.group(3).lower(), pm.group(2).lower(), pm.group(1).lower()):
             return e["effective_date"], "paragraph"
-    if APPLY_B42:
+    if APPLY_B42 and provisions:
         c4 = B42_CITE.search(o.get("citation") or "")
         for e in eff.get("section_dates") or []:
             pm4 = B42_APPLIES.search(e.get("applies_to") or "") if e.get("effective_date") and c4 else None
             if pm4 and [x.lower() for x in c4.groups()] == [x.lower() for x in (pm4.group(4), pm4.group(3), pm4.group(2), pm4.group(1))]:
                 return e["effective_date"], "paragraph"
-    for e in eff.get("section_dates") or []:          # Dec 26 2026: 'sections one and two of this act, and subdivision 2 of section 3556 of the public health law ... shall take effect' reaches '§ 3556(2)' (2017-S565)
+    for e in (eff.get("section_dates") or []) if provisions else []:          # Dec 26 2026: 'sections one and two of this act, and subdivision 2 of section 3556 of the public health law ... shall take effect' reaches '§ 3556(2)' (2017-S565)
         sm = LATE_SUBDIVISION.search(e.get("applies_to") or "") if e.get("effective_date") else None
         c1 = re.search(r"§\s*([\w.-]+)\s*\((\w+)\)", o.get("citation") or "") if sm else None
         if c1 and (c1.group(1).lower(), c1.group(2).lower()) == (sm.group(2).lower(), sm.group(1).lower()):
@@ -866,6 +921,22 @@ def section_effective(o, text, eff):
         if e.get("effective_date") and secno and secno in _section_set(e["applies_to"]):
             return e["effective_date"], "section"
     return eff["effective_date"], "law"
+
+
+def deadline_unit_date(o, text, eff, sec_date):
+    """Dec 29 2026 (B305): the date a period in the deadline counts from. When a clause starts one subdivision apart, 'within one year of the effective date of
+    this article' (or act, title, chapter, and 'this section' for a subdivision) counts from the act section's own date (2015-S5965-05, 2025-S9005-93)."""
+    m = re.search(r"\beffective\s+date\s+of\s+(?:this|such)\s+(act|article|title|chapter|part|section)\b", o.get("deadline_text") or "", re.I)
+    if not efd.APPLY_B305 or not m or not sec_date:
+        return sec_date
+    whole = section_effective(o, text, eff, provisions=False)[0]
+    if not whole or whole == sec_date:
+        return sec_date
+    if m.group(1).lower() == "section":          # a statement that dates the whole new section keeps its date
+        cite, entries = efd.citation_path(o.get("citation")), [y for x in eff.get("section_dates") or [] for y in [x] + (x.get("sections") or [])]
+        if cite and any(efd._provision(x) and x.get("effective_date") == sec_date and any(len(u) == 1 and cite[:1] == u for u in efd._provision(x)[1]) for x in entries):
+            return sec_date
+    return whole
 
 
 GRANT_WORD = re.compile(r"\b(?:is|are|hereby|further)\s+(?:hereby\s+)?(?:further\s+)?(?:authorized|empowered)\b|\bmay\b(?!\s+not)|\b(?:has|have) the power\b|\b(?:is|are) permitted\b", re.I)
@@ -6887,19 +6958,22 @@ def _rc_key(quote, actor):
     return (_hv_norm(quote)[:200], re.sub(r"\s+", " ", (actor or "").strip().lower()))
 
 
-def apply_recheck_fixes(law, text, lists):
+def apply_recheck_fixes(law, text, lists, only=None):
     """Match each stored-record correction by law + quote + actor_raw (siblings share a quote, so the holder keeps them apart); a drop removes the record, a fix sets the fields (an agency fix carries its derived fields), a kind fix moves the record between the duty and power lists. Each correction is used once."""
     if not APPLY_RECHECK_FIXES or law["key"] not in load_recheck_fixes():
         return
     pool = {}
     for fid, v in load_recheck_fixes()[law["key"]]:
+        if only is not None and fid not in only:
+            continue
         pool.setdefault(_rc_key(v.get("quote"), v.get("actor_raw")), []).append((fid, v))
     moves = []
     for li, lst in enumerate(lists):
         keep = []
         for o in lst:
-            cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw"))) or []
-            hit = next((c for c in cands if not c[1].get("citation") or c[1]["citation"] == o.get("citation")), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence
+            cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw"))) or (pool.get(_rc_key(o.get("quote_original"), o.get("actor_raw"))) if only is not None else None) or []
+            hit = next((c for c in cands if (not c[1].get("citation") or c[1]["citation"] == o.get("citation"))
+                        and (not c[1].get("holder") or c[1]["holder"] == [o.get("agency"), o.get("agency_unit")])), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence, and (Dec 29) the holder when co-holders share one actor phrase
             if hit is None:
                 keep.append(o); continue
             cands.remove(hit)
@@ -6938,6 +7012,17 @@ def apply_recheck_fixes(law, text, lists):
 
 
 RECHECK_UNMATCHED = []
+
+
+def recheck_second_pass(law, text, law_d, law_p):
+    """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
+    left over are tried once more on the final records."""
+    left = [f for f in RECHECK_UNMATCHED if f.startswith(law["key"] + "|BL1229_")]
+    if not left:
+        return
+    RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
+    bump("recheck_unmatched", -len(left)); bump("recheck_second_pass", len(left))
+    apply_recheck_fixes(law, text, (law_d, law_p), only=set(left))
 
 
 def apply_fixes_to_restored(law, text, law_d, law_p):
@@ -7171,7 +7256,7 @@ def _prior_sentences(span, text, n=2):
     return " ".join(sents[-n:])
 
 
-def deadline_fixes_20261220(o, kind, quote, sp, text, sec_date, law, per_election, x4):
+def deadline_fixes_20261220(o, kind, quote, sp, text, sec_date, law, per_election, x4, unit_date=None):
     """Dec 20 2026 deadline and recurrence fixes (B238, B61, B122, B67, B135, B48, B125, B182). Each tags o['deadline_fix']. Powers never get a deadline."""
     if kind != "duty":
         if APPLY_B182 and o.get("recurrence") == "one-time" and B182_VIOL.search(quote) and B182_ENFORCE.search(quote):
@@ -7198,7 +7283,7 @@ def deadline_fixes_20261220(o, kind, quote, sp, text, sec_date, law, per_electio
             except (TypeError, ValueError, KeyError):
                 pass
     if APPLY_B122 and dk in ("days_after_effective", "days_after_enactment") and not o.get("deadline_date") and dtext:
-        pd_ = period_deadline(dtext, sec_date, enact)
+        pd_ = period_deadline(dtext, unit_date or sec_date, enact)
         if pd_ and pd_[1] == dk:
             o["deadline_date"] = pd_[0]; o["deadline_fix"] = "b122"; bump("b122_offset_date_computed")
             return
@@ -7514,7 +7599,7 @@ def build_records(laws):
                 if dd and dd[0] >= law["enactment_date"]:
                     o["deadline_kind"], o["deadline_date"] = "fixed_date", dd[0]; bump("m37_dated_deadline_" + dd[1])
                 elif not dd and APPLY_U5 and o.get("deadline_text") and not DL_CUTOFF.search(o["deadline_text"]):
-                    pd_ = period_deadline(o["deadline_text"], sec_date, law["enactment_date"])          # U5: 'within 90 days after the effective date'
+                    pd_ = period_deadline(o["deadline_text"], deadline_unit_date(o, text, eff, sec_date), law["enactment_date"])          # U5: 'within 90 days after the effective date'
                     if pd_:
                         o["deadline_kind"], o["deadline_date"] = pd_[1], pd_[0]; bump("u5_period_deadline")
             if APPLY_AJ3 and o.get("deadline_kind") == "fixed_date" and not o.get("deadline_date"):          # AJ3
@@ -7579,14 +7664,15 @@ def build_records(laws):
                 yrd = year_relative_date(o.get("deadline_text") or quote, sec_date or law["enactment_date"], law["enactment_date"])          # B12
                 if yrd:
                     o["deadline_kind"], o["deadline_date"] = "fixed_date", yrd; bump("b12_year_next_succeeding_date")
-            if (APPLY_B246 and o.get("deadline_kind") == "days_after_effective" and o.get("deadline_date") and sec_date
-                    and sec_date not in (law["enactment_date"], eff.get("effective_date")) and re.search(r"(?i)\beffective\s+date\b", o.get("deadline_text") or "")):
-                _b246 = b246_rebase(o, [law["enactment_date"], eff.get("effective_date")], sec_date)
+            unit_date = deadline_unit_date(o, text, eff, sec_date)
+            if (APPLY_B246 and o.get("deadline_kind") == "days_after_effective" and o.get("deadline_date") and unit_date
+                    and unit_date not in (law["enactment_date"], eff.get("effective_date")) and re.search(r"(?i)\beffective\s+date\b", o.get("deadline_text") or "")):
+                _b246 = b246_rebase(o, [law["enactment_date"], eff.get("effective_date")], unit_date)
                 if _b246:
                     o["deadline_date"] = _b246; bump("b246_section_based_deadline")   # B246 (Dec 16 2026): 'one year after the effective date of this subdivision' counts from the section's date (2025-A914-07)
             if b136_reprinted_this_act(o, text, str(law["enactment_date"])[:4]):
                 o["deadline_kind"], o["deadline_date"] = "none", None; bump("b136_reprinted_this_act")
-            deadline_fixes_20261220(o, kind, quote, sp0, text, sec_date, law, per_election, x4)
+            deadline_fixes_20261220(o, kind, quote, sp0, text, sec_date, law, per_election, x4, unit_date)
             if kind == "duty" and o.get("deadline_kind") == "on_effective_date":
                 if o.get("deadline_date") != sec_date:
                     bump("on_effective_date_filled")
@@ -7719,7 +7805,11 @@ def build_records(laws):
         post_pass_audit_1228(law, law_d, law_p)
         post_pass_audit_1229(law, law_d, law_p)
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
+        recheck_second_pass(law, text, law_d, law_p)
+        post_pass_bl1229(law, law_d, law_p)          # Dec 29 2026: the classes the random and budget-law audits found (B299, B301, B302, B304)
         widen_quotes(law, law_d + law_p, text)
+        for o in law_d + law_p:
+            strip_page_header(o, text)          # after widening, so every fix still matches the first wording
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
@@ -9165,6 +9255,113 @@ def post_pass_audit_1229(law, law_d, law_p):
         d = yearly_date_left_out(o, o.get("effective_date") or law.get("enactment_date"))
         if d:
             o.update(deadline_kind="fixed_date", deadline_date=d, recurrence="annual"); bump("yearly_date_left_out")
+
+
+APPLY_BL1229 = True                   # Dec 29 2026: standing rules from the random audit and the budget-law check (B299, B301, B302, B304, B306)
+POLICE_CLASS = re.compile(r"^(?:(?:Appropriate|Any|A|An|The|Such) )?(?:Law Enforcement (?:Agency|Authority)(?: Or Agencies)?(?: Having Jurisdiction)?|Police Agency(?: Examining Latent Fingerprints)?|Police Department Or Law Enforcement Agency|Law Enforcement Officer Or Agency|Representative of a Law Enforcement Agency)$", re.I)
+LOCAL_POLICE = re.compile(r"^Local Law Enforcement Agency$", re.I)
+VIOLATIONS_BUREAU = re.compile(r"\b(?:Parking|Traffic|Traffic Camera) Violations? (?:Bureau|Agency)\b", re.I)
+SMALL_BUSINESS_DIV = re.compile(r"^Division (?:for|of) Small[- ]Business(?: Services)?$", re.I)
+FIRST_MEETING = re.compile(r"\bshall,? at (?:the|its|their) (?:first|initial|organizational)(?: (?:regular|organizational))? meeting\b|\binformation contained in the plan shall be confirmed\b", re.I)
+SURCHARGE_LAW_DATE = re.compile(r"^\W*a local law enacted pursuant to the authority of this section shall go into effect on the first day of (?:january|the next succeeding january)\b", re.I)
+BOARD_SIZE_ONLY = re.compile(r"^\W*(?:the )?[^.;]{0,90}(?:library|library district) shall be managed,? operated,? and controlled by a board of trustees consisting of [^.;]*(?:members|trustees)\W*$", re.I)          # B302: a composition sentence with no appointer named (Dec 17 2026 ruling)
+CLASS_UNIT = re.compile(r"^(?:Current|Such|Any|Each|Said|The) (?:School District|City|County|Town|Village|Municipality)$", re.I)
+PAGE_HEADER = re.compile(r"(-)?\s+[SA]\. ?\d+(?:--[A-Za-z])?\s+\d+\s+[AS]\. ?\d+(?:--[A-Za-z])?\s+(?=(\S))")
+
+
+STATE_ACTOR = re.compile(r"^(?:the )?state(?: of new york)?$", re.I)
+STATE_ACTS = re.compile(r"\bthe state(?: of new york)? (?:shall|may|is|has|must|agrees)\b|\b(?:recouped|paid|made|established|collected|conveyance) by the state\b|\bdue to the state from\b", re.I)
+FEDERAL_NAME = re.compile(r"\b(?:united states|u\.\s?s\.|federal) (?:department|authority)\b", re.I)
+NAMED_BODY = re.compile(r"\b(?:commissioner|department|office of|division|director|governor|authority|board|acting through)\b", re.I)
+
+
+def _set_local(o, group, unit, source):
+    o.update(agency=group, agency_full=group, agency_matched=True, jurisdiction="local", agency_org_type="local government group", agency_group=group, agency_unit=unit, agency_source=source)
+    for k in ("holder_unnamed", "holder_note", "actor_unresolved"):
+        o.pop(k, None)
+
+
+def bl1229_holder(o):
+    """B299/B304: a phrase for a class of bodies is never a named body. Returns the rule that changed the record, or None."""
+    a = o.get("agency") or ""
+    if POLICE_CLASS.match(a):          # State and local police alike, so no one body holds it (compare the Dec 24 "a police officer" ruling)
+        o.update(agency="Unspecified", agency_full="Unspecified", agency_matched=False, agency_group=None, jurisdiction=None, agency_org_type=None, agency_unit=None, agency_source="police_class_20261229", actor_unresolved=True)
+        return "police_class"
+    if LOCAL_POLICE.match(a):
+        _set_local(o, "Municipalities (all)", None, "local_police_20261229"); return "local_police"
+    if VIOLATIONS_BUREAU.search(a) and o.get("jurisdiction") == "state":          # a local tribunal: "in any city ... required to establish a tribunal"
+        names = [n for n in ("Traffic Camera Violations Bureau", "Parking Violations Bureau", "Traffic Violations Bureau") if n.lower() in a.lower()]
+        _set_local(o, "Municipalities (all)", names[0] if len(names) == 1 else None, "violations_bureau_20261229"); return "violations_bureau"
+    if SMALL_BUSINESS_DIV.match(a) and "ESD" in BY_CANON:
+        unit = o.get("agency_unit") or "Division for Small Business"
+        o.update(agency="ESD", agency_full="Empire State Development", agency_matched=True, agency_group=None, jurisdiction="state", agency_org_type="public authority", agency_unit=unit, agency_source="esd_small_business_20261229")
+        return "esd_small_business"
+    if o.get("agency") in LOC_GROUPS_B and CLASS_UNIT.match(o.get("agency_unit") or ""):
+        o["agency_unit"] = None; return "class_unit"
+    q = re.sub(r"\s+", " ", o.get("quote") or "")
+    if (STATE_ACTOR.match((o.get("actor_raw") or "").strip()) and a not in ("State agencies", "Governor") and o.get("jurisdiction") == "state"
+            and STATE_ACTS.search(q) and not NAMED_BODY.search(FEDERAL_NAME.sub("", q))):          # B304: "the state shall" with no body named beside it is the State itself [X-09]
+        o.update(agency="State agencies", agency_full="State agencies", agency_matched=True, agency_group=None, jurisdiction="state", agency_org_type="state agency group", agency_unit="State of New York", agency_source="the_state_20261229")
+        return "the_state_itself"
+    return None
+
+
+NUMBER_WORD = re.compile(r"(?i)\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|one|two|three|four|long|short|self|non|full|part|well)$")
+
+
+def _header_join(q, text):
+    """The replacement for one header: a broken word loses its hyphen, a compound ('long- <header> term') keeps it. The law's own text decides, then the first word."""
+    def one(m):
+        if not m.group(1):
+            return " "
+        left, right = re.search(r"([A-Za-z]*)$", q[:m.start()]).group(1), re.match(r"[A-Za-z]*", q[m.end():]).group(0)
+        if not m.group(2).islower() or not left or not right:
+            return "-"
+        joined, compound = (re.search(r"(?i)\b" + left + s + right + r"\b", text or "") for s in ("", "-"))
+        return "" if joined or not (compound or NUMBER_WORD.search(left)) else "-"
+    return one
+
+
+def strip_page_header(o, text=""):
+    """B306: "independently S. 2810--c 43 A. 4010--c verified" holds a bill page header; the words on both sides are joined, a word broken by a hyphen too."""
+    q = o.get("quote") or ""
+    if not APPLY_BL1229 or not PAGE_HEADER.search(q):
+        return False
+    new = PAGE_HEADER.sub(_header_join(q, text), q)
+    o.setdefault("quote_original", q); o["quote"], o["header_removed"] = new, q; bump("page_header_removed")          # header_removed keeps the wording with the header, which the validator finds in the law
+    return True
+
+
+def post_pass_bl1229(law, law_d, law_p):
+    if not APPLY_BL1229:
+        return
+    for o in law_d + law_p:
+        r = bl1229_holder(o)
+        if r:
+            bump(r)
+            o["_holder_moved"] = True
+    for lst in (law_d, law_p):          # two classes of police bodies in one sentence ("police agency, prosecutorial agency or other law enforcement agency") are one unnamed holder (2017-A8401)
+        key = lambda o: (eo.alnum(o.get("quote") or ""), o.get("agency"), o.get("agency_unit"), eo.alnum(o.get("citation") or ""))
+        have, keep = {key(o) for o in lst if not o.get("_holder_moved")}, []
+        for o in lst:
+            if o.pop("_holder_moved", None):
+                if key(o) in have:
+                    o["matter_id"] = law["key"]; drop(o, "duplicate_same_holder", "same provision and holder as another record of this law (criterion 9)"); continue
+                have.add(key(o))
+            keep.append(o)
+        lst[:] = keep
+    for o in law_d:
+        if o.get("deadline_kind") == "on_effective_date" and FIRST_MEETING.search(o.get("quote") or ""):          # tied to an event, not to the effective date (criterion 5)
+            o.update(deadline_kind="none", deadline_date=None); bump("event_tied_deadline")
+    for lst in (law_d, law_p):
+        keep = []
+        for o in lst:
+            if BOARD_SIZE_ONLY.search(o.get("quote") or ""):
+                o["matter_id"] = law["key"]; drop(o, "board_size_only", "says how many trustees a board has and names no one who appoints them (Dec 17 2026 ruling)"); bump("board_size_only"); continue
+            if SURCHARGE_LAW_DATE.search(o.get("quote") or "") and any(re.search(r"\bsurcharge\b", k.get("quote") or "", re.I) and not SURCHARGE_LAW_DATE.search(k.get("quote") or "") for k in law_p):
+                o["matter_id"] = law["key"]; drop(o, "span_of_stored_power", "states the start and end of the local tax whose power is already stored (criterion 9)"); bump("span_of_stored_power"); continue
+            keep.append(o)
+        lst[:] = keep
 
 
 APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty

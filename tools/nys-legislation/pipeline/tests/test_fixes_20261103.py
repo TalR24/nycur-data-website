@@ -54,7 +54,7 @@ if (HERE / "cache" / "text_marked" / "2011-S4376.txt").exists():
     d, p, _ = ed.build_records(laws)
     r = {o["obligation_id"]: o for o in d + p}
     check("X5 records built", len(r) >= 15)
-    for n in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"):
+    for n in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10"):          # -11 left the data on Dec 29 2026: only "{{renewal}}" is new there, a renamed term (X-12)
         o = r.get("2011-S4376-" + n)
         check("X5 S4376-%s duty" % n, o is not None and o["kind"] == "duty")
     _x5 = [x for x in r.values() if (x.get("quote") or "").startswith("The commissioner may promulgate")] if hasattr(r, "values") else []

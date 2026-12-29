@@ -80,6 +80,7 @@ def _local_bill(session, base):
 
 _depth = 0
 STALE = ("same_as_chapter_unresolved", "after_chapter_unresolved")
+APPLY_B300 = True          # Dec 29 2026 (B300): an entry cached as "unparsed" is read again too, since the reader has learned forms since (chapter 733 of 2023, "two years after it shall have become a law")
 
 
 def _hop(**kw):
@@ -124,6 +125,18 @@ def _local_chapter(year, chapter):
             "expires_date": e.get("expires_date"), "section_dates": [x for x in e.get("section_dates") or [] if x.get("expires_date")]}
 
 
+def bills_by_title(year, title):
+    """B300 (Dec 29 2026): [(house, number)] of the one bill signed in `year` whose own title is `title` ('an act to amend the environmental conservation
+    law, in relation to the management of Atlantic cod'). The signed index keeps a short title ('Relates to the management of Atlantic cod'), so the
+    words after 'in relation to' are compared. [] unless exactly one bill matches."""
+    p = os.path.join(DATA_DIR, "signed", "%d.json" % session_for(year))
+    if not os.path.exists(p):
+        return []
+    flat = lambda t: re.sub(r"[^a-z0-9]+", " ", re.sub(r"^\s*(?:an act .*?\b(?:in relation|relating) to|relates to|relating to)\b", "", (t or "").lower())).strip()
+    hits = [l for l in json.load(open(p)) if l["chapter_year"] == year and flat(l["title"]) == flat(title)]
+    return [(hits[0]["print_no"][0], int(re.sub(r"\D", "", hits[0]["print_no"])))] if len(hits) == 1 else []
+
+
 def _tried(year, chapter):
     """What was tried for a chapter that stayed unresolved (E3, Oct 16 2026); recorded on the law's reference."""
     if year < 2009:
@@ -152,11 +165,17 @@ def resolve(bills=None, chapter=None, year=None):
                 return rec
     if chapter and year:
         key = "chap:%d-%d" % (year, chapter)
-        if idx.get(key) and idx[key].get("rule") in STALE:         # M40: an entry that stopped at a second hop is retried locally
+        if idx.get(key) and (idx[key].get("rule") in STALE or (APPLY_B300 and idx[key].get("rule") == "unparsed" and not idx[key].get("effective_date"))):         # M40: an entry that stopped at a second hop is retried locally
             rec = _local_chapter(year, chapter)
             if rec and rec["effective_date"]:
                 idx[key] = rec
                 _save()
+        if APPLY_B300 and idx.get(key) and idx[key].get("effective_date"):
+            # a cached date the reader now reads otherwise ("immediately, provided that section four shall take effect January 1, 2013" cached as 2013-01-01,
+            # chapter 16 of 2012): the saved text decides
+            rec = _local_chapter(year, chapter)
+            if rec and rec.get("bill") == idx[key].get("bill") and rec["effective_date"] and rec["effective_date"] != idx[key]["effective_date"] and rec["effective_date"] >= rec["signed_date"]:
+                return _with_expiry(rec, year, chapter)
         if key not in idx or (idx[key] is None and _local_chapter(year, chapter)):
             found = _local_chapter(year, chapter)           # E3: the signed index first (incl. carry-over chapters), then the API
             if found is None and year >= 2009:

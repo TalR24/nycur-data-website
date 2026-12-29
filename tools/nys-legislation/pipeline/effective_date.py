@@ -6,7 +6,7 @@ The clause is the last paragraph of the act that says the act "shall take effect
 returned only when the clause fixes it; "same date and same manner as chapter X" stays None (rule same_as_chapter)
 until the other chapter's date is known.
 """
-import re
+import functools, json, re
 from datetime import date, timedelta
 
 UNITS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
@@ -36,6 +36,9 @@ APPLY_B234 = True   # ON Dec 25 2026 with the same-sections guard: of 27 acts th
 APPLY_B243 = True      # Dec 21 2026 (B243, keeper for B88): same-as-chapter date open because this act rewrites the chapter's own clause (2025-A9514)
 APPLY_B294 = True      # Dec 28 2026 (B294): "shall take effect July 1, 2009" in a law signed later keeps July 1 as retroactive_to, as criterion 8 does for chapter dates
 STATED_ACT_DATE = re.compile(r"\bthis act shall take effect(?: on)?(?: the)? (?!immediately)(?:[A-Z][a-z]+ \d|\d|first |[a-z-]+ day of )", re.I)      # the act's own date, not one section's or an "if signed before" date
+APPLY_B297 = True      # Dec 29 2026 (B297): "same date as chapter N" takes the date of the section of chapter N that added or amended the text this act amends (2021-A8744)
+APPLY_B300 = True      # Dec 29 2026 (B300): the other wordings of "same date as chapter N", a chapter named by its title, and "deemed in full force on and after the date chapter N took effect" (2011-A7150, 2013-S6301)
+APPLY_B305 = True      # Dec 29 2026 (B305): every "sections X of this act" or "the amendments to Y made by section X" that a clause dates apart reaches those records (2017-A3009-537, 2013-S2606-254)
 APPLY_B194 = True      # Dec 21 2026 (B194, keeper for B126): 'deemed to have been in full force and effect on <date>' stores retroactive_to (2021-S6362)
 APPLY_B105 = True      # Dec 21 2026 (B105): 'part A of a chapter ...' takes that Part's own clause (2021-A8763)
 APPLY_B119 = True      # Dec 21 2026 (B119): 'the first of November in the year next succeeding the year in which it shall have become a law' (2019-S6533)
@@ -126,7 +129,7 @@ def find_reference(clause):
     # M9 (Oct 11 2026): "a chapter of the laws of 2015, amending chapter 672 of the laws of 1993 ..., as proposed in legislative bills numbers
     # S.459 and A.5251, takes effect": the bills name the referenced chapter; the chapter number in the middle is the law it amends
     y = YEAR_REF.search(clause)
-    pm = re.search(r"as proposed in legislative bills? numbers?([^;]*?)(?:,? takes? effect|;|$)", clause, re.I)
+    pm = re.search((r"as (?:proposed|prepared)" if APPLY_B300 else "as proposed") + r" in legislative bills? numbers?([^;]*?)(?:,? takes? effect|;|$)", clause, re.I)
     if y and pm:
         bills = [(b.group(1).upper(), int(b.group(2))) for b in BILL_REF.finditer(pm.group(1))]
         if bills:
@@ -134,6 +137,12 @@ def find_reference(clause):
     m = CHAP_REF.search(clause)
     if m:
         return {"chapter": int(m.group(1)), "year": int(m.group(2)), "bills": []}
+    tm = re.search(r'\ba chapter of the laws of (\d{4}),? entitled,? "([^"]+)"', clause) if APPLY_B300 else None
+    if tm:                          # B300: 'a chapter of the laws of 2011 entitled, "an act to amend the environmental conservation law, in relation to ..."'
+        import chapter_lookup
+        bills = chapter_lookup.bills_by_title(int(tm.group(1)), tm.group(2))
+        if bills:
+            return {"bills": bills, "chapter": None, "year": int(tm.group(1))}
     return None
 
 
@@ -164,12 +173,20 @@ def _b219(low, signed, ref):
     return None
 
 
+SAME_DATE_AS_CHAPTER = re.compile(r"\btakes? effect (?:on |at )?the same (?:date|day|time)(?: and)?(?:,? (?:the )?in)?(?: the)?(?: same)?(?: manner)?,? as (?:(?:sections?|subparts?|parts?) [\w,\s-]{1,60}? of )*(?:a |such )?chapter\b", re.I)
+
+
 def _single(clause, signed, ref=None):
     """(effective_date, rule, reference_info) for the first 'shall take effect' statement of the clause."""
     c = re.sub(r"^\s*(?:§|Section|S)\s*\d+\.\s*", "", clause)
     sent = re.split(r";|:\s+(?=provided)|,?\s+(?:and\s+)?provided(?:,?\s+however,?)?,?\s+that:\s+(?=\(?\w{1,4}(?:-\w)?[.)])|\.\s+(?=[A-Z])", c)[0]      # E3: "take effect July 1, 2014: provided, however, ... same date as such chapter" is a proviso, not the main rule
     low = sent.lower()
-    if re.search(r"same date and in the same manner|same date and same manner|same manner and on the same date", low):
+    sm = re.search(r"same date and in the same manner|same date and same manner|same manner and on the same date", low)
+    if APPLY_B300:
+        if sm and re.search(r"\b(?:expired?|repealed|reversion)\b[^;]{0,40}$", low[:sm.start()]) and not re.search(r"takes? effect[^;]{0,12}$", low[:sm.start()]):
+            sm = None               # "on the ninetieth day ... and shall expire and be deemed repealed on the same date and in the same manner as chapter 145": the expiry's date, not the start's (2021-A6155)
+        sm = sm or (SAME_DATE_AS_CHAPTER.search(low) if ref else None)
+    if sm:
         # the referenced chapter could not be found (not signed yet, or outside the
         # sessions the API serves): leave the date open rather than crash the run
         if not ref or not ref.get("effective_date"):
@@ -278,6 +295,9 @@ COND_B96 = re.compile(r"if (?:this act|it) shall (not )?have become (?:a )?law (
 AFTER_SUCH_DATE = re.compile(r"(?:if|in the event(?: that)?)\s+(?:this act|it) shall (?:have )?become (?:a )?law (?:after|subsequent to) such date,? (?:then )?(?:it|this act) shall take effect immediately", re.I)
 
 
+RETRO_SUCH_DATE = re.compile(r"\bif this act shall (?:have )?bec[oa]me (?:a )?law (on or after|after) (" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4}),?\s+(?:it|this act) shall (?:take effect immediately and shall )?be deemed to have been in (?:full force and )?effect on and after such date", re.I)
+
+
 def _retro(clause, signed):
     """[(applies_to or None, ISO date)] for 'deemed to have been in full force [and effect] on and after D' statements that
     apply: a proviso conditioned on a date the act beat at signing ('if not law on or before March 27') does not."""
@@ -297,6 +317,10 @@ def _retro(clause, signed):
         sect = re.search(r"(sections?\s+[a-z0-9 -]+?)\s+of this act\s+(?:shall be|is|are)\s*$", before.strip(), re.I) or \
             re.search(r"(sections?\s+[a-z0-9 -]+?)\s+of this act[^;]{0,40}$", before, re.I)
         out.append((sect.group(1).strip() if sect else None, d))
+    for m in RETRO_SUCH_DATE.finditer(clause):          # Dec 29 2026: '... after June 1, 2013, it shall be deemed to have been in effect on and after such date' (2013-S5559)
+        d = date(int(m.group(4)), MONTHS[m.group(2).lower()], int(m.group(3)))
+        if signed > d or (signed == d and m.group(1).lower() == "on or after"):
+            out.append((None, d))
     return out
 
 
@@ -656,7 +680,7 @@ def part_dates(text, signed_date, resolver=None, mark=PART_MARK, inside_part=Non
             for x in part_dates(text[pos:end], signed_date, resolver, SUBPART_MARK, letter):
                 out.append({**x, "span_start": x["span_start"] + pos, "span_end": x["span_end"] + pos})
         c = inside[-1]
-        e = parse_effective(c[2], signed_date, resolver=resolver, _parts=False)
+        e = parse_effective(c[2], signed_date, resolver=resolver, _parts=False, _whole=_from_first_section(text[pos:end]))
         if not e["effective_date"]:
             d, rule = _part_date_from_quarter_or_month(c[2], date.fromisoformat(str(signed_date)[:10]))
             if d:
@@ -760,10 +784,468 @@ def years_and_months(clause):
     return re.sub(r"(?i)\b([a-z]+(?:-[a-z]+)?|\d+)\s+years?\s+and\s+([a-z]+(?:-[a-z]+)?|\d+)\s+months?\b", rep, clause or "")
 
 
-def parse_effective(text, signed_date, resolver=None, _parts=True):
+# ---- Dec 29 2026: B297, B300, B305 ----
+_NW = "(?:" + "|".join(list(UNITS) + list(TENS) + ["hundred"]) + ")"
+_NUM = _NW + r"(?:[-\s]" + _NW + r")*(?:-[a-z]{1,2}(?:-\d)?)?(?![\w-])"
+_NUMS = _NUM + r"(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+through\s+|\s+)(?:sections?\s+)?" + _NUM + ")*"
+_LEVEL = r"(?:subclauses?|clauses?|items?|subparagraphs?|paragraphs?|subdivisions?|subsections?|sections?)"
+_PLAIN = re.compile(r"(?:the\s+provisions\s+of\s+)?\bsections?\s+(" + _NUMS + r")(?:\s+of\s+this\s+act)?$", re.I)
+_TEMPER = r"(?:(?!\b(?:made|added|amended)\s+by\b|\bshall\b|\bthis\s+act\b|;).)"
+_MADE_BY = re.compile(r"(?:the\s+)?(?:amendments?\s+(?:made\s+)?to|provisions\s+of)\s+(" + _LEVEL + r"\s" + _TEMPER + r"+?),?\s+(?:as\s+)?(?:made|added|amended)\s+by\s+(?:such\s+)?sections?\s+(" + _NUMS + r")(?:\s+of)?\s+this\s+act$"
+                      r"|\b(" + _LEVEL + r"\s+\(?[\w.]" + _TEMPER + r"+?),?\s+as\s+(?:added|amended)\s+by\s+sections?\s+(" + _NUMS + r")(?:\s+of)?\s+this\s+act$", re.I)
+_PAGE = re.compile(r"\s*\bS\.\s*\d+(?:--[a-z])?\s+\d+(?:\s+A\.\s*\d+(?:--[a-z])?)?(?=\s|$)")
+_LEAD = re.compile(r"(?:^|[;:.]|\b(?:provided|that|further|however|except|effect|act|law|immediately|\d{4})\b,?|(?:^|\s)(?:\(\w{1,4}(?:-\w{1,2})?\)|\w{1,4}(?:-\w{1,2})?[.)]))(?:\s*,)?(?:\s+(?:and|that))*\s*$", re.I)
+_WHEN_HEADS = [r"immediately\b",
+               r"(?:on\s+)?(?:" + MONTH_RE + r")\s+\d{1,2},?\s+\d{4}\b",
+               r"(?:on\s+)?(?:" + MONTH_RE + r")\s+[a-z-]+,?\s+two\s+thousand(?:\s+(?:and\s+)?" + _NW + r"(?:-" + _NW + r")?)?",
+               r"(?:on\s+)?(?:the\s+)?first(?:\s+day)?\s+of\s+(?:" + MONTH_RE + r")\s+next\s+succeeding\s+the\s+date\s+(?:up)?on\s+which\s+(?:it|this\s+act)\s+shall\s+have\s+become\s+a\s+law",
+               r"(?:on\s+)?(?:the\s+)?[\w-]+(?:\s+[\w-]+){0,4}?\s+(?:days?|months?|years?)\s+after\s+(?:the\s+date\s+(?:up)?on\s+which\s+)?(?:it|this\s+act)\s+(?:shall\s+(?:have\s+)?become|becomes)\s+(?:a\s+)?law\b"]
+_AFTER_SUCH = re.compile(r"(" + NUM_WORDS + r"|\d+)\s+(days?|months?|years?)\s+after\s+such\s+(?:effective\s+)?date\b", re.I)
+
+
+LAW_BUT_SECTIONS = re.compile(r"(?<=\bbecome\sa\slaw),?\s+provided,?\s+(?:however,?\s+)?(?:that\s+)?(?:the\s+provisions\s+of\s+)?sections?\s+" + _NUMS + r"\s+of\s+this\s+act\s+shall\s+take\s+effect\s+(?!on\s+the\s+same\b).*$", re.I)      # the act's own rule ends where its sections are dated apart (2019-A7463)
+CONTINGENT = re.compile(r"\bsections?\s+(" + _NUMS + r")\s+of\s+this\s+act,?\s+shall\s+(?:only\s+be\s+effective|(?:only\s+)?take\s+effect\s+(?:only\b|upon\b|in\s+the\s+event\b|if\b|[^;]*?\bwhichever\b))", re.I)
+
+
+def _from_first_section(text):
+    return re.sub(r"^.*?(?=^(?:§|Section)\s*1\.)", "", text, count=1, flags=re.S | re.M)
+
+
+def act_numbers(words):
+    """'forty-eight and forty-eight-a' -> {48, '48-a'}; 'one through three' -> {1, 2, 3}; '12-c' -> {'12-c'}."""
+    out = set()
+    for part in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", words.strip()):
+        ends = []
+        for w in re.split(r"\s+through\s+", re.sub(r"^sections?\s+", "", part.strip(), flags=re.I)):
+            m = re.match(r"^(.+?)-([a-z]{1,2}(?:-\d)?)$", w.strip(), re.I)
+            m = m if m and words_to_int(m.group(1)) and words_to_int(w) is None else None
+            n = words_to_int(m.group(1) if m else w)
+            if n:
+                ends.append("%d-%s" % (n, m.group(2).lower()) if m else n)
+        if len(ends) == 2 and all(isinstance(x, int) for x in ends) and ends[0] < ends[1] <= ends[0] + 200:
+            ends = range(ends[0], ends[1] + 1)
+        out |= set(ends)
+    return out
+
+
+def _ids(text):
+    """'(a), (b) and (c)' / '4, 9 and 16-b' / 'one through six' -> ['a', 'b', 'c'] ...; None when a word is not an identifier."""
+    out = []
+    for w in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", text.strip()):
+        rng = re.split(r"\s+through\s+", w)
+        v = []
+        for x in rng:
+            n = words_to_int(x) if re.match(r"[a-z]{3}", x, re.I) else None
+            x = str(n) if n else x.strip().strip("()").lower()
+            if not re.fullmatch(r"[a-z]{0,4}\d*[\w.-]*", x) or len(x) > 12 or (re.fullmatch(r"[a-z]{5,}", x)):
+                return None
+            v.append(x)
+        if len(v) == 2:
+            if not (v[0].isdigit() and v[1].isdigit() and int(v[0]) < int(v[1]) <= int(v[0]) + 60):
+                return None
+            v = [str(i) for i in range(int(v[0]), int(v[1]) + 1)]
+        out += v
+    return out
+
+
+def unit_paths(name):
+    """The provisions a phrase names, outermost first: 'subparagraph (ii) of paragraph (f) of subdivision 2 of section 2511 of the public health
+    law' -> [('2511', '2', 'f', 'ii')]; 'subdivisions 1 and 2 of section 103' -> [('103', '1'), ('103', '2')]. [] when it cannot be read."""
+    s = re.sub(r"\s+", " ", name or "").strip(" ,")
+    m = re.search(r"\bsections?\s+(.+?)(?=\s+of\s+(?:the|article|title|part|a|such|chapter|subpart|this)\b|\s*$)", s, re.I)
+    if not m:
+        return []
+    secs = _ids(m.group(1))
+    head = re.sub(r"\s+of$", "", s[:m.start()].strip(" ,"))
+    if not secs:
+        return []
+    if not head:
+        return [(x,) for x in secs]
+    if len(secs) > 1:
+        return []
+    out, wait, level = [], [], None           # wait: paths (inner to outer) still without their outer units
+    for item in re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", head):
+        links = re.split(r"\s+of\s+", re.sub(r"^the\s+", "", item.strip()))
+        if not links[0]:
+            continue
+        lm = re.match(r"(" + _LEVEL + r")\s+(.+)$", links[0], re.I)
+        new = lm.group(1).lower().rstrip("s") if lm else level
+        first = _ids(lm.group(2) if lm else links[0])
+        outer = []
+        for x in links[1:]:
+            om = re.match(_LEVEL + r"\s+(\S+)$", x, re.I)
+            v = _ids(om.group(1)) if om else None
+            if not v or len(v) != 1:
+                return []
+            outer.append(v[0])
+        if not first or not new:
+            return []
+        if wait and new != level:
+            out += wait; wait = []
+        level = new
+        wait += [(x,) for x in first]
+        if outer:
+            out += [w + tuple(outer) for w in wait]; wait = []; level = None
+    out += wait
+    return [(secs[0],) + tuple(reversed(p)) for p in out]
+
+
+def _provision(x):
+    """(act section numbers, unit paths) of an entry that dates one provision ('the amendments to subparagraph (ii) of ... made by section twenty-six of
+    this act'), else None. Several provisions joined by 'and' are stored one entry each."""
+    m = _MADE_BY.match(re.sub(r"\s+", " ", (x.get("applies_to") or "").strip()))
+    if not m:
+        return None
+    paths = unit_paths(m.group(1) or m.group(3))
+    return (act_numbers(m.group(2) or m.group(4)), paths) if paths else None
+
+
+def _under(units, path):
+    """True when one of the units is the path itself or holds it."""
+    return bool(path) and any(path[:len(u)] == u for u in units)
+
+
+@functools.lru_cache(maxsize=32)
+def act_sections(text):
+    """[{n, start, head, law, paths, chapter, chapter_section}] for each act section of the text ('§ 26. Subparagraph (ii) of paragraph (f) of subdivision 2
+    of section 2511 of the public health law ... is amended to read as follows:'), numbered 1, 2, 3 ... as in extract_duties._section_at (B216)."""
+    marks, seq = [], 0
+    for m in re.finditer(r"(?m)^(?:§|Section)\s*(\d+)(?:-([a-z]))?\s*\.", text or ""):
+        n = int(m.group(1))
+        if re.search(r"read\s+as\s+follows:\s*$", text[max(0, m.start() - 60):m.start()]):
+            continue                       # the first section of a chapter this act rewrites, printed under "is amended to read as follows:"
+        if m.group(2):
+            if n != seq:
+                continue
+        elif n != seq + 1:
+            continue
+        else:
+            seq = n
+        marks.append((m.start(), m.end(), "%d-%s" % (n, m.group(2)) if m.group(2) else n))
+    out = []
+    for i, (a, b, n) in enumerate(marks):
+        body = text[b:marks[i + 1][0] if i + 1 < len(marks) else len(text)]
+        h = re.search(r"\bto\s+read\s+as\s+follows|\b(?:is|are)\s+(?:hereby\s+)?(?:REPEALED|amended)\b", body)
+        head = re.sub(r"\s+", " ", re.split(r"\bto\s+read\s+as\s+follows", body[:max(h.end() + 400, 0)] if h else body[:300])[0].replace("{{", "").replace("}}", "")).strip()
+        named = re.split(r",?\s+(?:as\s+(?:separately\s+|last\s+)?(?:added|amended|relettered|renumbered|designated|such|proposed|REPEALED)|(?:is|are)\s+(?:hereby\s+)?(?:amended|REPEALED|renumbered|relettered)|relating\s+to|amending)\b", head)[0]
+        ch = re.search(r"(?:\bsections?\s+(\d+(?:-[a-z])?)\s+of\s+)?(?:(?:sub)?part\s+\w+\s+of\s+)*(?:a\s+chapter|chapter\s+(\d+))\s+of\s+the\s+laws\s+of\s+(\d{4})", named, re.I)
+        law = re.search(r"\bof\s+the\s+([a-z][a-z,' -]*?(?:law|act|code|rules))\b", named, re.I) or re.match(r"the\s+([a-z][a-z,' -]*?(?:law|act|code|rules))$", named, re.I)
+        paths = [] if ch else unit_paths(named)
+        add = re.search(r"\bby\s+adding\s+(?:a|an|two|three|four|five|\w+)\s+new\s+(.+?)$", head, re.I)
+        if add and not ch:
+            am = re.match(r"(" + _LEVEL + r")\s+(.+?)$", add.group(1).strip(), re.I)
+            ids = _ids(am.group(2)) if am else None
+            if am and ids and am.group(1).lower().startswith("section"):
+                paths = [(x,) for x in ids]
+            elif ids and len(paths) == 1:
+                paths = [paths[0] + (x,) for x in ids]
+            elif not am:
+                paths = [(x.lower(),) for x in re.findall(r"(?:^|\n|\{\{)\s*§\s*([\w.-]+?)\.?\s", body)]
+        out.append({"n": n, "start": a, "body": b, "end": b + len(body), "head": head, "law": re.sub(r"\s+", " ", law.group(1)).lower() if law else None, "paths": paths,
+                    "chapter": (int(ch.group(2)) if ch.group(2) else None, int(ch.group(3))) if ch else None, "chapter_section": ch.group(1) if ch else None})
+    return out
+
+
+def provision_entry(entries, sec, text, cite=None):
+    """B305: the entry of a clause that dates one provision of act section `sec` apart, when the record is inside that provision: the whole act section
+    amends nothing else, or the record's own citation path lies under it. None otherwise."""
+    for x in entries or []:
+        if not (x.get("effective_date") or x.get("rule") == "on_event"):
+            continue
+        pv = _provision(x)
+        if not pv or sec not in pv[0]:
+            continue
+        own = next((s for s in act_sections(text) if s["n"] == sec), None)
+        if own and own["paths"] and all(_under(pv[1], p) for p in own["paths"]) or _under(pv[1], cite):
+            return x
+    return None
+
+
+def citation_path(citation):
+    """'Public Health Law § 2511(2)(f)(ii)' -> ('2511', '2', 'f', 'ii')."""
+    m = re.search(r"§\s*([\w.-]+)((?:\s*\([\w-]+\))*)", citation or "")
+    return (m.group(1).lower(),) + tuple(x.lower() for x in re.findall(r"\(([\w-]+)\)", m.group(2))) if m else None
+
+
+def section_statements(clause, text, signed, eff, resolver=None):
+    """B305: [{applies_to, effective_date, rule}] for every 'sections X of this act shall take effect <date>' and 'the amendments to Y made by section X
+    of this act shall take effect <date>' of a clause, wherever it stands (a lettered list, after 'except that', after another statement). A statement
+    under a condition ('if chapter 96 shall not have taken effect', 'but only if', 'or a later date') is not read."""
+    c = re.sub(r"\s+", " ", _PAGE.sub("", re.sub(r"\s+", " ", clause)))
+    out, last = [], eff          # last: the date stated just before, which "after such effective date" counts from; None when that statement could not be read
+    for m in re.finditer(r",?\s+shall\s+(?:take\s+effect|become\s+effective)\s+", c, re.I):
+        left, subjects = c[:m.start()], []
+        while True:
+            w = left[-2600:]
+            sm = _MADE_BY.search(w) or _PLAIN.search(w)
+            if not sm:
+                break
+            subjects.insert(0, sm.group(0))
+            left = left[:len(left) - len(w) + sm.start()]
+            joined = re.sub(r"\s*,?\s*(?:\band)?\s*$", "", left)
+            if not (_MADE_BY.search(joined[-2600:]) or _PLAIN.search(joined[-2600:])):
+                break
+            left = joined
+        if not subjects or not _LEAD.search(left):
+            continue
+        since = re.split(r";|\.\s|\bprovided\b", left)[-1]
+        if re.search(r"\b(?:if|when|until|unless)\b", since, re.I):
+            last = None
+            continue
+        rest = c[m.end():]
+        d, rule, ref = None, None, None
+        for h in _WHEN_HEADS:
+            hm = re.match(h, rest, re.I)
+            if hm and re.match(r"\s*(?:$|[;.]|,(?!\s*(?:but|or|only)\b)|and\b|provided|except|(?:\{\{)?part\b)", rest[hm.end():], re.I):
+                said = re.sub(r"\b(?:shall\s+become|becomes)\s+(?:a\s+)?law\b|\bshall\s+have\s+become\s+law\b", "shall have become a law", hm.group(0), flags=re.I)
+                d, rule, _ = _single("This act shall take effect " + said, signed, None)
+                break
+        am = _AFTER_SUCH.match(rest)
+        if not d and am and last:
+            n = words_to_int(am.group(1)) if not am.group(1).isdigit() else int(am.group(1))
+            if n:
+                d = add_months(last, 12 * n if am.group(2).lower().startswith("y") else n) if am.group(2).lower()[0] in "ym" else last + timedelta(days=n)
+                rule = "n_after_act_date"
+        if not d and re.match(r"(?:on\s+)?the\s+same\s+(?:date|day)\b", rest, re.I):
+            own = set().union(*[(_entry_key({"applies_to": re.sub(r"\s+of\s+this\s+act$", "", s, flags=re.I) + " of this act"}) or [()])[0] for s in subjects])
+            piece = "This act shall take effect " + re.split(r";|\bprovided\b|\band\s+(?=(?:the\s+amendments|sections?\s+" + _NW + r")\b)|(?<=effect)[.,]", rest)[0]
+            ref = _statement_reference(piece, text, signed, resolver, own)
+            if ref and ref.get("effective_date"):
+                d, rule = _d(ref["effective_date"]), "same_as_chapter"
+        last = max(d, signed) if d else None
+        if not d:
+            continue
+        for s in subjects:
+            x = {"applies_to": re.sub(r"\s+", " ", s) + ("" if re.search(r"this act$", s, re.I) else " of this act"), "effective_date": d.isoformat(), "rule": rule}
+            if rule != "same_as_chapter":
+                x["effective_date"] = max(d, signed).isoformat()
+            elif ref.get("effective_source"):
+                x["effective_source"] = ref["effective_source"]
+            out.append(x)
+            for n, sd in (ref or {}).get("own_sections", {}).items():
+                out.insert(0, {"applies_to": "section %s of this act" % n, "effective_date": sd, "rule": "same_as_chapter", "effective_source": "chapter_section"})
+    return out
+
+
+def _rewritten_clause(text, ref, part):
+    """The chapter's own clause as this act rewrites it ('Sections 7 and 8 of chapter 382 ... § 9. This act shall take effect on the [ninetieth] {{one hundred
+    eightieth}} day ...; 'Section 5 of part B of a chapter of the laws of 2019 ...'), without its deleted words. None when it does not."""
+    for s in act_sections(text or ""):
+        c = s["chapter"]
+        if not c or c[1] != ref.get("year") or c[0] not in (None, ref.get("chapter")):
+            continue
+        pm = re.search(r"\bpart\s+(\w{1,4})\s+of\s+(?:a\s+)?chapter\b", s["head"][:200], re.I)
+        if (pm.group(1).upper() if pm else None) != (part.upper() if part else None):
+            continue
+        body = text[s["body"]:s["end"]]
+        hits = [m for m in re.finditer(r"(?m)^\s*(?:\{\{)?(?:§\s*\d+(?:-[a-z])?\.)?(?:\}\})?\s*(This act shall take effect\b)", body)]
+        if hits and re.search(r"read\s+as\s+follows", body[:hits[-1].start()]):
+            return _amended_sentence(body[hits[-1].start(1):])
+    return None
+
+
+def _entry_key(x):
+    pv = _provision(x)
+    if pv:
+        return (frozenset(pv[0]), frozenset(pv[1]))
+    m = re.search(r"\bsections?\s+(" + _NUMS + r"|\d+(?:-[a-z])?)\s+of\s+this\s+act$", re.sub(r"\s+", " ", x.get("applies_to") or ""), re.I)
+    return (frozenset(act_numbers(m.group(1))), None) if m else None
+
+
+def _add_statements(sections, found):
+    """The clause's older entries plus the statements read by B305. A statement replaces an older entry for the same sections that has no date, or whose
+    date came from the first chapter the clause names when the statement names another one."""
+    keep = list(sections)
+    for x in found:
+        k = _entry_key(x)
+        same = [y for y in keep if _entry_key(y) == k and y.get("rule") not in ("section_expiry", "section_expiry_whole_act", "retroactive")]
+        if any(y.get("effective_date") == x["effective_date"] and _section_name(y) for y in same):
+            continue
+        for y in same:
+            if not y.get("effective_date") or y.get("rule") == "same_as_chapter" or not _section_name(y):
+                keep.remove(y)
+        keep.append(x)
+    return keep
+
+
+def _section_name(x):
+    """True when the entry's name can be read by the record rules (it opens with the sections or the provision, not with 'that: a.')."""
+    return bool(re.match(r"\s*(?:the\s+provisions\s+of\s+)?sections?\s", x.get("applies_to") or "", re.I) or _provision(x))
+
+
+def _such_chapter(clause, text):
+    """'the same date as such chapter of the laws of 2011, takes effect': the chapter the act's other sections name (2011-A8520)."""
+    if not re.search(r"\bsuch\s+chapter\s+of\s+the\s+laws\s+of\s+\d{4}", clause, re.I) or find_reference(clause):
+        return clause
+    refs = {json.dumps(r, sort_keys=True): r for r in (find_reference(re.sub(r"\s+", " ", m.group(0))) for m in
+            re.finditer(r"\ba\s+chapter\s+of\s+the\s+laws\s+of\s+\d{4}[^;§]{0,400}?as\s+proposed\s+in\s+legislative\s+bills?\s+numbers?[^;§]{0,60}?(?=,?\s+is\b|,?\s+are\b)", text or "", re.I)) if r}
+    if len(refs) != 1:
+        return clause
+    r = next(iter(refs.values()))
+    named = "a chapter of the laws of %d, as proposed in legislative bill number %s," % (r["year"], " and ".join("%s.%d" % b for b in r["bills"]))
+    return re.sub(r"\bsuch\s+chapter\s+of\s+the\s+laws\s+of\s+\d{4},?", lambda m: named, clause, count=1, flags=re.I)
+
+
+def _statement_reference(piece, text, signed, resolver, own=None):
+    """The chapter one statement names, with the date its Part or section gives the text this act amends (own: this act's sections in the statement)."""
+    r = find_reference(piece)
+    ref = resolver(bills=r["bills"], chapter=r["chapter"], year=r["year"]) if r and resolver else None
+    if not ref or ref.get("unresolved") or not ref.get("effective_date") or not ref.get("signed_date"):
+        return None
+    ref = _chapter_part_reference(piece, ref, resolver)
+    if not ref.get("effective_date"):
+        return None
+    ref = _amended_clause_reference(text, ref, signed)          # the act rewrites the chapter's own clause (N2, with D1's limit)
+    if APPLY_B234 and _amended_partial_date(text, ref):
+        return {**ref, "effective_date": _amended_partial_date(text, ref), "effective_source": "amended_in_this_law"}
+    if APPLY_B297:
+        ref, by_section = chapter_section_reference(piece, text, ref, signed, own, getattr(resolver, "b202", False))
+        if by_section:
+            ref = {**ref, "own_sections": by_section}
+    return ref
+
+
+NAMED_SECTIONS = re.compile(r"\bsections?\s+((?:\d+(?:-[a-z])?|" + _NUM + r")(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+through\s+)(?:\d+(?:-[a-z])?|" + _NUM + r"))*)\s+of\s+(?:(sub)?part\s+([A-Za-z]{1,4})\s+of\s+)?(?:a\s+)?chapter\b", re.I)
+
+
+@functools.lru_cache(maxsize=64)
+def _chapter_parts(bill, signed_date, depth=0):
+    """(marked text, part_dates) of a chapter in the local cache; ('', []) when its text is not there. `depth` is only a cache key: at the
+    third hop a reference is no longer followed, so a result read deep in a chain must not serve a law that reads the chapter directly."""
+    import chapter_lookup
+    try:
+        ctext = open(chapter_lookup.TEXT_MARKED + "/" + bill + ".txt").read()
+    except OSError:
+        return "", []
+    return ctext, part_dates(ctext, signed_date, chapter_lookup._hop)
+
+
+def _hop_b202(**kw):
+    import chapter_lookup
+    return chapter_lookup._hop(**kw)
+
+
+_hop_b202.b202 = True          # the pipeline's reading (Tal ruling B202) carried one chapter further back
+
+
+def chapter_section_reference(clause, text, ref, signed, own=None, b202=False):
+    """B297. (reference, {act section: date}). Chapter N may date some of its sections apart ('immediately; provided, however, that section one of this act
+    shall take effect one year after it shall have become a law'). 'Same date and manner as chapter N' then means the date of the section the clause
+    names, else of the section of chapter N that added or amended the provision this act amends. When every amending section of this act (or of `own`)
+    leads to one date, that is the reference's date; when they differ, the sections that leave the general date are returned with their own.
+    A section that cannot be placed, or that waits on an event, changes nothing. When this act rewrites the chapter's clause the new wording is read: always
+    under Tal's B202 ruling (`b202`, set by the resolver the pipeline uses), otherwise only when this act was signed by the original date (D1)."""
+    import chapter_lookup
+    hop = _hop_b202 if b202 else chapter_lookup._hop
+    ctext, parts = _chapter_parts(ref.get("bill") or "", ref["signed_date"], chapter_lookup._depth)
+    if not ctext:
+        return ref, {}
+    csigned = _d(ref["signed_date"])
+    main = re.split(r";", clause)[0]
+    named = NAMED_SECTIONS.search(main)
+    pm = PART_OF_CHAPTER.search(main)
+    part = (named.group(3) if named else None) or (pm.group(1) if pm else None)
+    span = ctext
+    if named and named.group(2):
+        return ref, {}                     # a Subpart: its own numbering, not read here
+    new = None
+    if part:
+        pe = next((x for x in parts if x.get("part") == part.upper()), None)
+        if not pe or not pe.get("effective_date"):
+            return ref, {}
+        entries, general, span = pe.get("sections") or [], pe["effective_date"], ctext[pe["span_start"]:pe["span_end"]]
+        span, raw = _from_first_section(span), pe["raw_clause"]
+        new = _rewritten_clause(text, ref, part) if b202 or signed <= _d(general) else None
+        if new:
+            ce = parse_effective(new, ref["signed_date"], resolver=hop, _parts=False)
+            entries, general, raw = ce["section_dates"], ce["effective_date"] or general, ce["raw_clause"]
+    else:
+        if parts:
+            return ref, {}                 # an omnibus act named without its Part
+        new = _rewritten_clause(text, ref, None) if b202 or signed <= _d(ref["effective_date"]) else None
+        ce = parse_effective(new or ctext, ref["signed_date"], resolver=hop, _parts=False)
+        entries, general, raw = ce["section_dates"], (ce["effective_date"] if new and ce["rule"] != "same_as_chapter" else None) or ref["effective_date"], ce["raw_clause"]
+        if IMMEDIATE_BUT.search(re.sub(r"\s+", " ", ce["raw_clause"])) and ce["rule"] == "same_as_chapter":
+            general = csigned.isoformat()      # "immediately, provided that sections one through ten of this act shall take effect on the same date as ..."
+    entries = [x for x in entries if x.get("effective_date") or x.get("rule") in ("on_event", "on_expiration_of_other_law")]
+    if new and re.search(r"\bafter\s+the\s+(?:end|expiration|termination|lapse)\s+of\b", new[:200], re.I):
+        return {**ref, "effective_date": None}, {}      # the rewritten clause waits on an event ("45 days after the end of the state disaster emergency", 2021-S7776)
+    if not entries and general == ref["effective_date"]:
+        return ref, {}
+
+    waits = set().union(*[act_numbers(m.group(1)) for m in CONTINGENT.finditer(raw)])
+
+    def dated(n, path):
+        if n in waits:
+            return "open"
+        x = provision_entry(entries, n, span, path) or next((x for x in entries if not _provision(x) and n in ((_entry_key(x) or [()])[0])), None)
+        return (x["effective_date"] or "open") if x else general
+    if named:
+        nums = {int(w) if w.isdigit() else w for w in re.findall(r"\d+(?:-[a-z])?", named.group(1))} or act_numbers(named.group(1))
+        got = {dated(n, None) for n in nums}
+        d = got.pop() if len(got) == 1 else None
+        if not d or d == "open" or d == ref["effective_date"]:
+            return ref, {}
+        return {**ref, "effective_date": d, "original_effective_date": ref["effective_date"], "effective_source": "chapter_section"}, {}
+    if new and general != ref["effective_date"]:          # the rewritten clause dates every section it does not name apart
+        ref = {**ref, "effective_date": general, "original_effective_date": ref["effective_date"], "effective_source": "amended_in_this_law"}
+    theirs, by_section = act_sections(span), {}
+    for s in act_sections(text):
+        if (own and s["n"] not in own) or re.match(r"\s*This act shall take effect", re.sub(r"\s+", " ", (text or "")[s["body"]:s["body"] + 60])):
+            continue
+        if s["chapter"]:
+            if s["chapter"][1] == ref.get("year") and s["chapter"][0] in (None, ref.get("chapter")) and s["chapter_section"]:
+                k = s["chapter_section"]
+                target = next((t for t in theirs if str(t["n"]) == k), None)
+                if target and re.match(r"\s*This act shall take effect", re.sub(r"\s+", " ", span[target["body"]:target["body"] + 60])):
+                    continue               # it rewrites the chapter's clause, not one of its provisions
+                by_section[s["n"]] = {dated(int(k) if k.isdigit() else k, None)}
+            else:
+                by_section[s["n"]] = {None}
+            continue
+        said = re.search(r"\bas\s+(?:added|amended)\s+by\s+section\s+([\w-]+)\s+of\s+(?:a\s+chapter|chapter\s+%s)\b" % ref.get("chapter"), s["head"], re.I)
+        said = (int(said.group(1)) if said.group(1).isdigit() else next(iter(act_numbers(said.group(1))), None)) if said else None
+        got = set()
+        for p in s["paths"]:
+            hits = [t for t in theirs if (said is None or t["n"] == said) and (not s["law"] or not t["law"] or s["law"] == t["law"])
+                    and any(q[:len(p)] == p or p[:len(q)] == q for q in t["paths"])]
+            got |= {dated(t["n"], p) for t in hits} or {None}
+        by_section[s["n"]] = got or {None}
+    found = {n: next(iter(v)) for n, v in by_section.items() if len(v) == 1 and None not in v and "open" not in v}
+    dates = set(found.values())
+    if len(found) == len(by_section) and len(dates) == 1:
+        d = dates.pop()
+        if d == ref["effective_date"]:
+            return ref, {}
+        return {**ref, "effective_date": d, "original_effective_date": ref["effective_date"], "effective_source": "chapter_section"}, {}
+    return ref, {n: d for n, d in found.items() if d != ref["effective_date"]}
+
+
+RETRO_CHAPTER = re.compile(r"\bdeemed\s+to\s+(?:have\s+been|be)\s+in\s+(?:full\s+force(?:\s+and\s+effect)?|effect)\s+(?:on\s+and\s+after|on|as\s+of)\s+(?:(?:the\s+)?(?:effective\s+date\s+of|same\s+date(?:\s+as)?|date(?:\s+on\s+which)?)\s+)?"
+                           r"((?:sections?\s+[\w,\s-]{1,40}?\s+of\s+)?(?:(?:sub)?part\s+\w{1,4}\s+of\s+)*(?:a\s+chapter|chapter\s+\d+)\s+of\s+the\s+laws\s+of\s+\d{4}[^;]*)", re.I)
+
+
+def _retro_chapter(clause, text, signed, resolver):
+    """B300: [(applies_to or None, date)] for 'immediately and shall be deemed to have been in full force and effect on and after the date chapter 451 of the
+    laws of 2013 took effect'. The date is the chapter's own (or that of the section this act amends) when it is before the signing."""
+    out = []
+    for m in RETRO_CHAPTER.finditer(clause):
+        before = re.split(r";|\bprovided\b", clause[:m.start()])[-1]
+        if re.search(r"\bif\b|\bamendments?\b", before, re.I):
+            continue
+        sect = re.search(r"\b(sections?\s+" + _NUMS + r")\s+of\s+this\s+act\s+(?:shall\s+(?:be\s+)?)?$", before, re.I)
+        own = act_numbers(re.sub(r"(?i)^sections?\s+", "", sect.group(1))) if sect else None
+        ref = _statement_reference("This act shall take effect on the same date as " + m.group(1), text, signed, resolver, own)
+        if ref and ref["effective_date"] and _d(ref["effective_date"]) < signed and not (sect is None and re.search(r"\bof\s+this\s+act\b", before)):
+            out.append((sect.group(1) if sect else None, _d(ref["effective_date"])))
+    return out
+
+
+def parse_effective(text, signed_date, resolver=None, _parts=True, _whole=None):
     """text: the full act text (marked or plain) or just the clause. signed_date: ISO string of the governor's signature.
     resolver(bills=..., chapter=..., year=...) -> {signed_date, effective_date, chapter, ...} resolves 'same as chapter X'."""
     signed = _d(signed_date)
+    whole = _whole or text          # B297: a Part's clause is parsed alone; the sections it speaks of are in the Part's own text
     clause = final_clause(text)
     if not clause:                       # no section says it: take the last section of the text (an empty act clause)
         paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", (text or "")) if p.strip()]
@@ -777,7 +1259,11 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
     # Dec 26 2026: 'immediately except that the provisions of sections one, two, three, and four of this act shall take effect January 1, 2028' is the same proviso (2025-S10626)
     clause = re.sub(r"(?<=take effect immediately)\s*[,;]?\s*except(?:\s+that)?\s+(?:the\s+provisions\s+of\s+)?(?=sections?\s+[\w,\s-]+?\s+of this act\s+shall take effect\b(?!\s+(?:on|upon)\s+the\s+(?:expiration|repeal)))", "; provided that ", clause, count=1, flags=re.I)
     refinfo = None
-    if re.search(r"same date and|same manner|chapter\s+\d+\s+of the laws", clause, re.I):
+    if APPLY_B300 and not re.match(r"\s*(?:(?:§|Section|S)\s*\d+\.\s*)?This act\b", clause):
+        clause = re.sub(r"^.{0,200}?(?=\bS \d+\. This act shall take effect\b)", "", clause)       # B300: the closing section runs on from a table ("Susquehanna river S 3. This act shall take effect", 2011-S5106)
+    if APPLY_B300:
+        clause = _such_chapter(clause, whole)
+    if re.search(r"same date and|same manner|chapter\s+\d+\s+of the laws", clause, re.I) or (APPLY_B300 and SAME_DATE_AS_CHAPTER.search(clause)):
         r = find_reference(clause)
         if r and resolver:
             refinfo = resolver(bills=r["bills"], chapter=r["chapter"], year=r["year"])
@@ -802,7 +1288,11 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
         pd = _amended_partial_date(text, refinfo)
         if pd:
             refinfo = {**refinfo, "partial_proviso_date": pd}
-    eff, rule, ref_used = _single(clause, signed, refinfo)
+    own_sections = {}
+    if APPLY_B297 and refinfo and refinfo.get("effective_date") and refinfo.get("signed_date") and not refinfo.get("partial_proviso_date") \
+            and refinfo.get("effective_source") not in ("cited_section_n9",):
+        refinfo, own_sections = chapter_section_reference(clause, whole, refinfo, signed, None, getattr(resolver, "b202", False))
+    eff, rule, ref_used = _single(LAW_BUT_SECTIONS.sub("", clause) if APPLY_B305 else clause, signed, refinfo)
     cond_retro = stated = None
     if rule == "fixed_date" and eff and signed > eff and AFTER_SUCH_DATE.search(clause):
         # night 20261108: "shall take effect D; provided that if this act shall have become a law after such date it shall take effect immediately
@@ -817,6 +1307,8 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
             stated = eff
         eff, rule = signed, "fixed_date_before_signing"
     retros = _retro(clause, signed)
+    if APPLY_B300 and not retros:
+        retros = _retro_chapter(clause, whole, signed, resolver)
     expires = _expiry(clause, eff, signed)
     if not expires:
         expires = _signed_expiry(clause, signed)
@@ -883,6 +1375,16 @@ def parse_effective(text, signed_date, resolver=None, _parts=True):
             sections[:] = [x for x in sections if not (x["rule"] == "unparsed" and x["applies_to"].lower() == re.sub(r"\s+", " ", m.group(1)).strip().lower())]
             sections.append({"applies_to": re.sub(r"\s+", " ", m.group(1)).strip(), "effective_date": None, "rule": "on_event", "open_date": True,
                              "depends_on": re.sub(r"\s+", " ", m.group(2)).strip()})
+    if APPLY_B297 and rule == "same_as_chapter" and own_sections:      # B297: chapter N dates the sections this act amends apart, so this act's sections follow
+        sections[:0] = [{"applies_to": "section %s of this act" % n, "effective_date": d, "rule": "same_as_chapter", "effective_source": "chapter_section"} for n, d in own_sections.items()]
+    if APPLY_B305 and APPLY_LATER_PROVISO:
+        said = section_statements(clause, whole, signed, eff, resolver)
+        sections[:] = _add_statements(sections, said)
+        for x in sections:          # a provision cannot start before the law exists ('shall take effect April 1, 2025' in a law signed in 2026)
+            if x.get("effective_date") and x["effective_date"] < signed.isoformat() and x.get("rule") != "same_as_chapter" and _provision(x):
+                x["effective_date"], x["rule"] = signed.isoformat(), "fixed_date_before_signing"
+        if not _parts and rule == "same_as_chapter" and IMMEDIATE_BUT.search(clause) and any(x["rule"] == "same_as_chapter" for x in said):
+            eff, rule, ref_used = signed, "immediately", None      # a Part that starts at once except its section five keeps its own start (2015-S6409 Part Q); b202_parse does this for whole acts
     for ap, d in retros:
         if ap:
             sections.append({"applies_to": ap, "effective_date": None, "rule": "retroactive", "retroactive_to": d.isoformat()})
