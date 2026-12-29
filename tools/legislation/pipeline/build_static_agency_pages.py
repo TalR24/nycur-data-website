@@ -14,7 +14,9 @@ in refresh_implementation_data.yml and daily in static_snapshots_daily.yml,
 because the open and passed deadline counts depend on the date.
 """
 
+import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +24,7 @@ HUB = Path(__file__).resolve().parent.parent
 SITE_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "CNAME").is_file())  # repo root by marker, safe across folder moves
 sys.path.insert(0, str(SITE_ROOT / "shared"))
 sys.path.insert(0, str(HUB / "implementation" / "pipeline"))
-from prerender_profiles import SUFFIX, Profile, prerender  # noqa: E402
+from prerender_profiles import SUFFIX, Profile, generated_comment, prerender  # noqa: E402
 # the same money and count formats the directory snapshot uses (the page's fmtMoney / fmtNum)
 from build_static_snapshots import fmt_money, num  # noqa: E402
 
@@ -121,11 +123,48 @@ def profile(a):
     return Profile(a["id"], URL_ROOT + a["id"] + "/", title_body(a) + SUFFIX, describe(a)[0])
 
 
+STUB = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+%(mark)s
+<title>%(name)s%(suffix)s</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://data.nycuriosity.com%(url)s">
+<meta http-equiv="refresh" content="0; url=%(url)s">
+<script>location.replace("%(url)s" + location.search + location.hash);</script>
+</head>
+<body>
+<p><a href="%(url)s">%(name)s</a></p>
+</body>
+</html>
+"""
+
+
+def write_stubs(data):
+    """A body folded into another (hra into dss) keeps its address: agencies/<old id>/
+    forwards to the agency that absorbed it. Returns the stub paths."""
+    names = {a["id"]: a["name"] for a in data["agencies"]}
+    paths = []
+    for old, to in sorted((data.get("redirects") or {}).items()):
+        if old in names or to not in names or not re.fullmatch(r"[a-z0-9-]+", old):
+            continue
+        path = AGENCY_DIR / old / "index.html"
+        text = STUB % {"mark": generated_comment(GENERATOR), "name": html.escape(names[to]), "suffix": SUFFIX,
+                       "url": URL_ROOT + to + "/"}
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        paths.append(path)
+    return paths
+
+
 def main():
-    agencies = json.loads((HUB / "data" / "agencies.json").read_text(encoding="utf-8"))["agencies"]
+    data = json.loads((HUB / "data" / "agencies.json").read_text(encoding="utf-8"))
+    agencies = data["agencies"]
     profiles = [profile(a) for a in agencies]
     result = prerender(SITE_ROOT, AGENCY_DIR / "index.html", profiles, REGIONS, GENERATOR, AGENCY_DIR,
-                       drop=("#lawsPager",))
+                       drop=("#lawsPager",), keep=write_stubs(data))
     print("agency pages: %d agencies, %d written, %d unchanged, %d removed"
           % (len(profiles), len(result["written"]), result["unchanged"], len(result["removed"])))
 

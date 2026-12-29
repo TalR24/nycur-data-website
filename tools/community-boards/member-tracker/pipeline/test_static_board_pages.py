@@ -111,8 +111,10 @@ def check_page(root, board, members, fail):
     body = title[:-len(SUFFIX)]
     if len(body) > 60:
         fail(slug, "title body is %d characters" % len(body))
-    if desc and not 110 <= len(desc) <= 160:
+    if desc and len(desc) > 160:
         fail(slug, "description is %d characters" % len(desc))
+    elif desc and len(desc) < 110:  # the generator warns and goes on (a board with no named leadership)
+        print("NOTE %s description is %d characters" % (slug, len(desc)))
     for key, want in (("og:title", body), ("og:description", desc), ("og:url", SITE + url)):
         if page.meta.get(key) != [want]:
             fail(slug, "%s %r does not match" % (key, page.meta.get(key)))

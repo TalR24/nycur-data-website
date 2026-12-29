@@ -66,6 +66,13 @@ jobs:
         working-directory: tools/community-boards/member-tracker
         run: python3 pipeline/build_static_board_pages.py
 
+      - name: Check the board pages against the data
+        id: board_test
+        if: steps.board_pages.outcome == 'success'
+        continue-on-error: true
+        working-directory: tools/community-boards/member-tracker
+        run: python3 pipeline/test_static_board_pages.py
+
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"
@@ -107,7 +114,7 @@ jobs:
           fi
 
       - name: Fail the run if the board pages were not rebuilt
-        if: steps.playwright.outcome != 'success' || steps.board_pages.outcome != 'success'
+        if: steps.playwright.outcome != 'success' || steps.board_pages.outcome != 'success' || steps.board_test.outcome != 'success'
         run: |
-          echo "The 59 board pages were not rebuilt this run; the data was still committed."
+          echo "The 59 board pages were not rebuilt, or failed their check; the data was still committed."
           exit 1

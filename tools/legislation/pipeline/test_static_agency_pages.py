@@ -184,9 +184,9 @@ def check_page(root, a, fail, long_notes):
             long_notes.append("%s description %d" % (aid, len(desc)))
         else:
             fail(aid, "description is %d characters" % len(desc))
-        for mark in (";", "\u2014", "--"):  # head copy carries no semicolon or dash (the title suffix is added later)
-            if mark in desc or mark in body:
-                fail(aid, "title or description contains %r" % mark)
+    for mark in (";", "\u2014", "--"):  # head copy carries no semicolon or dash (the title suffix is added later)
+        if mark in desc or mark in body:
+            fail(aid, "title or description contains %r" % mark)
     for key, want in (("og:title", body), ("og:description", desc), ("og:url", SITE + url)):
         if page.meta.get(key) != [want]:
             fail(aid, "%s %r does not match" % (key, page.meta.get(key)))
@@ -274,9 +274,19 @@ def check(root):
         for v in sorted({v for v in values if values.count(v) > 1}):
             fail("all pages", "duplicate %s %r" % (kind, v))
     ids = {a["id"] for a in agencies}
+    folded = json.loads((hub / "data" / "agencies.json").read_text(encoding="utf-8")).get("redirects") or {}
     for path in (hub / "agencies").glob("*/index.html"):
-        if path.parent.name not in ids and MARK in path.read_text(encoding="utf-8"):
-            fail(path.parent.name, "generated page for an agency that is gone")
+        old, text = path.parent.name, path.read_text(encoding="utf-8")
+        if old in ids or MARK not in text:
+            continue
+        to = "/tools/legislation/agencies/%s/" % folded.get(old)
+        if old not in folded:
+            fail(old, "generated page for an agency that is gone")
+        elif 'content="noindex"' not in text or 'location.replace("%s"' % to not in text or 'canonical" href="%s%s"' % (SITE, to) not in text:
+            fail(old, "the stub for a folded agency does not forward to %s" % to)
+    for old, to in folded.items():
+        if old not in ids and to in ids and not (hub / "agencies" / old / "index.html").is_file():
+            fail(old, "no forwarding page for a folded agency")
     old_links(root, fail)
     return failures, len(heads), long_notes
 

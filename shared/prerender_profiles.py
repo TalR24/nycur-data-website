@@ -166,14 +166,14 @@ def _render(root, pages, regions, row_cap, overrides, drop):
     return out
 
 
-def prerender(root, template, profiles, regions, generator, prune_dir, row_cap=10, row_cap_overrides=None, drop=()):
+def prerender(root, template, profiles, regions, generator, prune_dir, row_cap=10, row_cap_overrides=None, drop=(), keep=()):
     root, prune_dir = Path(root).resolve(), Path(prune_dir).resolve()
     template_text = Path(template).read_text(encoding="utf-8")
     pages = [(p, skeleton(template_text, p, generator)) for p in profiles]
     rendered = _render(root, pages, list(regions), row_cap, dict(row_cap_overrides or {}), list(drop))
 
     result = {"written": [], "unchanged": 0, "removed": []}
-    targets = set()
+    targets = {Path(k).resolve() for k in keep}  # pages the caller wrote itself (redirect stubs)
     for profile, text in pages:
         path = root / profile.url_path.strip("/") / "index.html"
         targets.add(path)
