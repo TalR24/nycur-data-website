@@ -121,6 +121,9 @@ wrong field. `right_value` is required whenever it is knowable from the statemen
 - **An application, claim, request or petition that must be made on a form the body prescribes or furnishes is the applicant's act, not a record [X-20]** ("an application for a license shall be made in such form as the commissioner shall prescribe"). It stays a record when the applicant is a public body, or when the sentence also puts an act on the body (prescribe the form by rule, post it, review and approve the filing).
 - **A law that only adds an exception to an existing duty or ban gets a power record when the exception frees a public body to act where it could not before [X-21]** ("except when authorized by the department by issuance of a special effects permit"). An exception for private parties, one that only excuses a duty, and a cross-reference carry no record. A proviso that says a body shall or shall not act is a duty.
 
+## Ruling of Dec 29 2026 (Tal), applied to both trackers
+- **A limit on what a body may reveal when it reports, posts, releases or furnishes something is never a record of its own [X-22]** ("No report required by this section shall contain personally identifiable information", "the number shall be replaced with a symbol", "shall redact all personally identifying information prior to posting such reports", "shall not post the names of donors"). It is part of the duty it limits, so it counts only inside a quote that also orders something ("shall publish the data ... only in a manner that does not reveal"). An order to keep something confidential that limits no report (a complainant's identity, a confidentiality protocol) stays a duty.
+
 
 ## Rulings of Dec 25 2026 (Tal) on the eight duty leads, Council tracker
 - **One sentence stored twice for one agency from one place in the law is one record.** The copy whose fields are right stays. The same duty stated in two sections, or once for each of two programs, is two records.

@@ -34,6 +34,7 @@ How to use it (read before adding):
 | X-19 | A sentence that only sets how an amount of aid, tax or credit is figured is not a record unless it names the body that figures or pays it | NYS | live (Dec 24 2026: 0 stored) | live (Dec 24 2026, `post_pass_x18_x19`) |
 | X-20 | An application, claim or request that must be made on a form a body prescribes is the applicant's act, not a record; a public body as applicant, or an order to prescribe the form itself, keeps it | both | live (Dec 25 2026: 19 dropped, SOFT `applicant_form_record`) | live (Dec 25 2026: 61 dropped, `post_pass_x20`) |
 | X-21 | A law that only adds an exception is a widened power when the exception frees a public body to act; exceptions for private parties, excused duties and cross-references carry no record | both | live (Dec 25 2026: 47 candidates read, 4 powers added) | live (Dec 25 2026: 114 candidates read, 3 added) |
+| X-22 | A limit on what a body may reveal in a report, posting or release is part of the duty it limits, never its own record; an order to keep something confidential that limits no report stays a duty | both | live (Dec 29 2026: 70 dropped, SOFT `privacy_limit_record`) | live (Dec 29 2026: 71 dropped, `post_pass_x22`) |
 
 ## Lessons and checks (no criteria tag)
 

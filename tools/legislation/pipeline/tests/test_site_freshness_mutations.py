@@ -56,6 +56,8 @@ def mutate(s, page, old, new, count=1):
 
 import json
 _S = json.loads((T / "implementation/data/summary.json").read_text(encoding="utf-8"))
+DR = int(re.search(r"<!-- static:meth-doris-relabelled:start -->\n(\d+)\n", (T / "implementation/methodology/index.html").read_text(encoding="utf-8")).group(1))
+MS = re.search(r"multiselect\.js\?v=\d+", (T / "implementation/agency-workload/index.html").read_text(encoding="utf-8")).group(0)          # read from the page, so a version bump never breaks this test
 D, D1 = "{:,}".format(_S["duties"]), "{:,}".format(_S["duties"] + 1)
 L, L_OTHER = "{:,}".format(_S["laws"]), "{:,}".format(_S["laws_with_duties"])
 # (name, page, old, new, text a new FAIL line must hold)
@@ -68,11 +70,11 @@ MUTATIONS = [
     ("dead JS-built data path (fetch)", "implementation/obligations-table", "loadFolded('../data/obligations.json'", "loadFolded('../datax/obligations.json'", 'dead JS-built path ../datax/'),
     ("CSV link added", "fiscal", "<!-- TABLE -->", '<a href="/members/bills.csv">Download CSV</a><!-- TABLE -->', "data download or CSV link 'Download CSV'"),
     ("download button added", "council-members", "<main>", '<main><button class="c-action-btn">Download data</button>', "data download or CSV link 'Download data'"),
-    ("mismatched ?v= of multiselect.js", "implementation/agency-workload", "multiselect.js?v=3", "multiselect.js?v=2", 'multiselect.js?v=2'),
+    ("mismatched ?v= of multiselect.js", "implementation/agency-workload", MS, "multiselect.js?v=1", "multiselect.js?v=1"),
     ("emptied marker", "implementation", "<!-- static:home-agency:start -->", "<!-- static:home-agency:start --><!-- static:home-agency:end -->\n<!-- static:home-agency:start -->", 'static marker home-agency is empty'),
     ("unbalanced marker (end comment removed)", "implementation/powers", "<!-- static:pw-powers:end -->", "", 'static marker pw-powers unbalanced'),
     ("span bound to the wrong key", "implementation/methodology", 'data-sum="never"', 'data-sum="overdue"', 'span data-sum=overdue is bound'),
-    ("DORIS relabelled-laws fill edited (69 -> 70)", "implementation/methodology", "<!-- static:meth-doris-relabelled:start -->\n69\n", "<!-- static:meth-doris-relabelled:start -->\n70\n", 'block meth-doris-relabelled holds'),
+    ("DORIS relabelled-laws fill edited (+1)", "implementation/methodology", "<!-- static:meth-doris-relabelled:start -->\n%d\n" % DR, "<!-- static:meth-doris-relabelled:start -->\n%d\n" % (DR + 1), 'block meth-doris-relabelled holds'),
     ("stale data number next to a year in prose", "implementation", "</body>", "<p>The tracker holds 8,303 duties from laws enacted since 2014.</p></body>", 'frozen number 8,303'),
     ("stale number inside a backtick JS template literal", "implementation", "</body>", "<script>function f() { return `The tracker now lists 8,303 duties for every agency`; }</script></body>", 'frozen number 8,303'),
     ("made-up dollar total in fiscal prose", "fiscal", "</body>", "<p>Council bills would cost the city $4.5 billion a year in total.</p></body>", 'frozen number 4.5'),

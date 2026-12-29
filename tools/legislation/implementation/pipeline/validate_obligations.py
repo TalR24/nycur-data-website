@@ -105,7 +105,7 @@ try:
 except Exception:                                        # noqa: BLE001
     split_markers = restated_spans = condense = locate = AMENDED = None
 try:
-    from extract_obligations import is_vague_actor, quote_present, operative_text  # noqa: E402
+    from extract_obligations import is_vague_actor, quote_present, operative_text, privacy_limit_only  # noqa: E402
 except Exception:                                        # noqa: BLE001
     def is_vague_actor(_s):                              # type: ignore
         return False
@@ -115,6 +115,9 @@ except Exception:                                        # noqa: BLE001
 
     def operative_text(t):                               # type: ignore
         return t
+
+    def privacy_limit_only(_q):                          # type: ignore
+        return False
 
 
 def norm(s: str | None) -> str:
@@ -405,6 +408,22 @@ def main() -> None:
     for o in obs:
         if applicant_form(o.get("quote")):
             soft["applicant_form_record"].append(f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}")
+
+    # --- SOFT: a privacy limit on a report stored as its own record (X-22) ----
+    soft["privacy_limit_record"]
+    for o in obs:
+        if privacy_limit_only(o.get("quote")):
+            soft["privacy_limit_record"].append(f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}")
+
+    # --- SOFT: one sentence stored twice, once with the struck-out words still in brackets (Dec 29 2026: 11 pairs) ---
+    soft["bracketed_twin"]
+    seen_plain: dict = {}
+    for o in obs:
+        plain = re.sub(r"\W+", " ", re.sub(r"\[[^\]]*\]", " ", o.get("quote") or "")).lower().strip()
+        seen_plain.setdefault((o.get("matter_id"), o.get("agency"), o.get("kind"), plain), []).append(o)
+    for twins in seen_plain.values():
+        if len({t.get("quote") for t in twins}) > 1 and any("[" in (t.get("quote") or "") for t in twins):
+            soft["bracketed_twin"].append(" = ".join(t["obligation_id"] for t in twins))
 
     # --- SOFT: event-anchored deadline stamped with a calendar date ---------
     for o in obs:

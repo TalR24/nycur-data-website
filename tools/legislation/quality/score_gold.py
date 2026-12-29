@@ -168,6 +168,12 @@ def find_match(gold_quote: str, records_for_law: list[dict],
     if prefix_hits:
         return next((r for r in prefix_hits if agency and r.get("agency") == agency),
                     prefix_hits[0])
+    # an audit quote may still carry the law's struck-out words in brackets, which a stored quote leaves out (Dec 29 2026)
+    plain = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]", " ", gq)).strip()
+    if plain != gq and len(plain) >= 40:
+        hit = [r for r in records_for_law if re.sub(r"\s+", " ", normalize_quote(r.get("quote") or "")).startswith(plain[:120].rsplit("[", 1)[0].strip())]
+        if hit:
+            return next((r for r in hit if agency and r.get("agency") == agency), hit[0])
     for r in records_for_law:
         sim = quote_similarity(gold_quote, r.get("quote") or "")
         if sim > best_sim:

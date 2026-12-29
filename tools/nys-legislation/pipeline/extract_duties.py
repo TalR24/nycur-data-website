@@ -7718,6 +7718,7 @@ def build_records(laws):
         benefit_increase_no_payer(law, law_d)
         post_pass_audit_1228(law, law_d, law_p)
         post_pass_audit_1229(law, law_d, law_p)
+        post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         widen_quotes(law, law_d + law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
@@ -8993,6 +8994,22 @@ def post_pass_x20(law, law_d, law_p, text=""):
             if not o.get("recheck_fix") and (x20_applicant_form(o) or (text and x20_sentence(o, text))):
                 o["matter_id"] = law["key"]; lst.remove(o)
                 drop(o, "applicant_prescribed_form", "an application on a form the body prescribes is the applicant's act (X-20)")
+
+
+APPLY_X22 = True              # X-22 (Tal, Dec 29 2026): a privacy limit on a report or release is part of the duty it limits, never its own record
+
+
+X22_LIST_ITEMS = {"2019-S8496": ("(a) items involving the medical history", "(b) the home addresses, personal telephone numbers", "(c) any social security numbers;")}     # what a record must have redacted: items of a limit that is itself no record
+
+
+def post_pass_x22(law, law_d, law_p):
+    if not APPLY_X22:
+        return
+    for lst in (law_d, law_p):
+        for o in list(lst):
+            if eo.privacy_limit_only(o.get("quote")) or (o.get("quote") or "").replace("{{", "").lstrip().startswith(X22_LIST_ITEMS.get(law["key"], ("\0",))):
+                o["matter_id"] = law["key"]; lst.remove(o)
+                drop(o, "privacy_limit_on_a_report", "a limit on what a report may reveal is part of the reporting duty (X-22)")
 
 
 APPLY_NOTICE_CONTENTS = True          # Dec 25 2026: what a camera-enforcement "notice of liability shall contain" is part of the duty to send the notice (Dec 1 ruling 5, widened Dec 14); 51 of 51 read blind

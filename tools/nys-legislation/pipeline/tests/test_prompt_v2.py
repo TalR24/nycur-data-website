@@ -28,7 +28,7 @@ check("v1 has no excluded_sentences", "excluded_sentences" not in f1 and "exclud
 # version 2
 rules = [l for l in (HERE / "prompt_v2_rules.txt").read_text().splitlines() if l.strip()]
 f2, v2 = ed.build_prompt(2)
-check("v2 has 18 bullets in the rules file (six added Dec 24 2026: X-18, X-19 and the long-law audit)", len(rules) == 18)
+check("v2 has 19 bullets in the rules file (X-22 added Dec 29 2026)", len(rules) == 19)
 check("one bullet is the act-clause boilerplate rule", sum("act clause (" in r and "boilerplate" in r for r in rules) == 1)
 check("v2 contains the first bullet", rules[0] in f2 and "excluded_sentences" in f2)
 check("v2 contains every bullet", all(r in f2 for r in rules))

@@ -176,3 +176,10 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   dedicate". When a later section orders the same lands dedicated, that section's duty is the record and the condition adds none.
 - A death benefit or pension that "shall be escalated by adding an additional percentage", with no payer named, carries no record [X-19]. A sentence that
   names the body that pays it ("shall be paid by the county, city, town or village") is that body's duty.
+
+## Ruling (Tal, Dec 29 2026; X-22)
+- A limit on what a body may reveal when it reports, posts, releases or furnishes something ("such report shall not include personal identifying
+  information of any borrower", "shall ensure that any release to the public ... does not include personally identifying information", "prior to
+  furnishing any return, the commissioner shall redact") is never a record of its own. It is part of the duty to
+  report, so it counts only inside a sentence that also orders something. An order to keep something confidential that limits no report (contact tracing
+  data, a complainant's identity) stays a duty, and so does an order to use cameras or systems that hide identities [X-22].

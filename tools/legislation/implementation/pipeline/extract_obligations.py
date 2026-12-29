@@ -1095,6 +1095,70 @@ def _deadline_fields(fields: dict, target: dict) -> dict:
     return fields
 
 
+# X-22 (Tal, Dec 29 2026, both trackers): a limit on what a body may reveal when it reports, posts, releases or furnishes something counts only as
+# part of the duty it limits, never as a record of its own: "no report shall contain personally identifiable information", a small number replaced with
+# a symbol, names redacted before posting. An order to keep something confidential (a complainant's identity) limits no release and stays a duty.
+_PII = (r"(?:personal(?:ly)?[ -]+identif\w+|identifying\s+information|identif(?:y|ies|iable)\b|personal\s+information|social\s+security\s+number|"
+        r"names?\s+(?:and|or|of)\b|(?:address|telephone)\b)")
+_RELEASE = r"(?:reports?|data|website|database|directory|publishing|publication|disclosure|information\s+collected)"
+_LEAD = r"^\W*(?:(?:\(?\w{1,3}[.)]|\(\w{1,4}\))\s+)*(?:(?:except|unless|provided)\b[^.;]{0,100},\s*(?:that\s+)?)?"     # "d. ", "(2) ", "Except as otherwise provided, "
+PRIVACY_LIMITS = [re.compile(p, re.I) for p in (
+    # "No information that is required to be reported ... shall be reported in a manner that would violate ... privacy", whole or cut at its "shall"
+    _LEAD + r"no\s+(?:such\s+)?(?:information|data)\b[^.;]{0,160}\breported\b[^.;]{0,160}\bshall\s+be\s+(?:collected\s+and\s+)?(?:reported|posted|published)\b[^.]{0,120}\b(?:violate|jeopardi[sz]e|reveal)\b",
+    r"^\W*shall\s+be\s+reported\b[^.;]{0,60}\bin\s+a\s+manner\s+that\s+would\s+violate\b[^.;]{0,120}\bprivacy\b",
+    # "No report required by this section shall contain ..." and "Such annual report shall not contain ..."
+    _LEAD + r"no\s+(?:\w+\s+){0,2}" + _RELEASE + r"\b[^.;]{0,140}?\bshall\s+(?:contain|include|reveal|name|identify|use)\b[^.]{0,160}" + _PII,
+    _LEAD + r"(?:(?!no\b)[\w'\u2019]+\s+){0,4}?" + _RELEASE + r"\b[^.;]{0,200}?\b(?:shall|must)\s+(?:not\s+(?:contain|include|reveal|name|identify|use)|only\s+(?:contain|include))\b[^.]{0,160}(?:" + _PII + r"|contracting\s+entity)",
+    _LEAD + r"(?:any|no)\s+(?:individual\s+|personal(?:ly)?[ -]+)identifying\s+information\b[^.;]{0,160}\bshall\s+(?:not\s+)?be\s+(?:included|posted|published|disclosed|redisclosed)\s+(?:on|in)\s+(?:a|the|any)\s+(?:website|report|course\s+of\s+the\s+tabulation)",
+    r"\b(?:database|report|data|website)\s+shall\s+exclude\s+all\s+personal\s+information\b",
+    r"\bshall\s+ensure\s+that\s+any\s+release\s+to\s+the\s+public\b[^.;]{0,260}\bdoes\s+not\s+include\s+" + _PII,
+    r"\bshall\s+report\s+information\s+required\s+by\b[^.;]{0,80}\bin\s+a\s+manner\s+that\s+does\s+not\s+jeopardi[sz]e\b",
+    # redact or remove before release
+    r"\b(?:prior\s+to|before)\s+(?:submitting|posting|making|furnishing|publishing|releasing|publication)\b[^;]{0,240}?\bshall\s+(?:redact|remove)\b[^;]{0,200}?(?:" + _PII + r"|\bdisclosure\b|\bfederal\s+return\b)",
+    r"\bshall\s+redact\b[^;]{0,260}?\bprior\s+to\s+disclosing\s+such\s+records?\b",
+    r"\bshall\s+redact\s+(?:any|all)\s+(?:personal(?:ly)?\s+)?identif\w+\s+information\b",
+    r"\bshall\s+be\s+redacted\s+from\s+any\s+such\b",
+    r"\bshall\s+be\s+subject\s+to\s+redaction\s+or\s+shall\s+be\s+withheld\b",
+    # names kept off a posting, figures released only in the aggregate
+    r"\bshall\s+not\s+(?:post|publish)\s+the\s+names?\b",
+    r"\bshall\s+not\s+display\s+the\s+surname\b",
+    r"\bshall\s+not\s+include\s+(?:any\s+)?personal(?:ly)?[ -]+identif\w+\s+information\s+in\s+(?:any|such|the)\s+report\b",
+    r"\bnames\b[^.;]{0,80}\bshall\s+not\s+appear\s+in\s+(?:any|such|the)\s+report\b",
+    r"\bsubject\s+of\s+such\s+appeal\s+shall\s+not\s+be\s+made\s+public\b",
+    r"^\W*provided,?\s+(?:however,?\s+)?that\s+the\s+\w+\s+shall\s+not\s+disclose\s+social\s+security\s+numbers\b",
+    r"^\W*shall\s+not\s+disclose\s+any\s+identifying\s+information,\s+as\s+defined\b",
+    r"\bshall\s+not\s+release\s+the\s+information\b[^.;]{0,120}\bcompromise\s+the\s+confidentiality\b",
+    r"\bdata\s+shall\s+be\s+aggregated\s+in\s+order\s+to\s+protect\s+the\s+identity\b",
+    r"\bshall\s+be\s+published\s+in\s+the\s+aggregate\s+so\s+that\s+it\s+is\s+impossible\s+to\s+identify\b",
+    r"\bredisclosure\b[^.;]{0,160}\bshall\s+be\s+limited\s+to\s+tabulation\s+and\s+publication\b",
+    # how a small number is masked
+    r"\b(?:number|category|categories)\b[^.]{0,260}\bshall\s+be\s+(?:replaced\s+with\s+a\s+symbol|reported\s+as\s+(?:0|zero))\b")]
+# the limit's own verbs, taken out before looking for another act the quote orders or allows
+_LIMIT_VERBS = re.compile(r"\b(?:shall|must)\s+(?:not|only)\b|\bnor\s+shall\s+such\s+publishing\s+include\b|\bshall\s+(?:redact|remove|exclude|be\s+redacted|be\s+withheld|be\s+subject\s+to\s+redaction|be\s+aggregated)\b"
+                          r"|\bshall\s+be\s+(?:replaced\s+with\s+a\s+symbol|reported\s+as\s+(?:0|zero)|limited\s+to\s+tabulation|published\s+in\s+the\s+aggregate)"
+                          r"|\bshall\s+ensure\s+that\s+any\s+release\s+to\s+the\s+public\b|\bshall\s+report\s+information\s+required\s+by\b"
+                          r"|\breport\s+may\s+include\s+de-identified\b|\b(?:that|which|as|and)\s+may\b|\bmay\s+(?:not\s+be\s+released|be\s+used\s+to\s+identify|result\s+in)\b", re.I)
+_OWN_SHALL = re.compile(r"^(?P<a>\W*(?:(?:\(?\w{1,3}[.)]|\(\w{1,4}\))\s+)*(?:(?:except|unless|provided)\b[^.;]{0,100},\s*(?:that\s+)?)?(?:no\b[^.;]{0,340}?|(?=shall\s+be\s+reported\b)))\bshall\b", re.I)   # "No report ... shall contain"
+_ANOTHER_ACT = re.compile(r"\b(?:shall|must|may|will|and\s+(?:post|publish|submit|notify|provide|deliver|make|send|report|transmit|update|release|furnish|issue|maintain)|(?:is|are)\s+(?:required|authorized|directed|empowered)\s+to(?!\s+be\b))\b", re.I)          # not "information that is required to be reported"
+
+
+def privacy_limit_only(quote: str | None) -> bool:
+    """True when every sentence of the quote is a privacy limit on a report or release and none orders or allows another act."""
+    q = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", " ", quote or "")).strip()
+    parts = [p for p in re.split(r"(?<=[\w)][.;])\s+(?=[A-Z(])", q) if p]
+    if len(parts) > 1 and len(parts[-1].split()) < 5 and not re.search(r"[.;]\W*$", parts[-1]):
+        parts.pop()                                         # a sentence the quote cuts off after a few words ("The secretary shall report")
+    found = False
+    for p in parts:
+        limit = any(rx.search(p) for rx in PRIVACY_LIMITS)
+        rest = _LIMIT_VERBS.sub(" ", p)
+        if limit:
+            found, rest = True, _OWN_SHALL.sub(lambda m: m.group("a"), rest, count=1)
+        if _ANOTHER_ACT.search(rest):
+            return False
+    return found
+
+
 def clear_reprint_dates(records: list[dict]) -> int:
     """A record a law only reprints carries no deadline_date, even when the
     reprinted sentence states one (Tal, Dec 22 2026). Run last, because the
@@ -3061,12 +3125,19 @@ def main() -> None:
     # earlier tracked law (duplicates dropped, linked in restated_links.json)
     # or existing code the law carries forward (kept, flagged).
     dropped_ids, restated_links = reattribute_reprints(flat, powers, law_by_id)
+    # a record an override `add` made was judged by a reader, so it is never dropped as a reprint; before Dec 29 2026 it left when cache/text held the law
+    dropped_ids -= {o["obligation_id"] for o in flat + powers if o["obligation_id"] in dropped_ids and is_override_add_product(o, o["matter_id"])}
     for o in flat + powers:
         if o["obligation_id"] in dropped_ids:
             leave_out(o, "reprint_of_earlier_law", o["matter_id"])
     if dropped_ids:
         flat = [o for o in flat if o["obligation_id"] not in dropped_ids]
         powers = [o for o in powers if o["obligation_id"] not in dropped_ids]
+    for o in flat + powers:
+        if privacy_limit_only(o.get("quote")):
+            leave_out(o, "privacy_limit_on_a_report", o["matter_id"])
+    flat = [o for o in flat if not privacy_limit_only(o.get("quote"))]
+    powers = [o for o in powers if not privacy_limit_only(o.get("quote"))]
     clear_reprint_dates(flat + powers)
     restated_kept = sum(1 for o in flat + powers if o.get("restated"))
     # recomputed only for laws whose text is cached; every other law keeps
