@@ -7717,6 +7717,7 @@ def build_records(laws):
         standing_no_deadline(law_d)
         benefit_increase_no_payer(law, law_d)
         post_pass_audit_1228(law, law_d, law_p)
+        post_pass_audit_1229(law, law_d, law_p)
         widen_quotes(law, law_d + law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
@@ -9020,6 +9021,13 @@ QUOTE_WIDEN_FILE = DATA / "quote_widen.json"
 QUOTE_WIDEN = {}
 
 
+def widen_ambiguous(v, text):
+    """Dec 29 2026 (2025-A8248-04): the old wording stands in several sections and the wider sentence in fewer, so the wider one may belong to another section.
+    Such an entry applies only once its section was checked by reading ("section_checked")."""
+    t = eo.alnum(re.sub(r"\[[^\[\]]*\]", " ", text))
+    return not v.get("section_checked") and t.count(eo.alnum(v["old"])) > max(1, t.count(eo.alnum(v["new"])))
+
+
 def widen_quotes(law, records, text):
     """B290: runs last, so every rule, fix and restore above still matches the earlier wording; the new wording holds the old one, so gold still matches."""
     if not APPLY_QUOTE_WIDEN:
@@ -9027,10 +9035,13 @@ def widen_quotes(law, records, text):
     if not QUOTE_WIDEN:
         QUOTE_WIDEN[None] = None
         for v in json.load(open(QUOTE_WIDEN_FILE))["records"] if QUOTE_WIDEN_FILE.exists() else []:
-            QUOTE_WIDEN.setdefault(v["law"], {})[_rc_key(v["old"], v["actor_raw"])] = v
+            QUOTE_WIDEN.setdefault(v["law"], {}).setdefault(_rc_key(v["old"], v["actor_raw"]), []).append(v)
     todo = QUOTE_WIDEN.get(law["key"])
     for o in records if todo else ():
-        v = todo.get(_rc_key(o.get("quote"), o.get("actor_raw")))
+        cands = todo.get(_rc_key(o.get("quote"), o.get("actor_raw"))) or ()
+        v = next((c for c in ([cands] if isinstance(cands, dict) else cands) if not c.get("citation") or c["citation"] == o.get("citation")), None)          # Dec 29 2026: two sections can hold the same clipped wording
+        if v and widen_ambiguous(v, text):
+            bump("b290_widen_wrong_section"); continue
         if v and eo.alnum(v["old"]) == eo.alnum(o["quote"]) and eo.quote_present(v["new"], text):
             o.setdefault("quote_original", o["quote"])          # a relocated quote keeps its first wording
             o["quote"], o["quote_widened"] = v["new"], True
@@ -9078,6 +9089,65 @@ def post_pass_audit_1228(law, law_d, law_p):
             drop(o, "deemed_timely", "says when a paper counts as filed on time and orders no act (criterion 1)"); bump("deemed_timely"); continue
         keep.append(o)
     law_d[:] = keep
+
+
+APPLY_AUDIT_1229 = True               # Dec 29 2026: a body described by its class ("the governing body of the local government entity") is that local group
+LOCAL_CLASS_MODEL = re.compile(r"^(?:local government(?:al)? (?:entit(?:y|ies)|units?)|count(?:y|ies), cit(?:y|ies), towns?,? (?:and|or) villages?|eligible municipalit(?:y|ies))$", re.I)
+NOT_LOCAL_HOLDER = re.compile(r"\bpolice|\bpeace officer|\boperator\b|\bretirement\b|\brepresentatives?\b|\blicens", re.I)
+CLASS_BODY = re.compile(r"^(?:the )?(?:(?:governing|town|village|county|city) board|board of trustees|board of education and the trustees or sole trustee) of (?:a|an|any|each|every|such) "
+                        r"(county, city, town,? or village|county|city|town|village|school district)\b(?! (?:clerk|agency|authority|improvement|health))", re.I)
+CLASS_GROUP = {"county": "Counties", "city": "Cities", "town": "Towns", "village": "Villages", "school district": "School districts"}
+
+
+def local_class_holder(o):
+    """The local group behind a holder left Unspecified, or stored as a made-up body named 'the governing board of a village', else None."""
+    actor, agency = re.sub(r"\s+", " ", o.get("actor_raw") or "").strip(), o.get("agency") or ""
+    if agency == "Unspecified" and LOCAL_CLASS_MODEL.match((o.get("actor_resolved_model") or "").strip()) and not NOT_LOCAL_HOLDER.search(actor):
+        return "Municipalities (all)"
+    m = CLASS_BODY.match(agency) if o.get("agency_source") == "named_body" and not o.get("agency_unit") else None
+    return CLASS_GROUP.get(m.group(1).lower(), "Municipalities (all)") if m else None
+
+
+DL_ELECTION_YEAR = re.compile(_DL_PREFIX + _DL_MON + r"\s+(" + _DL_DAY + r"),?\s+(?:in|of)\s+(?:the\s+year\s+of\s+)?each\s+(?:general\s+election|year)\b(?!,?\s+(?:beginning|commencing|starting))", re.I)
+SETS_A_TIME = re.compile(r"\b(?:set|fixed|established|appointed)\s+by\b[^.;]{0,60}$", re.I)          # "at an hour set by the board on or before May first" dates the setting, not the duty
+
+
+def yearly_date_left_out(o, base):
+    """ISO date of the first yearly day the sentence itself states ('by February first in the year of each general election') when the duty has no deadline, else None."""
+    if o.get("deadline_kind") not in (None, "none") or o.get("deadline_date"):
+        return None
+    q = re.sub(r"\s+", " ", o.get("quote") or "")
+    m = DL_ELECTION_YEAR.search(q)
+    if not m or SETS_A_TIME.search(q[:m.start()]):
+        return None
+    try:
+        b, mon, day = date.fromisoformat(base), efd.MONTHS[m.group(1).lower()], _dl_day(m.group(2))
+        return next(d.isoformat() for d in (date(b.year, mon, day), date(b.year + 1, mon, day)) if d >= b)
+    except (TypeError, ValueError):
+        return None
+
+
+AUTHORITY_OFFICER = re.compile(r"^the (?:authority|agency|corporation)['\u2019]s\b.*\bofficer\b", re.I)
+
+
+def post_pass_audit_1229(law, law_d, law_p):
+    if not APPLY_AUDIT_1229:
+        return
+    bodies = {o["agency"] for o in law_d + law_p if re.fullmatch(r"(?:the )?(?:authority|agency|corporation)", (o.get("actor_raw") or "").strip(), re.I) and o.get("agency") not in LOC_GROUPS_B | {"Unspecified"}}
+    body = next((o for o in law_d + law_p if o.get("agency") in bodies and not o.get("agency_unit")), None) if len(bodies) == 1 else None
+    for o in law_d + law_p:
+        g = local_class_holder(o)
+        if g:
+            o.update(agency=g, agency_full=g, agency_matched=True, jurisdiction="local", agency_org_type="local government group", agency_group=g, agency_unit=None,
+                     agency_source="local_class_20261229"); bump("local_class_holder")
+            for k in ("holder_unnamed", "holder_note", "actor_unresolved"):
+                o.pop(k, None)
+        elif body and o.get("agency") in PLACE_GROUPS and AUTHORITY_OFFICER.match((o.get("actor_raw") or "").strip()):
+            o.update({k: body.get(k) for k in RECHECK_AGENCY_KEYS}, agency_unit=None, agency_source="authority_officer_20261229"); bump("authority_officer")
+    for o in law_d:
+        d = yearly_date_left_out(o, o.get("effective_date") or law.get("enactment_date"))
+        if d:
+            o.update(deadline_kind="fixed_date", deadline_date=d, recurrence="annual"); bump("yearly_date_left_out")
 
 
 APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty

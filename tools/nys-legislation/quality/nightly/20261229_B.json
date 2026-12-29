@@ -1,0 +1,1063 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261229",
+  "laws": 11,
+  "stored_records": 43,
+  "correct": 31,
+  "wrong_fields": 11,
+  "not_real": 1,
+  "missed": 1,
+  "precision_strict": "31/43 = 72.1% (Wilson 95% 57.3-83.3)",
+  "precision_real": "42/43 = 97.7% (Wilson 95% 87.9-99.6)",
+  "recall": "40/43 = 93.0% (Wilson 95% 81.4-97.6)",
+  "effective_dates": "11/11 correct",
+  "calibration": {
+   "laws": 2,
+   "stored_records": 13,
+   "correct": 10,
+   "wrong_fields": 3,
+   "not_real": 0,
+   "missed": 0,
+   "precision_strict": "10/13 = 76.9% (Wilson 95% 49.7-91.8)",
+   "precision_real": "13/13 = 100.0% (Wilson 95% 77.2-100.0)",
+   "recall": "13/13 = 100.0% (Wilson 95% 77.2-100.0)",
+   "effective_dates": "2/2 correct"
+  }
+ },
+ "_classes": [
+  {
+   "name": "recurring calendar date in an election year stored as deadline none",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2019-A779-04",
+    "2019-A779-05",
+    "2019-A779-06",
+    "2019-A779-07",
+    "2019-A779-08"
+   ],
+   "rule": "deadline_kind=='none' and quote ~ (by|before|on) .{0,20}<Month> <ordinal>,? (in|of) the year of each. A wider form ending 'of each (year)' gives 36 candidates, mostly pay-status dates, so it is not used",
+   "db_matches": 5,
+   "db_examples": [
+    "2019-A779-04",
+    "2019-A779-05",
+    "2019-A779-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "quote widened onto a sentence of a different provision",
+   "criteria": [
+    "2"
+   ],
+   "instances": [
+    "2025-A8248-04"
+   ],
+   "rule": "quote_widened is true and another record of the same law holds the same normalized quote under a different citation. Wider candidate rule: quote_widened and normalized quote_original occurs more than once in the packet's law text (11 matches)",
+   "db_matches": 22,
+   "db_examples": [
+    "2025-A8248-04",
+    "2009-A157-46",
+    "2009-A157-50"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "deleted approval that widens an agency's access stored as its duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2025-A8248-02",
+    "2025-A8248-06"
+   ],
+   "rule": "kind=='duty' and kind_model=='power' and extends_existing and quote ~ no \\w+ ... shall be (made available|disclosed|released|provided)",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-A8248-02",
+    "2025-A8248-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "authority's own officer resolved to the host city",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S7082-10",
+    "2021-S7082-11"
+   ],
+   "rule": "agency in (Cities,Counties,Towns,Villages) and actor_raw ~ (authority|agency|corporation)'s",
+   "db_matches": 2,
+   "db_examples": [
+    "2021-S7082-10",
+    "2021-S7082-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "ongoing appropriation payment stored with on_effective_date",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A11000-01",
+    "2025-A11000-02",
+    "2025-A11000-03"
+   ],
+   "rule": "deadline_kind=='on_effective_date' and quote ~ 'utilize this appropriation' or 'for the purpose of making payments' (calibration law only)",
+   "db_matches": 35,
+   "db_examples": [
+    "2009-A11514-17",
+    "2009-S7777-01",
+    "2009-S7846-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "penalty exposure sentence stored as an enforcement power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-A9588-03"
+   ],
+   "rule": "quote ~ subject to (all|any|the) (penalties|remedies) ... available to",
+   "db_matches": 1,
+   "db_examples": [
+    "2025-A9588-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "new recipient added to an existing access list not flagged extends_existing",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-A8248-03",
+    "2025-A8248-04"
+   ],
+   "rule": "Candidates only: kind_list_item and extends_existing false and quote starts 'to the '; the rule finds -03 and not -04. Laws affected: 2025-A8248",
+   "db_matches": 5,
+   "db_examples": [
+    "2013-S2230-29",
+    "2017-A3009-548",
+    "2019-S7508-08"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "vacancy clause with a new named holder dropped as board procedure",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S7082-08"
+   ],
+   "rule": "Dropped record, not stored: rule board_procedure where the actor phrase is braced new matter. Law affected: 2021-S7082",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2015-A9200": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-09-29",
+   "computed": "2016-09-29",
+   "verdict": "correct",
+   "note": "Clause says July 1, 2016, before the 2016-09-29 signing: signing date, retroactive_to 2016-07-01."
+  }
+ },
+ "2009-A9914": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-08-30",
+   "computed": "2010-08-30",
+   "verdict": "correct",
+   "note": "Clause says July 1, 2010, before the 2010-08-30 signing: signing date, retroactive_to 2010-07-01."
+  }
+ },
+ "2025-A10611": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2025-A3228": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": "180th day after 2026-12-19."
+  }
+ },
+ "2025-A8675": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-03-19",
+   "computed": "2027-03-19",
+   "verdict": "correct",
+   "note": "90th day after 2026-12-19."
+  }
+ },
+ "2025-A9588": {
+  "records": {
+   "2025-A9588-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent shall prescribe by regulation a standardized written notice to be provided to mortgagors informing them of their rights under this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9588-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The superintendent may prescribe the form, manner, and timing of such notice, including whether such notice may be provided electronically.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A9588-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A violation of this section shall constitute a violation of this chapter and shall be subject to all penalties and remedies available to the superintendent pursuant to this chapter",
+    "note": "'A violation of this section ... shall be subject to all penalties and remedies available to the superintendent': says what a violation is exposed to; it neither directs nor newly empowers the superintendent."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": "180th day after 2026-12-19."
+  }
+ },
+ "2025-A1838": {
+  "records": {
+   "2025-A1838-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of health, with the cooperation of the division of criminal justice services and the superintendent of state police, shall develop standards and promulgate regulations regarding the type of self-defense spray device which may lawfully be purchased, possessed and used pursuant to this paragraph, including that self-defense spray device shall not contain more than 1.33 percent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2025-S3249": {
+  "records": {
+   "2025-S3249-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a class D or class M license, whichever is appropriate, may be issued to a minor seventeen years of age who has successfully completed a driver education course approved by the state education department and the commissioner in a high school or college or approved by the commissioner for a course at a licensed New York state driving school",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2025-A8248": {
+  "records": {
+   "2025-A8248-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "the New York city department of investigation provided however, that no information identifying the subjects of the report or other persons named in the report shall be made available to the department of investigation unless such information is essential to an investigation within the legal authority of the department of investigation",
+    "note": "The only change deletes '[and the state department of social services gives prior approval]', which widens DOI's access. That is a power of DOI, not a duty; the 'no information ... shall be made available' limit is reprinted and binds the record holder, not DOI."
+   },
+   "2025-A8248-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "the New York city department of investigation; provided, however, that no information identifying the subjects of the report or other persons named in the report shall be made available to the department of investigation unless such information is essential to an investigation",
+    "note": "The only change deletes '[and the justice center or the applicable state oversight agency gives prior approval]', which widens DOI's access: a power, not a duty of DOI."
+   },
+   "2025-A8248-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All such records relating to such children shall be open to inspection by the New York city department of investigation for purposes of an investigation within the legal authority of the department of investigation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOI",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A8248-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "to the New York city department of investigation for purposes of an investigation within the legal authority of the department of investigation, including, but not limited to, when an inspector general of the New York city department of investigation determines that the report is necessary",
+    "note": "New subparagraph (vi) adds DOI to the existing list 'Such unfounded reports may only be unsealed and made available: ...': a new class added to an existing action (Dec 1 ruling 4)."
+   },
+   "2025-A8248-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "2",
+     "7"
+    ],
+    "fields": {
+     "quote": "the New York city department of investigation for purposes of an investigation within the legal authority of the department of investigation",
+     "extends_existing": true
+    },
+    "quote": "All such records relating to such children shall be open to inspection by the New York city department of investigation for purposes of an investigation within the legal authority of the department of investigation.",
+    "note": "Citation is SSL 427-a(5)(d)(viii), but the stored quote is the sentence of SSL 372(4)(c) ('All such records relating to such children shall be open to inspection'), the same quote as record -01. The new item adds DOI to the existing 'shall be made available only to' list, so extends_existing is true."
+   },
+   "2025-A8248-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the New York city department of investigation may provide such reports, records and information to a district attorney, an assistant district attorney, or an investigator employed in the office of a district attorney",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOI",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-18",
+   "computed": "2027-01-18",
+   "verdict": "correct",
+   "note": "30th day after 2026-12-19."
+  }
+ },
+ "2021-S7082": {
+  "records": {
+   "2021-S7082-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Except as otherwise provided for in this section, no financial assistance of the authority shall be provided in respect of any project where facilities or property that are primarily used in making retail sales to customers who personally visit such facilities constitute more than one-third of the total project cost.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Troy Industrial Development Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7082-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no project shall be approved unless the authority shall find after the public hearing required by section twenty-three hundred seven of this chapter that undertaking the project will serve the public purposes of this article by preserving permanent, private sector jobs",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Troy Industrial Development Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7082-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where the authority makes such a finding, prior to providing financial assistance to the project by the authority, the chief executive officer of the city of Troy shall confirm the proposed action of the authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "City of Troy"
+    }
+   },
+   "2021-S7082-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Its members shall consist of a chair and eight other members, all of whom shall be appointed by the mayor of the city for a term of three years",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of Troy"
+    }
+   },
+   "2021-S7082-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Troy Industrial Development Authority",
+     "agency_unit": null
+    },
+    "quote": "All moneys of the authority, from whatever source derived, shall be paid to the authority's appointed chief financial officer of the city as agent of the authority, who shall not commingle such moneys with any other moneys.",
+    "note": "New matter names 'the authority's appointed chief financial officer', replacing the city '[treasurer]'; the act clause says it allows the Authority 'to deposit and manage its own funds and accounts'. The holder is the Authority, not the City of Troy. (The reprinted words 'of the city' remain in the sentence.)"
+   },
+   "2021-S7082-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Troy Industrial Development Authority",
+     "agency_unit": null
+    },
+    "quote": "The moneys in such accounts shall be paid out by the authority's appointed chief financial officer on requisition of the chair of the authority or of such person as the authority may authorize to make such requisitions",
+    "note": "'shall be paid out by the authority's appointed chief financial officer': an officer of the Authority, not the City of Troy."
+   },
+   "2021-S7082-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The authority shall render a complete annual account of its proceedings to the city council at its first meeting in April of each and every year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Troy Industrial Development Authority",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S7082-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such board and its corporate existence shall continue in accordance with section nineteen hundred sixty-seven of this title.",
+    "note": "Not on my blind list; accepted as an extension: the deleted '[until July first, nineteen hundred ninety-eight ...]' end date lengthens the Authority's existence. Borderline.",
+    "fields_at_audit": {
+     "agency": "Troy Industrial Development Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S7082-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such financial assistance may, however, be provided to a project where facilities or property that are primarily used in making retail sales of goods or services to customers who personally visit such facilities to obtain such goods or services constitute more than one-third of the total project cost, where:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Troy Industrial Development Authority",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S7082-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The mayor may remove the chair or any member of the board for inefficiency, neglect of duty or misconduct in office, after giving him or her a copy of the charges against him or her and an opportunity of being heard",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of Troy"
+    }
+   },
+   "2021-S7082-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller of the city and his or her legally authorized representatives are authorized and empowered from time to time to examine the accounts and books of the authority, including its receipts, disbursements, contracts, leases, sinking funds, investments",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of Troy"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "Vacancies in such board occurring otherwise than by expiration of term shall be filled by the mayor by appointment for the unexpired term",
+    "kind": "duty",
+    "agency": "Cities (City of Troy)",
+    "dropped_by": "board_procedure",
+    "note": "'[city manager] {{mayor}}': an appointing duty moved to a new named holder (Dec 1 ruling 2, Nov 24 ruling). X-10 lists vacancy clauses as board procedure, so the two rulings conflict here; needs a decision."
+   }
+  ],
+  "effective_date": {
+   "stored": "2021-11-03",
+   "computed": "2021-11-03",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2019-A779": {
+  "records": {
+   "2019-A779-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such polling places must be designated by March fifteenth, of each year, and shall be effective for one year thereafter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2019-02-01"
+    },
+    "quote": "The state board of elections shall, by February first in the year of each general election, make and transmit to the board of elections of each county, a certificate stating each office",
+    "note": "'by February first in the year of each general election' is a stated recurring calendar date; first occurrence after the 2019-01-24 signing is 2019-02-01, recurrence annual. Record -03 ('by March fifteenth, of each year') is treated that way. Arguable if the date is read as tied to the election."
+   },
+   "2019-A779-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2019-02-01"
+    },
+    "quote": "Each county, city, village and town clerk, by February first in the year of each general election, shall make and transmit to the board of elections a certificate stating each county, city, village or town office, respectively to be voted for at each such election.",
+    "note": "'by February first in the year of each general election' is a stated recurring calendar date; first occurrence after the 2019-01-24 signing is 2019-02-01, recurrence annual. Record -03 ('by March fifteenth, of each year') is treated that way. Arguable if the date is read as tied to the election."
+   },
+   "2019-A779-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2019-02-01"
+    },
+    "quote": "Each county, city, village and town clerk, by February first in the year of each general election, shall make and transmit to the board of elections a certificate stating each county, city, village or town office, respectively to be voted for at each such election.",
+    "note": "'by February first in the year of each general election' is a stated recurring calendar date; first occurrence after the 2019-01-24 signing is 2019-02-01, recurrence annual. Record -03 ('by March fifteenth, of each year') is treated that way. Arguable if the date is read as tied to the election."
+   },
+   "2019-A779-07": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2019-02-01"
+    },
+    "quote": "Each county, city, village and town clerk, by February first in the year of each general election, shall make and transmit to the board of elections a certificate stating each county, city, village or town office, respectively to be voted for at each such election.",
+    "note": "'by February first in the year of each general election' is a stated recurring calendar date; first occurrence after the 2019-01-24 signing is 2019-02-01, recurrence annual. Record -03 ('by March fifteenth, of each year') is treated that way. Arguable if the date is read as tied to the election."
+   },
+   "2019-A779-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "fixed_date",
+     "deadline_date": "2019-02-01"
+    },
+    "quote": "Each county, city, village and town clerk, by February first in the year of each general election, shall make and transmit to the board of elections a certificate stating each county, city, village or town office, respectively to be voted for at each such election.",
+    "note": "'by February first in the year of each general election' is a stated recurring calendar date; first occurrence after the 2019-01-24 signing is 2019-02-01, recurrence annual. Record -03 ('by March fifteenth, of each year') is treated that way. Arguable if the date is read as tied to the election."
+   },
+   "2019-A779-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the clerk of such political subdivision, at least three months prior to the general election at which such proposal, proposition or referendum is to be submitted, shall transmit to each board of elections a certified copy of the text of such proposal, proposition or referendum",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state board of elections, not later than fifty-five days before a primary election, shall certify to each county board of elections: The name and residence of each candidate to be voted for within the political subdivision of such board",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state board of elections, not later than fifty-five days before a general election, or fifty-three days before a special election, shall certify to each county board of elections the name and residence of each candidate nominated in any valid certificate filed with it",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Board of Elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county board of elections, not later than the fifty-fourth day before the day of a primary or general election, or the fifty-third day before a special election, shall determine the candidates duly nominated",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board of elections, not less than sixty-five days nor more than seventy days before the primary election in each year, shall send by mail on which is endorsed such language designated by the state board of elections to ensure postal authorities do not forward such mail",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such lists shall be published before the first day of February.",
+    "note": "Yearless date ('before the first day of February', no 'each year'); none accepted.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At least once each year during the month of February, each board of elections shall obtain through the National Change of Address System, the forwarding address for every voter registered with such board of elections",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A primary election shall be held on the fourth Tuesday in June before every general election unless otherwise changed by an act of the legislature.",
+    "note": "Not on my blind list (passive, no holder named); accepted: the boards conduct primaries. actor_raw holds a model comment, not law text.",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "It shall complete the canvass otherwise within thirteen days from the day upon which the primary election is held.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and within twenty days after a primary election, and within seven days after every village election conducted by the board of elections at which ballot scanners are used, the board of elections, or a bipartisan committee of or appointed by said board shall, in each county using ballot scanners, make a record of the serial number",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "within thirteen days after every primary election, and within seven days after every village election conducted by the board of elections, the board of elections or a bipartisan committee appointed by such board shall audit the voter verifiable audit records from three percent of voting machines",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Ballots for military voters shall be mailed or otherwise distributed by the board of elections, in accordance with the preferred method of transmission designated by the voter pursuant to section 10-107 of this article, as soon as practicable but in any event not later than forty-six days before a primary or general election",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall, as soon as practicable after it shall have so determined, or not later than forty-six days before each general or primary election or special election in which such applicant is qualified to vote, or three days after receipt of such an application, whichever is later, mail to him or her",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Boards of elections",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A final order including the resolution of any appeals in any proceeding involving the names of candidates on ballots or voting machines shall be made, if possible, at least five weeks before the day of the election",
+    "note": "actor_raw 'made by the court' is not in the text; agency is right.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-A779-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A final order including the resolution of any appeals in any proceeding involving the contents of official ballots on voting machines shall be made, if possible, at least five weeks before the day of the election",
+    "note": "actor_raw 'made by the court' is not in the text; agency is right.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-01-24",
+   "computed": "2019-01-24",
+   "verdict": "correct",
+   "note": "Immediately."
+  }
+ },
+ "2025-A11000": {
+  "records": {
+   "2025-A11000-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for nonpersonal service liabilities incurred by the judiciary from April 1 through April 20, 2026",
+    "note": "'utilize this appropriation for the purpose of making payments for ... liabilities incurred ... from April 1 through April 20, 2026': payments follow liabilities as incurred; not a one-time setup duty, no deadline stated."
+   },
+   "2025-A11000-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for aid to localities liabilities incurred by the judiciary from April 1 through April 20, 2026",
+    "note": "'utilize this appropriation for the purpose of making payments for ... liabilities incurred ... from April 1 through April 20, 2026': payments follow liabilities as incurred; not a one-time setup duty, no deadline stated."
+   },
+   "2025-A11000-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The comptroller is hereby authorized and directed to utilize this appropriation for the purpose of making payments for employee fringe benefit liabilities incurred by the judiciary from April 1 through April 20, 2026",
+    "note": "'utilize this appropriation for the purpose of making payments for ... liabilities incurred ... from April 1 through April 20, 2026': payments follow liabilities as incurred; not a one-time setup duty, no deadline stated."
+   },
+   "2025-A11000-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All expenditures and disbursements made against the appropriations in this act shall, upon final action by the legislature on appropriation bills submitted by the governor pursuant to article VII of the state constitution for the support of government for the state fiscal year beginning April 1, 2026, be transferred by the comptroller as expenditures and disbursements to such appropriations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director of the budget who shall file such approval with the department of audit and control and copies thereof",
+    "note": "Citation should be section 9 of the act, not 5. Not scored.",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Notwithstanding any other provision of law, up to $43,700 of this appropriation may be transferred to the New York State Education Departments' Adult Career and Contin- uing Education Services - Vocational Rehabilitation (ACCES-VR) program",
+    "note": "Quote keeps a line-break hyphen ('Contin- uing'); citation should be section 12 of the act, not 11. Neither scored.",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2025-A11000-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the money hereby appropriated may be increased or decreased by interchange, with any appropriation of the justice center for the protection of people with special needs",
+    "note": "Citation should be section 9 of the act, not 5. Not scored.",
+    "fields_at_audit": {
+     "agency": "Justice Center for the Protection of People with Special Needs",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-04-16",
+   "computed": "2026-04-16",
+   "verdict": "correct",
+   "note": "Immediately, retroactive_to 2026-04-01."
+  }
+ },
+ "2025-A10522": {
+  "records": {
+   "2025-A10522-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Clinton and shall be credited to and deposited in the general fund of the town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Clinton"
+    }
+   },
+   "2025-A10522-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "is hereby authorized and empowered to adopt and amend local laws imposing in such town a tax, in addition to any other tax authorized and imposed pursuant to this article such as the legislature has or would have the power and authority to impose upon persons occupying hotel or motel rooms in such town.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Clinton"
+    }
+   },
+   "2025-A10522-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such tax may be collected and administered by the chief fiscal officer of the town of Clinton by such means and in such manner as other taxes which are now collected and administered by such officer or as otherwise may be provided by such local law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Clinton"
+    }
+   },
+   "2025-A10522-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide that any tax imposed shall be paid by the person liable therefor to the owner of the hotel or motel room occupied or to the person entitled to be paid the rent or charge for the hotel or motel room occupied",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Clinton"
+    }
+   },
+   "2025-A10522-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such local laws may provide for the filing of returns and the payment of the tax on a monthly basis or on the basis of any longer or shorter period of time.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Clinton"
+    }
+   },
+   "2025-A10522-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All revenues resulting from the imposition of the tax under the local laws shall be paid into the treasury of the town of Clinton and shall be credited to and deposited in the general fund of the town. Such revenues may be used for any lawful purpose.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Clinton"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": "Immediately; expires 2029-08-21."
+  }
+ }
+}
