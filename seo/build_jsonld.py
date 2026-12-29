@@ -90,7 +90,7 @@ def graph_for(key, page, person):
                    {"@type": "Organization", "name": "State Capacity Ecosystem", "url": SITES["sce"]["base"] + "/"})
         return {"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": desc,
                 "url": url, "creator": creator, "isAccessibleForFree": True, "inLanguage": "en-US",
-                "spatialCoverage": {"@type": "Place", "name": "New York City"} if key == "data" else None}
+                "spatialCoverage": {"@type": "Place", "name": "New York State" if any(x.startswith("nys-") for x in segs) else "New York City"} if key == "data" else None}
     return None
 
 

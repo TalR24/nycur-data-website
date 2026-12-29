@@ -52,6 +52,7 @@
       { label: 'What Has MCB3 Focused On Over Time?', href: '/posts/mcb3-history-analysis/' }
     ]},
     { cat: 'Budget & Policy', topic: 'budget', items: [
+      { label: 'What State budget laws order public bodies to do', href: '/posts/nys-legislation-trackers-launch/' },
       { label: 'Party competition in New York City', href: '/posts/robust-opposition/' },
       { label: 'Fair Housing Growth Strategy targets', href: '/posts/fair-housing-growth-strategy/' },
       { label: 'Park restroom costs', href: '/posts/public-restrooms/' },

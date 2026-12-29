@@ -1421,7 +1421,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/chart.css">
 <style>%(chrome)s</style>
 <style>%(css)s</style>
-<script defer src="/assets/site.js?v=20261226"></script>
+<script defer src="/assets/site.js?v=20261229"></script>
 %(beacon)s
 </head>
 <body>
@@ -1565,7 +1565,7 @@ BOARD_PAGE = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/chart.css">
 <style>%(chrome)s</style>
 <style>%(css)s</style>
-<script defer src="/assets/site.js?v=20261226"></script>
+<script defer src="/assets/site.js?v=20261229"></script>
 %(beacon)s
 </head>
 <body>
