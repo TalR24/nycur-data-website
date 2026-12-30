@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-render the static blocks of the NYS duties/, powers/, agencies/ and legislators/ pages (hero line, result count, first 25 rows,
+"""Pre-render the static blocks of the NYS duties/, powers/, deadlines/, public-bodies/ and legislators/ pages (hero line, result count, first 25 rows,
 methodology note, and the methodology page's figures) from data/site/ and quality/gold_score.json, so crawlers that skip JavaScript see real content.
 Mirrors the markup and labels the pages' own JS builds; the JS replaces the blocks on load.
 
@@ -209,6 +209,41 @@ def directory_pages(summary):
     put(path, "nys-lg-rows", "".join(legislator_row(g, dup) for g in lgs[:PAGE_SIZE]))
 
 
+FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+EVERY = {1: "Every month", 2: "Every 2 months", 3: "Every 3 months", 6: "Every 6 months", 12: "Every year"}
+
+
+def every(n):
+    return EVERY.get(n) or "Every " + ("%d months" % n if n % 12 else "%d years" % (n // 12))
+
+
+def deadline_page(ag, rows=40):
+    """The timeline's opening line and the first one-time deadlines ahead, in the markup its own script writes."""
+    path = HERE / "deadlines" / "index.html"
+    if not path.exists() or not (SITE / "deadlines_ahead.json").exists():
+        return
+    from build_deadlines import group
+    d = json.load(open(SITE / "deadlines_ahead.json"))
+    t = d["as_of"]
+    placed = [(group(r, t), r) for r in d["rows"]]
+    once = sorted(((g[1], r["i"], r) for g, r in placed if g[0] == "once"), key=lambda x: x[:2])
+    repeats = sum(1 for g, _ in placed if g[0] == "repeats")
+    put(path, "nys-dl-hero", "New York laws signed since 2009 set %s one-time deadlines that are still ahead and %s that come around on a schedule." % (num(len(once)), num(repeats)))
+    per, out, cur = {}, [], None
+    for when, _, _r in once:
+        per[when[:7]] = per.get(when[:7], 0) + 1
+    for when, _, r in once[:rows]:
+        if when[:7] != cur:
+            cur, n = when[:7], per[when[:7]]
+            out.append('%s<section class="month-group"><h2 class="month-label">%s %s<span class="month-count">%s</span></h2><div class="month-items">' % (
+                "</div></section>" if out else "", FULL_MONTHS[int(cur[5:]) - 1], cur[:4], "%s %s" % (num(n), "duty" if n == 1 else "duties")))
+        full = (ag.get(r["a"]) or {}).get("full_name") or r["a"]
+        out.append('<div class="dl-item"><div class="dl-top"><span class="dl-date">%s</span><span class="dl-body">%s</span><span>%s</span>%s</div><a class="dl-sum" href="../duties/?id=%s">%s</a></div>' % (
+            fmt_date(when), esc(full + (", " + r["au"] if r.get("au") else "")), esc(r["ln"]),
+            ("<span>The day the law takes effect</span>" if r["dk"] == "on_effective_date" else "") + ('<span class="dl-changed">Wording has changed since</span>' if r.get("t") == 3 else ""), esc(enc(r["i"])), esc(r["s"])))
+    put(path, "nys-dl-rows", "".join(out) + "</div></section>")
+
+
 def main():
     summary = json.load(open(SITE / "summary.json"))
     gold = json.load(open(HERE / "quality" / "gold_score.json"))
@@ -233,6 +268,7 @@ def main():
         put(path, "nys-rows", "".join(row(r, laws, ag, has_dl) for r in rows[:PAGE_SIZE]))
         put(path, "nys-method", method_note(summary, gold))
     directory_pages(summary)
+    deadline_page(ag)
     methodology_page(summary, gold)
     hub_cards(summary)
     bill_pages()

@@ -28,6 +28,7 @@ import law_definitions  # noqa: E402
 from effective_date import parse_effective  # noqa: E402
 import effective_date as efd  # noqa: E402
 import chapter_lookup  # noqa: E402
+import deadline_rules  # noqa: E402
 import other_state_dates  # noqa: E402
 import researched_dates  # noqa: E402
 import agency_resolve_nys
@@ -825,6 +826,49 @@ def _section_set(applies_to):
         if n:
             out.add("%d-%s" % (n, lm.group(2)) if lm else n)
     return out
+
+
+APPLY_SECTION_EXPIRY = True          # Dec 30 2026: 'sections three through ten, twelve, thirteen and fourteen of this act shall expire July 1, 2016 ... except that subdivisions 2 and 3 of section thirteen ... February 15, 2016' (2013-A9033)
+_EXP_DATE = r"\s+shall\s+(?:be\s+deemed\s+to\s+)?expire(?:\s+and\s+be\s+deemed\s+repealed)?(?:\s+on)?\s+(" + efd.MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4})"
+_EXP_SECTIONS = re.compile(r"(?:(?<!\bof )(?<!\bby )|(?<=provisions of ))\b(sections?\s+(?:(?!\bsection|\bshall\b)[\w,\s-])+?\s+of\s+this\s+act)" + _EXP_DATE, re.I)
+_EXP_SUBDIVS = re.compile(r"\bsubdivisions?\s+([\w,\s-]+?)\s+of\s+section\s+([\w-]+(?:\s+[\w-]+)?)\s+of\s+this\s+act" + _EXP_DATE, re.I)
+_EXP_STAYS = re.compile(r"\b(sections?\s+(?:(?!\bsection|\bshall\b)[\w,\s-])+?\s+of\s+this\s+act)\s+shall\s+continue\s+in\s+full\s+force\s+and\s+effect\b[^;.]*\bnotwithstanding\s+the\s+expiration", re.I)
+_EXP_WHOLE = re.compile(r"(?:(?<!\bof )|(?<=provisions of ))this act shall (?:take effect\b[^;]*?(?<!section )\b(?:and|which|when it)\s+shall\s+(?:expire|remain)|expire|remain in (?:full force|effect))", re.I)
+
+
+def section_expiries(clause):
+    """[(set of act sections, set of subdivisions or None, iso date)] for the expiry statements that name act sections; [] when the clause also ends the whole act."""
+    c = re.sub(r"\s+", " ", (clause or "").replace("{{", "").replace("}}", ""))
+    iso = lambda m, k: "%s-%02d-%02d" % (m.group(k + 2), efd.MONTHS[m.group(k).lower()], int(m.group(k + 1)))
+    out = [(_section_set(m.group(1)), None, iso(m, 2)) for m in _EXP_SECTIONS.finditer(c)]
+    out = [x for x in out if x[0]]
+    if not out or _EXP_WHOLE.search(c):
+        return []
+    for m in _EXP_STAYS.finditer(c):          # 'section eleven of this act shall continue in full force and effect ... notwithstanding the expirations' (2009-S7422)
+        stays = _section_set(m.group(1))
+        out = [(a - stays, b, d) for a, b, d in out]
+    for m in _EXP_SUBDIVS.finditer(c):
+        num = lambda w: int(w) if w.isdigit() else efd.words_to_int(w)
+        subs = {num(w.strip()) for w in re.split(r",|\band\b", m.group(1)) if w.strip()} - {None}
+        sec = num(m.group(2).strip())
+        if subs and sec:
+            out.append(({sec}, subs, iso(m, 3)))
+    return out
+
+
+def record_expiry(o, text, eff):
+    """The expiry date of the act section a record sits in; the law's own date when the clause ends the whole act or the record cannot be placed."""
+    law_date = eff.get("expires_date")
+    said = section_expiries(eff.get("raw_clause")) if APPLY_SECTION_EXPIRY else []
+    if not said or (law_date and law_date not in {d for _, _, d in said}):
+        return law_date
+    sec = act_section_of(o.get("quote") or "", text)
+    if sec is None:
+        return law_date
+    cited = re.search(r"\((\d+)\)", o.get("citation") or "")
+    sub = int(cited.group(1)) if cited else None
+    hits = [d for secs, subs, d in said if sec in secs and subs and sub in subs] or [d for secs, subs, d in said if sec in secs and not subs]
+    return hits[0] if hits else None
 
 
 APPLY_B42 = True          # Dec 18 2026 (B42): 'subparagraph (ii) of paragraph (i) of subdivision 1 of section 440.10 ... shall take effect on the sixtieth day' reaches the record cited '§ 440.10(1)(i)(ii)' (2021-A459-01)
@@ -4579,6 +4623,59 @@ def b120_far_apart(a, b, text, gap=1500):
     return (b0 - a1 if a1 <= b0 else a0 - b1) >= gap
 
 
+APPLY_REPEATED_SENTENCE = True          # Dec 30 2026: the same words in two different provisions ('payable upon determination by such commissioner' in sections 50(b) and 51(b) of 2009-A157) are two records
+_REPEATED_JUDGED = None
+
+
+def _citation_key(c):
+    """('education law', part, subpart, '3609-b'), ('1', 'a-1') for a citation; notes in parentheses and ', as amended by ...' are ignored. None when it names no section."""
+    s = re.sub(r"\s+", " ", (c or "").lower().replace("section", "\u00a7"))
+    s = re.sub(r"\((?:[^()]*\s[^()]*)\)", " ", s)
+    if not s.startswith("\u00a7") and re.search(r"(?:law|act|code|rules) \u00a7", s):
+        s = re.sub(r",?\s*(?:as (?:amended|added)|\u00a7 \d+(?:-[a-z])? of (?:the act|part)).*$", "", s)
+    m = re.search(r"\u00a7+\s*([\w.:-]+)\s*((?:\([\w-]+\))*)", s)
+    if not m:
+        return None
+    code = re.match(r"\s*([a-z][a-z,' -]*?)(?: of the city[^\u00a7]*)? \u00a7", s)
+    code = code.group(1).strip() if code else "act"
+    if re.match(r"(?:sub)?part\b", code):
+        code = "act"
+    part, sub = re.search(r"\bpart ([a-z]{1,4})\b", s), re.search(r"\bsubpart ([a-z])\b", s)
+    return (code, part.group(1) if part and code == "act" else "", sub.group(1) if sub and code == "act" else "", m.group(1)), tuple(re.findall(r"\(([\w-]+)\)", m.group(2)))
+
+
+def citations_differ(a, b):
+    """True when both citations name a section and neither provision contains the other."""
+    a, b = _citation_key(a), _citation_key(b)
+    if not a or not b:
+        return False
+    if a[0] != b[0]:
+        return a[0][0] == b[0][0] or "act" not in (a[0][0], b[0][0])
+    n = min(len(a[1]), len(b[1]))
+    return a[1][:n] != b[1][:n]
+
+
+def repeated_sentence(a, b, text):
+    """The words of both records are printed in more than one act section and the records cite different provisions. Laws read by hand (data/repeated_sentences_judged.json) are left to their judged records."""
+    global _REPEATED_JUDGED
+    if not APPLY_REPEATED_SENTENCE or not text or not citations_differ(a.get("citation"), b.get("citation")):
+        return False
+    if _REPEATED_JUDGED is None:
+        p = DATA / "repeated_sentences_judged.json"
+        _REPEATED_JUDGED = json.loads(p.read_text())["laws"] if p.exists() else {}
+    if a.get("matter_id") in _REPEATED_JUDGED or b.get("matter_id") in _REPEATED_JUDGED:
+        return False
+    flat, offs = _flat_index(text)
+    q = min((eo.alnum(re.sub(r"\{\{|\}\}", "", x.get("quote") or "")) for x in (a, b)), key=len)[:120]
+    if len(q) < 25:
+        return False
+    found, i = set(), flat.find(q)
+    while i >= 0 and len(found) < 2:
+        found.add((_section_at(offs[i], text), len(re.findall(r"(?m)^\s*(?:SUB)?PART\s+[A-Z]+\s*$", text[:offs[i]]))))
+        i = flat.find(q, i + 1)
+    return len(found) > 1
+
+
 def dedupe_law(lst, text=None):
     """Rule 4: same actor, quotes overlapping 70%+: keep the one with a stated deadline, else the longer quote. A deadline
     clause split off as its own duty ('The campaign shall begin no later than 90 days ...') merges into the main duty."""
@@ -4601,6 +4698,8 @@ def dedupe_law(lst, text=None):
                     bump("dedupe_kept_distinct"); continue
                 if APPLY_B120 and b120_far_apart(a, b, text):
                     bump("b120_far_apart_kept"); continue
+                if repeated_sentence(a, b, text):
+                    bump("repeated_sentence_kept"); continue
                 if APPLY_B176 and b176_distinct_appointers(a, b):          # B176 (Nov 24 ruling): one appointment record per appointing actor
                     a["dup_fix"] = b["dup_fix"] = "B176"; bump("b176_appointers_kept"); continue
                 has_a, has_b = a.get("deadline_kind") not in (None, "none"), b.get("deadline_kind") not in (None, "none")
@@ -6351,7 +6450,7 @@ def sunset_extension_records(law, text, eff, existing, res):
                     "session": law["session"], "print_no": law["print_no"], "law_number_display": law["law_number_display"],
                     "law_title": law["title"], "prime_sponsor": law["sponsor"], "enactment_date": law["enactment_date"],
                     "effective_date": sec_date, "effective_rule": eff["rule"] if sec_src == "law" else ("open_on_expiration_of_other_law" if sec_src == "open" else "section_" + sec_src),
-                    "law_expires_date": eff["expires_date"], "openleg_url": law["openleg_url"], "extraction_model": res.get("model")})
+                    "law_expires_date": record_expiry(o, text, eff), "openleg_url": law["openleg_url"], "extraction_model": res.get("model")})
         bump("u1_sunset_extension_built")
     return out, unnamed
 
@@ -7730,7 +7829,7 @@ def build_records(laws):
             rec = {**o, "kind": kind, "kind_rule": kind, "chapter": law["chapter_number"], "chapter_year": law["chapter_year"],
                    "session": law["session"], "print_no": law["print_no"], "law_number_display": law["law_number_display"],
                    "law_title": law["title"], "prime_sponsor": law["sponsor"], "enactment_date": law["enactment_date"],
-                   "effective_date": sec_date, "effective_rule": eff["rule"] if sec_src == "law" else ("open_on_expiration_of_other_law" if sec_src == "open" else "section_" + sec_src), "law_expires_date": eff["expires_date"],
+                   "effective_date": sec_date, "effective_rule": eff["rule"] if sec_src == "law" else ("open_on_expiration_of_other_law" if sec_src == "open" else "section_" + sec_src), "law_expires_date": record_expiry(o, text, eff),
                    "openleg_url": law["openleg_url"], "extraction_model": res.get("model")}
             if res.get("reasked"):
                 rec["reasked"], rec["reask_tag"] = True, res.get("reask_tag")
@@ -7846,11 +7945,13 @@ def build_records(laws):
         post_pass_audit_1229(law, law_d, law_p)
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         recheck_second_pass(law, text, law_d, law_p)
+        sunset_kind(law_d, law_p)
         post_pass_bl1229(law, law_d, law_p)          # Dec 29 2026: the classes the random and budget-law audits found (B299, B301, B302, B304)
         widen_quotes(law, law_d + law_p, text)
         for o in law_d + law_p:
             strip_page_header(o, text)          # after widening, so every fix still matches the first wording
         add_quote_leads(law, law_d + law_p, text)
+        deadline_rules.finish(law["key"], law_d, str(law["enactment_date"])[:10], (EFFECTIVE.get(law["key"]) or {}).get("effective_date"), DEADLINES_JUDGED, bump)          # Dec 30 2026: last, on the final quote and effective date
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
@@ -9376,6 +9477,7 @@ def strip_page_header(o, text=""):
 
 
 APPLY_QUOTE_LEAD = True          # Dec 30 2026 (B307): a quote trimmed to 60 words around the new matter can lose "the commissioner may sell"; the law's own words for the act are kept beside it
+DEADLINES_JUDGED = deadline_rules.load_judged()
 QUOTE_LEAD_FILE = DATA / "quote_leads.json"
 QUOTE_LEADS = {}
 
@@ -9433,6 +9535,26 @@ def post_pass_bl1229(law, law_d, law_p):
                 o["matter_id"] = law["key"]; drop(o, "span_of_stored_power", "states the start and end of the local tax whose power is already stored (criterion 9)"); bump("span_of_stored_power"); continue
             keep.append(o)
         lst[:] = keep
+
+
+APPLY_SUNSET_KIND = True          # Dec 30 2026: the Oct 19 2026 ruling on every record: an extended expiry date that names no holder is a power (142 were stored as duties, 767 as powers)
+SUNSET_THING = re.compile(r"^\s*(?:the\s+|this\s+)?(?:sections?|chapter|act|parts?|subdivisions?|paragraphs?|articles?|titles?)\b", re.I)
+
+
+def sunset_is_power(o):
+    q = o.get("quote") or ""
+    return bool(o.get("extends_existing") and re.search(r"\bexpire|\brepealed\b", q, re.I) and not re.search(r"\bnot expire\b", q, re.I)
+                and (re.match(r"\s*(?:\u00a7 ?\S+ )?this act shall take effect", q, re.I) or SUNSET_THING.match(o.get("actor_raw") or ""))
+                and not re.search(r"moratori|shall not issue", q + " " + (o.get("action_summary") or ""), re.I))
+
+
+def sunset_kind(law_d, law_p):
+    if not APPLY_SUNSET_KIND:
+        return
+    for o in [o for o in law_d if sunset_is_power(o)]:
+        o["kind"] = o["kind_rule"] = "power"; o["kind_adjusted"] = "sunset_extension"; o["deadline_kind"], o["deadline_date"] = "none", None
+        law_d.remove(o); law_p.append(o); bump("sunset_extension_power")
+    law_p.sort(key=lambda r: r["obligation_id"])
 
 
 APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty

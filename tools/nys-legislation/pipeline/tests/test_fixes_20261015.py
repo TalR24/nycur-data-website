@@ -84,7 +84,7 @@ r = next((x for x in law_recs("2009-A11514") if x.get("deadline_kind") == "fixed
 if r: check("M37 stored 2009-A11514 fixed_date 2010-06-30", True)
 else: skipped("M37 stored 2009-A11514 fixed_date (rule checked by the dated_deadline lines above)")
 r = rec("2009-A7246-03")
-check("M37 stored recurring 2009-A7246-03 keeps annual, fixed 2010-06-30", bool(r) and r["deadline_kind"] == "fixed_date" and r["deadline_date"] == "2010-06-30" and r["recurrence"] == "annual")
+check("M37 stored recurring 2009-A7246-03 keeps annual, fixed 2011-06-30: its section starts 2010-08-26 (three blind readers, Dec 30 2026)", bool(r) and r["deadline_kind"] == "fixed_date" and r["deadline_date"] == "2011-06-30" and r["recurrence"] == "annual")
 
 # M38. per-election duties
 for q in ("shall file a notice at each general election", "shall post the list prior to each election", "shall certify before each annual election"):

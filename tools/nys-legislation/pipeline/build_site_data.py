@@ -4,6 +4,8 @@ import datetime, glob, gzip, json, os, sys, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, HERE)
+import build_deadlines as deadlines  # noqa: E402
 
 # extraction provenance per session, for the methodology note (Tal/Nov 12 2026 orders)
 EXTRACTION_NOTES = {"2025": "Extracted Nov 12 2026 through the API credit (Sonnet).",
@@ -45,6 +47,11 @@ def compact(r, kind_key, eff, now=None):
 
 def norm(n): return " ".join((n or "").lower().replace(".", "").split())
 
+def expiry(r, e):
+    """The record's own end date. A record that says None sits in a section that does not end, so the law's date must not stand in for it (2009-S4601)."""
+    return r["law_expires_date"] if "law_expires_date" in r else e.get("expires_date")
+
+
 def build(data=DATA, out=None, today=None):
     out = out or os.path.join(data, "site")
     today = today or datetime.date.today().isoformat()
@@ -74,17 +81,19 @@ def build(data=DATA, out=None, today=None):
                     "title": r["law_title"], "prime_sponsor": r.get("prime_sponsor") or (signed.get(key) or {}).get("sponsor"),
                     "signed": (signed.get(key) or {}).get("signed_date") or r.get("enactment_date"),
                     "effective_date": e.get("effective_date"),
-                    "expires_date": r.get("law_expires_date") or e.get("expires_date"),
+                    "expires_date": expiry(r, e),
                     "openleg_url": r.get("openleg_url"), "duties": 0, "powers": 0})
                 L["duties" if kk == "obligations" else "powers"] += 1
+                if expiry(r, e) != L["expires_date"]: L["expires_date"] = None          # Dec 30 2026: only some sections end, so the law as a whole shows no expiry (2013-A9033)
                 A = agencies.setdefault(r["agency"], {"name": r["agency"], "full_name": r.get("agency_full") or r["agency"],
                     "org_type": (cag.get(r["agency"]) or {}).get("org_type") or r.get("agency_org_type"),
                     "duties": {}, "powers": {}, "laws": set(), "dl": []})
                 A["duties" if kk == "obligations" else "powers"][y] = A["duties" if kk == "obligations" else "powers"].get(y, 0) + 1
                 A["laws"].add(key)
                 if r.get("multi_state"): A["multi_state"] = True
-                if kk == "obligations" and r.get("deadline_date") and r["deadline_date"] >= today:
-                    A["dl"].append({"date": r["deadline_date"], "law": key, "id": r["obligation_id"], "summary": r["action_summary"]})
+                when = deadlines.when(r, today, rows[-1].get("t")) if kk == "obligations" else None          # Dec 30 2026: a yearly duty's next date, where only a first date still ahead counted before
+                if when:
+                    A["dl"].append({"date": when, "law": key, "id": r["obligation_id"], "summary": r["action_summary"]})
         per_session[y] = {"duties": sum(1 for x in rows if x["k"] == "d"), "powers": sum(1 for x in rows if x["k"] == "p")}
         recs[y] = rows
     for y, rows in recs.items():
@@ -125,6 +134,9 @@ if __name__ == "__main__":
     out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
     s = build(out=out)
     od = out or os.path.join(DATA, "site")
+    if not out:
+        import build_city_agencies
+        deadlines.main([]); build_city_agencies.main()          # the deadline timeline and the City agency pages read these
     print("totals: duties %d powers %d laws %d agencies %d legislators %d" % (s["duties"], s["powers"], s["laws"], s["agencies"], s["legislators"]))
     for p in sorted(glob.glob(os.path.join(od, "*.json"))):
         raw = os.path.getsize(p); gz = len(gzip.compress(open(p, "rb").read()))

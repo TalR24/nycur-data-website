@@ -55,5 +55,7 @@ if (b.DATA and os.path.isdir(os.path.join(b.DATA, "duties"))):
     check("real: record files under 700 KB gzipped and 4 MB raw", all(len(_gz.compress(open(p, "rb").read(), 6)) < 700_000 and os.path.getsize(p) < 4e6 for p in glob.glob(str(real / "records_*.json"))))
 else:
     print("(real-data smoke skipped: data/ absent)")
+import build_site_data as _b
+check("a record in a section that does not end shows no expiry", _b.expiry({"law_expires_date": None}, {"expires_date": "2012-06-01"}) is None and _b.expiry({}, {"expires_date": "2012-06-01"}) == "2012-06-01")
 print("%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

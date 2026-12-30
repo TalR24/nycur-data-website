@@ -1,0 +1,846 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261230q",
+  "laws": 11,
+  "stored_records": 34,
+  "correct": 19,
+  "wrong_fields": 5,
+  "not_real": 10,
+  "missed": 3,
+  "precision_strict": "19/34 = 55.9% (Wilson 95% 39.5-71.1)",
+  "precision_real": "24/34 = 70.6% (Wilson 95% 53.8-83.2)",
+  "recall": "23/26 = 88.5% (Wilson 95% 71.0-96.0)",
+  "effective_dates": "11/11 correct",
+  "sensitivity_if_NYBDC_counts": {
+   "precision_strict": "22/34 = 64.7% (Wilson 95% 47.9-78.5)",
+   "precision_real": "29/34 = 85.3% (Wilson 95% 69.9-93.6)",
+   "recall": "28/33 = 84.8% (Wilson 95% 69.1-93.3)",
+   "note": "06, 08, 10 become correct; 11, 14 wrong on kind; program items (B) and (C), dropped by designation_no_actor, become misses"
+  }
+ },
+ "_classes": [
+  {
+   "name": "governmental_entity_narrowed_to_municipalities",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2015-A4616-01",
+    "2015-A4616-02"
+   ],
+   "rule": "actor_raw matches /governmental entit|public entit/i and agency == 'Municipalities (all)'; check the law's definition, use 'State and local bodies' when State bodies are included",
+   "db_matches": 24,
+   "db_examples": [
+    "2009-A3843-02",
+    "2009-A42012-17",
+    "2009-A9949-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "local_officer_phrase_left_as_agency",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-A1869-02",
+    "2013-A1869-03"
+   ],
+   "rule": "actor_raw matches /building department|code enforcement official|chief of the fire|fire company|fire chief/i and agency_group is empty",
+   "db_matches": 6,
+   "db_examples": [
+    "2013-A1869-02",
+    "2013-A1869-03",
+    "2015-S4-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contract_terms_as_agency_duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S1690-01",
+    "2023-S1690-02",
+    "2023-S1690-03"
+   ],
+   "rule": "quote starts with a bare verb and the nearest lead-in subject is a contract, agreement or lease + shall, with no '(corporation|commissioner|department|authority|board) shall' in between (X-17)",
+   "db_matches": 5,
+   "db_examples": [
+    "2011-S5782-07",
+    "2023-A8537-05",
+    "2023-S1690-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "private_development_corporation_as_public_authority",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2023-S1690-06",
+    "2023-S1690-08",
+    "2023-S1690-10",
+    "2023-S1690-11",
+    "2023-S1690-14"
+   ],
+   "rule": "agency == 'New York Business Development Corporation' (stored as org type public authority)",
+   "db_matches": 7,
+   "db_examples": [
+    "2023-S1690-06",
+    "2023-S1690-08",
+    "2023-S1690-10"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "authorized_list_item_stored_as_duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2023-S1690-11",
+    "2023-S1690-14"
+   ],
+   "rule": "kind == duty and the quote contains 'shall be authorized to: (' or is a list item whose lead-in ends 'authorized to:'",
+   "db_matches": 4,
+   "db_examples": [
+    "2015-A10707-13",
+    "2019-A8126-28",
+    "2023-S1690-11"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "quote_outside_new_matter",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2009-A1396-02",
+    "2011-S2787-02"
+   ],
+   "rule": "section 'amended to read as follows' in a law with braces, quote located in the after-amendment text and overlapping zero braced characters; matches are CANDIDATES, because a widening deletion is a valid record with no brace",
+   "db_matches": 224,
+   "db_examples": [
+    "2009-A1396-02",
+    "2009-A40023-11",
+    "2009-A5222-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "appointment_clause_missed",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-S6593"
+   ],
+   "rule": "new text has '<number> members ... appointed by the governor|temporary president of the senate|speaker of the assembly' and no stored record of the law mentions appoint; matches are LAWS, not records",
+   "db_matches": 18,
+   "db_examples": [
+    "2011-S2351",
+    "2011-S2807",
+    "2013-A371"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "aid_formula_as_duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2015-S5133-01"
+   ],
+   "rule": "approximate: allocation/aid 'shall be ... percent' in quote or action_summary; the regex does not find the sample instance, whose quote stops before the formula (X-19)",
+   "db_matches": null,
+   "db_examples": [
+    "2015-S5133-01"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "list_item_with_thing_as_actor (calibration law)",
+   "criteria": [
+    "1",
+    "3",
+    "9"
+   ],
+   "instances": [
+    "2025-A4713-04",
+    "2025-A4713-05"
+   ],
+   "rule": "actor_raw matches /^such (toll|number|sign|notice|report|form|website|program|application|plan|regulation|rules)/i",
+   "db_matches": 43,
+   "db_examples": [
+    "2009-A42012-09",
+    "2009-S8314-31",
+    "2009-S8314-33"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "form_as_determined_by_official (calibration law)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-A1029-01"
+   ],
+   "rule": "quote has 'in such form|manner as ... superintendent|commissioner|determined|prescribed' and a private-party word (X-20)",
+   "db_matches": 12,
+   "db_examples": [
+    "2009-A6924-15",
+    "2009-A157-231",
+    "2013-A3598-01"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2015-A4616": {
+  "records": {
+   "2015-A4616-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State and local bodies"
+    },
+    "quote": "no Person or Governmental entity shall wilfully require, as a condition of awarding a contract for work, or if a contract has already been awarded as a condition for work to commence or continue under the contract,",
+    "note": "Actor is 'Governmental entity', defined in 501(f) as 'any public entity ... any state authority ... any local authority ... and any interstate or international authority'; Municipalities (all) covers only part of it."
+   },
+   "2015-A4616-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State and local bodies"
+    },
+    "quote": "No Person or Governmental entity shall wilfully require the inclusion of terms, conditions or language of any kind, including warranties or guarantees, that the Insurance policy provides coverage or otherwise sets forth terms and conditions in a Certificate of Insurance",
+    "note": "Same definition: 'any state authority as defined in subdivision one of section two of the public authorities law' is included."
+   },
+   "2015-A4616-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the superintendent finds, after notice and hearing, that any Person, other than a Governmental entity, has wilfully violated this article, then the superintendent may order the Person to pay to the people of this state a penalty",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-03-13",
+   "computed": "2015-03-13 (section 1: 2015-07-28, 180 days after chapter 552 of 2014 signed 2015-01-29)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A6548": {
+  "records": {
+   "2013-A6548-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Essex is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, two thousand thirteen, and ending November thirtieth, two thousand fifteen;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Essex"
+    }
+   },
+   "2013-A6548-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The county of Essex shall have the sole right to impose the additional one percent rate of tax which such county is authorized to impose pursuant to the authority of section twelve hundred ten of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Essex"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2013-12-01",
+   "computed": "2013-12-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-S578": {
+  "records": {
+   "2019-S578-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall provide any brewer, as such term is defined in subdivision five of section three of the alcoholic beverage control law, or any distiller, as such term is defined in subdivision ten of section three of the alcoholic beverage control law, with the option to file their tax returns electronically.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-12-06",
+   "computed": "2019-12-06",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-S5413": {
+  "records": {
+   "2011-S5413-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with the implementation of this act shall be borne by the village of Watkins Glen.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Watkins Glen"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-08-17",
+   "computed": "2011-08-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2017-S6593": {
+  "records": {
+   "2017-S6593-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before April 15, 2018, the task force shall submit to the governor, the temporary president of the senate and the speaker of the assembly a report containing the following:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Task Force on Online Lending Institutions",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S6593-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The task force may consult with any organization, other government entity or agency, or person, in the development of its report required by subdivision six of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Task Force on Online Lending Institutions",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "which shall consist of seven members as follows: (a) three members appointed by the governor; (b) two members appointed by the temporary president of the senate; and (c) two members appointed by the speaker of the assembly.",
+    "kind": "duty",
+    "agency": "Governor",
+    "dropped_by": null,
+    "note": "Nov 24 ruling: a membership sentence that names who appoints is a duty of each appointing actor."
+   },
+   {
+    "blind": "b2",
+    "quote": "which shall consist of seven members as follows: (a) three members appointed by the governor; (b) two members appointed by the temporary president of the senate; and (c) two members appointed by the speaker of the assembly.",
+    "kind": "duty",
+    "agency": "Temporary President of the Senate",
+    "dropped_by": null,
+    "note": "Nov 24 ruling: a membership sentence that names who appoints is a duty of each appointing actor."
+   },
+   {
+    "blind": "b3",
+    "quote": "which shall consist of seven members as follows: (a) three members appointed by the governor; (b) two members appointed by the temporary president of the senate; and (c) two members appointed by the speaker of the assembly.",
+    "kind": "duty",
+    "agency": "Speaker of the Assembly",
+    "dropped_by": null,
+    "note": "Nov 24 ruling: a membership sentence that names who appoints is a duty of each appointing actor."
+   }
+  ],
+  "effective_date": {
+   "stored": "2017-12-29",
+   "computed": "2017-12-29",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A7138": {
+  "records": {
+   "2013-A7138-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such limited permits may be renewed, at the discretion of the department, for up to two additional one year periods.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2013-11-13",
+   "computed": "2013-11-13",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-A1396": {
+  "records": {
+   "2009-A1396-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The Elmira city council is hereby authorized and empowered to discontinue as parklands and convey property known as the Mark Twain Golf Course as more particularly described in section four of this act",
+    "note": "X-12: the only new matter in section 1 is renumbered citations ('section [three] {{four}}', 'section [four] {{six}}') in the FIRST sentence; the quoted second sentence carries no new matter."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-09-16",
+   "computed": "2009-09-16",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S1690": {
+  "records": {
+   "2023-S1690-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "use the underwriting standards provided for in subdivision four of this section to evaluate applications for loans pursuant to the program filed by a minority and women-owned business enterprise, or a small business whose principal place of business is in a highly distressed area",
+    "note": "X-17: subject is the contract, 'Any contract entered into pursuant to subparagraph (i) of paragraph (a) of this subdivision shall: ... (iii) ... use the underwriting standards'; no government party named as writing the term."
+   },
+   "2023-S1690-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "provide for the development of an integrated web portal for the third-party agent which enables access by minority and women-owned business enterprises and small businesses in highly distressed areas to obtain information on the capital access loan program including the ability to make application and to receive approval for such loan online",
+    "note": "X-17: contract term, 'Any contract ... shall: ... (iv) provide for the development of an integrated web portal for the third-party agent'."
+   },
+   "2023-S1690-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "provide funding for marketing to the third-party agent to be directed to potential loan recipients and to financial institutions to increase awareness participation and referrals to the capital access loan program",
+    "note": "X-17: contract term, 'Any contract ... shall: ... (v) provide funding for marketing to the third-party agent'."
+   },
+   "2023-S1690-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of financial services, the empire state development corporation and the New York business development corporation shall jointly establish underwriting standards to assist minority and women-owned business enterprises and small businesses in highly distressed areas",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S1690-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of financial services, the empire state development corporation and the New York business development corporation shall jointly establish underwriting standards to assist minority and women-owned business enterprises and small businesses in highly distressed areas",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S1690-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the department of financial services, the empire state development corporation and the New York business development corporation shall jointly establish underwriting standards to assist minority and women-owned business enterprises and small businesses in highly distressed areas",
+    "note": "NYBDC is a statutory development corporation that is member- and stockholder-owned (Banking Law 213: its members and stockholders elect the directors), so not a State or local government actor. NEEDS TAL'S RULING; if it counts, this record is correct."
+   },
+   "2023-S1690-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the New York business development corporation and the empire state development corporation shall enter into an agreement pursuant to which the New York business development corporation shall authorize, maintain and administer the program established in such subparagraph",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S1690-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the New York business development corporation and the empire state development corporation shall enter into an agreement pursuant to which the New York business development corporation shall authorize, maintain and administer the program established in such subparagraph",
+    "note": "NYBDC is a statutory development corporation that is member- and stockholder-owned (Banking Law 213: its members and stockholders elect the directors), so not a State or local government actor. NEEDS TAL'S RULING; if it counts, this record is correct."
+   },
+   "2023-S1690-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "and (v) establish a program in cooperation with the empire state development corporation that shall focus on small businesses located in highly distressed areas and minority and women-owned business enterprises (MWBEs)",
+    "note": "NYBDC is a statutory development corporation that is member- and stockholder-owned (Banking Law 213: its members and stockholders elect the directors), so not a State or local government actor. NEEDS TAL'S RULING; if it counts, the record is real."
+   },
+   "2023-S1690-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "through which the corporation shall be authorized to: (A) act as third-party agent for the capital access program established by section sixteen-k of section one of chapter one hundred seventy-four of the laws of nineteen hundred sixty-eight, constituting the urban development corporation act;",
+    "note": "NYBDC is a statutory development corporation that is member- and stockholder-owned (Banking Law 213: its members and stockholders elect the directors), so not a State or local government actor. NEEDS TAL'S RULING; if it counts, kind is wrong: 'the corporation shall be authorized to: (A) act as third-party agent' is a power (criterion 4)."
+   },
+   "2023-S1690-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "4"
+    ],
+    "fields": {},
+    "quote": "and (D) engage in outreach and marketing to financial institutions to increase awareness of the program established under this subparagraph",
+    "note": "NYBDC is a statutory development corporation that is member- and stockholder-owned (Banking Law 213: its members and stockholders elect the directors), so not a State or local government actor. NEEDS TAL'S RULING; if it counts, kind is wrong: the item hangs from 'shall be authorized to:' and is a power (criterion 4)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-04-06",
+   "computed": "2024-04-06",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-S2787": {
+  "records": {
+   "2011-S2787-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "2"
+    ],
+    "fields": {
+     "quote": "To facilitate the marketing of any issue of serial bonds or notes of the county of Erie issued on or before June thirtieth, two thousand twelve such county may, notwithstanding any limitations on private sales of bonds provided by law"
+    },
+    "quote": "arrange for the underwriting of its bonds or notes at private sale through negotiated agreement, compensation for such underwriting to be provided by negotiated fee or by sale of such bonds or notes to an underwriter at a price less than the sum of par value of, and the accrued interest on, such obligations",
+    "note": "Quoted item a. is reprinted text; the only new matter is '{{twelve}}' in the lead-in."
+   },
+   "2011-S2787-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To facilitate the marketing of any issue of serial bonds or notes of the county of Erie issued on or before June thirtieth, two thousand twelve such county may, notwithstanding any limitations on private sales of bonds provided by law, and subject to approval by the state comptroller of the terms and conditions of such sale:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Erie"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-06-08",
+   "computed": "2011-06-08",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A1869": {
+  "records": {
+   "2013-A1869-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the local government having jurisdiction shall notify by certified mail, facsimile, e-mail or other electronic means, the chief of the fire district, fire department or fire company having jurisdiction over the structure to be erected, added to, or modified, or his or her designee, that truss type, pre-engineered wood or timber construction is being utilized.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A1869-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all)"
+    },
+    "quote": "The local building department or local code enforcement official having jurisdiction over the residential structure to be erected, added to, or modified, or his or her designee shall consult with the county fire coordinator, local 911 and emergency dispatchers",
+    "note": "'The local building department or local code enforcement official having jurisdiction' is the local government; the stored agency is the raw phrase title-cased, not a group."
+   },
+   "2013-A1869-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Fire districts / Municipalities (all)"
+    },
+    "quote": "shall use the information provided under subdivision one of this section to warn persons conducting fire control and other emergency Operations of the existence of truss type, pre-engineered wood or timber construction in the structure.",
+    "note": "'The chief of the fire district, fire department, or fire company having jurisdiction' must resolve to a local group; the stored agency is the raw phrase title-cased."
+   },
+   "2013-A1869-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The council shall promulgate rules and regulations it deems necessary to carry into effect the provisions of this section including, but not limited to, the dimensions and color of such sign or symbol.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Fire Prevention and Building Code Council"
+    }
+   },
+   "2013-A1869-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Local governments shall provide by local law or resolution for the enforcement of the provisions of this section, if necessary.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A1869-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The secretary of state, and the state fire administrator, shall to the greatest extent practical make available, and incorporate into existing uniform fire prevention and building code training, and other fire safety training, educational information highlighting truss type, pre-engineered wood or timber construction and safety precautions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A1869-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The secretary of state, and the state fire administrator, shall to the greatest extent practical make available, and incorporate into existing uniform fire prevention and building code training, and other fire safety training, educational information highlighting truss type, pre-engineered wood or timber construction and safety precautions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A1869-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Local governments may provide for joint enforcement of the provisions of this section by agreement pursuant to article five-g of the general municipal law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-01-01",
+   "computed": "2015-01-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-S5133": {
+  "records": {
+   "2015-S5133-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "ending on September thirtieth, two thousand eighteen, (i) submitted an application for financial assistance in the form of such a loan for an eligible project, which application has been accepted by the corporation",
+    "note": "X-19: 'the allocation applicable to the portion of such project financed with such loan shall be ... fifty percent of the principal balance outstanding' only sets how the aid is figured and names no body as computing or paying it."
+   },
+   "2015-S5133-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "ending on September thirtieth, two thousand eighteen, (i) submitted an application for financial assistance in the form of a loan from the corporation pursuant to this subdivision, for an eligible project, which application has been accepted by the corporation",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "EFC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-09-25",
+   "computed": "2015-09-25",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A4713": {
+  "records": {
+   "2025-A4713-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or a municipality rendering equivalent utility services is required to establish, provide and maintain a toll free phone number for consumers of such utility to call for reporting service outages.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A4713-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3",
+     "9"
+    ],
+    "fields": {},
+    "quote": "be posted clearly and conspicuously on the homepage of the utility company's website;",
+    "note": "Dec 1 ruling 5: 'Such toll free number shall: ... c. be posted ... on the homepage' is content of the toll free number duty (record 01); actor_raw is the passive subject."
+   },
+   "2025-A4713-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3",
+     "9"
+    ],
+    "fields": {},
+    "quote": "be posted clearly and conspicuously on the first page of each consumer's billing statement.",
+    "note": "Dec 1 ruling 5: 'Such toll free number shall: ... d. be posted ... billing statement' is content of record 01; actor_raw is the passive subject."
+   },
+   "2025-A4713-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any municipality shall have the opportunity to petition the commission for an exemption from the requirements of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-03-19",
+   "computed": "2027-03-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2021-A1029": {
+  "records": {
+   "2021-A1029-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "unless the insured elects, in writing and in such form as the superintendent determines, to decline and refuse such coverage in his or her policy",
+    "note": "X-20: 'unless the insured elects, in writing and in such form as the superintendent determines, to decline' is the insured's act on a form a body prescribes."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-01-01",
+   "computed": "2023-01-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}

@@ -80,6 +80,10 @@ def main(argv=None):
     print((out.strip().splitlines() or ["quote act: no output"])[-1])
     if rc != 0:
         return fail("quote act check", out)
+    rc, out = run(["quality/deadline_check.py", "check", "--night", a.night])          # Dec 30 2026: the same for a deadline no reader has settled
+    print((out.strip().splitlines() or ["deadlines: no output"])[-1])
+    if rc != 0:
+        return fail("deadline check", out)
     tests = sorted(glob.glob(os.path.join(T, "pipeline", "tests", "test_*.py")))
     # six at a time (Dec 24 2026: one by one took over half an hour); a script that fails in the crowd is run once more alone, so a clash over a file never decides
     with ThreadPoolExecutor(max_workers=6) as ex:

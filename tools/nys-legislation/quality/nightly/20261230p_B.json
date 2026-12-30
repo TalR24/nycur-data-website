@@ -1,0 +1,1773 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261230p",
+  "laws": 11,
+  "stored_records": 102,
+  "correct": 86,
+  "wrong_fields": 7,
+  "not_real": 9,
+  "missed": 1,
+  "precision_strict": "86/102 = 84.3% (Wilson 95% 76.0-90.1)",
+  "precision_real": "93/102 = 91.2% (Wilson 95% 84.1-95.3)",
+  "recall": "93/94 = 98.9% (Wilson 95% 94.2-99.8)",
+  "effective_dates": "11/11 correct",
+  "note": "Calibration laws excluded from these counts. Recall counts one item per real stored record plus misses."
+ },
+ "_classes": [
+  {
+   "name": "Defined bond issuers left Unspecified or given one side only",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-A9033-12",
+    "2013-A9033-13",
+    "2013-A9033-14",
+    "2013-A9033-36"
+   ],
+   "rule": "actor_raw matches ^(all |any |each )?(other )?issuers? and agency in (Unspecified, State agencies, Local agencies and authorities); 'All issuers' -> State and local bodies, 'other issuer' -> Local agencies and authorities. Matches are candidates.",
+   "db_matches": 26,
+   "db_examples": [
+    "2015-A10255-13",
+    "2015-A10255-15",
+    "2015-A10255-16"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Local agency (IDA) stored as Municipalities",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-A9033-35"
+   ],
+   "rule": "actor_raw matches ^(the |an? |each |such |any )?local agenc(y|ies) and agency == 'Municipalities (all)'; check the law's own definition",
+   "db_matches": 7,
+   "db_examples": [
+    "2015-A10255-44",
+    "2015-S6012-93",
+    "2015-S6012-95"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Passive allocation or charging rule given an actor the sentence does not name",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2013-A9033-16",
+    "2013-A9033-17",
+    "2013-A9033-69",
+    "2013-A9033-70"
+   ],
+   "rule": "kind duty, actor_raw absent from quote, quote matches shall be (first )?(apportioned|chargeable|based (up)?on). Candidates.",
+   "db_matches": 50,
+   "db_examples": [
+    "2015-A10255-17",
+    "2015-S4393-02",
+    "2015-S4393-12"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Pension credit entitlement stored as a comptroller duty",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2015-S5453-01"
+   ],
+   "rule": "agency is the Comptroller, actor_raw absent from quote, quote matches shall be (given|granted|credited with|entitled to|deemed) ... (credit|service|retirement)",
+   "db_matches": 18,
+   "db_examples": [
+    "2015-S3221-04",
+    "2015-S5453-01",
+    "2015-S5454-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "200-foot licence exception not flagged extends_existing (known, recurrence)",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2011-A6695-01"
+   ],
+   "rule": "agency ABC, quote has 'may issue' and 'two hundred f|200 f|five hundred feet', extends_existing false",
+   "db_matches": 9,
+   "db_examples": [
+    "2023-A8615-01",
+    "2023-A9032-01",
+    "2009-A8823-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "One list sentence split into several records",
+   "criteria": [
+    "1",
+    "9"
+   ],
+   "instances": [
+    "2019-S8493-04",
+    "2019-S8493-05",
+    "2019-S8493-06"
+   ],
+   "rule": "quote starts with item letter (b)-(z) and quote_lead or lead_in ends with 'shall (record|include|contain) ...:'. Candidates; distinct duties stay.",
+   "db_matches": 10,
+   "db_examples": [
+    "2015-S5720-02",
+    "2019-A7277-01",
+    "2019-S8493-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Continuing function of a created body stored one-time on the effective date",
+   "criteria": [
+    "5",
+    "6"
+   ],
+   "instances": [
+    "2013-A9033-49"
+   ],
+   "rule": "quote 'hereby created|established ... to provide|advise|monitor|assist', deadline on_effective_date, recurrence one-time, summary starts Provide|Advise|Monitor|Assist",
+   "db_matches": 2,
+   "db_examples": [
+    "2009-S7422-52",
+    "2013-A9033-49"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Meeting at the call of the chair stored as a record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-A9033-58"
+   ],
+   "rule": "quote matches 'meeting may|shall be held|called ... at the call of' or 'shall meet at the call of', with no legal minimum frequency",
+   "db_matches": 11,
+   "db_examples": [
+    "2017-A6893-03",
+    "2017-A6893-04",
+    "2019-S7508-479"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Section-scoped expiry copied to every record of the law (field outside the verdict criteria)",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2013-A9033-25",
+    "2013-A9033-26",
+    "2013-A9033-27",
+    "2013-A9033-28",
+    "2013-A9033-29",
+    "2013-A9033-30",
+    "2013-A9033-31",
+    "2013-A9033-32",
+    "2013-A9033-33",
+    "2013-A9033-45",
+    "2013-A9033-46",
+    "2013-A9033-47",
+    "2013-A9033-48",
+    "2013-A9033-69",
+    "2013-A9033-70"
+   ],
+   "rule": "effective_dates.expires_date equals a section_dates entry with rule section_expiry and a section-scoped applies_to; every record with law_expires_date in those laws is a candidate (23 laws)",
+   "db_matches": 713,
+   "db_examples": [
+    "2015-A10255-01",
+    "2015-A10255-02",
+    "2015-A10255-04"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2013-A9033": {
+  "records": {
+   "2013-A9033-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall administer allocations of such set-aside to local agencies.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director shall administer allocations of such set-aside to state agencies",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may grant an allocation to any state agency upon receipt of an application in such form as the director shall require.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director shall transfer a portion of the statewide bond reserve to the commissioner for allocation to and use by local agencies and other issuers in accordance with the terms of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The remainder of the statewide bond reserve may be allocated by the director to state agencies in accordance with the terms of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Local agencies or other issuers may at any time apply to the commissioner for an allocation from the statewide bond reserve.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Local agencies and authorities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner shall exercise discretion to ensure an equitable distribution of allocations from the statewide bond reserve to local agencies and other issuers.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to making a determination on such applications, the commissioner shall notify and seek the recommendation of the president and chief executive officer of the New York state housing finance agency in the case of an application related to the issuance of multifamily housing or mortgage revenue bonds",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Applications for allocations shall be made in such form and contain such information and reports as the commissioner shall require.",
+    "note": "Applicants are public bodies, so X-20 keeps it.",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director may make an allocation from the statewide bond reserve to any state agency.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-12": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State and local bodies"
+    },
+    "quote": "All issuers shall require that any new employment opportunities created in connection with the industrial or manufacturing projects financed through the issuance of qualified small issue bonds shall be listed with the New York state department of labor",
+    "note": "\u00a7 3(7): \"Issuer\" means a local agency, state agency or other issuer. Section 7 binds all three, so the holder is State and local bodies, not Unspecified."
+   },
+   "2013-A9033-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State and local bodies"
+    },
+    "quote": "All issuers shall further require that for any new employment opportunities created in connection with an industrial or manufacturing project financed through the issuance of qualified small issue bonds by such issuer, industrial or manufacturing firms shall first consider persons eligible",
+    "note": "\u00a7 3(7): \"Issuer\" means a local agency, state agency or other issuer. Section 7 binds all three, so the holder is State and local bodies, not Unspecified."
+   },
+   "2013-A9033-14": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State and local bodies"
+    },
+    "quote": "Issuers of qualified small issue bonds are required to monitor compliance with the provisions of this section as prescribed by the commissioner.",
+    "note": "\u00a7 3(7): \"Issuer\" means a local agency, state agency or other issuer. Section 7 binds all three, so the holder is State and local bodies, not Unspecified."
+   },
+   "2013-A9033-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such listing shall be in a manner and form prescribed by the commissioner.",
+    "note": "\"in a manner and form prescribed by the commissioner\": read as ordering the form (X-20); judgment call.",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the allocation granted by section four of this act with respect to such area of overlapping jurisdiction shall be apportioned one-half to the county local agency and one-half to the sub-county local agency or agencies.",
+    "note": "Sentence only fixes how an allocation amount is figured and names no body that computes it (X-19); the commissioner is supplied by the record. \"shall be apportioned one-half to the county local agency\""
+   },
+   "2013-A9033-17": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "the allocation of the village local agency shall be based on the population of the geographic area of the village, and the allocation of the town local agency shall be based upon the population of the geographic area of the town outside of the village.",
+    "note": "Sentence only fixes how an allocation amount is figured and names no body that computes it (X-19); the commissioner is supplied by the record. \"shall be based on the population of the geographic area of the village\""
+   },
+   "2013-A9033-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a local agency may surrender all or part of its allocation for such calendar year to another local agency with an overlapping jurisdiction.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Local agencies and authorities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such surrender shall be made at such time and in such manner as the commissioner shall prescribe.",
+    "note": "Surrender is by public bodies, so X-20 keeps it.",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such allocation shall instead be made to the political subdivision for whose benefit that local agency was created.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief executive officer of any political subdivision or, if such political subdivision has no chief executive officer, the governing board of the political subdivision for the benefit of which a local agency has been established, may withdraw all or any portion of the allocation granted by section four of this act to such local agency.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The political subdivision may then reallocate all or any portion of such allocation, as well as all or any portion of the allocation received pursuant to section nine of this act, to itself or any other issuer established for the benefit of that political subdivision",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or may assign all or any portion of the allocation received pursuant to section nine of this act to the local agency created for its benefit.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The chief executive officer or governing board of the political subdivision, as the case may be, shall notify the commissioner of any such reallocation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner is authorized to make the following future allocations of statewide ceiling for any multi-year housing development project for which the commissioner also makes an allocation of statewide ceiling for the current year under this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director is authorized to make future allocations of statewide ceiling from the state agency set-aside or from the statewide bond reserve to state agencies for any multi-year housing development project",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and is authorized to make transfers of the statewide bond reserve to the commissioner for future allocations to other issuers for multi-year housing development projects for which the commissioner has made an allocation of statewide ceiling for the current year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner and the director shall have the authority to make future allocations from recaptured current year allocations and canceled future allocations to multi-year housing development projects in a manner consistent with the provisions of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner and the director shall have the authority to make future allocations from recaptured current year allocations and canceled future allocations to multi-year housing development projects in a manner consistent with the provisions of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner and the director shall establish procedures consistent with the provisions of this act relating to carryforward of future allocations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner and the director shall establish procedures consistent with the provisions of this act relating to carryforward of future allocations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The aggregate future allocations from either of the two succeeding years shall not exceed six hundred fifty million dollars for each such year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The aggregate future allocations from either of the two succeeding years shall not exceed six hundred fifty million dollars for each such year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before October first of each year, each state agency shall report to the director and each local agency and each other issuer shall report to the commissioner the amount of bonds subject to allocation under this act that will be issued prior to the end of the then current calendar year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-35": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Local agencies and authorities"
+    },
+    "quote": "On or before October first of each year, each state agency shall report to the director and each local agency and each other issuer shall report to the commissioner the amount of bonds subject to allocation under this act that will be issued prior to the end of the then current calendar year",
+    "note": "\u00a7 3(8): \"Local agency\" means an industrial development agency ..., the Troy industrial development authority and the Auburn industrial development authority; not municipalities. Records 39, 43 and 47 use Local agencies and authorities."
+   },
+   "2013-A9033-36": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Local agencies and authorities"
+    },
+    "quote": "On or before October first of each year, each state agency shall report to the director and each local agency and each other issuer shall report to the commissioner the amount of bonds subject to allocation under this act that will be issued prior to the end of the then current calendar year",
+    "note": "\u00a7 3(9): \"Other issuer\" means any agency, political subdivision or other entity ... authorized to issue covered bonds; defined by the law, so not Unspecified (record 39 resolves the same wording)."
+   },
+   "2013-A9033-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "As of October fifteenth of each year, the unused portion of each local agency's and other issuer's then total allocation as reported and the unallocated portion of the set-aside for state agencies shall be recaptured and added to the statewide bond reserve",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "As of October fifteenth of each year, the unused portion of each local agency's and other issuer's then total allocation as reported and the unallocated portion of the set-aside for state agencies shall be recaptured and added to the statewide bond reserve",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-39": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "From October fifteenth through the end of the year, each local agency or other issuer having an allocation shall immediately report to the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Local agencies and authorities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each state agency having an allocation shall immediately report to the director any changes to the status of its allocation or the status of projects for which allocations have been made which should affect the timing or likelihood of the issuance of covered bonds therefor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-41": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner may recapture the amount of the allocation to such local agency or other issuer represented by such overestimation by notice to the local agency or other issuer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-42": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director may likewise make such determination and recapture with respect to state agency allocations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No local agency or other issuer shall make a carryforward election utilizing any unused allocation (pursuant to section 146(f) of the code) without the prior approval of the commissioner.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Local agencies and authorities",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no state agency shall make or file such an election, or elect to issue or carryforward mortgage credit certificates, without the prior approval of the director.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-45": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before November fifteenth of each year, each state agency seeking unused statewide ceiling for use in future years shall make a request for an allocation for a carryforward to the director",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-46": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A later request may also be considered by the director, who may file a carryforward election for any state agency with the consent of such agency.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before November fifteenth of each year, each local agency or other issuer seeking unused statewide ceiling for use in future years shall make a request for an allocation for a carryforward to the commissioner",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Local agencies and authorities",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "whose approval shall be required before a carryforward election is filed by or on behalf of any local or other agency. A later request may also be considered by the commissioner.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-49": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "6"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null,
+     "recurrence": "ongoing"
+    },
+    "quote": "There is hereby created a policy advisory panel and process to provide policy advice regarding the priorities for distribution of the statewide ceiling.",
+    "note": "The record is the panel's function \"to provide policy advice regarding the priorities\", a continuing duty with no stated date (Dec 26 ruling), not a one-time act due on the effective date."
+   },
+   "2013-A9033-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The panel shall consist of five members, one designee being appointed by each of the following: the governor, the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-51": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The panel shall consist of five members, one designee being appointed by each of the following: the governor, the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The panel shall consist of five members, one designee being appointed by each of the following: the governor, the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The panel shall consist of five members, one designee being appointed by each of the following: the governor, the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The panel shall consist of five members, one designee being appointed by each of the following: the governor, the temporary president of the senate, the speaker of the assembly, the minority leader of the senate and the minority leader of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The panel shall monitor the allocation process through the year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Bond Allocation Policy Advisory Panel",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-56": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the division of the budget and the department of economic development shall assist and cooperate with the panel as provided in this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-57": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the division of the budget and the department of economic development shall assist and cooperate with the panel as provided in this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-58": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A meeting may be held at the call of the chair with the unanimous consent of the members.",
+    "note": "X-10 board procedure: \"A meeting may be held at the call of the chair with the unanimous consent of the members\"; no minimum set by law."
+   },
+   "2013-A9033-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon receipt of a request for allocation or a request for approval of a carryforward election from the statewide reserve from a local agency or other issuer, the commissioner shall, within five working days, notify the panel of such request and provide the panel with copies of all application materials submitted by the applicant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-60": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon receipt of a request for allocation or a request for approval of carryforward election from the statewide reserve from a state agency, the director shall, within five working days, notify the panel of such request and provide the panel with copies of all application materials submitted by the applicant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-61": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Following receipt of a request for allocation from a local agency or other issuer, the commissioner shall notify the panel of a decision to approve or exclude from further consideration such request, and the commissioner shall state the reasons.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-62": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Following receipt of a request for allocation from a state agency, the director shall notify the panel of a decision to approve or exclude from further consideration such request, and shall state the reasons.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-63": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner or director, as is appropriate, shall provide the panel with the longest possible advance notification of the action, consistent with the requirements of the code",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-64": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner or director, as is appropriate, shall provide the panel with the longest possible advance notification of the action, consistent with the requirements of the code",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-65": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any member of the panel may, within five working days, notify the commissioner or the director of any policy objection concerning the expected action.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York State Bond Allocation Policy Advisory Panel",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-66": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If three or more members of the panel shall submit policy objections in writing to the intended action, the commissioner or the director shall respond in writing to the objection prior to taking the intended action unless exigent circumstances make it necessary to respond after the action has been taken.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-67": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If three or more members of the panel shall submit policy objections in writing to the intended action, the commissioner or the director shall respond in writing to the objection prior to taking the intended action unless exigent circumstances make it necessary to respond after the action has been taken.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-68": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before the first day of July, in any year, the director shall report to the members of the New York state bond allocation policy advisory panel on the actual utilization of volume cap for the issuance of bonds during the prior calendar year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A9033-69": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "in an amount which exceeds the local agency set-aside established by section four of this act, shall be first chargeable to the statewide bond reserve established pursuant to section six of this act",
+    "note": "Accounting rule for earlier allocations, \"shall be first chargeable to the statewide bond reserve\"; names no acting body (X-19 by analogy). Judgment call."
+   },
+   "2013-A9033-70": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "a commitment or allocation of statewide ceiling to a state agency made to or used by such agency pursuant to the internal revenue code, as amended, on or after January 1, 2014 and prior to the effective date of this act, shall be first chargeable to the state agency set-aside established pursuant to section five of this act",
+    "note": "Accounting rule, \"shall be first chargeable to the state agency set-aside\"; names no acting body (X-19 by analogy). Judgment call."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "One-third of the statewide ceiling is hereby set aside as a statewide bond reserve to be administered by the director.",
+    "kind": "duty",
+    "agency": "DOB",
+    "dropped_by": "designation_no_actor",
+    "note": "Names the director and gives an action (administer), like stored records 01 and 02 for the two set-asides; Dec 17 ruling keeps a designation that also gives an action."
+   }
+  ],
+  "effective_date": {
+   "stored": "2014-06-30",
+   "computed": "2014-06-30",
+   "verdict": "correct",
+   "note": "Effective date right; expiry scoped too widely: \u00a7 18 expires \"sections three through ten, twelve, thirteen and fourteen\" on 2016-07-01, and \u00a7 13(2),(3) on 2016-02-15, but every record of the law carries law_expires_date 2016-07-01, including \u00a7 11 and \u00a7 16 records (25-33, 69, 70), which do not expire, and 45-48, which expire 2016-02-15. Not counted in verdicts."
+  }
+ },
+ "2015-S5453": {
+  "records": {
+   "2015-S5453-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "shall be given full credit in the special twenty year retirement plan for such service upon the election of the village of Addison to assume the additional cost of such service.",
+    "note": "Entitlement of the member: subject is \"Bradley M. Fuerst, a member ... shall be given full credit\"; the comptroller is only the filing address, never named as giving the credit (X-03, X-19)."
+   },
+   "2015-S5453-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The village of Addison may so elect by filing with the state comptroller, on or before December 31, 2015, a resolution of the village board of trustees together with certification that such police officer did not bar himself from participation in such retirement plan as a result of his own negligence.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Addison"
+    }
+   },
+   "2015-S5453-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the village of Addison.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Addison"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-09-25",
+   "computed": "2015-09-25",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-A7745": {
+  "records": {
+   "2009-A7745-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The town of Deerpark (hereinafter referred to in this act as the \"town\"), in the county of Orange, is hereby authorized to issue serial bonds, subject to the provisions of section 10.10 of the local finance law, on or before June 30, 2010, in an aggregate principal amount not to exceed eight hundred fifty-nine thousand nine hundred eighty-eight dollars ($859,988)",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Town of Deerpark"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-07-11",
+   "computed": "2009-07-11",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-A6695": {
+  "records": {
+   "2011-A6695-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "the authority may issue a retail license for on-premises consumption for a premises which shall be within two hundred feet of a building occupied exclusively as a school, church, synagogue or other place of worship",
+    "note": "\"notwithstanding the provisions of subparagraph (i) of paragraph (a) ... within two hundred feet\": adds a place to the existing licensing power; known class (200-foot exceptions)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-07-20",
+   "computed": "2011-07-20",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S6722": {
+  "records": {
+   "2023-S6722-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor of the county of Nassau is hereby authorized to accept from the United Church of God Seventh Day, an application for exemption from real property taxes pursuant to section 420-a of the real property tax law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2023-S6722-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the assessor, upon approval by the Nassau county legislature, may grant exemption from all taxation and make appropriate corrections to the subject rolls",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2023-S6722-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the governing body or tax department may, in its sole discretion, provide for the refund of those taxes paid and cancel any taxes, fines, penalties, interest or tax liens remaining unpaid",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-09-15",
+   "computed": "2023-09-15",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-A2802": {
+  "records": {
+   "2011-A2802-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the county of Otsego is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, two thousand three, and ending November thirtieth, two thousand thirteen;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Otsego"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-07-12",
+   "computed": "2011-07-12",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-S5167": {
+  "records": {
+   "2013-S5167-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or sale pursuant to the provisions of a county charter, city charter, administrative code, or special law when applicable under section eleven hundred four of the real property tax law, the land bank may tender a bid at such sale in an amount equal to the total amount of all municipal claims and liens",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Land Bank",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5167-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All land bank acquisitions pursuant to this paragraph shall comply with section sixteen hundred eight of this article and all dispositions of property acquired pursuant to this paragraph shall comply with section sixteen hundred nine of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Land Bank",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S5167-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the number of members of the board of directors, which shall consist of an odd number of members, and shall be not less than five members nor more than fifteen members;",
+    "note": "Raised limit on board size (\"nor more than fifteen members\"); kept as a limit on the body. Not in my firm blind list, only marginal.",
+    "fields_at_audit": {
+     "agency": "Land Bank",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2013-09-27",
+   "computed": "2013-09-27",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-S3996": {
+  "records": {
+   "2011-S3996-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(36) the county of Clinton is hereby further authorized and empowered to adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate which is one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning December first, two thousand seven, and ending November thirtieth, two thousand thirteen;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Clinton"
+    }
+   },
+   "2011-S3996-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be used by the county solely for county purposes and shall not be subject to any revenue distribution agreement entered into pursuant to the authority of subdivision (c) of section twelve hundred sixty-two of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Clinton"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-07-28",
+   "computed": "2011-07-28",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-A7593": {
+  "records": {
+   "2019-A7593-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director shall establish or approve a training program for the purpose of raising awareness, removing barriers and improving services for older adults based on their sexual orientation and gender identity or expression",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-A7593-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such training program shall be completed by employees of the office, employees of area agencies on aging, and providers who contract with the office or area agencies on aging who provide direct care to older adults.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-A7593-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director, in consultation with lesbian, gay, bisexual, transgender, asexual, gender non-conforming and gender non-binary older adult advocates, shall regularly update the intake form used to assess individuals seeking to participate in programs or services offered by the office",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-A7593-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall continue to prioritize confidentiality and promote self-identification for the purposes of providing appropriate, relevant services to the lesbian, gay, bisexual, transgender, asexual, gender non-conforming and gender non-binary older adult community.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSOFA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-06-17",
+   "computed": "2020-06-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-A9154": {
+  "records": {
+   "2019-A9154-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The town of Newburgh, in the county of Orange, is hereby authorized to establish a special road improvement district pursuant to articles 12 and 12-A of the town law.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Newburgh"
+    }
+   },
+   "2019-A9154-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "said town board may, upon its own motion and without petition, but after a public hearing held in the manner and upon the notice specified in subdivision one of this section, diminish the size of, extend, merge or combine any lighting district or districts",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Town of Newburgh"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-11-27",
+   "computed": "2020-11-27",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-S8493": {
+  "records": {
+   "2019-S8493-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There is hereby created within the division of state police a New York state police body-worn cameras program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division of state police shall provide body-worn cameras, to be worn by officers at all times, while on patrol.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such cameras shall record: (a) immediately before an officer exits a patrol vehicle to interact with a person or situation, even if there is a dash camera inside such vehicle which might also be recording the interaction;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(b) all uses of force, including any physical aggression and use of a non-lethal or lethal weapon; (c) all arrests and summonses; (d) all interactions with people suspected of criminal activity;",
+    "note": "Items of the one sentence \"Such cameras shall record: (a) ... (i)\", already held by record 03; contents are one record (X-02)."
+   },
+   "2019-S8493-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(e) all searches of persons and property; (f) any call to a crime in progress; (g) investigative actions where there are interactions with members of the public;",
+    "note": "Items of the one sentence \"Such cameras shall record: (a) ... (i)\", already held by record 03; contents are one record (X-02)."
+   },
+   "2019-S8493-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "(h) any interaction with an emotionally disturbed person; and (i) any instances where officers feel any imminent danger or the need to document their time on duty.",
+    "note": "Items of the one sentence \"Such cameras shall record: (a) ... (i)\", already held by record 03; contents are one record (X-02)."
+   },
+   "2019-S8493-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The attorney general may investigate any instance where body cameras fail to record an event pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the discretion of the officer, body-worn cameras may not record: (a) sensitive encounters, including but not limited to speaking with a confidential informant, or conducting a strip search; or",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(b) when a member of the public asks such officer to turn off the camera; provided, however, such officer may continue recording if he or she thinks a record of that interaction should be generated.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division of state police shall preserve recordings of such body-worn cameras and perform all upkeep on equipment used in such body-worn cameras.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(a) creating a secure record of all instances where there is recorded video or audio footage;",
+    "note": "Distinct duty listed under \"Such duties shall include:\".",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(b) ensuring officers have sufficient storage capacity on their cameras to allow for the recording of interactions required by this section; and",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8493-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(c) ensuring officers have access to body-worn cameras for the recording of instances required by this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Police",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-04-01",
+   "computed": "2021-04-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S1985": {
+  "records": {
+   "2025-S1985-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall take temporary custody of any firearm, rifle, electronic dart gun, electronic stun gun, disguised gun, imitation weapon, shotgun, antique firearm, black powder rifle, black powder shotgun, or muzzle-loading firearm that is in plain sight or is discovered pursuant to a consensual or other lawful search if any one of the following circumstances is present",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S1985-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(c) Not less than one hundred twenty hours after effecting such seizure, and in the absence of (i) an order of protection, an extreme risk protection order, or other court order prohibiting the owner from possessing such a weapon and/or license, or (ii) a pending criminal charge or conviction which prohibits such owner from possessing such a weapon and/or license,",
+    "note": "Court is right for this record; the licensing authority or custodian alternative holder has none, see missed.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b2",
+    "quote": "the court or, if no court is involved, licensing authority or custodian of the weapon shall direct return of a weapon not otherwise disposed of",
+    "kind": "duty",
+    "agency": "Unspecified",
+    "dropped_by": null,
+    "note": "Alternative holder of the 120-hour duty has no record (known class: joint actors stored for one body)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-10-16",
+   "computed": "2025-10-16",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S9248": {
+  "records": {
+   "2025-S9248-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the village board of trustees of the village of Washingtonville, Orange county, may, by resolution, provide that the village clerk, deputy village clerk, village treasurer, and deputy village treasurer of the village of Washingtonville need not be a resident of such village",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Villages",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Village of Washingtonville"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-10-23",
+   "computed": "2026-10-23",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}
