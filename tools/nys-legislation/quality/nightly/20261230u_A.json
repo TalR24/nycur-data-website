@@ -1,0 +1,1169 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261230u",
+  "laws": 11,
+  "stored_records": 35,
+  "correct": 25,
+  "wrong_fields": 6,
+  "not_real": 4,
+  "missed": 1,
+  "precision_strict": "25/35 = 71.4% (Wilson 95% 54.9-83.7)",
+  "precision_real": "31/35 = 88.6% (Wilson 95% 74.0-95.5)",
+  "recall": "29/32 = 90.6% (Wilson 95% 75.8-96.8)",
+  "effective_dates": "10/11 correct",
+  "notes": "Calibration laws are not in these figures. Blind list had 33 items, counted as 30: cities, towns and villages in 2015-A9678 are one provision (3 to 1), and the 'may be summarized' power in 2015-S7410 sits in the same sentence as record 02 (2 to 1). Extra denominator: 2025-A3000-04 and -06, stored and correct, not separate on the blind list. Counting them in the numerator too gives 31/32 = 96.9% (Wilson 95% 84.3-99.4)."
+ },
+ "_classes": [
+  {
+   "name": "board of elections stored as the locality",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2009-S552-01",
+    "2009-S552-02",
+    "2009-S552-03"
+   ],
+   "rule": "agency in (Cities, Counties, Towns, Villages, New York City) and actor_raw ~ \\bboards? of elections?\\b. Candidates: 2023-S8306-342 is a village and a false match.",
+   "db_matches": 10,
+   "db_examples": [
+    "2009-S552-01",
+    "2009-S552-02",
+    "2009-S552-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "cities, towns and villages stored for one group",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2015-A9678-02"
+   ],
+   "rule": "actor_raw ~ 'city, town(,) or|and village' (or plural), agency in (Cities, Towns, Villages), no agency_unit, and the same law and quote not stored for all three groups. Candidates.",
+   "db_matches": 22,
+   "db_examples": [
+    "2011-S5856-60",
+    "2013-S2607-129",
+    "2015-A9678-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'any other agency, department, board' stored Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-S4061-02"
+   ],
+   "rule": "agency == Unspecified and actor_raw ~ (any|each|every|all)( other)?( state)? (agency|agencies|department|departments) followed within 40 characters by board|commission|office|department",
+   "db_matches": 6,
+   "db_examples": [
+    "2013-S4061-02",
+    "2017-A9508-19",
+    "2017-A9508-20"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contents of a regulation stored as separate duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-S4061-05",
+    "2013-S4061-06",
+    "2013-S4061-07"
+   ],
+   "rule": "lead_in ~ (regulations|rules|standards|guidelines) ... (including|include) (not limited to|following) at the end of the lead-in. Only records that carry lead_in are reachable. Candidates.",
+   "db_matches": 12,
+   "db_examples": [
+    "2013-S2606-312",
+    "2013-S4061-05",
+    "2013-S4061-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "appropriation sentence stored with a passive subject as actor",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-A3000-09"
+   ],
+   "rule": "actor_raw begins with appropriations, or with moneys|funds|amount(s) ... appropriated. Candidates.",
+   "db_matches": 30,
+   "db_examples": [
+    "2009-A157-41",
+    "2009-A11514-04",
+    "2009-S8089-25"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "deadline in an amended earlier act counted from the amending act",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2021-S7718-02"
+   ],
+   "rule": "deadline_kind days_after_effective, quote or deadline_text ~ 'effective date of this act|chapter', effective rule same_as_chapter with retroactive_to set, and deadline_date == amending act's effective_date + offset, not retroactive_to + offset (offset read from the deadline text or quote; records with no readable offset are not counted)",
+   "db_matches": 27,
+   "db_examples": [
+    "2019-A8946-01",
+    "2019-A8946-02",
+    "2019-A8946-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "one appointing actor split into two records",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2017-S4021-06"
+   ],
+   "rule": "two or more records with actor_raw 'the governor' and 'appointed by' in the quote, same law and same section. Broad candidate list: many are separate boards or separate appointments.",
+   "db_matches": 56,
+   "db_examples": [
+    "2009-A9706-266",
+    "2009-A9706-267",
+    "2009-A9706-391"
+   ],
+   "needs_judgment": true
+  },
+  {
+   "name": "board electing its own officers",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-S4021-08"
+   ],
+   "rule": "quote ~ (elect|select|choose|designate) ... from (among) its members, with chair|vice|secretary|officers in the quote. 2023-S9065-19 also holds a quarterly meeting duty.",
+   "db_matches": 3,
+   "db_examples": [
+    "2017-S4021-08",
+    "2021-A3954-35",
+    "2023-S9065-19"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2015-A9678": {
+  "records": {
+   "2015-A9678-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "After a public hearing, the governing board of a county with a population greater than one hundred thousand and less than one hundred five thousand based upon the latest decennial census may adopt a local law to grant a partial exemption",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-A9678-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Municipalities (all) (cities, towns and villages)"
+    },
+    "quote": "Following such adoption, any city, town or village within such a county may adopt a local law",
+    "note": "Law: 'any city, town or village within such a county may adopt a local law'. Stored for Towns only; cities and villages are lost."
+   },
+   "2015-A9678-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a school district within such a county, other than a school district subject to article fifty-two of the education law, may adopt a resolution to also grant a partial exemption",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2016-09-29",
+   "computed": "2016-09-29",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-A10123": {
+  "records": {
+   "2009-A10123-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect February 1, 2009 and shall expire February 1, 2015 when upon such date the provisions of this act shall be deemed repealed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-09-17",
+   "computed": "2010-09-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-S3480": {
+  "records": {
+   "2013-S3480-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect July 1, 1978 and shall be operative only to and including June 30, 2018.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Towns",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Town of Hempstead"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2013-06-19",
+   "computed": "2013-06-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-S552": {
+  "records": {
+   "2009-S552-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "BOE (New York City Board of Elections)",
+     "agency_unit": null,
+     "jurisdiction": "nyc"
+    },
+    "quote": "A board of Elections in a city of over one million shall provide the same information in Russian that it provides in languages other than english on its website.",
+    "note": "Law: 'A board of Elections in a city of over one million'. The holder is the board of elections; stored as Cities with the junk unit 'City of Over One Million'."
+   },
+   "2009-S552-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "BOE (New York City Board of Elections)",
+     "agency_unit": null,
+     "jurisdiction": "nyc"
+    },
+    "quote": "It shall also produce and disseminate citywide a booklet that includes: (A) a voter registration form in english with instructions in Russian; (B) instructions in Russian regarding the criteria and application process for obtaining an absentee ballot;",
+    "note": "'It' is the 'board of Elections in a city of over one million'; stored as Cities."
+   },
+   "2009-S552-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "BOE (New York City Board of Elections)",
+     "agency_unit": null,
+     "jurisdiction": "nyc"
+    },
+    "quote": "Such board may include other languages on its website and in such booklet.",
+    "note": "Law: 'Such board may include other languages'; stored as Cities."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-01-01",
+   "computed": "2010-01-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2019-S6545": {
+  "records": {
+   "2019-S6545-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No bonds or notes of the corporation shall be issued if upon such issuance the aggregate principal amount of bonds and notes of the corporation then outstanding exceeds the lesser of fourteen billion five hundred million dollars or such amount as would cause the maximum capital reserve fund requirement to exceed eighty-five million dollars",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HDC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2019-10-03",
+   "computed": "2019-10-03",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-S7410": {
+  "records": {
+   "2015-S7410-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall be authorized to have access to criminal history information, as defined in paragraph (c) of subdivision one of section eight hundred forty-five-b of the executive law, contained in the central data facility established by the division of criminal justice services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S7410-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The report containing such criminal history information may be summarized for inclusion in the individual's clinical record, however, such report shall be destroyed within fourteen days of its receipt.",
+    "note": "Covers the blind list's separate 'may be summarized' power, which is in the same sentence and in the summary.",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S7410-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall promulgate standards regarding the use of such information, which may include, but not be limited to, consideration of the type of offense and the date of conviction, and its relevance, if any, to care and treatment",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S7410-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Individuals shall be given written notice that their criminal history information will be obtained by the school, that the opportunity exists to request such criminal history information and seek the correction of any inaccurate criminal history information",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S7410-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such information shall be kept confidential to the extent required under applicable federal and state law, including section 33.13 of this chapter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPWDD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "Such information shall be used for purposes of making decisions regarding care and treatment, Health and safety, privileges and discharge planning for individuals admitted to or retained in a school",
+    "kind": "duty",
+    "agency": "OPWDD",
+    "dropped_by": null,
+    "note": "Limits the office's use of the criminal history information."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-10-19",
+   "computed": "2016-10-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A3000": {
+  "records": {
+   "2025-A3000-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No moneys appropriated by this chapter shall be available for payment until a certificate of approval has been issued by the director of the budget, who shall file such certificate with the department of audit and control, the chairperson of the senate finance committee and the chairperson of the assembly ways and means committee.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the budget director is hereby authorized to withhold all or some of the amounts appropriated herein, including amounts that are to be paid on specific dates prescribed in law or regulation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Prior to withholding any amounts, the director shall consider whether other means are available for accomplishing the purposes of this provision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the director shall consider the impact of any such amounts to be withheld.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the budget director shall provide notification of payments that will be withheld pursuant to this provision to the president pro tempore of the senate and the speaker of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the aggregate amount of payments withheld pursuant to this provision shall at no point be in an amount greater than the determined cumulative general fund imbalance.",
+    "note": "Limit on the budget director ('shall at no point be in an amount greater than'), read as a prohibition on a government actor. Not on the blind list.",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "before any payments may be withheld pursuant to this provision, the budget director shall first deplete the $2,000,000,000 transaction risk reserve accounting mechanism to resolve the determined general fund imbalance, as practicable.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOB",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the legislature shall have ten business days to prepare and adopt by concurrent resolution its own withhold plan which conforms with the requirements of this provision, and which achieves the same aggregate of payment withholds as the budget director's withhold plan.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Legislature",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3000-09": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "appropriations made by this chapter for expenditures from federal grants for state operations may be allocated for spending from federal grants for any grant period beginning, during, or prior to, the state fiscal year beginning on April 1, 2025.",
+    "note": "Law: 'appropriations made by this chapter for expenditures from federal grants for state operations may be allocated for spending from federal grants for any grant period'. The sentence sets which grant periods an appropriation covers; the stored actor is the passive subject and no body is named."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": null,
+   "computed": null,
+   "verdict": "wrong",
+   "note": "The packet text has no act clause, so no date can be computed. Scored wrong because the stored date is null (rule unparsed) and raw_clause quotes the legislature's withhold-plan paragraph, which is not an effective-date clause. The true date is unverified."
+  }
+ },
+ "2025-S9504": {
+  "records": {
+   "2025-S9504-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed August 23, 2029.",
+    "note": "Recurrence one-time; other sunset extensions carry ongoing. Not scored as an error.",
+    "fields_at_audit": {
+     "agency": "Cities",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "City of Poughkeepsie"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-08-21",
+   "computed": "2026-08-21",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-S4061": {
+  "records": {
+   "2013-S4061-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All such solicitations for the purchase of food products shall include the list of food products developed by the commissioner of agriculture and markets pursuant to paragraph b of this subdivision;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S4061-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies"
+    },
+    "quote": "All such solicitations for the purchase of food products shall include the list of food products developed by the commissioner of agriculture and markets pursuant to paragraph b of this subdivision;",
+    "note": "Paragraph a: 'solicitation specifications of the office of general services and any other agency, department, office, board or commission', letting contracts 'on behalf of facilities and institutions of the state'. Holder is State agencies, stored Unspecified."
+   },
+   "2013-S4061-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, and the commissioner of agriculture and markets, shall issue regulations for the implementation of this subdivision, including but not limited to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S4061-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, and the commissioner of agriculture and markets, shall issue regulations for the implementation of this subdivision, including but not limited to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S4061-05": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "(I) Establishing guidelines that will assist agencies in increasing their use and purchase of new york state food products;",
+    "note": "Content of the regulations ('shall issue regulations for the implementation of this subdivision, including but not limited to: (I) Establishing guidelines'); one record for the regulation, X-02 as widened Dec 14. Held by 03 and 04."
+   },
+   "2013-S4061-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "(Ii) publishing such purchasing guidelines on the office of general services website, disseminating such guidelines to agencies and training contracting personnel on implementing such guidelines; And",
+    "note": "Content of the regulations ('including but not limited to: ... (Ii) publishing such purchasing guidelines'); X-02 as widened Dec 14."
+   },
+   "2013-S4061-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "training contracting personnel on implementing such guidelines; And (Iii) providing for monitoring of implementation.",
+    "note": "Content of the regulations ('including but not limited to: ... (Iii) providing for monitoring of implementation'); X-02 as widened Dec 14. The quote also starts inside item (ii)."
+   },
+   "2013-S4061-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than December first of each year the commissioner shall annually report to the governor and legislature on the implementation of this subdivision. Such report shall include, at minimum:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OGS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-03-18",
+   "computed": "2014-03-18",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2021-S7718": {
+  "records": {
+   "2021-S7718-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "two members appointed by the bureau of emergency medical services; and (viii) two members appointed by the commissioner of labor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S7718-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2023-06-22"
+    },
+    "quote": "Within eighteen months of the effective date of this act, the department of health shall submit a report detailing the findings of the study to the governor, the temporary president of the senate, and the speaker of the assembly.",
+    "note": "'Within eighteen months of the effective date of this act' sits in section 1 of the 2021 chapter being amended (S3503-C, chapter 778, effective 2021-12-22), so 'this act' is that chapter; 18 months ends 2023-06-22. Stored 2023-08-24 counts from the amending act."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2022-02-24",
+   "computed": "2022-02-24",
+   "verdict": "correct",
+   "note": "Same date as S3503-C (chapter 778, signed and effective 2021-12-22), already in force at signing: signing date with retroactive_to 2021-12-22, as stored."
+  }
+ },
+ "2023-A5223": {
+  "records": {
+   "2023-A5223-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of transportation shall provide for the installation and maintenance of adequate signing of the state highway system as designated pursuant to section one of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSDOT",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2023-09-11",
+   "computed": "2023-09-11",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2021-S6362": {
+  "records": {
+   "2021-S6362-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court shall issue a judgment in any proceeding authorizing a warrant of eviction against a respondent who has defaulted, or authorize the enforcement of an eviction pursuant to a default judgment, prior to August 31, 2021, without first holding a hearing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the tenant provides a hardship declaration to the petitioner, the court, or an agent of the petitioner or the court, the eviction proceeding shall be stayed until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the tenant provides a hardship declaration to the petitioner, the court, or an agent of the petitioner or the court, prior to the execution of the warrant, the execution shall be stayed until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the petitioner fails to establish that the tenant persistently and unreasonably engaged in such behavior and the tenant provides or has provided a hardship declaration to the petitioner, petitioner's agent or the court, the court shall stay or continue to stay any further proceedings until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, the proceeding shall be stayed until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, prior to the execution of the judgment, the execution shall be stayed until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the tenant provides a hardship declaration to the petitioner or plaintiff, the court, or an agent of the petitioner or plaintiff or the court, the eviction proceeding shall be stayed until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the tenant provides a hardship declaration to the petitioner or plaintiff, the court, or an agent of the petitioner or plaintiff or the court, prior to the execution of the warrant or judgment, the execution shall be stayed until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the petitioner or plaintiff fails to establish that the tenant persistently and unreasonably engaged in such behavior and the tenant provides or has provided a hardship declaration to the petitioner, petitioner's or plaintiff's agent or the court, the court shall stay or continue to stay any further proceedings until at least August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and sections one, two, three, four, five, six, seven, eight, nine, ten and twelve of this act shall expire August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and sections one and two and subdivisions one, two, three, four and five of section three shall expire August 31, 2021.",
+    "note": "Extension record under the Oct 16 decision. The holder (Municipalities) is not named in the packet and is unverified.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire August 31, 2021.",
+    "note": "Expiry sentence of an earlier chapter's subpart, a record under the Oct 16 decision; the packet names no holder, so Unspecified could not be checked further.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and sections one, two, three, four, five, six, seven, eight, nine, ten and twelve of this act shall expire August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and sections one, two, three, four, five, six, seven, eight, nine and eleven of this act shall expire August 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and sections one and two and subdivisions one, two, three, four and five of section three shall expire August 31, 2021.",
+    "note": "Extension record under the Oct 16 decision. The holder (Municipalities) is not named in the packet and is unverified.",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, the proceeding shall be stayed until at least August 31, 2021",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S6362-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, prior to the execution of the judgment, the execution shall be stayed until at least August 31, 2021",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-05-04",
+   "computed": "2021-05-04",
+   "verdict": "correct",
+   "note": "Immediately, deemed in force May 1, 2021: signing date with retroactive_to 2021-05-01, as stored."
+  }
+ },
+ "2017-S4021": {
+  "records": {
+   "2017-S4021-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "There shall be established within the department the young farmer advisory board on agriculture, to advise and make recommendations to the state agencies on state government plans, policies and programs affecting agriculture",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   },
+   "2017-S4021-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall provide necessary secretariat and support services to the board.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S4021-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The young farmer advisory board on agriculture shall consist of twenty members, ten to be appointed by the governor, with the advice and consent of the senate and assembly",
+    "note": "agency_unit names the board although the governor holds the duty. Not scored as an error.",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   },
+   "2017-S4021-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "fifteen shall be from the general public appointed as follows: five to be appointed by the temporary president of the senate, five to be appointed by the speaker of the assembly, and five to be appointed by the governor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S4021-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "fifteen shall be from the general public appointed as follows: five to be appointed by the temporary president of the senate, five to be appointed by the speaker of the assembly, and five to be appointed by the governor.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Legislature",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S4021-06": {
+    "verdict": "not_real",
+    "criteria": [
+     "9",
+     "1"
+    ],
+    "fields": {},
+    "quote": "fifteen shall be from the general public appointed as follows: five to be appointed by the temporary president of the senate, five to be appointed by the speaker of the assembly, and five to be appointed by the governor.",
+    "note": "The governor's appointments are already record 03 ('ten to be appointed by the governor'); the five general-public seats ('five to be appointed by the governor') are part of those ten. Nov 24 ruling: one record per appointing actor."
+   },
+   "2017-S4021-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(d) The members of the board shall meet quarterly. 3. The duties and responsibilities of the young farmer advisory board on agriculture shall include, but not be limited to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   },
+   "2017-S4021-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "annually electing from its members a chairperson, a vice chairperson, and a secretary of the advisory board at the advisory board's first meeting of the calendar year;",
+    "note": "'annually electing from its members a chairperson, a vice chairperson, and a secretary': members choosing their own officers is board procedure, X-10."
+   },
+   "2017-S4021-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "communicating to the general public, the federal government, and the state government the importance of young and beginning farmers to agriculture in the state;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   },
+   "2017-S4021-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "identify issues relating to young and beginning farmers in the state and provide timely advice to the commissioner, the governor and the relevant state agencies",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   },
+   "2017-S4021-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "produce an annual report and provide such report to the governor, the temporary president of the senate and the speaker of the assembly on or before the end of each calendar year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   },
+   "2017-S4021-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "establish committees, as necessary, to develop projects relating to the aspects of life for young and beginning farmers in the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DAM",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Young Farmer Advisory Board on Agriculture"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2017-07-25",
+   "computed": "2017-07-25",
+   "verdict": "correct",
+   "note": ""
+  }
+ }
+}

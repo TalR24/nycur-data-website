@@ -69,6 +69,10 @@ check("every judged restore is stored %s" % lost[:5], not lost)
 gone = [r["obligation_id"] for law, L in json.load(open(N.DATA / "judged_restores.json"))["laws"].items() for r in L if r.get("own_provision")
         and not any(norm(r["quote"]) in (norm(o["quote"]), norm(o.get("quote_original"))) and o["citation"] == r["citation"] for o in stored.get(law, []))]
 check("every restore of a repeated sentence is stored under its own provision %s" % gone[:5], not gone)
+twin = {"2009-A157-334", "2025-S10571-06"}          # the stored record cites the same provision in other words
+unmarked = [r["obligation_id"] for law, L in json.load(open(N.DATA / "judged_restores.json"))["laws"].items() for r in L if not r.get("own_provision") and r["obligation_id"] not in twin
+            for same in [[o for o in stored.get(law, []) if norm(o["quote"]) == norm(r["quote"]) and o["agency"] == r["agency"]]] if same and norm(r["citation"]) not in {norm(o["citation"]) for o in same}]
+check("a restore whose sentence that body holds only in another provision is marked own_provision %s" % unmarked[:5], not unmarked)
 left = [o["obligation_id"] for L in stored.values() for o in L if N.NOTICE_CONTENTS.search(o["quote"]) and any(N.NOTICE_SENT.search(x["quote"]) and not N.NOTICE_CONTENTS.search(x["quote"]) for x in L)]
 check("no stored record holds only the contents of a notice of liability %s" % left[:5], not left)
 bond = [o["obligation_id"] for L in stored.values() for o in L if o["agency"] == "State agencies" and N.MENTAL_HEALTH_BONDS.search(o["quote"])]

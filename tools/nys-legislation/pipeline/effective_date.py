@@ -34,6 +34,8 @@ IMMEDIATE_BUT = re.compile(r"\bact\s+shall\s+take\s+effect\s+immediately\s*[,;]?
 APPLY_B229 = False  # OFF Dec 18 2026, judge 4/8: rulemaking, applicability and repeal provisos became section dates;      # Dec 21 2026 (B229): a second proviso ('; and provided, further, that sections ten and eleven of this act shall take effect ...') gets its own section entry (2025-S3294)
 APPLY_B234 = True   # ON Dec 25 2026 with the same-sections guard: of 27 acts that amend a partial chapter clause, only 2025-S8778 defers the same section numbers as the chapter (the judge's miss, 2025-S8804, does not)
 APPLY_B243 = True      # Dec 21 2026 (B243, keeper for B88): same-as-chapter date open because this act rewrites the chapter's own clause (2025-A9514)
+APPLY_OPENING_DATE = True      # Dec 30 2026: an act clause that opens with a calendar date takes that date, not a day count found further on
+OPENING_DATE = re.compile(r"(?:(?:\u00a7|Section)\s*\d+(?:-[a-z])?\.\s*)?This act shall take effect (?:on )?(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})\b", re.I)
 APPLY_B294 = True      # Dec 28 2026 (B294): "shall take effect July 1, 2009" in a law signed later keeps July 1 as retroactive_to, as criterion 8 does for chapter dates
 STATED_ACT_DATE = re.compile(r"\bthis act shall take effect(?: on)?(?: the)? (?!immediately)(?:[A-Z][a-z]+ \d|\d|first |[a-z-]+ day of )", re.I)      # the act's own date, not one section's or an "if signed before" date
 APPLY_B297 = True      # Dec 29 2026 (B297): "same date as chapter N" takes the date of the section of chapter N that added or amended the text this act amends (2021-A8744)
@@ -1332,6 +1334,14 @@ def parse_effective(text, signed_date, resolver=None, _parts=True, _whole=None):
         refinfo, own_sections = chapter_section_reference(clause, whole, refinfo, signed, None, getattr(resolver, "b202", False))
     eff, rule, ref_used = _single(LAW_BUT_SECTIONS.sub("", clause) if APPLY_B305 else clause, signed, refinfo)
     cond_retro = stated = None
+    if APPLY_OPENING_DATE and rule == "nth_day_after_law":
+        # Dec 30 2026: "shall take effect April 1, 2020 ...; provided that if no appropriation is made ... on the forty-fifth day after": the date the clause opens with
+        m = OPENING_DATE.match(re.sub(r"\s+", " ", clause).strip())
+        if m:
+            try:
+                eff, rule = date(int(m[3]), MONTHS[m[1].lower()], int(m[2])), "fixed_date"
+            except ValueError:          # a drafting error such as "June 31": the day count stands
+                pass
     if rule == "fixed_date" and eff and signed > eff and AFTER_SUCH_DATE.search(clause):
         # night 20261108: "shall take effect D; provided that if this act shall have become a law after such date it shall take effect immediately
         # and shall be deemed to have been in full force and effect on and after D": signed after D, so the signing date is the effective date

@@ -7985,6 +7985,7 @@ def build_records(laws):
         post_pass_x20(law, law_d, law_p, text)
         judged_restores(law, law_d, law_p)
         settle_restores(law, law_d, law_p, text)
+        amended_act_dates(law_d + law_p, text, EFFECTIVE.get(law["key"]) or {})
         post_pass_backlog1225(law, law_d, law_p)
         standing_no_deadline(law_d)
         benefit_increase_no_payer(law, law_d)
@@ -7994,7 +7995,7 @@ def build_records(laws):
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         recheck_second_pass(law, text, law_d, law_p)
         sunset_kind(law_d, law_p)
-        sunset_summaries(law_d + law_p)
+        sunset_summaries(law_d + law_p, text)
         post_pass_bl1229(law, law_d, law_p)          # Dec 29 2026: the classes the random and budget-law audits found (B299, B301, B302, B304)
         widen_quotes(law, law_d + law_p, text)
         for o in law_d + law_p:
@@ -9676,12 +9677,73 @@ def sunset_summary(q, what="the authority an earlier law granted"):
     return "Continue %s until %s." % (what, x)
 
 
-def sunset_summaries(records):
+APPLY_SUNSET_SUBJECT = True          # Dec 30 2026 (blind check of the City agency pages): 329 summaries said an earlier law goes on without saying which law
+_AMENDS_CLAUSE = re.compile(r"(?i)\b(?:is|are) (?:further )?amended (?:to read|by)\b|\bto read as follows\b")
+_EARLIER_LAW = re.compile(r"(?i)\bchapter (?:\d+|[\w -]{3,40}?) of the laws of (?:(\d{4})|((?:nineteen hundred|two thousand)[\w -]*?)),? (.+)")
+_LAW_SUBJECT = re.compile(r"(?i)\b(?:relating to|in relation to|authorizing|establishing|creating|providing|enacting|directing|requiring|concerning|granting|permitting) .+")
+_LATER_CHANGE = re.compile(r"(?i),? (?:and other laws )?(?:as (?:last |separately |further )?(?:amended|added|extended|proposed|renumbered)|is amended|are amended|which) .*$|,? (?:such section )?having been .*$")
+
+
+def sunset_subject(o, text):
+    """'the 2010 law relating to liquidator's permits' for the clause that moves an end date: the sentence before the clause names the law it belongs to
+    ('Section 5 of chapter 396 of the laws of 2010 amending ... relating to ..., as amended by ..., is amended to read as follows:'). None when the same
+    clause is printed under two laws and the citation does not say which, or when no earlier law is named."""
+    live = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", text or ""))
+    want = eo.alnum(re.sub(r"\[[^\]]*\]?", " ", re.sub(r"\{\{|\}\}", "", o.get("quote") or "")))[:110]
+    if len(want) < 40:
+        return None
+    kept, at, inside = [], [], 0          # the letters of the law as amended, each with its place in the text
+    for i, c in enumerate(live):
+        if c == "[":
+            inside += 1
+        elif c == "]":
+            inside = max(0, inside - 1)
+        elif c.isalnum() and not inside:
+            kept.append(c.lower()); at.append(i)
+    kept, found, p = "".join(kept), {}, 0
+    while True:
+        p = kept.find(want, p)
+        if p < 0:
+            break
+        here = at[p]; p += 1
+        ends = [m for m in _AMENDS_CLAUSE.finditer(live, max(0, here - 9000), here)]
+        if not ends:
+            found[None] = None; continue
+        e = ends[-1].start()
+        clause = live[max(0, live.rfind("\u00a7 ", 0, e), live.rfind("Section 1.", 0, e)):e]
+        m = _EARLIER_LAW.search(clause) if len(clause) < 1500 else None
+        title = _LAW_SUBJECT.search(_LATER_CHANGE.sub("", m.group(3))) if m else None
+        chapter = re.search(r"(?i)chapter (\d+) of the laws of (\d{4})", clause)
+        found[chapter.groups() if chapter else None] = (m, title)
+    if len(found) > 1:
+        named = re.search(r"(?i)chapter (\d+) of the laws of (\d{4})", o.get("citation") or "")
+        found = {k: v for k, v in found.items() if named and k == named.groups()}
+    if len(found) != 1 or not list(found.values())[0] or not all(list(found.values())[0]):
+        return None
+    m, title = list(found.values())[0]
+    year = m.group(1) or (str(deadline_rules.year_words(m.group(2))) if hasattr(deadline_rules, "year_words") else None)
+    words = title.group(0).strip(" ,;.").split()
+    if not year:
+        return None
+    if len(words) > 30:          # a long title is cut where a clause ends
+        cut = max([i for i in range(8, 30) if words[i - 1].endswith((",", ";"))] or [0])
+        if not cut:
+            return None
+        words = words[:cut]
+    return "the %s law %s" % (year, re.sub(r"^In relation", "in relation", " ".join(words).strip(" ,;")))
+
+
+def sunset_summaries(records, text=""):
     for o in records if APPLY_SUNSET_SUMMARY else ():
         m = _SUNSET_OLD.match(o.get("action_summary") or "")
         if m:
-            o["action_summary"] = sunset_summary(o.get("quote"), "the authority an earlier law granted" if m.group(1).startswith("auth") else "the moratorium an earlier law set")
+            what = "the authority an earlier law granted" if m.group(1).startswith("auth") else "the moratorium an earlier law set"
+            o["action_summary"] = sunset_summary(o.get("quote"), what)
             bump("sunset_summary")
+            subject = sunset_subject(o, text) if APPLY_SUNSET_SUBJECT else None
+            if subject:          # 'Continue until June 30, 2027 the 2010 law relating to ...'
+                o["action_summary"] = re.sub(r"^Continue %s (.*)\.$" % what, lambda x: "Continue %s %s." % ((x.group(1), subject) if x.group(1).startswith("until ") else (subject, x.group(1))), o["action_summary"])
+                bump("sunset_subject")
 
 
 APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty
@@ -9810,6 +9872,65 @@ def judged_restores(law, law_d, law_p, table=None):
         for lst in (law_d, law_p):
             lst.sort(key=lambda r: r["obligation_id"])
     return n
+
+
+APPLY_AMENDED_ACT_DATE = True       # Dec 30 2026: "the effective date of this act" inside an earlier act that the law rewrites counts from that act's own date
+_ACT_LEAD = re.compile(r"(?i)(?:^|\s)(?:section|\u00a7) \d+(?:-[a-z])?\. (?=[A-Z])")
+_ACT_AMENDED = re.compile(r"(?i)^(?:section|\u00a7) \d+(?:-[a-z])?\. (?:(?:sections?|subdivisions?|(?:sub)?paragraphs?|clauses?|items?|(?:sub)?parts?|titles?|the|\u00a7+)\s.{0,300}?|a )?\bchapter\b.{0,20}\bof the laws of\b.{0,900}?\b(?:amended|added)\b.{0,120}?to read as follows")
+
+
+def amended_act_start(o, text, eff):
+    """The date an earlier act took effect when the record's sentence stands in that act's own text as this law rewrites it, else None."""
+    if eff.get("rule") != "same_as_chapter" or not eff.get("retroactive_to") or not text:
+        return None
+    p = locate(o.get("quote") or "", text)
+    if p is None:
+        return None
+    before = _mask_deleted(text[:p])
+    for m in reversed(list(re.finditer(r"to read as follows", before))):
+        start = [k.start() for k in _ACT_LEAD.finditer(before, 0, m.start())]
+        lead = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", before[start[-1]:m.end()])).strip() if start else ""
+        if not _ACT_AMENDED.match(lead):
+            return None
+        # the rewritten act's own section numbers may follow; this law's next section ends the rewritten text
+        named = re.match(r"(?i)(?:section|\u00a7) (\d+)\. (?:sections?|\u00a7+) ([\d, and]+?)(?: of|,? as)\b", lead)
+        left = [int(n) for n in re.findall(r"\d+", named[2])] if named else []
+        left += [int(n) for x in re.findall(r"new sections? (\d+(?:-[a-z])?(?:(?:,? and |, )\d+(?:-[a-z])?)*)", lead) for n in re.findall(r"\d+", x)]
+        own = int(re.match(r"(?i)(?:section|\u00a7) (\d+)", lead)[1]) + 1
+        span = re.match(r"(?i)(?:section|\u00a7) \d+\. (?:sections|\u00a7+) (\d+) (?:through|to) (\d+)\b", lead)
+        left += list(range(int(span[1]), int(span[2]) + 1)) if span else []
+        # an act, or a part or title of one, rewritten whole prints its own numbers throughout; a section, subdivision or paragraph does not
+        whole = not left and bool(re.match(r"(?i)(?:section|\u00a7) \d+(?:-[a-z])?\. (?:a )?(?:chapter|(?:sub)?parts?|titles?)\b", lead))
+        rest = text[m.end():]
+        rest = rest[:(re.search(r"to read as follows", rest) or re.search(r"$", rest)).start()] if whole else rest[:p + 2 - m.end()]
+        heads = [(k.start(), int(k[1]), k[2]) for k in re.finditer(r"(?:^|\s)(?:\{\{)?(?:Section|\u00a7) (\d+)(-[a-z])?\. (?=[A-Z(])", rest)]
+        if whole:          # the act's own numbers run up from 1; this law's next section is where they start over, or the first one numbered after the lead
+            again = [at for j, (at, n, _) in enumerate(heads) if n == own and j and n <= heads[j - 1][1]] or [at for at, n, _ in heads if n == own]
+            if again and m.end() + again[0] < p + 2:
+                return None
+        else:
+            for _, n, letter in heads:
+                if n in left and not letter:
+                    left.remove(n)
+                elif n == own or letter and n == own - 1:
+                    return None
+        return eff["retroactive_to"]
+    return None
+
+
+def amended_act_dates(records, text, eff):
+    if not APPLY_AMENDED_ACT_DATE:
+        return
+    for o in records:
+        words = o.get("deadline_text") or o.get("quote") or ""
+        if o.get("recheck_fix") or o.get("deadline_kind") != "days_after_effective" or not re.search(r"(?i)effective date of this (?:act|chapter)", words):
+            continue
+        start = amended_act_start(o, text, eff)
+        got = start and period_deadline(re.sub(r"(?i)\b(?:no|not) (?:later|more) than\b", "within", words), start, None)
+        if got:
+            d = got[0] if got[0] >= (o.get("enactment_date") or "")[:10] else None      # a date that had passed when the law was signed is not shown
+            if d != o.get("deadline_date"):
+                o["deadline_date"], o["deadline_fix"] = d, "amended_act"; bump("amended_act_date")
 
 
 def settle_restores(law, law_d, law_p, text):

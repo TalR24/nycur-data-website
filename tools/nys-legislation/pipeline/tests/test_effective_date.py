@@ -122,5 +122,13 @@ r = parse_effective("§ 14. This act shall take effect immediately and shall app
 ok = r["effective_date"] == "2013-11-13" and [x["effective_date"] for x in r["section_dates"]] == ["2014-01-12"] * 2          # 2013-A6547: the excepted amendments keep their own day
 passed, failed = (passed + 1, failed) if ok else (passed, failed + 1)
 if not ok: print("FAIL lettered exceptions", r["effective_date"], r["section_dates"])
+for c, sg, eff, exp in (("\u00a7 6. This act shall take effect April 1, 2020 and shall expire and be deemed repealed two years after such date, provided, however, that if upon such date an appropriation shall not have been made, this act shall take effect on the forty-fifth day after such appropriation is made.", "2019-12-12", "2020-04-01", "2022-04-01"),
+                        ("\u00a7 4. This act shall take effect on December 31, 2014, except that section one of this act shall take effect on the thirtieth day after it shall have become a law.", "2014-07-22", "2014-12-31", None)):
+    r = parse_effective(c, sg)          # Dec 30 2026: the date the clause opens with, not a day count found further on (2019-S4031, 2013-A9349)
+    ok = (r["effective_date"], r["expires_date"]) == (eff, exp)
+    passed, failed = (passed + 1, failed) if ok else (passed, failed + 1)
+    if not ok: print("FAIL opening date", r["effective_date"], r["expires_date"])
+r = parse_effective("\u00a7 2. This act shall take effect on June 31, 2014, except that section one of this act shall take effect on the thirtieth day after it shall have become a law.", "2013-12-20")
+passed, failed = (passed + 1, failed) if r["effective_date"] == "2014-01-19" else (passed, failed + 1)          # a day the calendar lacks: the day count stands
 print("%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

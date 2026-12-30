@@ -36,4 +36,16 @@ if duties:
     every = duties + [r for f in glob.glob(str(D / "powers" / "20*.json")) for r in json.load(open(f))["powers"]]
     check("stored: no summary copies the clause", not [r["obligation_id"] for r in every if "now running to the date in" in (r["action_summary"] or "")])
     check("stored: no duty is an expiry extension", not [r["obligation_id"] for r in duties if ed.sunset_is_power(r)])
+# Dec 30 2026: the summary names the law that goes on, from the sentence before the clause
+_L = "Section 1. Section 5 of chapter 396 of the laws of 2010 amending the alcoholic beverage control law relating to liquidator's permits and temporary retail permits, as amended by chapter 58 of the laws of 2020, is amended to read as follows: \u00a7 5. This act shall take effect immediately and shall expire and be deemed repealed October 12, [2021] {{2022}}. "
+_M = "\u00a7 2. Section 9 of chapter 77 of the laws of 1998, amending the tax law relating to hotel taxes, as amended by chapter 3 of the laws of 2019, is amended to read as follows: \u00a7 9. This act shall take effect immediately and shall expire and be deemed repealed October 12, [2021] {{2022}}. "
+_O = lambda **k: dict({"quote": "This act shall take effect immediately and shall expire and be deemed repealed October 12, 2022.", "citation": "x", "action_summary": "Continue the authority granted by an earlier chapter, now running to the date in: x"}, **k)
+def _s(o, t):
+    ed.sunset_summaries([o], t); return o["action_summary"]
+check("the law is named", _s(_O(), _L) == "Continue until October 12, 2022 the 2010 law relating to liquidator's permits and temporary retail permits.")
+check("the same clause under two laws stays general", _s(_O(), _L + _M) == "Continue the authority an earlier law granted until October 12, 2022.")
+check("the citation settles which of two laws", _s(_O(citation="Section 9 of chapter 77 of the laws of 1998"), _L + _M) == "Continue until October 12, 2022 the 1998 law relating to hotel taxes.")
+check("no law named stays general", _s(_O(), "\u00a7 5. This act shall take effect immediately and shall expire and be deemed repealed October 12, 2022.") == "Continue the authority an earlier law granted until October 12, 2022.")
+ed.APPLY_SUNSET_SUBJECT = False; check("the switch matters", "earlier law" in _s(_O(), _L)); ed.APPLY_SUNSET_SUBJECT = True
+
 print("%d passed, %d failed" % (P, F)); sys.exit(1 if F else 0)

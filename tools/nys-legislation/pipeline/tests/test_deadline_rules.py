@@ -90,13 +90,89 @@ for r in D: by.setdefault(r["matter_id"], []).append(r)
 J = d.load_judged()
 miss = [v["obligation_id"] for k, vs in J.items() for v in vs if not any(d.norm(r["quote"]) == d.norm(v["quote"]) and (r["deadline_kind"], r["deadline_date"]) == (v["kind"], v["date"]) for r in by.get(k, []))]
 check("real: every judged date is stored", len(miss) <= 2, miss[:8])          # a re-read of a law may reword a quote; night_close reports the count
+B0 = {"dk": "fixed_date", "dd": "2014-06-01", "n": 12, "e": "2014-12-01"}
+S = lambda o=B0, **k: b.settled(dict(o), {"live": True, "checked": "2026-12-30", **k})
+G = lambda o: b.group(o, "2026-12-30") if o else None
+check("today: a later law moved the end, so it repeats", G(S(ends="2029-12-01")) == ("repeats", "2027-06-01"), S(ends="2029-12-01"))
+check("today: the old end is kept for the note", S(ends="2029-12-01")["x"] == "2014-12-01")
+check("today: no longer in force, so it is left out", S(live=False) is None)
+check("today: a one-time date that had passed stays among the passed", G(b.settled({"dk": "fixed_date", "dd": "2015-01-01"}, {"live": False, "checked": "2026-12-30"}))[0] == "passed")
+check("today: a one-time date ahead goes when the duty is dead", b.settled({"dk": "fixed_date", "dd": "2028-01-01"}, {"live": False, "checked": "2026-12-30"}) is None)
+check("today: a later law moved the date and the schedule", G(S(date="2027-10-15", months=24)) == ("repeats", "2027-10-15"))
+check("today: one time only now", G(S(date="2027-02-13", months=0))[0] == "once")
+check("today: a next date after the last day is not upcoming", G(S(date="2027-12-15", ends="2027-06-30"))[0] == "ended")
+check("today: the rule for old ends leaves a settled row alone", b.extended(S(ends="2026-12-01"), 1, "2026-12-30")["e"] == "2026-12-01")
+two = [dict(S(ends="2029-12-01", restated_in="2025-X"), l="2009-A", a="DOH"), dict(S(ends="2029-12-01"), l="2025-X", a="DOH")]
+check("a duty a later law restates is listed once", [r["l"] for r in b.once_each(two, "2026-12-30")] == ["2025-X"])
+def P(i, c, q, n):
+    return dict(S(ends="2029-12-01"), i=i + "-01", l=i, a="DOH", c=c, q=q, on=n)
+W = "The commissioner shall make the application for program funds available by June first of each year"
+ids = lambda xs: [r["i"] for r in b.once_each(xs, "2026-12-30")]
+check("a duty printed again in the same paragraph is listed once, for the later law", ids([P("2019-B", "Social Services Law § 461-s(1)(b)", W, "2019-04-12"), P("2015-A", "Social Services Law § 461-s(1)", W, "2015-04-13")]) == ["2019-B-01"])
+check("the same words in another paragraph are another duty", len(ids([P("2015-A", "State Finance Law § 54(10)(r)", W, "2015-04-13"), P("2019-B", "State Finance Law § 54(10)(t)", W, "2019-04-12")])) == 2)
+check("the same section number for two named cities is two duties", len(ids([dict(P("2013-A", "Vehicle and Traffic Law § 1111-d(m)", W, "2014-01-01"), au="City of Albany"), P("2019-B", "Vehicle and Traffic Law § 1111-d(m)", W, "2019-04-12")])) == 2)
+check("other words in the same paragraph are another duty", len(ids([P("2015-A", "Social Services Law § 461-s(1)", W, "2015-04-13"), P("2019-B", "Social Services Law § 461-s(1)", "Each facility shall post its spending plan on its own website for residents to read", "2019-04-12")])) == 2)
+check("but stays when that law's record is not listed", len(b.once_each(two[:1], "2026-12-30")) == 1)
+check("Section 1 of the act names no act, so it never matches another law's", len(ids([P("2013-A", "Section 1 of the act(b)", W, "2014-01-01"), P("2019-B", "Section 1 of the act, subd. b", W, "2019-07-01")])) == 2)
+check("two sections of one act are two duties", len(ids([P("2013-A", "Part J of chapter 63 of the laws of 2001, \u00a7 5", W, "2014-01-01"), P("2019-B", "Part J of chapter 63 of the laws of 2001, \u00a7 6(e)", W, "2019-07-01")])) == 2)
+FE = {"dk": "fixed_date", "dd": "2014-06-01", "n": 12, "e": "2032-07-01"}; YES = {"live": True, "checked": "2026-12-30"}
+check("today: an end still ahead stays when the answer is silent on it", b.settled(dict(FE), YES)["e"] == "2032-07-01")
+check("today: and goes when the answer says there is none", "e" not in b.settled(dict(FE), dict(YES, ends=None)))
+MANY = b.settled({"dk": "fixed_date", "dd": "2025-06-15", "ds": ["2025-06-15", "2027-06-15"]}, {"live": False, "checked": "2026-12-30"})
+check("today: a dead duty with several dates keeps only the passed ones", MANY["ds"] == ["2025-06-15"])
+from current_text import mark
+NR = {"obligation_id": "X", "matter_id": "2015-A1", "quote": "the board shall report by June 1 of each year", "deadline_kind": "fixed_date", "deadline_date": "2015-06-01", "recurrence": "annual"}
+YR = dict(NR, quote="Beginning in the year two thousand fifteen, and every ten years thereafter, the legislature shall conduct a review", deadline_text="Beginning in the year two thousand fifteen", deadline_date="2015-01-01")
+check("a law that names only a year gives no day", b.fields(YR) is None and b.fields(dict(YR, deadline_text="By January 1, 2015")) is not None)
+note = lambda day, q=NR["quote"]: b.note_end(NR, ["same", "EDN", "5", mark(q), day], "2026-12-30")
+check("note: the State's note ends the duty", G(b.fields(NR, note("2027-09-01"))) == ("repeats", "2027-06-01") and b.fields(NR, note("2027-09-01"))["e"] == "2027-09-01")
+check("note: a next date after that day is not upcoming", G(b.fields(NR, note("2027-03-31")))[0] == "ended")
+check("note: a day that has passed, or another sentence's note, is not used", note("2024-12-31") is None and note("2027-09-01", "other words") is None)
+sys.path.insert(0, os.path.join(T, "quality"))
+import deadline_check as dc
+R1 = {"obligation_id": "2015-A1-01", "matter_id": "2015-A1", "chapter": 5, "chapter_year": 2015, "enactment_date": "2015-03-01", "effective_date": "2015-03-01", "citation": "Section 2 of the act", "quote": "the board shall report by June 1 of each year",
+      "deadline_kind": "fixed_date", "deadline_date": "2015-06-01", "recurrence": "annual", "deadline_text": "by June 1 of each year"}
+K = b.end_key("2015-A1", R1["quote"], R1["citation"]); N1 = {(5, 2015): {("2019-04-01", "2019-S2", None, frozenset({"2"}), True)}}
+U = lambda label, table={}, names={}: dc.unsettled_today(R1, {R1["obligation_id"]: [label]}, table, names, "2026-12-30")
+check("check: words gone from today's statute need a reader", bool(U("gone")))
+check("check: a law signed last week waits for the State's copy", dc.unsettled_today(dict(R1, enactment_date="2026-12-23"), {R1["obligation_id"]: ["reworded"]}, {}, {}, "2026-12-30") is None)
+check("check: words that still stand do not", U("same") is None)
+check("check: a later law that names the act needs a reader", bool(U("none", names=N1)) and U("none") is None)
+check("check: a settled answer closes it", U("gone", {K: {"live": True, "checked": "2026-12-30", "seen": ["2019-S2"]}}, N1) is None)
+check("check: a law the reader had not seen reopens it, whatever day it was signed", bool(U("none", {K: {"live": True, "checked": "2026-12-30", "seen": []}}, N1)))
+check("check: a law about another part of the act does not", not dc.touches(dict(R1, citation="Section 3 of Part B"), "U", frozenset({"3"}), True) and dc.touches(dict(R1, citation="Section 3 of Part B"), "B", frozenset(), False))
+check("check: an answer under today closes the question about an end", not dc.may_end(R1, set(), "2026-12-30", {K: 1}))
+check("check: a State note whose day has passed needs a reader", "ended on 2024-12-31" in (dc.unsettled_today(R1, {R1["obligation_id"]: ["same", "EDN", "5", mark(R1["quote"]), "2024-12-31"]}, {}, {}, "2026-12-30") or ""))
+check("check: an end that has passed since reopens it", bool(U("none", {K: {"live": True, "checked": "2025-01-01", "ends": "2026-06-30"}})))
+TWO = dict(R1, quote="the evaluation shall be provided by January first, two thousand sixteen, and annually on or before September thirtieth thereafter", deadline_date="2016-01-01", deadline_text="by January first, two thousand sixteen, and annually on or before September thirtieth thereafter")
+check("check: a first date and another day after it needs a reader", "another day" in (dc.unsettled_today(TWO, {TWO["obligation_id"]: ["same"]}, {}, {}, "2026-12-30") or ""))
+check("check: words that left the statute after an answer reopen it", "left the statute" in (U("gone", {K: {"live": True, "checked": "2026-12-30", "label": "same", "seen": []}}) or "") and U("gone", {K: {"live": True, "checked": "2026-12-30", "label": "gone", "seen": []}}) is None)
+check("check: a row whose date words left the section needs a reader", "set the date" in (dc.unsettled_today(R1, {R1["obligation_id"]: ["same"]}, {}, {}, "2026-12-30", {R1["obligation_id"]}) or ""))
+MO2 = dict(FE, own="2020-12-31", e="2020-12-31")
+check("note: an end in the duty's own words outlives a later State note", G(b.extended({"dk": "fixed_date", "dd": "2016-06-01", "n": 12, "e": "2020-12-31", "own": "2020-12-31"}, 1, "2026-12-30"))[0] == "ended")
+check("today: a day a reader found replaces the day the law took effect", G(b.settled({"dk": "on_effective_date", "dd": "2015-01-01"}, dict(YES, date="2027-10-01", months=12))) == ("repeats", "2027-10-01"))
+Y1, Y2 = P("2017-A", "Economic Development Law \u00a7 212(3)", W, "2017-04-10"), dict(P("2019-B", "Economic Development Law \u00a7 212(3)", W, "2019-04-12"), n=24)
+check("a later copy that has ended does not remove a duty that goes on", "2017-A-01" in [r["i"] for r in b.once_each([dict(Y1), dict(Y2, e="2023-04-01")], "2026-12-30")])
+REC = {"matter_id": "ZZ", "quote": "the board shall report", "citation": "X Law \u00a7 1", "deadline_date": "2027-06-01", "deadline_kind": "fixed_date", "deadline_text": "June 1, 2027", "recurrence": None, "law_expires_date": "2028-01-01"}
+old_standing = b.standing
+b.standing = lambda: {b.end_key("ZZ", REC["quote"], REC["citation"]): dict(YES, months=12)}
+check("a schedule a reader found keeps the last day", b.fields(REC, "2028-02-01").get("e") == "2028-02-01" and b.fields(dict(REC, law_expires_date=None), "2028-02-01").get("e") == "2028-02-01" and b.fields(REC).get("e") == "2028-01-01")
+b.standing = old_standing
+check("a second 'no' does not turn a duty that never came due into a passed one", b.settled({"dk": "fixed_date", "dd": "2027-03-01"}, {"live": False, "checked": "2027-04-30", "dead_since": "2026-12-30"}) is None and b.settled({"dk": "fixed_date", "dd": "2027-03-01"}, {"live": False, "checked": "2027-04-30"}))
+JUN = dict(R1, quote="By June Second, Two thousand fourteen, and by June first annually thereafter", deadline_date="2014-06-02", deadline_text="By June Second, Two thousand fourteen, and by June first annually thereafter")
+check("check: another day of the same month needs a reader", "another day" in (dc.unsettled_today(JUN, {JUN["obligation_id"]: ["same"]}, {}, {}, "2026-12-30") or "") and not dc.unsettled_today(dict(JUN, deadline_date="2014-06-01"), {JUN["obligation_id"]: ["same"]}, {}, {}, "2026-12-30"))
+check("a yearly duty made biennial is listed once on any day", all([r["i"] for r in b.once_each([dict(Y1), dict(Y2)], x)] == ["2019-B-01"] for x in ("2026-12-30", "2027-07-15")))
 site = {n: json.load(open(os.path.join(T, "data", "site", n + ".json"))) for n in ("deadlines_ahead", "deadlines_passed")}
 t = site["deadlines_ahead"]["as_of"]
 groups = [b.group(r, t)[0] for r in site["deadlines_ahead"]["rows"]]
 check("site: the ahead file holds one-time, repeating and ended duties", set(groups) <= {"once", "repeats", "ended"}, set(groups))
 check("site: the passed file holds passed dates", {b.group(r, t)[0] for r in site["deadlines_passed"]["rows"]} == {"passed"})
 ids = [r["i"] for f in site.values() for r in f["rows"]]
-want = {r["obligation_id"] for r in D if b.fields(r) and b.group(b.fields(r), t)[0]}
+from pathlib import Path
+ag = json.load(open(os.path.join(T, "data", "site", "agencies.json"))); ahead = {r["i"]: b.group(r, t)[1] for r in json.load(open(os.path.join(T, "data", "site", "deadlines_ahead.json")))["rows"]}
+off = [(a["name"], n["id"]) for a in ag for n in a["next_deadlines"] if ahead.get(n["id"]) != n["date"]]
+check("bodies: every next deadline is on the timeline with the same date %s" % off[:3], not off)
+want = {r["i"] for r in b.once_each(b.rows(Path(T) / "data", t), t) if b.group(r, t)[0]}
 check("site: every dated duty is in exactly one file", len(ids) == len(set(ids)) and set(ids) == want, (len(ids), len(want)))
 print("%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

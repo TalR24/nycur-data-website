@@ -70,6 +70,8 @@ def build(data=DATA, out=None, today=None):
     recs, laws, agencies, legs = {}, {}, {}, {}
     current = load(os.path.join(data, "current_text.json"), {}) or {}; today_text = current.get("records", {})
     per_session = {}
+    from pathlib import Path
+    once = {r["i"] for r in deadlines.once_each(deadlines.rows(Path(data), today), today)}          # Dec 30 2026: a duty a later law prints again is one deadline
     for y in sessions:
         rows = []
         for kk, d in (("obligations", "duties"), ("powers", "powers")):
@@ -91,8 +93,8 @@ def build(data=DATA, out=None, today=None):
                 A["duties" if kk == "obligations" else "powers"][y] = A["duties" if kk == "obligations" else "powers"].get(y, 0) + 1
                 A["laws"].add(key)
                 if r.get("multi_state"): A["multi_state"] = True
-                when = deadlines.when(r, today, rows[-1].get("t")) if kk == "obligations" else None          # Dec 30 2026: a yearly duty's next date, where only a first date still ahead counted before
-                if when:
+                when = deadlines.when(r, today, rows[-1].get("t"), today_text.get(r["obligation_id"])) if kk == "obligations" else None          # Dec 30 2026: a yearly duty's next date, where only a first date still ahead counted before
+                if when and r["obligation_id"] in once:
                     A["dl"].append({"date": when, "law": key, "id": r["obligation_id"], "summary": r["action_summary"]})
         per_session[y] = {"duties": sum(1 for x in rows if x["k"] == "d"), "powers": sum(1 for x in rows if x["k"] == "p")}
         recs[y] = rows

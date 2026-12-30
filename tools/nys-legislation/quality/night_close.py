@@ -84,6 +84,10 @@ def main(argv=None):
     print((out.strip().splitlines() or ["deadlines: no output"])[-1])
     if rc != 0:
         return fail("deadline check", out)
+    rc, out = run(["quality/joint_holder_check.py", "check", "--night", a.night])          # Dec 30 2026: the same for "each county, city, town and village shall" stored for one of them
+    print((out.strip().splitlines() or ["joint holders: no output"])[-1])
+    if rc != 0:
+        return fail("joint holder check", out)
     for step, script in (("copies check", "quality/copies_check.py"), ("payout check", "quality/payout_check.py")):          # night 20261230: a sentence stored more often than printed, and a payout clause with no record
         rc, out = run([script, "check", "--night", a.night])
         print((out.strip().splitlines() or [step + ": no output"])[-1])

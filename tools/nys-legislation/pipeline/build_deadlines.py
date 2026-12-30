@@ -10,6 +10,9 @@ A row is one duty with a date. Three groups:
   ended    a repeating duty whose last date has passed: the law expired, or the text limits it (data/deadline_ends.json, set by readers).
 New York often extends an expiry in a later law. When the end a law set has passed but its words still stand in today's statute, the duty keeps repeating and
 the row carries the old end as x (Dec 30 2026: 59 of 62 such sections printed a later repeal date).
+data/deadline_today.json holds what readers found in today's law for a duty whose words no longer stand as enacted, or whose end has passed (Dec 30 2026, 422
+read): still in force or not, and the date, schedule and end a later law gave it. A reader's answer wins over everything worked out here. A duty that is no
+longer in force is left out, and when several laws restate one duty only the latest is listed.
 A limit in the duty's own words ("for tax years 2016 to 2019") still ends it, and a section that waits for an event has no date yet.
 The page works the groups out again in the browser from the same fields, so a date moves to "passed" on its own day.
 Usage: python3 pipeline/build_deadlines.py [--today YYYY-MM-DD]. No network, no model calls."""
@@ -90,21 +93,83 @@ def ends(path=str(HERE / "data" / "deadline_ends.json")):
     return {end_key(e["law"], e["quote"], e.get("citation")): e for e in json.load(open(p))["records"]} if p.exists() else {}
 
 
-def fields(r):
-    """dk, dd, n (months between dates), ds (several stated dates), e (last day) and own (the last day the duty's own words set) of one full record, or
+@functools.lru_cache(None)
+def standing(path=str(HERE / "data" / "deadline_today.json")):
+    p = Path(path)
+    return {end_key(e["law"], e["quote"], e.get("citation")): e for e in json.load(open(p))["records"]} if p.exists() else {}
+
+
+def settled(o, read):
+    """The dated fields as a reader found them in today's law, or None when the duty is no longer in force. y: the later law that changed them; j: a reader settled the row."""
+    if not o or not read:
+        return o
+    if not read["live"]:
+        past = [d for d in o.get("ds") or [o["dd"]] if d < read.get("dead_since", read["checked"])]          # one-time dates that had already passed stay in the list of passed dates
+        if o.get("n") or not past:
+            return None
+        if o.get("ds"):
+            o["ds"] = past
+        return o
+    o["j"] = 1
+    if "months" in read:
+        o.pop("n", None); o.pop("ds", None)
+        if read["months"]:
+            o["n"] = read["months"]
+    if read.get("date"):
+        o["dd"] = read["date"]; o.pop("ds", None)
+        if o["dk"] == "on_effective_date":
+            o["dk"] = "fixed_date"          # a day a reader found is a due date, not the day the law took effect
+    if o.get("e") and o["e"] < read["checked"]:
+        o["x"] = o["e"]
+    o.pop("own", None)
+    if "ends" in read or o.get("e", "9") < read["checked"]:          # an end still ahead stays unless the answer speaks of it (None: the law sets none)
+        o.pop("e", None)
+    if read.get("ends"):
+        o["e"] = read["ends"]
+    if read.get("by"):
+        o["y"] = read["by"]
+    if read.get("restated_in"):
+        o["w"] = read["restated_in"]
+    return o
+
+
+ONLY_YEAR = re.compile(r"(?i)(?:two thousand|\b20\d\d\b)")
+FINER = re.compile(r"(?i)january|february|march|april|\bmay\b|june|july|august|september|october|november|december|\bdays?\b|month|quarter|week|fiscal|calendar|school|academic|end of|session|budget")
+
+
+def only_year(r):
+    """The deadline's own words name a year and nothing finer ("Beginning in the year two thousand fifteen"), so the stored January 1 is not a due date."""
+    x = r.get("deadline_text") or ""
+    return r["deadline_kind"] == "fixed_date" and bool(ONLY_YEAR.search(x)) and not FINER.search(x) and not FINER.search(ONLY_YEAR.split(r["quote"])[0][-60:])
+
+
+def note_end(r, now, today):
+    """The day the State's own note in the current statute ends the duty (current_text.py), when it is still ahead. A note whose day has passed on text the State
+    still prints is a question for a reader (deadline_check.py)."""
+    from current_text import mark
+    return now[4] if now and len(now) > 4 and now[3] == mark(r["quote"]) and now[4] >= today else None
+
+
+def fields(r, note=None):
+    """note: the end the State's note gives, which wins over the end the law first set and gives way to a reader's answer.
+    dk, dd, n (months between dates), ds (several stated dates), e (last day) and own (the last day the duty's own words set) of one full record, or
     None when it has no date to show."""
     import deadline_rules
     from build_site_data import waits
-    if not r.get("deadline_date") or r["deadline_kind"] == "none" or waits(r):
-        return None
-    o, n = {"dk": r["deadline_kind"], "dd": r["deadline_date"]}, step(r.get("recurrence"))
-    if (r.get("recurrence") or "") == "multiple schedules":
+    answer = standing().get(end_key(r["matter_id"], r["quote"], r.get("citation")))
+    o, n = {"dk": r.get("deadline_kind"), "dd": r.get("deadline_date")}, step(r.get("recurrence"))
+    if not r.get("deadline_date") or r["deadline_kind"] == "none" or waits(r) or only_year(r):
+        if not (answer and answer["live"] and answer.get("date")):
+            return None
+        o, n = {"dk": "fixed_date", "dd": answer["date"]}, None          # a reader found the day
+    elif (r.get("recurrence") or "") == "multiple schedules":
         ds = sorted(set(deadline_rules.full_dates(r.get("deadline_text"))))
         if len(ds) < 2:
             return None
         o["ds"] = ds
     if n:
         o["n"] = n
+    if n or answer and answer["live"] and answer.get("months"):          # the schedule can come from the record or from the reader
         read = ends().get(end_key(r["matter_id"], r["quote"], r.get("citation"))) or {}
         by_law = not read.get("words") or bool(LAW_END.search(read["words"]))
         own = read.get("ends") if not by_law else None
@@ -113,12 +178,16 @@ def fields(r):
             o["e"] = min(e)
         if own:
             o["own"] = own
-    return o
+        if note:
+            o["e"] = min(note, own) if own else note
+            if own and note < own:
+                o.pop("own")
+    return settled(o, answer)
 
 
 def extended(o, t, today):
     """Drops an end the law's own clause set, once it has passed, when the words still stand in today's statute (t 1 or 2). An end in the duty's own words stays."""
-    if not o:
+    if not o or o.get("j"):
         return o
     own = o.pop("own", None)
     if o.get("e", today) < today and t in (1, 2) and o["e"] != own:
@@ -128,9 +197,9 @@ def extended(o, t, today):
     return o
 
 
-def when(r, today, t=None):
-    """The next date a full record is due, today or later, else None. t: its label in today's statute."""
-    f = extended(fields(r), t, today)
+def when(r, today, t=None, now=None):
+    """The next date a full record is due, today or later, else None. t: its label in today's statute. now: its entry in current_text.json."""
+    f = extended(fields(r, note_end(r, now, today)), t, today)
     g, d = group(f, today) if f else (None, None)
     return d if g in ("once", "repeats") else None
 
@@ -141,13 +210,65 @@ def rows(data, today):
     out = []
     for path in sorted(glob.glob(str(data / "duties" / "*.json"))):
         for r in json.load(open(path))["obligations"]:
-            f = fields(r)
+            f = fields(r, note_end(r, cur.get(r["obligation_id"]), today))
             if not f:
                 continue
             c = compact(r, "obligations", None, cur.get(r["obligation_id"]))
             o = {k: c[k] for k in ("i", "l", "a", "au", "s", "q", "ql", "qp", "c", "rc", "t", "tl") if k in c}
             o.update(extended(f, c.get("t"), today))
+            o["on"] = r["enactment_date"]
             out.append(o)
+    return out
+
+
+def paragraph(r):
+    """The provision a citation names, without its history. None for "Section 1 of the act" and the like, which does not say which act."""
+    c = re.split(r",? (?:as|relating|amending)\b", (r.get("c") or "").lower())[0]
+    return re.sub(r"[^a-z0-9(]", "", c) if re.search(r"\b(?:law|act|code|charter|rules)\b,? (?:\u00a7|section)|\bchapter \d+ of", c) else None
+
+
+def same_words(a, b):
+    """Share of the shorter quote's three-word runs that the other one also has."""
+    def runs(q):
+        w = re.findall(r"[a-z0-9]+", q.lower())
+        return {tuple(w[i:i + 3]) for i in range(max(1, len(w) - 2))}
+    a, b = runs(a), runs(b)
+    return len(a & b) / min(len(a), len(b))
+
+
+def reprinted(rows, today):
+    """Ids of duties a later law prints again in the same paragraph, for the same body: on the same day, or on another day when most of the words are the same
+    (a yearly report made biennial). Among passed dates only the same day counts, since each was a due date of its own."""
+    groups, gone, at = {}, set(), {}
+    for r in rows:
+        g = at[id(r)] = group(r, today)
+        if g[0] and paragraph(r):
+            groups.setdefault((r["a"], g if g[0] == "passed" else None), []).append(r)
+    for xs in groups.values():
+        xs.sort(key=lambda r: (r.get("on") or "", r["l"]))
+        for k, r in enumerate(xs):
+            for z in xs[k + 1:]:
+                p, q = paragraph(r), paragraph(z)
+                if at[id(z)][0] == "ended" != at[id(r)][0]:
+                    continue          # a later copy that has ended does not stand for a duty that goes on
+                if (r["l"] != z["l"] and (p == q or q.startswith(p + "(") or p.startswith(q + "("))
+                        and r.get("au") == z.get("au") and same_words(r["q"], z["q"]) >= (0.4 if at[id(r)] == at[id(z)] else 0.7)):
+                    gone.add(r["i"])
+    return gone
+
+
+def once_each(rows, today):
+    """Lists a duty once: a duty a later law restates (w) or prints again in the same paragraph gives way to that law's own record."""
+    at, gone = {}, reprinted(rows, today)
+    for r in rows:
+        at.setdefault((r["l"], r["a"]), []).append(r)
+
+    def restated(r):          # on the same day, or on another one in much the same words
+        g = group(r, today)
+        return any(group(z, today) == g or group(z, today)[0] in ("once", "repeats") and same_words(r["q"], z["q"]) >= 0.4 for z in at.get((r.get("w"), r["a"]), ()))
+    out = [r for r in rows if r.get("i") not in gone and not (r.get("w") and restated(r))]
+    for r in out:
+        r.pop("w", None); r.pop("on", None)
     return out
 
 
@@ -156,8 +277,12 @@ def main(argv=None):
     today = argv[argv.index("--today") + 1] if "--today" in argv else dt.date.today().isoformat()
     data = HERE / "data"
     laws = {x["key"]: x for x in json.load(open(data / "site" / "laws.json"))}
+    number = {x["key"]: "Chapter %s of %s" % (x["chapter_number"], x["chapter_year"]) for p in (data / "signed").glob("*.json") for x in json.load(open(p))}          # laws with no records of their own too
     ahead, passed, count = [], [], {}
-    for r in rows(data, today):
+    for r in once_each(rows(data, today), today):
+        r.pop("j", None)
+        if r.get("y"):
+            r["y"] = laws[r["y"]]["law_number_display"] if r["y"] in laws else number[r["y"]]
         g, when = group(r, today)
         count[g] = count.get(g, 0) + 1
         if g is None:

@@ -240,7 +240,7 @@ def deadline_page(ag, rows=40):
         full = (ag.get(r["a"]) or {}).get("full_name") or r["a"]
         out.append('<div class="dl-item"><div class="dl-top"><span class="dl-date">%s</span><span class="dl-body">%s</span><span>%s</span>%s</div><a class="dl-sum" href="../duties/?id=%s">%s</a></div>' % (
             fmt_date(when), esc(full + (", " + r["au"] if r.get("au") else "")), esc(r["ln"]),
-            ("<span>The day the law takes effect</span>" if r["dk"] == "on_effective_date" else "") + ('<span class="dl-changed">Wording has changed since</span>' if r.get("t") == 3 else ""), esc(enc(r["i"])), esc(r["s"])))
+            ("<span>The day the law takes effect</span>" if r["dk"] == "on_effective_date" else "") + ('<span class="dl-changed">As changed by %s</span>' % esc(r["y"]) if r.get("y") else ""), esc(enc(r["i"])), esc(r["s"])))
     put(path, "nys-dl-rows", "".join(out) + "</div></section>")
 
 
