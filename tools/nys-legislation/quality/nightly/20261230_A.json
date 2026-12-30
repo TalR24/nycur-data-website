@@ -1,0 +1,734 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20261230",
+  "laws": 11,
+  "stored_records": 26,
+  "correct": 24,
+  "wrong_fields": 0,
+  "not_real": 2,
+  "missed": 1,
+  "precision_strict": "24/26 = 92.3% (Wilson 95% 75.9-97.9)",
+  "precision_real": "24/26 = 92.3% (Wilson 95% 75.9-97.9)",
+  "recall": "23/24 = 95.8% (Wilson 95% 79.8-99.3)",
+  "effective_dates": "11/11 correct"
+ },
+ "_classes": [
+  {
+   "name": "private entitlement or benefit formula stored as a government record",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2015-S7160-01",
+    "2017-A10150-01"
+   ],
+   "rule": "python re.I on quote, either: ^(any|a|an|such|each|every) [word] (member|retiree|beneficiary|participant|pensioner) ... (may|shall be entitled to|shall be eligible) (obtain|elect|purchase|receive|apply|file|claim|credit), skipping board/council/commission/committee/legislature members; or (abatement|exemption|credit)s? shall be (the lesser|the greater|equal to|N percent|an amount). Matches only these two records today.",
+   "db_matches": 2,
+   "db_examples": [
+    "2015-S7160-01",
+    "2017-A10150-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "two reporting schedules in one sentence stored as one recurrence",
+   "criteria": [
+    "6"
+   ],
+   "instances": [
+    "2017-A2805-05",
+    "2017-A2805-06"
+   ],
+   "rule": "quote matches (quarterly|monthly|semi-annual|biennial)(ly) and (an) (annual|quarterly|biennial)(ly) or annual(ly) and (quarterly|monthly|biennial), and recurrence != 'multiple schedules'. Sample instances are in a calibration law only.",
+   "db_matches": 3,
+   "db_examples": [
+    "2017-A2805-05",
+    "2017-A2805-06",
+    "2021-A2277-53"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "payout clause of an appropriation (audit and warrant of the comptroller) missed",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2015-S7160 (missed b1)"
+   ],
+   "rule": "packet LAW TEXT matches 'appropriated to' followed within 900 characters by 'payable on the audit and warrant of the (state) comptroller' and the law has no stored record whose quote holds 'audit and warrant of the (state) comptroller'. Count is laws, not records.",
+   "db_matches": 2,
+   "db_examples": [
+    "2015-S5965",
+    "2015-S7160"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "gate benefit_entitlement drops a prohibition on the granting agency",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-A2805-04 (dropped, missed b3)"
+   ],
+   "rule": "data/dropped, rule == benefit_entitlement and quote starts '(provided that) no (such) grant|loan|award|payment|benefit|fund|money|assistance ... shall'. Count is dropped records; each needs reading. Sample instance is in a calibration law only.",
+   "db_matches": 2,
+   "db_examples": [
+    "2017-A2805-04",
+    "2023-A8808-308"
+   ],
+   "needs_judgment": true
+  }
+ ],
+ "2015-S7160": {
+  "records": {
+   "2015-S7160-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A member, upon application to such retirement system, may obtain a total not to exceed three years of service credit for up to three years of military duty, as defined in section two hundred forty-three of the military law, if the member was honorably discharged from the military",
+    "note": "Private member's entitlement, not a power of a government body: \"A member, upon application to such retirement system, may obtain a total not to exceed three years of service credit\". The member is the one who may act; the only change is the struck list of war periods, which widens that private right (Dec 1 ruling 6). Agency is also Unspecified."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "Such moneys shall be payable on the audit and warrant of the comptroller on vouchers certified or approved by the head of the appropriate public retirement system in the manner prescribed by law.",
+    "kind": "duty",
+    "agency": "State Comptroller",
+    "dropped_by": null,
+    "note": "Section 2 is wholly new; payout rules stay records (Dec 1 ruling 3)."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-05-31",
+   "computed": "2016-05-31",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A6347": {
+  "records": {
+   "2025-A6347-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every governmental entity shall, whenever possible and feasable, consider implementing multifactor authentication for local and remote network access",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall promulgate rules to establish standard technical requirements for governmental entities for complying with subdivision one of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall promulgate rules to establish the application process and criteria for such waivers.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No governmental entity shall require the use of biometric information to access local and/or remote network access.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No governmental entity that facilitates the use of biometric information to access local and remote network access shall sell or monetize such data.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No governmental entity that facilitates the use of biometric information to access local and remote network access shall share such data with law enforcement without a warrant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any governmental entity and any applicable third-party contractors that facilitate the use of biometric information shall agree to comply with the standards established by the office",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every website maintained by or on behalf of a governmental entity shall encrypt all exchanges and transfers between a web server",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office may use and refer to the guidelines provided by the National Institute of Standards and Technology",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office, upon application by a governmental entity, may completely or partially waive the requirements of this section for such governmental entity.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-12-19",
+   "computed": "2027-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A6652": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2011-S2787": {
+  "records": {
+   "2011-S2787-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "issued on or before June thirtieth, two thousand twelve such county may, notwithstanding any limitations on private sales of bonds provided by law, and subject to approval by the state comptroller of the terms and conditions of such sale:\n\na. arrange for the underwriting of its bonds or notes at private sale",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Erie"
+    }
+   },
+   "2011-S2787-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To facilitate the marketing of any issue of serial bonds or notes of the county of Erie issued on or before June thirtieth, two thousand twelve such county may, notwithstanding any limitations on private sales of bonds provided by law, and subject to approval by the state comptroller of the terms and conditions of such sale:",
+    "note": "Item b of the same lead-in (\"arrange for the private sale of its bonds or notes through negotiated agreement\"). Quote holds the grant and the new date but ends before item b."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-06-08",
+   "computed": "2011-06-08",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2017-A10150": {
+  "records": {
+   "2017-A10150-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "if the solar electric generating system is placed in service on or after January first, two thousand fourteen, and before January first, two thousand twenty-one, for each year of the compliance period such tax abatement shall be the lesser of",
+    "note": "Sentence only sets the size and window of a private tax abatement: \"such tax abatement shall be the lesser of (i) five percent of eligible solar electric generating system expenditures\". No body is named as granting, computing or paying it (X-19, entitlement). \"the municipality\" appears nowhere in the law text; the holder is invented. The other change extends an applicant's filing window (\"an applicant must file an application\")."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2018-11-05",
+   "computed": "2018-11-05",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S9212": {
+  "records": {
+   "2025-S9212-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the county of Orange",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Orange"
+    }
+   },
+   "2025-S9212-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be borne by the county of Orange and may be amortized over a period of ten years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Orange"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S6954": {
+  "records": {
+   "2025-S6954-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A state agency shall ensure, to the extent practicable either through direct application or through the use of third-party technology, that all audio, images and videos published or distributed electronically by the state agency carry provenance data.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6954-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "application may be made by the attorney general in the name of the people of the state of New York to a court or justice having jurisdiction by a special proceeding to issue an injunction",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Attorney General",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6954-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an injunction may be issued by such court or justice, enjoining and restraining any further violation, without requiring proof that any person has, in fact, been injured or damaged thereby.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6954-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court may make allowances to the attorney general as provided in paragraph six of subdivision (a) of section eighty-three hundred three",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S6954-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever the court shall determine that a violation of this article has occurred, the court may impose a civil penalty of not more than twenty-five thousand dollars for each violation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A11030": {
+  "records": {
+   "2025-A11030-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A utility corporation or municipality shall provide notice at least five business days prior to beginning any scheduled non-emergency construction or other work that will result in a planned interruption of a customer's property.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-03-19",
+   "computed": "2027-03-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A10250": {
+  "records": {
+   "2025-A10250-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the county of Nassau and may be amortized over ten years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   },
+   "2025-A10250-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the county of Nassau and may be amortized over ten years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Nassau"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-A6192": {
+  "records": {
+   "2009-A6192-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The advisory council for the housing part shall be composed of three members representative of real estate owners or lessors, including the chair of the new york city housing authority; Three members representative of tenants' organizations; And two members representative of each of the following:",
+    "note": "Borderline: the appointing sentence \"Such members shall be appointed by the administrative judge\" is reprinted, but the braced composition changes whom the judge appoints (X-16: a swap that changes the object is a record).",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2011-01-01",
+   "computed": "2011-01-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2015-S5133": {
+  "records": {
+   "2015-S5133-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "ending on September thirtieth, two thousand eighteen, (i) submitted an application for financial assistance in the form of a loan from the corporation pursuant to this subdivision, for an eligible project, which application has been accepted by the corporation",
+    "note": "Real duty, \"the interest rate charged on such loan shall be no more than one-half of the market rate\". The relocated quote holds the new date but stops before those operative words; it still meets criterion 2."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-09-25",
+   "computed": "2015-09-25",
+   "verdict": "correct",
+   "note": "Blind item b1 (the 50 percent allocation, sec 1) withdrawn before dropped records were read: the sentence only sets how an aid allocation is figured and names no body computing it (X-19)."
+  }
+ },
+ "2025-S3335": {
+  "records": {
+   "2025-S3335-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner shall ensure that space is provided on the application for an identification card or renewal thereof to advise applicants of the existence of the national registry and to allow for applicants to consent to sharing their information with the registry operator",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S3335-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner shall ensure that space is provided on the application for a driver's license or renewal thereof to advise applicants of the existence of the C.W. Bill Young Cell Transplantation Program established in 42 U.S.C. Section 274k or the national marrow donor program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S3335-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner is directed to establish a process by which the department shall refer driver's license and non-driver identification card applicants who consent to having their information shared with the C.W. Bill Young Cell Transplantation Program established in 42 U.S.C. Section 274k or the national marrow donor program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S3335-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner is directed to further amend the public website of the department to include a link to access publicly available information about the registry operator.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2028-01-01",
+   "computed": "2028-01-01",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2017-A2805": {
+  "records": {
+   "2017-A2805-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall establish and support, within available appropriations, entrepreneurship assistance centers at career education agencies and not-for-profit corporations including, but not limited to, local development corporations, chambers of commerce, community-based business outreach centers and other community-based organizations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A2805-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall establish criteria for selection and designation of such centers which shall include, but not be limited to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A2805-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "6"
+    ],
+    "fields": {
+     "recurrence": "multiple schedules"
+    },
+    "quote": "Monitor the performance of each entrepreneurial assistance center and require quarterly and annual reports from each entrepreneurial assistance center at such time and in such a manner as prescribed by the commissioner.",
+    "note": "The law sets two schedules: \"require quarterly and annual reports from each entrepreneurial assistance center\". Stored recurrence quarterly drops the annual one."
+   },
+   "2017-A2805-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "6"
+    ],
+    "fields": {
+     "recurrence": "multiple schedules"
+    },
+    "quote": "Evaluate the entrepreneurial assistance centers established under this article and report quarterly and annually, on or before January first, two thousand eighteen, and on or before each January first thereafter, and submit the results of such evaluation to the governor and the legislature.",
+    "note": "The law says \"report quarterly and annually, on or before January first, two thousand eighteen, and on or before each January first thereafter\". Stored recurrence annual (and the summary \"each year\") drops the quarterly report. Deadline 2019-01-01 is right (the 2018 date precedes signing)."
+   },
+   "2017-A2805-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such reports shall be made available to the public on the department's website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A2805-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Submit to the director of the division of the budget, the chairperson of the senate finance committee and the chairperson of the assembly ways and means committee an evaluation of the effectiveness of the programs established under this article prepared by an entity independent of the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A2805-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Between evaluation due dates, maintain the necessary records and data required to satisfy such evaluation requirements and to satisfy information requests received from the director of the budget, the chairperson of the senate finance committee and the chairperson of the assembly ways and means committee between such evaluation due dates.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b3",
+    "quote": "no grant shall be made to any one or any consortium of career education agencies and not-for-profit corporations in excess of seventy-five thousand dollars",
+    "kind": "duty",
+    "agency": "Empire State Development",
+    "dropped_by": "benefit_entitlement",
+    "note": "A prohibition on the grant-making department (sec 211(6)(a)), not a cap exemption. Borderline: the subject is passive and the lead-in calls it a limitation."
+   }
+  ],
+  "effective_date": {
+   "stored": "2018-12-07",
+   "computed": "2018-12-07",
+   "verdict": "correct",
+   "note": "Blind item b4 (\"each grant shall be disbursed for payment of the cost of services\") withdrawn before dropped records were read: a condition on use of the grant."
+  }
+ }
+}

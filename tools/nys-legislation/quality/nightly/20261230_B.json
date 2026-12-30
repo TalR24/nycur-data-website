@@ -1,0 +1,1489 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20261230",
+  "laws": 11,
+  "stored_records": 87,
+  "correct": 72,
+  "wrong_fields": 4,
+  "not_real": 11,
+  "missed": 10,
+  "precision_strict": "72/87 = 82.8% (Wilson 95% 73.5-89.3)",
+  "precision_real": "76/87 = 87.4% (Wilson 95% 78.8-92.8)",
+  "recall": "72/85 = 84.7% (Wilson 95% 75.6-90.8)",
+  "effective_dates": "11/11 correct",
+  "note": "The 11 sample laws only; calibration laws (2017-A368, 2025-A1838) are excluded: {'correct': 2}, 0 missed. Blind list 84 items, counted as 82 because 2025-A11560 b3 merged into b6 and b22 into b21. Matched 72; 3 stored correct records were not on the blind list (2013-A7807-03, 2025-A11560-03, 2025-A11560-30); they are in the recall denominator only, as the brief's formula says."
+ },
+ "_classes": [
+  {
+   "name": "tax rate cap raised or widened, dropped as a cap",
+   "criteria": [
+    "1",
+    "7"
+   ],
+   "instances": [
+    "2025-A7634-01",
+    "2025-A7634-02",
+    "2025-A7634-03",
+    "2025-A7634-04"
+   ],
+   "rule": "over data/dropped: rule == cap_not_duty and quote ~ /rates? of such (additional )?tax/i (each hit still needs a check that the cap or taxed class is changed by new or struck matter); db_matches counts dropped records, not stored ones",
+   "db_matches": 28,
+   "db_examples": [
+    "2009-A4718-02",
+    "2009-A7143-02",
+    "2015-A10302-02"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "city comptroller stored as State Comptroller",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2025-A11560-32",
+    "2025-A11560-33"
+   ],
+   "rule": "agency == State Comptroller and actor_raw ~ /comptroller.*(such|the) city|city comptroller|city of new york/i",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-A11560-32",
+    "2025-A11560-33"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "form of a private registrant's filing stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-A7807-13",
+    "2013-A7807-20",
+    "2013-A7807-22"
+   ],
+   "rule": "over duties and powers: quote ~ /shall be (made )?in such form.{0,80}(prescribes?|require)/is (hits include filings by public bodies, which stay records)",
+   "db_matches": 29,
+   "db_examples": [
+    "2009-S66009-70",
+    "2009-S66009-93",
+    "2011-A10640-02"
+   ],
+   "needs_judgment": true,
+   "note": "Turns on whether X-20 (application, claim, request, petition) reaches registrations; needs a ruling."
+  },
+  {
+   "name": "party to be required by an agency stored as the duty holder",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2025-A11560-08",
+    "2025-A11560-14"
+   ],
+   "rule": "quote ~ /(commission|commissioner|department|board|office|authority|superintendent) shall (also )?require (each|every|any|all|the)\\b/i and agency in the local-government groups (Municipalities (all), Counties, Cities, Towns, Villages, School/Fire/Special districts, Local governments)",
+   "db_matches": 2,
+   "db_examples": [
+    "2025-A11560-08",
+    "2025-A11560-14"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "item under a 'powers include' lead-in stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2013-A7807-05"
+   ],
+   "rule": "stored in duties and quote ~ /powers\\b[^.;]{0,120}\\b(include|are)[^.;]{0,30}:(?!.*\\b(shall|must)\\b)/is",
+   "db_matches": 1,
+   "db_examples": [
+    "2013-A7807-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "hearing or posting on a draft document given the effective date as deadline",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2025-A11560-06"
+   ],
+   "rule": "deadline_kind == on_effective_date and quote ~ /public hearings?|public comment/i",
+   "db_matches": 59,
+   "db_examples": [
+    "2009-A1247-01",
+    "2011-A8496-20",
+    "2011-A9057-109"
+   ],
+   "needs_judgment": true,
+   "note": "The rule is loose: most hits are untested candidates, not confirmed errors."
+  },
+  {
+   "name": "unchanged co-holder beside a new co-holder",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-S5787-08"
+   ],
+   "rule": "two records of one law with the same quote and different agency, where actor_raw does not touch any braced span of the packet text (recurrence of the Dec 17 ruling; siblings -03 and -05 were caught by recheck_not_real)",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "reference or definition naming an official stored as a power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2025-A5894-01",
+    "2013-S5787-12"
+   ],
+   "rule": "stored in powers, quote ~ /\\b(promulgated|authorized|approved|prescribed|adopted|established) by the\\b/i and quote !~ /\\b(may|shall|must|power|empowered|authority|authorized to|authorized and)\\b/i",
+   "db_matches": 50,
+   "db_examples": [
+    "2009-A11310-48",
+    "2009-A8181-03",
+    "2009-A8181-05"
+   ],
+   "needs_judgment": true,
+   "note": "The rule is loose: most hits are untested candidates, not confirmed errors."
+  },
+  {
+   "name": "record resting only on a deletion",
+   "criteria": [
+    "1",
+    "2"
+   ],
+   "instances": [
+    "2015-S7160-01",
+    "2013-S5787-01"
+   ],
+   "rule": "extends_existing true and the quote's span in the packet text holds a [ ] deletion but no {{ }} span",
+   "db_matches": 142,
+   "db_examples": [
+    "2009-A10468-20",
+    "2009-A40023-11",
+    "2009-A40026-08"
+   ],
+   "needs_judgment": true,
+   "note": "2025-A7634-05 has the same shape and is correct (the struck words widen the county's own allocation), so a person must judge each."
+  },
+  {
+   "name": "Superintendent review power inside a private-party prohibition not extracted",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-A7807 \u00a7 1608(e)",
+    "2013-A7807 \u00a7 1712(b)"
+   ],
+   "rule": "no stored record to match; X-16 approver clause where approval is the body's only action",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2015-S7160": {
+  "records": {
+   "2015-S7160-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A member, upon application to such retirement system, may obtain a total not to exceed three years of service credit for up to three years of military duty, as defined in section two hundred forty-three of the military law, if the member was honorably discharged from the military",
+    "note": "Subject is the member, not a government body: 'A member, upon application to such retirement system, may obtain a total not to exceed three years of service credit'. A member's entitlement (Dec 1 ruling 6); striking the war-period list widens the member's right, not a power of a body. Agency also left Unspecified."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "Such moneys shall be payable on the audit and warrant of the comptroller on vouchers certified or approved by the head of the appropriate public retirement system",
+    "kind": "duty",
+    "agency": "State Comptroller",
+    "dropped_by": null,
+    "note": "\u00a7 2: payout rule of the appropriation; Dec 1 ruling 3 keeps payout rules as records."
+   }
+  ],
+  "effective_date": {
+   "stored": "2016-05-31",
+   "computed": "2016-05-31",
+   "verdict": "correct",
+   "note": "immediately; signed 2016-05-31"
+  }
+ },
+ "2025-A6347": {
+  "records": {
+   "2025-A6347-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every governmental entity shall, whenever possible and feasable, consider implementing multifactor authentication for local and remote network access",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall promulgate rules to establish standard technical requirements for governmental entities for complying with subdivision one of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall promulgate rules to establish the application process and criteria for such waivers.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No governmental entity shall require the use of biometric information to access local and/or remote network access.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No governmental entity that facilitates the use of biometric information to access local and remote network access shall sell or monetize such data.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No governmental entity that facilitates the use of biometric information to access local and remote network access shall share such data with law enforcement without a warrant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any governmental entity and any applicable third-party contractors that facilitate the use of biometric information shall agree to comply with the standards established by the office",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every website maintained by or on behalf of a governmental entity shall encrypt all exchanges and transfers between a web server",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office may use and refer to the guidelines provided by the National Institute of Standards and Technology",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A6347-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office, upon application by a governmental entity, may completely or partially waive the requirements of this section for such governmental entity.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ITS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-12-19",
+   "computed": "2027-12-19",
+   "verdict": "correct",
+   "note": "one year after becoming law 2026-12-19"
+  }
+ },
+ "2025-A9404": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": "180th day after 2026-12-19"
+  }
+ },
+ "2025-A5894": {
+  "records": {
+   "2025-A5894-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "physician assistant, podiatrist, psychologist, mental health practitioner, or social worker authorized by the chair.",
+    "note": "Definition only: '\"Provider\" shall mean a duly licensed ... {{mental health practitioner,}} or social worker authorized by the chair.' The sentence neither requires nor authorizes the chair to act; it describes who is a provider. Borderline: a reader who treats it as a new class under the chair's authorization power would keep it."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2011-A10543": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2012-07-18",
+   "computed": "2012-07-18",
+   "verdict": "correct",
+   "note": "same date as S6536 (ch 220 of 2012, signed 2012-07-18, immediately)"
+  }
+ },
+ "2025-A10279": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-01",
+   "computed": "2027-01-01",
+   "verdict": "correct",
+   "note": "first of January next succeeding 2026-12-19"
+  }
+ },
+ "2025-A5710": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-18",
+   "computed": "2027-01-18",
+   "verdict": "correct",
+   "note": "thirtieth day after 2026-12-19"
+  }
+ },
+ "2025-A7634": {
+  "records": {
+   "2025-A7634-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the net collections therefrom shall thereafter be allocated by the board of supervisors of Saratoga county for the promotion of tourism and other economic development-related purposes",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Saratoga"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "The rates of such tax shall not exceed three percent of the per diem rental rate for each room",
+    "kind": "power",
+    "agency": "County of Saratoga",
+    "dropped_by": "cap_not_duty",
+    "note": "Cap raised from 'be one' to 'not exceed three' percent: a wider tax power, extends_existing true (Nov 12 kind ruling)."
+   },
+   {
+    "blind": "b2",
+    "quote": "The rates of such tax shall not exceed one percent of the per diem rental rate for each room",
+    "kind": "power",
+    "agency": "City of Saratoga Springs",
+    "dropped_by": "cap_not_duty",
+    "note": "(1-a): '[be] {{not exceed}} one percent' plus struck '[or to rooms in such lodging facilities having less than four rentable units]' widens the city's tax to small lodgings; extends_existing true."
+   },
+   {
+    "blind": "b3",
+    "quote": "The rates of such additional tax shall not exceed two percent of the per diem rental rate for each room",
+    "kind": "power",
+    "agency": "City of Saratoga Springs",
+    "dropped_by": "cap_not_duty",
+    "note": "(1-b): struck '[or to rooms in such lodging facilities having less than four rentable units]' widens the class taxed; extends_existing true."
+   },
+   {
+    "blind": "b4",
+    "quote": "The rates of such additional tax shall not exceed two percent of the per diem rental rate for each room",
+    "kind": "power",
+    "agency": "City of Saratoga Springs",
+    "dropped_by": "cap_not_duty",
+    "note": "(1-c): same struck exemption as (1-b); separate tax power."
+   }
+  ],
+  "effective_date": {
+   "stored": "2025-10-16",
+   "computed": "2025-10-16",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2013-S5787": {
+  "records": {
+   "2013-S5787-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "The state fire administrator shall prescribe the curriculum of the hazardous materials emergency response training program, which shall include, but shall not be limited to:",
+    "note": "No new matter: the only change is a deletion, 'The state fire administrator[, in consultation with the aforementioned commission] shall prescribe the curriculum'. Dropping a consulted body does not widen the duty; the curriculum duty is reprinted unchanged [X-07]."
+   },
+   "2013-S5787-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state fire administrator is hereby directed to issue a report to the governor, speaker of the assembly, temporary president of the senate, chairman of the assembly transportation committee and the chairman of the senate transportation committee by February fifteenth of each year on the operations of the program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": "Office of Fire Prevention and Control"
+    }
+   },
+   "2013-S5787-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall appear and give testimony before the annual legislative hearing on public protection held jointly by the assembly committee on ways and means and the senate finance committee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent practicable, the Office of emergency management shall distribute such assistance in consultation with local governments, not-for-profit organizations, and other disaster response organizations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state Office of emergency management shall maintain a database of all assistance accepted during the state disaster emergency and shall make such information available to the public on its website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To enforce the provisions of this section, the commissioner of taxation and finance and the state Fire administrator may take administrative action imposing the civil penalties and suspensions authorized by subdivision five of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Office of Fire Prevention and Control"
+    }
+   },
+   "2013-S5787-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To enforce the provisions of this section, the commissioner of taxation and finance and the state Fire administrator, or their duly authorized representatives, are hereby authorized to examine the books, papers, invoices and other records of any person in possession, control or occupancy of any premises where cigarettes are placed, stored, sold or offered for sale",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Office of Fire Prevention and Control"
+    }
+   },
+   "2013-S5787-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, and the commissioner of taxation and finance are hereby authorized to promulgate such regulations as are deemed necessary to implement the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, and the commissioner of taxation and finance are hereby authorized to promulgate such regulations as are deemed necessary to implement the provisions of this section.",
+    "note": "Unchanged co-holder: 'The [secretary of state] {{commissioner of the division of homeland security ...}} and the commissioner of taxation and finance are hereby authorized'. Only DHSES is new; Dec 17 ruling: record only the new co-holder."
+   },
+   "2013-S5787-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state fire administrator, may make regulations and issue orders which he or she may deem necessary to implement the state fire mobilization and mutual aid plan",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-12": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "pursuant to applicable rules and regulations promulgated by the commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, and approved by the director of the budget.",
+    "note": "Passing reference inside the reprinted grant-approval power: 'is authorized to approve grants of funds ... pursuant to applicable rules and regulations promulgated by the [secretary of state] {{commissioner ...}}'. It is a condition of that power and grants no rulemaking power itself."
+   },
+   "2013-S5787-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the sheriff of any county may, when the public interest requires it, declare a state of special emergency in any part or parts of his county where the public peace is threatened or where life or property may be endangered, after first advising the governor, by telegram , facsimile or other electronic means",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, may promulgate Rules and regulations necessary to carry out the purpose and provisions of this Section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state Office of emergency management within the division of homeland security and emergency services may accept any assistance, including but not limited to gifts or grants of real or personal property, but not including money, from any public or private source",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such assistance may be used to support state and local disaster operations or distributed to disaster response organizations supporting local disaster response operations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director of the Office of emergency management, in consultation with the commissioner of the division of homeland security and emergency services, may promulgate Rules and regulations necessary to implement this Section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b6",
+    "quote": "shall be filed in the office of the secretary of state.",
+    "kind": "duty",
+    "agency": "DHSES (regional fire administrators)",
+    "dropped_by": "reprinted_gender_neutral",
+    "note": "The filing place changed: 'shall be filed in the office of [fire prevention and control] {{the secretary of state.}}'. More than gender wording; a swap changing the object of the duty is a record (X-16). Debatable, since only the filing place changes."
+   }
+  ],
+  "effective_date": {
+   "stored": "2013-07-11",
+   "computed": "2013-07-11",
+   "verdict": "correct",
+   "note": "immediately; Parts A-C each immediately"
+  }
+ },
+ "2013-A7807": {
+  "records": {
+   "2013-A7807-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "including members of any supervisory college described in section three hundred two of this chapter, and shall maintain as confidential or privileged any document, material or information received with notice or the understanding that it is confidential or privileged",
+    "note": "Kept as an extension: material received from '{{members of any supervisory college}}' now falls under 'and shall maintain as confidential'. Borderline, as the confidentiality clause itself is reprinted; not on the blind list."
+   },
+   "2013-A7807-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "The powers of the Superintendent with respect to supervisory colleges include:\n\n(1) initiating the establishment of a supervisory college;",
+    "note": "Lead-in is 'The powers of the Superintendent with respect to supervisory colleges include: (1) initiating the establishment of a supervisory college'. Items (2)-(5) (-06 to -09) are stored as powers; this one is stored as a duty."
+   },
+   "2013-A7807-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent shall disapprove such acquisition if the superintendent determines that the proposed acquisition is contrary to law or determines that such proposed acquisition would be contrary to the best interests",
+    "note": ""
+   },
+   "2013-A7807-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The contents of each notice of intention of a proposed acquisition or divestiture filed hereunder and information pertaining thereto shall be kept confidential",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7807-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and with state, federal, and international law enforcement authorities, including members of any supervisory college described in section three hundred two of this chapter, provided that the recipient has the authority and agrees to maintain the confidentiality",
+    "note": ""
+   },
+   "2013-A7807-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "from the National Association of Insurance Commissioners, its affiliates or subsidiaries and from regulatory and law enforcement officials of other foreign or domestic jurisdictions, including members of any supervisory college described in section three hundred two of this chapter,",
+    "note": ""
+   },
+   "2013-A7807-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the Superintendent may participate in a supervisory college in order to determine compliance with this chapter with respect to an insurer that is registered under article fifteen, sixteen, or seventeen of this chapter and has international operations.",
+    "note": ""
+   },
+   "2013-A7807-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "clarifying the membership and participation of other supervisors in the supervisory college;",
+    "note": ""
+   },
+   "2013-A7807-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "clarifying the functions of the supervisory college and the role of other regulators, including the establishment of a group-wide supervisor;",
+    "note": ""
+   },
+   "2013-A7807-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "coordinating the ongoing activities of the supervisory college, including planning meetings, supervisory activities, and processes for information sharing;",
+    "note": ""
+   },
+   "2013-A7807-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "processes for information sharing; And\n\n(5) establishing a crisis management plan.",
+    "note": ""
+   },
+   "2013-A7807-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent may establish a Regular assessment to the insurer for the payment of these expenses.",
+    "note": ""
+   },
+   "2013-A7807-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "as part of the examination of individual insurers, the Superintendent may participate in a supervisory college with other regulators charged with supervision of the insurer",
+    "note": ""
+   },
+   "2013-A7807-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent may enter into agreements pursuant to section one hundred ten of this chapter providing the basis for cooperation between the Superintendent and other regulatory agencies and for the activities of the supervisory college.",
+    "note": ""
+   },
+   "2013-A7807-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The registration shall be in such form and shall contain such matters as the Superintendent prescribes.",
+    "note": "Form of a private registrant's filing: 'The registration shall be in such form and shall contain such matters as the Superintendent prescribes.' X-20: a filing made on a form a body prescribes is the filer's act; nothing orders the Superintendent to prescribe it. X-20 names applications, claims, requests and petitions, so its reach to registrations is an open question."
+   },
+   "2013-A7807-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the Superintendent may order any controlled insurer to produce information not in the insurer's possession if the insurer can obtain access to the information pursuant to contractual relationships, statutory obligations, or other method.",
+    "note": ""
+   },
+   "2013-A7807-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever it appears to the Superintendent that the detailed explanation is without merit, in addition to any other penalty provided by law, the Superintendent, after notice and an opportunity to be heard, may levy a penalty against the insurer not to exceed five hundred dollars per day",
+    "note": ""
+   },
+   "2013-A7807-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the Superintendent has cause to believe that the operations of such persons may materially affect the operations, management or financial condition of any controlled insurer within the system, including by posing enterprise risk to the insurer,",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7807-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Whenever it appears to the Superintendent that any person has committed a violation of section one thousand five hundred six of this article that prevents the full understanding of the enterprise risk posed to the insurer by the holding company system, the violation may serve as an independent basis for disapproving dividends or distributions",
+    "note": ""
+   },
+   "2013-A7807-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The registration shall be in such form and shall contain such matters as the Superintendent prescribes.",
+    "note": "Form of a private registrant's filing: 'The registration shall be in such form and shall contain such matters as the Superintendent prescribes.' X-20: a filing made on a form a body prescribes is the filer's act; nothing orders the Superintendent to prescribe it. X-20 names applications, claims, requests and petitions, so its reach to registrations is an open question."
+   },
+   "2013-A7807-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent may grant reasonable extensions of the time to register.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7807-22": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The registration shall be in such form and shall contain such matters as the Superintendent prescribes.",
+    "note": "Form of a private registrant's filing: 'The registration shall be in such form and shall contain such matters as the Superintendent prescribes.' X-20: a filing made on a form a body prescribes is the filer's act; nothing orders the Superintendent to prescribe it. X-20 names applications, claims, requests and petitions, so its reach to registrations is an open question."
+   },
+   "2013-A7807-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent may grant reasonable extensions of the time to register.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7807-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent may accept an electronic filing of a foreign insurer's annual statement that does not contain the signatures or verification of the officers provided that the foreign insurer has filed, in its state of domicile, an annual statement verified by the oath of at least two of its principal officers.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-A7807-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the superintendent may sell or dispose of all or any part of the real or personal property, or compromise or compound the debt or claim, upon such terms as the superintendent may deem for the best interests of such insurer without obtaining the approval of the court.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A7807-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Superintendent may, in the superintendent's discretion, examine any such corporation or Association that is exempt from obtaining a permit pursuant to subsection (d) of this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b19",
+    "quote": "or such shorter period as the Superintendent may permit, and the Superintendent has not disapproved it within such period:",
+    "kind": "power",
+    "agency": "DFS",
+    "dropped_by": null,
+    "note": "New \u00a7 1608(e) subjects domestic insurer-subsidiary transactions to the Superintendent's review: may shorten the period or disapprove. X-16: approval is that body's only action on the item. Debatable: it is written as a limit on the insurer."
+   },
+   {
+    "blind": "b20",
+    "quote": "or such shorter period as the Superintendent may permit, and the Superintendent has not disapproved it within such period:",
+    "kind": "power",
+    "agency": "DFS",
+    "dropped_by": null,
+    "note": "New \u00a7 1712(b), the same review power over parent corporation-subsidiary transactions. Debatable for the same reason."
+   }
+  ],
+  "effective_date": {
+   "stored": "2013-07-31",
+   "computed": "2013-07-31",
+   "verdict": "correct",
+   "note": "immediately, except \u00a7\u00a7 4, 11, 16 on the 90th day, 2013-10-29 (stored). The packet text breaks off after '(1) ... ; and', so any item (2) exception could not be checked."
+  }
+ },
+ "2017-A368": {
+  "records": {
+   "2017-A368-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "there shall be appointed from the New York state office of general services statewide administrative services contract, a qualified interpreter to interpret the proceedings to and the statements or testimony of such person",
+    "note": ""
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2017-03-15",
+   "computed": "2017-03-15",
+   "verdict": "correct",
+   "note": "same as S992 (ch 473 of 2016, 100th day after 2016-11-28 = 2017-03-08), already in force at signing 2017-03-15; retroactive_to 2017-03-08"
+  }
+ },
+ "2025-A1838": {
+  "records": {
+   "2025-A1838-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of health, with the cooperation of the division of criminal justice services and the superintendent of state police, shall develop standards and promulgate regulations regarding the type of self-defense spray device which may lawfully be purchased, possessed and used pursuant to this paragraph, including that self-defense spray device shall not contain more than 1.33 percent",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ },
+ "2025-A11560": {
+  "records": {
+   "2025-A11560-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No permit, certificate, registration, license, or other form of approval may be issued by the department to a large data center prior to one year after the effective date of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall not issue any permit, certificate, registration, license, or other form of approval for a large data center unless, not less than three months before the issuance of such permit",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall issue a final environmental impact report after the public comment and public hearing period and no later than eighteen months after this article shall have become a law.",
+    "note": "One record for the report: covers blind b3 ('shall prepare an environmental impact report') and b6 (final report).",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "days_after_enactment",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The department shall conduct at least one in-person public hearing in at least five of the following regions of the state",
+    "note": "The hearings are on the draft report ('A draft environmental impact report shall be posted ... The department shall conduct at least one in-person public hearing ... at such hearings'), so they wait on a precondition; not due on the effective date 2026-12-23."
+   },
+   "2025-A11560-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall require each electric corporation, gas corporation, and municipality to establish, and file with the commission for approval or modification, an independent classification of service for large data centers that is separate and distinct from other classifications of service.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The commission shall require each electric corporation, gas corporation, and municipality to establish, and file with the commission for approval or modification, an independent classification of service for large data centers that is separate and distinct from other classifications of service.",
+    "note": "The duty runs to the commission: 'The commission shall require each electric corporation, gas corporation, and municipality to establish, and file ...'. The municipality is the party to be required; the same sentence is already stored for PSC as -07."
+   },
+   "2025-A11560-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall also require each electric corporation, gas corporation, and municipality to file updates, if applicable, to existing classifications of service to exclude large data centers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission, in coordination with the federally designated bulk system operator, shall establish, implement, and annually update an adjustment mechanism to ensure that all costs from any increases in commodity prices",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall require each water-works corporation or municipal water system to establish, and file with the commission for approval or modification, an independent classification of service for large data centers that is separate and distinct from other classifications of service.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "The commission shall require each water-works corporation or municipal water system to establish, and file with the commission for approval or modification, an independent classification of service for large data centers that is separate and distinct from other classifications of service.",
+    "note": "The duty runs to the commission: 'The commission shall require each water-works corporation or municipal water system to establish, and file ...'. Same sentence already stored for PSC as -13."
+   },
+   "2025-A11560-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall also require each water-works corporation to file updates, if applicable, to existing classifications of service to exclude large data centers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall establish, implement, and annually update an adjustment mechanism to ensure that all costs from any increases in commodity prices",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "not approve any change of rates or related updates to a tariff requested by an electric corporation, gas corporation, water-works corporation, or municipality after the effective date of this section unless such proposal includes a service classification for large data centers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "ensure that all new or modified service classifications and adjustment mechanisms required by paragraph (b) of subdivision five of section sixty-five or paragraph (b) of subdivision five of section eighty-nine-b of this chapter are fully implemented",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than one year after the effective date of this section, the authority, in conjunction with the federally designed bulk system operator, the public service commission, and the New York state climate action council shall determine reasonable energy consumption efficiency goals",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSERDA",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such goals shall align with the benchmarks set forth in the climate leadership and community protection act enacted by chapter one hundred six of the laws of two thousand nineteen and shall be reviewed and updated accordingly, annually.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYSERDA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The public service commission shall, within ninety days from the effective date of this subdivision, commence a proceeding to establish a program under which large data center owners would be required to fund the program",
+    "note": "Covers blind b21 and b22 (the notification process is in this record's summary).",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-24": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the program shall allow such communities to indicate preferences for the installation of any eligible residential technologies or community infrastructure.",
+    "note": "Content of the program PSC must establish: 'the program shall allow such communities to indicate preferences'. X-02 (widened Dec 14): contents of a program are one record with the program, stored as -23."
+   },
+   "2025-A11560-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The proceeding shall further determine the amount of such eligible residential technologies and/or community infrastructure to be installed based on community input and all other factors deemed appropriate by the commission",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The public service commission shall consult with the New York state energy research and development authority, the federally designated bulk system operator, and the empire state development corporation in fulfilling its responsibilities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The proceeding shall determine what measures are appropriate to satisfy such requirements based on input from the host community and all other factors deemed appropriate by the commission",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The public service commission shall consult with the department of environmental conservation and the environmental facilities corporation in fulfilling its responsibilities pursuant to this paragraph.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The Long Island Power Authority shall establish a program for large data centers within its service territory to achieve the same objectives and in the same manner as set forth and described in section eight of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "LIPA",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The enforcement of any construction under this section shall be subject to the requirements of sections two hundred twenty, two hundred twenty-a, two hundred twenty-b, two hundred twenty-i, two hundred twenty-three, two hundred twenty-four-b of this article, and section two hundred twenty-seven of this chapter and within the jurisdiction of the fiscal officer",
+    "note": "Accepted: 'The enforcement of any construction under this section shall be ... within the jurisdiction of the fiscal officer' places enforcement with the named officer. Not on the blind list.",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-32": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Comptroller of the City of New York"
+    },
+    "quote": "The enforcement of any construction under this section shall be subject to the requirements of sections two hundred twenty, two hundred twenty-a, two hundred twenty-b, two hundred twenty-i, two hundred twenty-three, two hundred twenty-four-b of this article, and section two hundred twenty-seven of this chapter and within the jurisdiction of the fiscal officer",
+    "note": "'projects performed pursuant to a permit issued by a city with a population in excess of one million, in which case the \"fiscal officer\" shall mean the comptroller or other analogous officer of such city' is the New York City Comptroller, not the State Comptroller."
+   },
+   "2025-A11560-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Methods of providing notice to a host community shall include, but shall not be limited to, coverage in print or digital publications of general circulation in the community, and such other publications as the department may require.",
+    "note": "Accepted: 'such other publications as the department may require' is a department power to require more notice. Not on the blind list.",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may promulgate regulations regarding financial surety requirements, between an electric corporation, gas corporation, or municipality and a large data center",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In promulgating requirements under this section, the commission shall be authorized to specify policy or other contractual terms, conditions, or defenses which are necessary or are unacceptable in establishing such evidence of financial surety.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department may promulgate regulations regarding financial surety requirements, between a water-works corporation or municipal water system and a large data center",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DPS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In promulgating requirements under this section, the commission shall be authorized to specify policy or other contractual terms, conditions, or defenses which are necessary or are unacceptable in establishing such evidence of financial surety.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "PSC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The fiscal officer may issue rules and regulations governing the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOL",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A11560-33": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Comptroller of the City of New York"
+    },
+    "quote": "The fiscal officer may issue rules and regulations governing the provisions of this section.",
+    "note": "'the comptroller or other analogous officer of such city', a city 'with a population in excess of one million', is the New York City Comptroller, not the State Comptroller."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b4",
+    "quote": "A draft environmental impact report shall be posted on the department's website and shall be subject to at least one hundred twenty days of public comment from the date of posting.",
+    "kind": "duty",
+    "agency": "DEC",
+    "dropped_by": "condition_of_other_record",
+    "note": "The department's own draft report must be posted and opened to comment; an order to act, not a condition of another record."
+   },
+   {
+    "blind": "b25",
+    "quote": "and may also consult with the affected utilities in fulfilling its responsibilities.",
+    "kind": "power",
+    "agency": "PSC",
+    "dropped_by": null,
+    "note": "Express discretion next to the consult duty stored as -26."
+   }
+  ],
+  "effective_date": {
+   "stored": "2026-12-23",
+   "computed": "2026-12-23",
+   "verdict": "correct",
+   "note": "immediately"
+  }
+ }
+}

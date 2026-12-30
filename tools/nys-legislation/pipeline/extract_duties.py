@@ -2687,7 +2687,8 @@ def aj2_named_body(o, text):
 
 
 APPLY_AG11 = True         # Nov 12 2026 (coordinator AG11): 'The court shall have [up to 3 words] jurisdiction of ...' and list items under that lead grant a power (T5 precedent)
-AG11_JURIS = re.compile(r"\bshall\s+have\s+(?:[\w'-]+\s+){0,3}?jurisdiction\b", re.I)
+AG11_VERB = r"(?:(?:also|continue\s+to)\s+)?(?:have|retain)\b"          # night 20261230: 'shall also have', 'shall continue to have' and 'shall retain' jurisdiction grant it too
+AG11_JURIS = re.compile(r"\bshall\s+" + AG11_VERB + r"\s+(?:[\w'-]+\s+){0,3}?jurisdiction\b", re.I)
 AG11_JURIS_LEAD = re.compile(r"\bshall\s+have\s+(?:[\w'-]+\s+){0,3}?jurisdiction\b[^:]{0,400}:\s*$", re.I)
 APPLY_AG12 = True         # Nov 12 2026 (coordinator AG12): a choice-of-law clause ('proceedings shall be governed by subdivision ...') binds no actor unless the sentence says who applies it
 AG12_GOVERNED = re.compile(r"\bshall\s+be\s+governed\s+by\s+(?:the\s+provisions\s+of\s+)?(?:sub)?(?:division|section|paragraph|article|title)\b", re.I)
@@ -2702,7 +2703,7 @@ def b52_cap(quote):
     return bool(APPLY_B52 and B52_CAP.search(quote or "") and not CAP_RE.search(quote or "") and not DEBT_WORDS.search(quote or ""))
 def ag11_power(quote, text):
     """AG11: the quote grants jurisdiction (sentence form) or is an item under a 'shall have jurisdiction of ...:' lead, with no mandatory verb of its own."""
-    if not APPLY_AG11 or re.search(r"\bshall\s+(?!have\b)\w+", quote, re.I):
+    if not APPLY_AG11 or re.search(r"\bshall\s+(?!" + AG11_VERB + r")\w+", quote, re.I):
         return False
     if re.match(r"^\W*(?:neither|no|nor)\b", quote, re.I):
         return False
@@ -7697,7 +7698,7 @@ def build_records(laws):
                     kind = "duty"; o["kind_adjusted"] = "shall_lead_in_duty"; o["lead_in"] = re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}", "", lead)).strip()[:400]
             if kind == "duty" and ag11_power(quote, text):          # AG11
                 kind = "power"; o["kind_adjusted"] = "jurisdiction_power"; bump("ag11_jurisdiction_power")
-            if kind == "duty" and VESTED_POWER.search(quote) and not re.search(r"\bshall\s+(?!have\b)\w+", quote, re.I):          # T5
+            if kind == "duty" and VESTED_POWER.search(quote) and not re.search(r"\bshall\s+(?!" + AG11_VERB + r")\w+", quote, re.I):          # T5
                 kind = "power"; o["kind_adjusted"] = "vested_power"; bump("t5_vested_power")
             # 3. a grant with no mandatory verb is a power
             sp = locate_span(quote, text)
@@ -7989,6 +7990,7 @@ def build_records(laws):
         benefit_increase_no_payer(law, law_d)
         post_pass_audit_1228(law, law_d, law_p)
         post_pass_audit_1229(law, law_d, law_p)
+        post_pass_audit_1230n(law, law_d, law_p)
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         recheck_second_pass(law, text, law_d, law_p)
         sunset_kind(law_d, law_p)
@@ -8887,6 +8889,7 @@ def load_restore_misses():
 
 APPLY_RAISED_CAP = True          # Dec 25 2026: "shall not exceed [three] {{five}} percent": a raised cap is a widened power (Nov 12 2026 ruling), 13 were dropped as caps and 7 laws had no record at all
 RAISED_CAP = re.compile(r"(?:exceed|more than|up to|limited to|sum of|aggregate)[^\[\]{}]{0,80}\[([^\[\]]+)\]\s*\{\{([^{}]+)\}\}")
+RAISED_FROM_FIXED = re.compile(r"\[(?:shall\s+)?be\s+([^\[\]]+)\]\s*\{\{(?:shall\s+)?not\s+(?:to\s+)?exceed\s+([^{}]+)\}\}", re.I)          # night 20261230: "The rates of such tax shall [be one] {{not exceed three}} percent" (2025-A7634)
 _RC_FRACTION = re.compile(r"\b(?:one|two|three|five|seven)-(?:fourths?|eighths?|thirds?|half)\s+of\s+one\b", re.I)
 
 
@@ -8904,7 +8907,8 @@ def _cap_value(s):
 def raised_cap(quote, text):
     """True when the law's own text shows the quoted cap going up."""
     sp = locate_span(quote or "", text)
-    m = RAISED_CAP.search(text[max(0, sp[0] - 5):sp[1] + 40]) if sp else None
+    near = text[max(0, sp[0] - 5):sp[1] + 40] if sp else ""
+    m = RAISED_CAP.search(near) or RAISED_FROM_FIXED.search(near)
     if not m:
         return False
     try:
@@ -9446,6 +9450,42 @@ def post_pass_audit_1229(law, law_d, law_p):
         d = yearly_date_left_out(o, o.get("effective_date") or law.get("enactment_date"))
         if d:
             o.update(deadline_kind="fixed_date", deadline_date=d, recurrence="annual"); bump("yearly_date_left_out")
+
+
+APPLY_AUDIT_1230N = True              # night 20261230: three rules from the audit
+REQUIRED_PARTY = re.compile(r"^\W*(?:the\s+)?(?:[\w-]+\s+){0,3}?(?:commission|commissioner|department|board|office|authority|superintendent)\s+shall\s+(?:also\s+)?require\s+(?:each|every|any|all)\b", re.I)
+POWERS_INCLUDE = re.compile(r"\bpowers\b[^.;:]{0,160}\binclude\s*:", re.I)
+DRAFT_STEP = re.compile(r"\b(?:hearings?|comments?)\b[^.;]{0,100}\bon\s+(?:the|such|said|any)\s+(?:proposed\s+)?draft\b|\bdraft\b[^.;]{0,120}\b(?:shall\s+be\s+(?:posted|published|made\s+available)|public\s+comment)", re.I)
+
+
+def required_party(o):
+    """'The commission shall require each electric corporation and municipality to file ...' is the commission's duty: the municipality is the party to be required (2025-A11560-08, -14)."""
+    return bool(REQUIRED_PARTY.search(o.get("quote") or "") and o.get("agency_org_type") == "local government group")
+
+
+def powers_item(quote):
+    """'The powers of the superintendent include: (1) initiating ...' lists powers, unless the quote also orders something (2013-A7807-05)."""
+    return bool(POWERS_INCLUDE.search(quote or "") and not re.search(r"\b(?:shall|must)\b", quote or "", re.I))
+
+
+def draft_step(o):
+    """A hearing or comment period on a draft waits for the draft, so the law's effective date is not its deadline (criterion 5; 2025-A11560-06, 2019-S6599)."""
+    return o.get("deadline_kind") == "on_effective_date" and bool(DRAFT_STEP.search(re.sub(r"\s+", " ", o.get("quote") or "")))
+
+
+def post_pass_audit_1230n(law, law_d, law_p):
+    if not APPLY_AUDIT_1230N:
+        return
+    for lst in (law_d, law_p):
+        for o in [o for o in lst if required_party(o)]:
+            o["matter_id"] = law["key"]
+            drop(o, "required_party", "the sentence orders the State body to require it of this party; the duty is the State body's (criterion 3)"); lst.remove(o); bump("required_party")
+    for o in [o for o in law_d if powers_item(o.get("quote"))]:
+        o["kind"] = o["kind_rule"] = "power"; o["kind_adjusted"] = "powers_include_lead"; o["deadline_kind"], o["deadline_date"] = "none", None
+        law_d.remove(o); law_p.append(o); law_p.sort(key=lambda r: r["obligation_id"]); bump("powers_include_lead")
+    for o in law_d:
+        if draft_step(o):
+            o["deadline_kind"], o["deadline_date"] = "none", None; bump("draft_step_no_deadline")
 
 
 APPLY_BL1229 = True                   # Dec 29 2026: standing rules from the random audit and the budget-law check (B299, B301, B302, B304, B306)
