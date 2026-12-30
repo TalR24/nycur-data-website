@@ -38,6 +38,21 @@ ONE = dict(rec(2, "The board may hold hearings.", "Test Board", "power"))
 d, p = [rec(1, SENT)], []
 check("a judged record comes back", N.judged_restores(LAW, d, p, {"2099-S1": [ONE]}) == 1 and p[0]["restored_by"] == "two_blind_readers" and p[0]["obligation_id"] == "2099-S1-02")
 check("it is not added twice", N.judged_restores(LAW, d, p, {"2099-S1": [ONE]}) == 0 and len(p) == 1)
+TWIN = dict(ONE, citation="Another Law § 9", own_provision=True)
+check("the same sentence in another provision comes back when marked", N.judged_restores(LAW, d, p, {"2099-S1": [TWIN]}) == 1 and len(p) == 2)
+check("and is not added twice", N.judged_restores(LAW, d, p, {"2099-S1": [TWIN]}) == 0 and len(p) == 2)
+check("without the mark it stays out", N.judged_restores(LAW, d, p, {"2099-S1": [dict(ONE, citation="Third Law § 3")]}) == 0)
+N.settle_restores(LAW, d, p, "§ 1. The board may hold hearings. § 2. The board may hold hearings.")
+check("printed twice, stored twice: both stay and the mark is gone", len(p) == 2 and not any("own_provision" in o for o in p))
+d, p = [], [dict(ONE, restored_by=None, citation="Another Law § 9(a) of the act")]
+N.judged_restores(LAW, d, p, {"2099-S1": [TWIN]})
+N.settle_restores(LAW, d, p, "§ 1. The board may hold hearings.")
+check("printed once and already stored under another citation: the restore goes", len(p) == 1 and p[0]["citation"].startswith("Another Law § 9(a)"))
+N.EFFECTIVE["2099-S1"] = {"effective_date": "2099-01-01", "rule": "immediately", "section_dates": []}
+p = [dict(ONE, restored_by="two_blind_readers", effective_date="2098-06-01", deadline_kind="on_effective_date", deadline_date="2098-06-01")]
+N.settle_restores(LAW, [], p, "§ 1. The board may hold hearings.")
+check("a restore takes the date the parser gives now", p[0]["effective_date"] == "2099-01-01" and p[0]["deadline_date"] == "2099-01-01")
+del N.EFFECTIVE["2099-S1"]
 d, p = [rec(1, SENT), rec(2, "The city shall report.")], []
 N.judged_restores(LAW, d, p, {"2099-S1": [ONE]})
 check("a taken number is replaced, never shared", len({o["obligation_id"] for o in d + p}) == 3)
@@ -51,6 +66,9 @@ norm = lambda s: N.eo.alnum(s or "")
 lost = [r["obligation_id"] for law, L in json.load(open(N.DATA / "judged_restores.json"))["laws"].items() for r in L
         if not any(norm(r["quote"]) in (norm(o["quote"]), norm(o.get("quote_original"))) for o in stored.get(law, []))]
 check("every judged restore is stored %s" % lost[:5], not lost)
+gone = [r["obligation_id"] for law, L in json.load(open(N.DATA / "judged_restores.json"))["laws"].items() for r in L if r.get("own_provision")
+        and not any(norm(r["quote"]) in (norm(o["quote"]), norm(o.get("quote_original"))) and o["citation"] == r["citation"] for o in stored.get(law, []))]
+check("every restore of a repeated sentence is stored under its own provision %s" % gone[:5], not gone)
 left = [o["obligation_id"] for L in stored.values() for o in L if N.NOTICE_CONTENTS.search(o["quote"]) and any(N.NOTICE_SENT.search(x["quote"]) and not N.NOTICE_CONTENTS.search(x["quote"]) for x in L)]
 check("no stored record holds only the contents of a notice of liability %s" % left[:5], not left)
 bond = [o["obligation_id"] for L in stored.values() for o in L if o["agency"] == "State agencies" and N.MENTAL_HEALTH_BONDS.search(o["quote"])]

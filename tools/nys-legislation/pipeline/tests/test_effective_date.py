@@ -106,5 +106,21 @@ r = parse_effective(A8826, "2022-01-15", resolver=stub8826)
 ok = r["section_dates"][0]["effective_date"] == "2022-06-08"
 passed, failed = (passed + 1, failed) if ok else (passed, failed + 1)
 if not ok: print("FAIL D1 signed before the original date", r["section_dates"])
+# Dec 30 2026: "immediately, except that section four ...": the exception's day belongs to its section, never to the act
+IMM = [("§ 22. This act shall take effect immediately, except that: (1) sections four, eleven, and sixteen of this act shall take effect on the ninetieth day after this act shall have become a law; and", "2013-07-31"),
+       ("§ 4. This act shall take effect immediately, provided that section one of this act shall take effect on the first of January next succeeding the date on which this act shall have become a law.", "2013-07-31"),
+       ("§ 14. This act shall take effect immediately and shall apply to all orders of protection regardless of when such orders were issued, except that: (a) the amendments made by section one shall take effect on the sixtieth day after it shall have become a law.", "2013-07-31"),
+       ("§ 26. This act shall take effect immediately, provided however, that if this act is enacted before August 1, 2013, it shall take effect on August 1, 2013;", "2013-08-01"),
+       ("§ 3. This act shall take effect immediately, provided, however, that it shall take effect on the ninetieth day after it shall have become a law.", "2013-10-29"),
+       ("§ 3. This act shall take effect immediately, provided, however, that the provisions of this act shall take effect on the ninetieth day after it shall have become a law.", "2013-10-29")]
+for c, want in IMM:
+    r = parse_effective(c, "2013-07-31")
+    ok = want is None or r["effective_date"] == want
+    passed, failed = (passed + 1, failed) if ok else (passed, failed + 1)
+    if not ok: print("FAIL immediately except", r["effective_date"], c[:80])
+r = parse_effective("§ 14. This act shall take effect immediately and shall apply to all orders of protection regardless of when such orders were issued, except that: (a) the amendments to paragraph b of subdivision 3 of section 240 of the domestic relations law made by section one of this act, and the amendments to subdivision 2 of section 252 of the domestic relations law made by section two of this act shall take effect on the sixtieth day after this act shall have become a law, and shall apply to orders of protection issued on or after such effective date; and", "2013-11-13")
+ok = r["effective_date"] == "2013-11-13" and [x["effective_date"] for x in r["section_dates"]] == ["2014-01-12"] * 2          # 2013-A6547: the excepted amendments keep their own day
+passed, failed = (passed + 1, failed) if ok else (passed, failed + 1)
+if not ok: print("FAIL lettered exceptions", r["effective_date"], r["section_dates"])
 print("%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

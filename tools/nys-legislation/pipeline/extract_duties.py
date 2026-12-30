@@ -28,6 +28,7 @@ import law_definitions  # noqa: E402
 from effective_date import parse_effective  # noqa: E402
 import effective_date as efd  # noqa: E402
 import chapter_lookup  # noqa: E402
+import datetime as _dt  # noqa: E402
 import deadline_rules  # noqa: E402
 import other_state_dates  # noqa: E402
 import researched_dates  # noqa: E402
@@ -4655,6 +4656,31 @@ def citations_differ(a, b):
     return a[1][:n] != b[1][:n]
 
 
+APPLY_SIBLING_PROVISIONS = True         # Dec 30 2026 (two blind reads of 95 removed records): paragraphs that differ only in their number ("ten percent" in (i), "twenty percent" in (ii)) or repeat the same words are records of their own
+_NUMBER_WORDS = re.compile(r"\b(?:\d[\d,.]*(?:st|nd|rd|th)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twent(?:y|ieth)|(?:thir|for|fif|six|seven|eigh|nine)t(?:y|ieth)|hundred(?:th)?|thousand|million|billion|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth|half)(?:-(?:one|two|three|four|five|six|seven|eight|nine|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth))?)\b", re.I)
+
+
+def sibling_provisions(a, b, text):
+    """Two provisions of one section, cited apart: the sentences differ only in their numbers, or the same sentence is printed in each. Laws read by hand (laws_siblings) keep their judged records; the "laws" list of repeated_sentence does not apply
+    here on purpose, since its restores leave again in settle_restores() when the sentence is already stored as often as it is printed."""
+    global _REPEATED_SIBLINGS
+    if not APPLY_SIBLING_PROVISIONS or not citations_differ(a.get("citation"), b.get("citation")):
+        return False
+    if _REPEATED_SIBLINGS is None:
+        p = DATA / "repeated_sentences_judged.json"
+        _REPEATED_SIBLINGS = set(json.loads(p.read_text()).get("laws_siblings", [])) if p.exists() else set()
+    if a.get("matter_id") in _REPEATED_SIBLINGS:
+        return False
+    qa, qb = (re.sub(r"\{\{|\}\}", "", x.get("quote") or "") for x in (a, b))
+    if eo.alnum(qa) != eo.alnum(qb) and eo.alnum(_NUMBER_WORDS.sub(" ", qa)) == eo.alnum(_NUMBER_WORDS.sub(" ", qb)):
+        return True
+    q = min((eo.alnum(qa), eo.alnum(qb)), key=len)[:120]
+    return bool(text) and len(q) >= 60 and _flat_index(text)[0].count(q) > 1
+
+
+_REPEATED_SIBLINGS = None
+
+
 def repeated_sentence(a, b, text):
     """The words of both records are printed in more than one act section and the records cite different provisions. Laws read by hand (data/repeated_sentences_judged.json) are left to their judged records."""
     global _REPEATED_JUDGED
@@ -4700,6 +4726,8 @@ def dedupe_law(lst, text=None):
                     bump("b120_far_apart_kept"); continue
                 if repeated_sentence(a, b, text):
                     bump("repeated_sentence_kept"); continue
+                if sibling_provisions(a, b, text):
+                    bump("sibling_provisions_kept"); continue
                 if APPLY_B176 and b176_distinct_appointers(a, b):          # B176 (Nov 24 ruling): one appointment record per appointing actor
                     a["dup_fix"] = b["dup_fix"] = "B176"; bump("b176_appointers_kept"); continue
                 has_a, has_b = a.get("deadline_kind") not in (None, "none"), b.get("deadline_kind") not in (None, "none")
@@ -7253,6 +7281,21 @@ APPLY_B252 = True          # Dec 19 2026 (B252): 'shall be enforced (concurrentl
 APPLY_B59 = True           # Dec 19 2026 (B59): a 'shall be authorized to' / 'is hereby authorized to' lead is a power lead, its items stay powers
 APPLY_B188 = True          # Dec 19 2026 (B188, keeper for B181): an item under a power lead stays a power even when a subordinate clause inside it holds 'shall'
 APPLY_B248 = False  # OFF Dec 18 2026, judge 6/9: an item under a "shall include ... the following" colon clause is a duty;          # Dec 19 2026 (B248): rescued_imperative_item keeps the model's power when the item has no mandatory word and its lead is not mandatory
+APPLY_POWER_LEAD = True          # Dec 30 2026 (two blind readers, 25 of 25): "The Commission shall have all powers necessary ... including the power to:" was read as an order because of its "shall have"
+_POWER_LEAD = re.compile(r"(?i)\bpowers?\b[^:;.]{0,120}?(?:\bto\b|\bfollowing\b|\binclud(?:e|ing)\b[^:;.]{0,60})[^:;.]{0,40}:?\W*$"
+                         r"|\b(?:authorized|empowered|authority)\b[^:;.]{0,60}\bto\b[^:;.]{0,60}:?\W*$|\bmay\b[^:;.]{0,60}:?\W*$")
+_ORDER_LEAD = re.compile(r"(?i)\bshall\s*:|\bdut(?:y|ies)\b|responsibilit|\bfunctions\b|\bshall (?!have\b|include\b|be (?:hereby )?(?:authorized|empowered)|not be limited)|\bmust\b|\brequired\b|\bdirected\b")
+
+
+_NEGATED_LEAD = re.compile(r"(?i)\b(?:may|shall|is|are) not\b(?! be limited)|\b(?:no|neither|nor)\b[^:;.]{0,80}\b(?:may|authorized|empowered|powers?)\b")
+
+
+def power_lead(lead):
+    """True when the lead-in's last sentence only grants: "shall have the power to:", "is authorized to:". A lead that names duties or orders an act is not one."""
+    s = re.split(r"(?<=[.;])\s+(?=[A-Z])", (lead or "").strip())[-1]
+    return bool(_POWER_LEAD.search(s)) and not _ORDER_LEAD.search(s) and not _NEGATED_LEAD.search(s)
+
+
 B103_MARK = re.compile(r"\[\s*may\s*\]\s*\{\{\s*(?:shall|must)\b", re.I)
 B86_SUBORD = re.compile(r"\b(?:that|which|who|whom|whose|if|unless|until|whether|so that|as|when|where|because|since|while|although|than|after|before)\b", re.I)
 B86_MODAL = re.compile(r"\b(?:will|must)\b(?!\s+be\b)", re.I)
@@ -7635,6 +7678,8 @@ def build_records(laws):
                 if (APPLY_B248 and kind == "duty" and o.get("rescued_imperative_item") and o.get("kind_model") == "power" and not o.get("x5_lead")
                         and not MANDATORY.search(quote) and not MANDATORY.search(o.get("lead_in") or "") and not B248_DUTY_LEAD.search(o.get("lead_in") or "")):
                     kind = "power"; o["kind_fix"] = "b248"; bump("b248_model_power_kept")          # B248: the model said power, the item has no mandatory word and its lead is not mandatory
+            if (APPLY_POWER_LEAD and kind == "duty" and o.get("kind_from_lead_in") == "duty" and o.get("kind_model") == "power" and power_lead(o.get("lead_in"))):
+                kind = "power"; o["kind_adjusted"] = "power_lead"; bump("power_lead_item")
             if (kind == "duty" and o.get("kind_model") == "power" and o.get("kind_list_item") and not o.get("kind_from_lead_in")
                     and not MANDATORY.search(quote) and not DEBT_WORDS.search(quote)):
                 kind = "power"; o["kind_adjusted"] = "model_power_kept"; bump("list_item_keeps_model_power")     # no mandatory verb aimed at the actor
@@ -7938,6 +7983,7 @@ def build_records(laws):
         post_pass_n1225(law_d, law_p, text)
         post_pass_x20(law, law_d, law_p, text)
         judged_restores(law, law_d, law_p)
+        settle_restores(law, law_d, law_p, text)
         post_pass_backlog1225(law, law_d, law_p)
         standing_no_deadline(law_d)
         benefit_increase_no_payer(law, law_d)
@@ -7946,6 +7992,7 @@ def build_records(laws):
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         recheck_second_pass(law, text, law_d, law_p)
         sunset_kind(law_d, law_p)
+        sunset_summaries(law_d + law_p)
         post_pass_bl1229(law, law_d, law_p)          # Dec 29 2026: the classes the random and budget-law audits found (B299, B301, B302, B304)
         widen_quotes(law, law_d + law_p, text)
         for o in law_d + law_p:
@@ -9557,6 +9604,46 @@ def sunset_kind(law_d, law_p):
     law_p.sort(key=lambda r: r["obligation_id"])
 
 
+APPLY_SUNSET_SUMMARY = True          # Dec 30 2026: 332 summaries ended in a cut-off copy of the clause ("now running to the date in: This act shall take effect ...")
+_SUNSET_END = re.compile(r"(?i)\bexpires?\b|\bexpired\b|\brepealed\b|\bterminates?\b|\buntil\b|effect after")
+_SUNSET_OLD = re.compile(r"^Continue the (authority granted|moratorium set) by an earlier chapter, now running to the date in: ")
+
+
+def sunset_summary(q, what="the authority an earlier law granted"):
+    """'Continue the authority an earlier law granted until June 30, 2027.' from the clause that sets the new date. Several dates, or none code can read, give no date."""
+    q = re.sub(r"\{\{|\}\}", "", q or "")
+    live = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]?", " ", q))
+    if not _SUNSET_END.search(live) and re.search(r"\[[^\]]*(?:expir|repeal|terminat|in full force and effect for)", q, re.I):
+        return "Continue %s with no end date." % what
+    found = set()
+    for m in _SUNSET_END.finditer(live):
+        near = live[m.end():m.end() + 110].split(";")[0]
+        ds = deadline_rules.full_dates(near)
+        y = re.search(r"(?i)^[^,]{0,45}?\b(\w+(?:-\w+)?) years (?:after|from|thereafter)([^,;]{0,60})", near)
+        if y and (not ds or near.find(y.group(1)) < 20):
+            found.add(y.group(1).lower() + (" years after it became law" if re.search(r"(?i)\blaw\b", y.group(2)) else " years after it took effect"))
+        elif ds:
+            found.add(ds[0])
+    if len(found) != 1:
+        return "Continue %s past the end date first set for it." % what
+    x = found.pop()
+    if len(x) == 10 and x[4] == "-":
+        try:
+            d = _dt.date.fromisoformat(x)
+        except ValueError:          # "February 30": a drafting error in the law, never a reason to stop the build
+            return "Continue %s past the end date first set for it." % what
+        return "Continue %s until %s %d, %d." % (what, d.strftime("%B"), d.day, d.year)
+    return "Continue %s until %s." % (what, x)
+
+
+def sunset_summaries(records):
+    for o in records if APPLY_SUNSET_SUMMARY else ():
+        m = _SUNSET_OLD.match(o.get("action_summary") or "")
+        if m:
+            o["action_summary"] = sunset_summary(o.get("quote"), "the authority an earlier law granted" if m.group(1).startswith("auth") else "the moratorium an earlier law set")
+            bump("sunset_summary")
+
+
 APPLY_BENEFIT_NO_PAYER = True         # Dec 27 2026 (Tal, X-19): a benefit that "shall be escalated" and names no payer is an amount, not a duty
 BENEFIT_ESCALATED = re.compile(r"\bshall be escalated by adding\b", re.I)
 BENEFIT_PAYER = re.compile(r"\bshall be paid by\b|\b(?:comptroller|city|county|town|village|system|fund) shall (?:pay|escalate|increase)\b", re.I)
@@ -9664,7 +9751,8 @@ def judged_restores(law, law_d, law_p, table=None):
     n = 0
     for rec in table.get(law["key"]) or []:
         q = eo.alnum(rec["quote"])
-        if any(eo.alnum(o.get("quote") or "") == q and o.get("agency") == rec.get("agency") for o in law_d + law_p):
+        # Dec 30 2026: "own_provision" marks a sentence the law prints again in another provision; only a record of that same provision blocks it
+        if any(eo.alnum(o.get("quote") or "") == q and o.get("agency") == rec.get("agency") and (not rec.get("own_provision") or o.get("citation") == rec.get("citation")) for o in law_d + law_p):
             continue
         o = json.loads(json.dumps(rec))
         used = {r["obligation_id"] for r in law_d + law_p}
@@ -9682,6 +9770,28 @@ def judged_restores(law, law_d, law_p, table=None):
         for lst in (law_d, law_p):
             lst.sort(key=lambda r: r["obligation_id"])
     return n
+
+
+def settle_restores(law, law_d, law_p, text):
+    """After judged_restores: a marked restore whose sentence is then stored for that body more often than the law prints it goes out again (the provision was
+    already there under another way of citing it), and every restore takes the effective date the parser gives its section now, not the one it was saved with."""
+    eff = EFFECTIVE.get(law["key"]) or {}
+    for lst in (law_d, law_p):
+        for o in [r for r in lst if r.get("restored_by") == "two_blind_readers"]:
+            if o.pop("own_provision", None) and text:
+                q = eo.alnum(re.sub(r"\{\{|\}\}", "", o.get("quote") or ""))
+                same = [r for r in lst if (r.get("agency"), r.get("agency_unit")) == (o.get("agency"), o.get("agency_unit")) and eo.alnum(re.sub(r"\{\{|\}\}", "", r.get("quote") or "")) == q]
+                printed = _flat_index(text)[0].count(q)
+                if printed and len(same) > printed:
+                    lst.remove(o); bump("judged_restore_already_stored"); continue
+            if not eff.get("effective_date"):
+                continue
+            d, src = section_effective(o, text, eff)
+            if d and d != o.get("effective_date"):
+                if o.get("deadline_kind") == "on_effective_date" and o.get("deadline_date") == o.get("effective_date"):
+                    o["deadline_date"] = d
+                o["effective_date"], o["effective_rule"] = d, eff.get("rule") if src == "law" else "section_" + src
+                bump("judged_restore_date")
 
 
 def post_pass_n1225(law_d, law_p, text):

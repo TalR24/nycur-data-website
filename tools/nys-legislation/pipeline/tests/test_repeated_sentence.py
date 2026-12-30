@@ -41,5 +41,21 @@ judged = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 law = sorted(judged)[0]
 a, b = rec(1, "Section 1 of the act"), rec(2, "Section 2 of the act"); a["matter_id"] = b["matter_id"] = law
 check("laws read by hand are left alone", not ed.repeated_sentence(a, b, T))
+Q1 = "Assessed value shall be reduced by fifteen percent where the property lost at least ten percent but less than twenty percent of its improved value because of the storm."
+Q2 = Q1.replace("fifteen", "twenty-five").replace("ten percent", "twenty percent", 1).replace("than twenty percent", "than thirty percent")
+
+
+def par(i, cite, q, law="2099-S1"):
+    return dict(rec(i, cite), quote=q, matter_id=law)
+
+
+check("paragraphs that differ in their numbers", ed.sibling_provisions(par(1, "Section 4(a)(i) of the act", Q1), par(2, "Section 4(a)(ii) of the act", Q2), ""))
+check("one paragraph, two readings", not ed.sibling_provisions(par(1, "Section 4(a) of the act", Q1), par(2, "Section 4(a)(ii) of the act", Q2), ""))
+check("other words differ too", not ed.sibling_provisions(par(1, "Section 4(a)(i) of the act", Q1), par(2, "Section 4(a)(ii) of the act", Q2 + " The assessor files it."), ""))
+check("same words in two paragraphs", ed.sibling_provisions(par(1, "Tax Law \u00a7 5(a)", Q1), par(2, "Tax Law \u00a7 5(b)", Q1), "(a) " + Q1 + " (b) " + Q1))
+check("same words printed once", not ed.sibling_provisions(par(1, "Tax Law \u00a7 5(a)", Q1), par(2, "Tax Law \u00a7 5(b)", Q1), "(a) " + Q1))
+check("sibling paragraphs both kept", len(ed.dedupe_law([par(1, "Section 4(a)(i) of the act", Q1), par(2, "Section 4(a)(ii) of the act", Q2)], "x")) == 2)
+SL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "repeated_sentences_judged.json")))["laws_siblings"][0]
+check("laws whose removed records were read keep their judged records", not ed.sibling_provisions(par(1, "Section 4(a)(i) of the act", Q1, SL), par(2, "Section 4(a)(ii) of the act", Q2, SL), ""))
 print("%d passed, %d failed" % (ok, bad))
 sys.exit(1 if bad else 0)

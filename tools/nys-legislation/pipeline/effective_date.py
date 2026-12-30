@@ -203,10 +203,18 @@ def _calendar_form(low, signed):
     return None
 
 
+APPLY_IMMEDIATE_EXCEPT = True    # Dec 30 2026 (blind audit r, 2013-A7807; 6 laws): "immediately, except that section four shall take effect on the ninetieth day" gave section four's day to the act
+IMMEDIATE_EXCEPT = re.compile(r"(?i)^(\W*this act shall take effect immediately\b(?:(?!shall take effect)[^;:]){0,140}?),?\s+(?:except|provided)\b(?!,?\s*(?:however\b)?,?\s*(?:that\b)?,?\s*(?:if|it|this act|the provisions of this act|such act|the act)\b)")
+
+
 def _single(clause, signed, ref=None):
     """(effective_date, rule, reference_info) for the first 'shall take effect' statement of the clause."""
     c = re.sub(r"^\s*(?:§|Section|S)\s*\d+\.\s*", "", clause)
     sent = re.split(r";|:\s+(?=provided)|,?\s+(?:and\s+)?provided(?:,?\s+however,?)?,?\s+that:\s+(?=\(?\w{1,4}(?:-\w)?[.)])|\.\s+(?=[A-Z])", c)[0]      # E3: "take effect July 1, 2014: provided, however, ... same date as such chapter" is a proviso, not the main rule
+    if APPLY_IMMEDIATE_EXCEPT:
+        m = IMMEDIATE_EXCEPT.match(sent)
+        if m and not re.search(r"(?i)same date|same manner", sent[m.end():]):          # sections that start with another chapter keep that chapter's date (2021-A8839, 2021-S7830, 2019-S7505 Part S)
+            sent = m.group(1)
     low = sent.lower()
     sm = re.search(r"same date and in the same manner|same date and same manner|same manner and on the same date", low)
     if APPLY_B300:
@@ -1018,7 +1026,7 @@ def section_statements(clause, text, signed, eff, resolver=None):
             left = joined
         if not subjects or not _LEAD.search(left):
             continue
-        since = re.split(r";|\.\s|\bprovided\b", left)[-1]
+        since = re.split(r";|\.\s|\bprovided\b|\bexcept\b", left)[-1]          # Dec 30 2026: "regardless of when such orders were issued, except that: (a) the amendments ..." holds no condition (2013-A6547)
         if re.search(r"\b(?:if|when|until|unless)\b", since, re.I):
             last = None
             continue

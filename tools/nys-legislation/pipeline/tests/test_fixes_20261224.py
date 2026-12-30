@@ -75,7 +75,8 @@ S = [r for y in range(2009, 2027, 2) for k, kk in (("duties", "obligations"), ("
 check("no deadline precedes signing", not [r["obligation_id"] for r in S if r.get("deadline_date") and str(r["deadline_date"])[:10] < str(r["enactment_date"])[:10]])
 check("no naming clause is stored", not [r["obligation_id"] for r in S if r["kind"] == "duty" and ed.N1224_NAMED.search(r["quote"]) and not ed.N1224_ACTS.search(r["quote"])])
 check("Sullivan County's community preservation power is stored", len([r for r in S if r["matter_id"] == "2025-S8938"]) == 2)
-check("no stored holder overrides a body the reader named", not [r["obligation_id"] for r in S if ed.n1224_named_body(r)])
+RF = json.load(open(ed.RECHECK_FIXES_FILE))["records"]
+check("no stored holder overrides a body the reader named", not [r["obligation_id"] for r in S if ed.n1224_named_body(r) and "agency" not in ((RF.get(r.get("recheck_fix")) or {}).get("fixes") or {})])          # a holder two readers set by hand outranks the first reader (2017-S7509-79)
 check("the privacy policy record gold calls real is stored", [r for r in S if r["matter_id"] == "2023-A2852" and "privacy policy" in r["quote"]])
 print("%d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)
