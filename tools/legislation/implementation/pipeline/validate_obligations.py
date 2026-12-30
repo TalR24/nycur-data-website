@@ -100,6 +100,7 @@ SIX_MONTHLY = re.compile(
 # names like "the office of child care and early childhood education".
 sys.path.insert(0, str(HERE))
 import lead_classes  # noqa: E402
+import quote_act  # noqa: E402
 try:
     from sweep_restated_duties import split_markers, restated_spans, condense, locate, AMENDED  # noqa: E402
 except Exception:                                        # noqa: BLE001
@@ -782,6 +783,18 @@ def main() -> None:
         rd = _ped(re.sub(r"\[[^\]]*\]", " ", t), laws[mid].get("enactment_date"))
         if rd and rd != stored:
             soft["effective_date_second_reader"].append(f"{laws[mid]['law_number_display'] or mid}: stored {stored}, rule {rd}")
+
+    # --- the law's words shown beside a quote (Dec 30 2026, quote_act.py) ----
+    # HARD: the words must stand in the law. SOFT: a quote that shows only the
+    # object or a list item and that no reader has settled yet.
+    hard["quote_lead_not_in_law_text"]
+    for o in obs + powers:
+        t = texts.get(str(o["matter_id"]))
+        if o.get("quote_lead") and t and not quote_present(o["quote_lead"], t):
+            hard["quote_lead_not_in_law_text"].append(f"{o['obligation_id']}: {o['quote_lead'][:70]}")
+    _ok_path = DATA / "quote_act_ok.json"
+    _settled = set(json.loads(_ok_path.read_text())["keys"]) if _ok_path.exists() else set()
+    soft["quote_leaves_out_the_act"] = [f"{o['obligation_id']}: {(o.get('quote') or '')[:70]}" for o in quote_act.open_records(obs + powers, _settled)]
 
     # --- SOFT: a board-procedure clause stored as a record (Dec 11 2026) -----
     # Tal's Dec 3 2026 ruling: vacancy clauses and members choosing their own

@@ -1333,6 +1333,9 @@ def apply_record_overrides(records: list[dict], matter_id: str,
                     if k == "kind":
                         match["kind_override"] = fields[k]
                     match[k] = fields[k]
+            # the add wrote this record's summary, so a corrected summary on the add reaches it on a rebuild from committed data (Dec 30 2026)
+            if fields.get("action_summary") and re.search(r"-ov\d+$", str(match.get("obligation_id") or "")) and _is_add_product(match):
+                match["action_summary"] = fields["action_summary"]
             if fields.get("citation") and not match.get("citation"):
                 match["citation"] = fields["citation"]   # a judged citation fills a blank one
             continue
@@ -1467,6 +1470,7 @@ def apply_unspecified_agency_rules(o: dict, agencies_by_canon: dict) -> bool:
 # the one-off restated_candidates.json a prior sweep wrote), via the same
 # split_markers/restated_spans/condense/locate logic sweep_restated_duties.py
 # uses to find these blocks in the first place.
+import judged_additions  # noqa: E402
 import law_definitions  # noqa: E402
 import lead_classes  # noqa: E402
 from sweep_restated_duties import (  # noqa: E402
@@ -2759,6 +2763,7 @@ def main() -> None:
         for o in prev.get("obligations", []) + prev_powers:
             obs_by_matter.setdefault(o["matter_id"], []).append(
                 {k: v for k, v in o.items() if k not in joined_keys})
+        judged_additions.clear_researched_dates(prev.get("laws", []))
         for l in prev.get("laws", []):
             prior[l["matter_id"]] = {
                 "matter_id": l["matter_id"],
@@ -3138,6 +3143,8 @@ def main() -> None:
             leave_out(o, "privacy_limit_on_a_report", o["matter_id"])
     flat = [o for o in flat if not privacy_limit_only(o.get("quote"))]
     powers = [o for o in powers if not privacy_limit_only(o.get("quote"))]
+    log.info("Judged additions: %d quotes given the law's words for the act, %d records given a researched effective date",
+             judged_additions.add_quote_leads(flat + powers), judged_additions.add_effective_dates(flat + powers, law_summaries))
     clear_reprint_dates(flat + powers)
     restated_kept = sum(1 for o in flat + powers if o.get("restated"))
     # recomputed only for laws whose text is cached; every other law keeps

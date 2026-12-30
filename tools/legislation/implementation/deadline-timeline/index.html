@@ -250,13 +250,13 @@
 
     <div class="tab-row" id="tabRow">
       <button class="tab-btn active" data-tab="upcoming">Upcoming <span class="count" id="cntUpcoming"><!-- static:dt-cnt-upcoming:start -->
-(151)
+(153)
 <!-- static:dt-cnt-upcoming:end --></span></button>
       <button class="tab-btn" data-tab="overdue">Past due <span class="count" id="cntOverdue"><!-- static:dt-cnt-overdue:start -->
-(1,182)
+(1,192)
 <!-- static:dt-cnt-overdue:end --></span></button>
       <button class="tab-btn" data-tab="recurring">Recurring duties <span class="count" id="cntRecurring"><!-- static:dt-cnt-recurring:start -->
-(4,571)
+(4,569)
 <!-- static:dt-cnt-recurring:end --></span></button>
     </div>
 
@@ -492,7 +492,8 @@ function loadFolded(url, key, agUrl) {
       + '</div>'
       + '<div class="tl-action">' + esc(o.action_summary) + '</div>'
       + '<div class="tl-detail">'
-      + (o.quote ? '<div class="tl-quote">“' + esc(o.quote) + '”</div>' : '')
+      + (o.quote ? '<div class="tl-quote">“' + esc(lawWords(o)) + '”</div>' : '')
+      + (o.quote_lead_place === 'outside' ? '<div class="tl-meta">' + OUTSIDE + '</div>' : '')
       + '<div class="tl-meta meta-parts"><span>' + (window.LawLinks ? LawLinks.cite(o.citation, esc) : esc(o.citation || '')) + '</span>'
       + (o.deadline_text ? '<span>' + esc(o.deadline_text) + '</span>' : '') + '</div>'
       + '<div class="tl-links">'
@@ -523,6 +524,14 @@ function loadFolded(url, key, agUrl) {
     var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     var p = iso.split('-');
     return months[parseInt(p[1], 10) - 1] + ' ' + parseInt(p[2], 10) + ', ' + p[0];
+  }
+
+  var OUTSIDE = 'This law prints only the wording it changed. The sentence that wording belongs to is in the existing code.';
+  // The quote can hold only the object or a list item; quote_lead holds the law's words that say who must or may do what
+  function lawWords(o) {
+    var q = o.quote, l = o.quote_lead, p = o.quote_lead_place;
+    if (!l) return q;
+    return p === 'joined' ? l + ' ' + q : p === 'next' ? q + ' ' + l : p === 'after' ? q + ' \u2026 ' + l : l + ' \u2026 ' + q;
   }
 
   function esc(s) {

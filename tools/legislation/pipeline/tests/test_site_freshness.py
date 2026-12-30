@@ -292,6 +292,7 @@ def rebuild():
     pipe.mkdir(parents=True)
     shutil.copy(IMPL / "pipeline/build_static_snapshots.py", pipe / "build_static_snapshots.py")
     shutil.copy(IMPL / "pipeline/build_law_links.py", pipe / "build_law_links.py")  # imported for the Law Reader citation links
+    shutil.copy(IMPL / "pipeline/quote_act.py", pipe / "quote_act.py")  # imported for the law's words shown beside a quote
     for script in (pipe / "build_static_snapshots.py", tmp / "pipeline/build_fiscal_static_snapshots.py"):
         r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, cwd=str(tmp))
         if r.returncode:

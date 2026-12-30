@@ -474,7 +474,7 @@
         + '</div>'
         + unitLine(o)
         + '<div class="ob-action">' + esc(o.action_summary) + '</div>'
-        + (o.quote ? '<div class="ob-quote">“' + esc(o.quote) + '”'
+        + (o.quote ? '<div class="ob-quote">“' + esc(lawWords(o)) + '”' + outsideNote(o)
             + (o.quote_verified ? '' : '<div class="unverified-note">This quote could not be verified verbatim against the law text and may be paraphrased.</div>')
             + (o.quotes_restated_text ? '<div class="restated-note">This wording predates the law shown. The law reprints the code section it amends, and this text sits outside the part it changed, so the duty is real but an earlier law probably created it.</div>' : '')
             + '</div>' : '')
@@ -500,7 +500,7 @@
           + '</div>'
           + unitLine(o)
           + '<div class="ob-action">' + esc(o.action_summary) + '</div>'
-          + (o.quote ? '<div class="ob-quote">“' + esc(o.quote) + '”</div>' : '')
+          + (o.quote ? '<div class="ob-quote">“' + esc(lawWords(o)) + '”' + outsideNote(o) + '</div>' : '')
           + '</div>';
       });
       html += '</details>';
@@ -537,7 +537,7 @@
           + '</div>'
           + unitLine(p)
           + '<div class="ob-action">' + esc(p.action_summary) + '</div>'
-          + (p.quote ? '<div class="ob-quote">“' + esc(p.quote) + '”'
+          + (p.quote ? '<div class="ob-quote">“' + esc(lawWords(p)) + '”' + outsideNote(p)
               + (p.quote_verified ? '' : '<div class="unverified-note">This quote could not be verified verbatim against the law text and may be paraphrased.</div>')
               + (p.quotes_restated_text ? '<div class="restated-note">This wording predates the law shown. The law reprints the code section it amends, and this text sits outside the part it changed, so the power is real but an earlier law probably created it.</div>' : '')
               + '</div>' : '')
@@ -562,7 +562,7 @@
           + '</div>'
           + unitLine(p)
           + '<div class="ob-action">' + esc(p.action_summary) + '</div>'
-          + (p.quote ? '<div class="ob-quote">“' + esc(p.quote) + '”</div>' : '')
+          + (p.quote ? '<div class="ob-quote">“' + esc(lawWords(p)) + '”' + outsideNote(p) + '</div>' : '')
           + '</div>';
       });
       html += '</details>';
@@ -618,6 +618,16 @@
     var p = iso.split('-');
     return months[parseInt(p[1], 10) - 1] + ' ' + parseInt(p[2], 10) + ', ' + p[0];
   }
+
+  var OUTSIDE = 'This law prints only the wording it changed. The sentence that wording belongs to is in the existing code.';
+  // The quote can hold only the object or a list item; quote_lead holds the law's words that say who must or may do what
+  function lawWords(o) {
+    var q = o.quote, l = o.quote_lead, p = o.quote_lead_place;
+    if (!l) return q;
+    return p === 'joined' ? l + ' ' + q : p === 'next' ? q + ' ' + l : p === 'after' ? q + ' \u2026 ' + l : l + ' \u2026 ' + q;
+  }
+
+  function outsideNote(o) { return o.quote_lead_place === 'outside' ? '<div class="restated-note">' + OUTSIDE + '</div>' : ''; }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')

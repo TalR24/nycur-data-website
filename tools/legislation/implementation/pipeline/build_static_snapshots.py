@@ -26,6 +26,10 @@ SITE_ROOT = next(p for p in Path(__file__).resolve().parents if (p / "CNAME").is
 HUB = SITE_ROOT / "tools/legislation"
 sys.path.insert(0, str(SITE_ROOT / "seo"))
 from static_snapshot import inject  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quote_act  # noqa: E402
+
+OUTSIDE = "This law prints only the wording it changed. The sentence that wording belongs to is in the existing code."          # the page prints the same note
 
 TOP_N = 10
 changed = []
@@ -286,7 +290,8 @@ def tl_card(o):
             % (" unspec" if o.get("agency") == "Unspecified" else "", esc(o.get("agency_full")), esc(o.get("agency")),
                esc(o.get("law_number_display") or o.get("file_number")))
             + '<div class="tl-action">%s</div><div class="tl-detail">' % esc(o.get("action_summary"))
-            + ('<div class="tl-quote">\u201c%s\u201d</div>' % esc(o["quote"]) if o.get("quote") else "")
+            + ('<div class="tl-quote">\u201c%s\u201d</div>' % esc(quote_act.shown(o)) if o.get("quote") else "")
+            + ('<div class="tl-meta">%s</div>' % OUTSIDE if o.get("quote_lead_place") == "outside" else "")
             + '<div class="tl-meta meta-parts"><span>%s</span>%s</div>' % (cite_html(o.get("citation")),
                                                   "<span>%s</span>" % esc(o["deadline_text"]) if o.get("deadline_text") else "")
             + '<div class="tl-links"><a href="../law/?law=%s">Full law checklist \u2192</a>'

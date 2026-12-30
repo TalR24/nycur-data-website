@@ -307,14 +307,14 @@
 
     <div class="result-row">
       <p class="result-count" id="resultCount"><!-- static:pt-count:start -->
-Showing <strong>1–10</strong> of 1,759 matching powers
+Showing <strong>1–10</strong> of 1,763 matching powers
 <!-- static:pt-count:end --></p>
       <div class="quick-stats">
         <span class="qs"><span class="n" id="qsAgencies"><!-- static:pt-agencies:start -->
 76
 <!-- static:pt-agencies:end --></span><span class="l">agencies</span></span>
         <span class="qs"><span class="n" id="qsLaws"><!-- static:pt-laws:start -->
-712
+714
 <!-- static:pt-laws:end --></span><span class="l">laws granting powers</span></span>
       </div>
     </div>
@@ -664,7 +664,7 @@ function loadFolded(url, key, agUrl) {
       if (q) {
         var hay = (o.action_summary + ' ' + o.agency + ' ' + o.agency_full + ' ' + (o.agency_unit || '') + ' ' +
                    o.law_number_display + ' ' + o.file_number + ' ' + o.law_title + ' ' +
-                   o.citation + ' ' + (o.quote || ''));
+                   o.citation + ' ' + (o.quote || '') + ' ' + (o.quote_lead || ''));
         if (!searchMatch(hay, q)) return false;
       }
       return true;
@@ -799,10 +799,19 @@ function loadFolded(url, key, agUrl) {
     });
   }
 
+  var OUTSIDE = 'This law prints only the wording it changed. The sentence that wording belongs to is in the existing code.';
+  // The quote can hold only the object or a list item; quote_lead holds the law's words that say who must or may do what
+  function lawWords(o) {
+    var q = o.quote, l = o.quote_lead, p = o.quote_lead_place;
+    if (!l) return q;
+    return p === 'joined' ? l + ' ' + q : p === 'next' ? q + ' ' + l : p === 'after' ? q + ' \u2026 ' + l : l + ' \u2026 ' + q;
+  }
+
   function detailRow(o) {
     var quoteBlock = '';
     if (o.quote) {
-      quoteBlock = '<div class="detail-quote"><p>“' + esc(o.quote) + '”</p>'
+      quoteBlock = '<div class="detail-quote"><p>“' + esc(lawWords(o)) + '”</p>'
+        + (o.quote_lead_place === 'outside' ? '<p class="cite">' + OUTSIDE + '</p>' : '')
         + '<p class="cite">' + (window.LawLinks ? LawLinks.cite(o.citation, esc) : esc(o.citation || '')) + '</p>'
         + (o.quote_verified ? '' : '<p class="unverified-note">This quote could not be verified verbatim against the law text and may be paraphrased.</p>')
         + (o.quotes_restated_text ? '<p class="restated-note">This wording predates the law shown. The law reprints the code section it amends, and this text sits outside the part it changed, so the power is real but an earlier law probably created it.</p>' : '')
