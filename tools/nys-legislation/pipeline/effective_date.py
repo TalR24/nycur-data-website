@@ -176,6 +176,33 @@ def _b219(low, signed, ref):
 SAME_DATE_AS_CHAPTER = re.compile(r"\btakes? effect (?:on |at )?the same (?:date|day|time)(?: and)?(?:,? (?:the )?in)?(?: the)?(?: same)?(?: manner)?,? as (?:(?:sections?|subparts?|parts?) [\w,\s-]{1,60}? of )*(?:a |such )?chapter\b", re.I)
 
 
+APPLY_CALENDAR_FORMS = True      # Dec 30 2026: four calendar forms the parser left without a date (2009-A8866, 2009-A6020, 2009-A8294, 2013-A5503), and an act clause printed without its section sign
+
+
+def _calendar_form(low, signed):
+    """(date, rule) for a start the calendar settles from the signing date alone, else None."""
+    if re.search(r"takes? effect (?:on )?(?:the )?first day of the month next (?:commencing|beginning) after (?:it|this act) shall have become a law", low):
+        return add_months(date(signed.year, signed.month, 1), 1), "first_of_month_after_law"
+    m = re.search(r"takes? effect (?:on )?(?:the )?first day of the (?:first )?month (?:next )?(?:beginning|commencing) (?:at least )?(\d+|[a-z -]+?) days(?: or more)? after (?:it|this act) shall have become a law", low)
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else words_to_int(m.group(1))
+        d = signed + timedelta(days=n) if n else None
+        if d:
+            return (d if d.day == 1 else add_months(date(d.year, d.month, 1), 1)), "first_of_month_after_nth_day"
+    m = re.search(r"takes? effect (?:on )?(?:the )?first day of (?:a|the) sales tax quarterly period\b.{0,80}?next (?:commencing|beginning) at least (\d+|[a-z -]+?) days after (?:it|this act) shall have become a law", low)
+    if m:          # Tax Law § 1136(b): the quarters end with February, May, August and November
+        n = int(m.group(1)) if m.group(1).isdigit() else words_to_int(m.group(1))
+        d = signed + timedelta(days=n) if n else None
+        if d:
+            return next(q for q in (date(y, mo, 1) for y in (d.year, d.year + 1) for mo in (3, 6, 9, 12)) if q >= d), "sales_tax_quarter"
+    if re.search(r"takes? effect (?:on )?(?:the )?first(?: day)? of january (?:of|in) the second calendar year (?:commencing|beginning) after (?:it|this act) shall have become a law", low):
+        return date(signed.year + 2, 1, 1), "january_of_second_year"
+    m = re.search(r"takes? effect (?:on )?(?:the )?(first|second) of january, next (?:succeeding|following) (?:the date on which|after) (?:it|this act) shall have become a law", low)
+    if m:
+        return next_succeeding(1, 1 if m.group(1) == "first" else 2, signed), "day_of_month_next_succeeding"
+    return None
+
+
 def _single(clause, signed, ref=None):
     """(effective_date, rule, reference_info) for the first 'shall take effect' statement of the clause."""
     c = re.sub(r"^\s*(?:§|Section|S)\s*\d+\.\s*", "", clause)
@@ -206,6 +233,9 @@ def _single(clause, signed, ref=None):
         if n is not None:
             d = signed + timedelta(days=n)
             return add_months(date(d.year, d.month, 1), 1), "first_of_month_after_nth_day", None
+    hit = _calendar_form(low, signed) if APPLY_CALENDAR_FORMS else None
+    if hit:
+        return hit[0], hit[1], None
     # B15 (Oct 30 2026): "on the same date as the reversion of ... as provided in section 10 of chapter 413 of the laws of 2003": the referenced
     # chapter's expiry date when the lookup knows it; pre-2009 chapters are not in the API, so the reference is kept and the date left open
     if re.search(r"take effect (?:on )?the same date as the reversion of", low):
@@ -1298,6 +1328,8 @@ def parse_effective(text, signed_date, resolver=None, _parts=True, _whole=None):
         # night 20261108: "shall take effect D; provided that if this act shall have become a law after such date it shall take effect immediately
         # and shall be deemed to have been in full force and effect on and after D": signed after D, so the signing date is the effective date
         cond_retro, eff, rule = eff, signed, "immediately_after_date"
+    if rule == "unparsed" and APPLY_CALENDAR_FORMS and _whole is None and re.search(r"(?:^|\s)\d+\.\s*This\s+act\s+shall\s+take\s+effect\s+immediately\b[^.;]{0,40}\.?\s*$", (text or "").replace("{{", "").replace("}}", "")):
+        eff, rule = signed, "immediately"          # the act's last line, printed 'S 18.' or '4.' (2009-A8955, 2011-A10158)
     if rule == "unparsed" and not re.search(r"take effect|takes effect", text or "", re.I):
         rule = "text_truncated"           # M19 (Oct 12 2026): the cached text ends before the act clause (budget schedules) or is empty
     if rule == "fixed_date" and eff and eff < signed and not cond_retro and not re.search(r"become a law (?:after|subsequent)", clause, re.I):

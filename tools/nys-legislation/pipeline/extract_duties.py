@@ -29,6 +29,7 @@ from effective_date import parse_effective  # noqa: E402
 import effective_date as efd  # noqa: E402
 import chapter_lookup  # noqa: E402
 import other_state_dates  # noqa: E402
+import researched_dates  # noqa: E402
 import agency_resolve_nys
 import parkland_conditions  # noqa: E402
 from validate_duties import PASSIVE_SUBJECT  # noqa: E402  (J1 reuses the validator's detection)
@@ -465,6 +466,7 @@ def effective_table(laws):
             if "take effect" in full:
                 text = full
         tab[law["key"]] = other_state_dates.apply(law["key"], text, b202_parse(text, law["signed_date"]), law["signed_date"])
+        researched_dates.apply(law["key"], tab[law["key"]])
     for e in tab.values():          # Dec 29 2026: 'same date and manner as chapter N' reaches back as far as chapter N does (2015-S6002 with 2015-S5958)
         r = tab.get((e.get("reference") or {}).get("bill")) if e.get("rule") == "same_as_chapter" and not e.get("retroactive_to") else None
         if r and r.get("retroactive_to") and r.get("effective_date") == e.get("effective_date"):
@@ -7017,7 +7019,7 @@ RECHECK_UNMATCHED = []
 def recheck_second_pass(law, text, law_d, law_p):
     """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
     left over are tried once more on the final records."""
-    left = [f for f in RECHECK_UNMATCHED if f.startswith(law["key"] + "|BL1229_")]
+    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|BL12(?:29|30)_", f)]
     if not left:
         return
     RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
@@ -7810,6 +7812,7 @@ def build_records(laws):
         widen_quotes(law, law_d + law_p, text)
         for o in law_d + law_p:
             strip_page_header(o, text)          # after widening, so every fix still matches the first wording
+        add_quote_leads(law, law_d + law_p, text)
         kept = {o["obligation_id"] for o in law_d + law_p}
         back = {o["obligation_id"]: eo.alnum(o["quote"]) for o in law_d + law_p if o.get("restored_by") == "two_blind_readers"}
         dropped_ids = {d["obligation_id"] for d in DROPPED if d.get("matter_id") == law["key"]}
@@ -9150,7 +9153,9 @@ def widen_quotes(law, records, text):
         if v and widen_ambiguous(v, text):
             bump("b290_widen_wrong_section"); continue
         if v and eo.alnum(v["old"]) == eo.alnum(o["quote"]) and eo.quote_present(v["new"], text):
-            o.setdefault("quote_original", o["quote"])          # a relocated quote keeps its first wording
+            if o.get("quote_original"):          # a relocated quote keeps its first wording, and the wording auditors saw stays too, so an audited record is still found (2025-S752-03)
+                o["quote_replaced"] = o["quote"]
+            o.setdefault("quote_original", o["quote"])
             o["quote"], o["quote_widened"] = v["new"], True
             bump("b290_quote_widened")
 
@@ -9330,6 +9335,34 @@ def strip_page_header(o, text=""):
     new = PAGE_HEADER.sub(_header_join(q, text), q)
     o.setdefault("quote_original", q); o["quote"], o["header_removed"] = new, q; bump("page_header_removed")          # header_removed keeps the wording with the header, which the validator finds in the law
     return True
+
+
+APPLY_QUOTE_LEAD = True          # Dec 30 2026 (B307): a quote trimmed to 60 words around the new matter can lose "the commissioner may sell"; the law's own words for the act are kept beside it
+QUOTE_LEAD_FILE = DATA / "quote_leads.json"
+QUOTE_LEADS = {}
+
+
+def add_quote_leads(law, records, text):
+    """The quote stays as it is, so nothing that matches on it moves. An entry applies only to the same holder words, quote and summary, and only while its words stand in the law."""
+    if not APPLY_QUOTE_LEAD:
+        return
+    if not QUOTE_LEADS:
+        QUOTE_LEADS[None] = None
+        for v in json.load(open(QUOTE_LEAD_FILE))["records"] if QUOTE_LEAD_FILE.exists() else []:
+            QUOTE_LEADS.setdefault(v["law"], {}).setdefault((_rc_key(v["quote"], v["actor_raw"]), eo.alnum(v["summary"])), []).append(v)
+    todo = QUOTE_LEADS.get(law["key"]) or {}
+    for o in records:
+        o.pop("quote_lead", None); o.pop("quote_lead_place", None)
+        same = todo.get((_rc_key(o.get("quote"), o.get("actor_raw")), eo.alnum(o.get("action_summary") or ""))) or []
+        # twin sentences in two sections share quote and summary; each keeps its own section's words (2009-S4983-06 and -10)
+        same = [x for x in same if x.get("citation") == o.get("citation")] or (same if len({x.get("lead") for x in same}) == 1 else [])
+        v = next((x for x in same if x["obligation_id"] == o["obligation_id"]), same[0] if len({x.get("lead") for x in same}) == 1 else None)
+        if v and v.get("outside"):          # the act prints only a list item; the sentence that carries the act stands in the existing statute
+            o["quote_lead_place"] = "outside"; bump("b307_lead_outside_act")
+        elif v and eo.quote_present(v["lead"], text):
+            o["quote_lead"] = v["lead"]; bump("b307_quote_lead")
+            if v.get("place"):
+                o["quote_lead_place"] = v["place"]          # "joined": directly before the quote; "next": directly behind it; "after": later in the section; none: earlier in the section
 
 
 def post_pass_bl1229(law, law_d, law_p):

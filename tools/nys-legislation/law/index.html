@@ -315,13 +315,20 @@
   function el(id) { return document.getElementById(id); }
   function notFound() { el('lawRecords').innerHTML = '<p class="loading-note">No law with that link was found.</p>'; }
 
+  var OUTSIDE = 'This law prints only the wording it changed. The sentence that wording belongs to is in the existing statute.';
+  // The quote holds the new words; ql holds the words that say who must or may do what, when they stand elsewhere in the section
+  function lawWords(r) {
+    if (!r.ql) return r.q;
+    return r.qp === 'j' ? r.ql + ' ' + r.q : r.qp === 'n' ? r.q + ' ' + r.ql : r.qp === 'a' ? r.q + ' \u2026 ' + r.ql : r.ql + ' \u2026 ' + r.q;
+  }
+
   function recHtml(r) {
     var dl = r.dd ? fmtDate(r.dd) : (r.dk ? String(r.dk).replace(/_/g, ' ') : '');
     return '<div class="law-rec" id="r-' + esc(r.i) + '"><div class="agency-cell">' + esc(r.a) + (r.au ? '<span class="agency-unit">' + esc(r.au) + '</span>' : '')
       + (r.hn ? '<span class="agency-unit note">' + esc(r.hn) + '</span>' : '')
       + (r.ms ? '<span class="agency-unit note">Multi-state compact body in which New York takes part</span>' : '') + '</div>'
       + '<p class="rec-sum">' + esc(r.s) + '</p>'
-      + '<div class="detail-quote detail-block"><h4>From the law</h4><p>“' + esc(r.q) + '”</p></div>'
+      + '<div class="detail-quote detail-block"><h4>From the law</h4><p>“' + esc(lawWords(r)) + '”</p>' + (r.qp === 'o' ? '<p class="cite">' + OUTSIDE + '</p>' : '') + '</div>'
       + '<p class="rec-meta meta-parts">' + (r.c ? '<span><b>Citation</b> ' + esc(r.c) + '</span>' : '') + (dl ? '<span>' + esc(dl) + '</span>' : '') + (r.rc ? '<span>' + esc(r.rc) + '</span>' : '') + '</p></div>';
   }
 

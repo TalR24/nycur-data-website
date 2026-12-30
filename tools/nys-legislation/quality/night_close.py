@@ -76,6 +76,10 @@ def main(argv=None):
             return fail(step, out)
     print("pages: rebuilt")
     bad = []
+    rc, out = run(["quality/quote_act_check.py", "check", "--night", a.night])          # Dec 30 2026 (B307): before the tests, so a law that brings many quotes without the act has its backlog item
+    print((out.strip().splitlines() or ["quote act: no output"])[-1])
+    if rc != 0:
+        return fail("quote act check", out)
     tests = sorted(glob.glob(os.path.join(T, "pipeline", "tests", "test_*.py")))
     # six at a time (Dec 24 2026: one by one took over half an hour); a script that fails in the crowd is run once more alone, so a clash over a file never decides
     with ThreadPoolExecutor(max_workers=6) as ex:

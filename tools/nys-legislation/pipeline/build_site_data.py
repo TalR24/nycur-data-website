@@ -38,6 +38,9 @@ def compact(r, kind_key, eff, now=None):
     if now and now[0] in CURRENT and now[3] == "%08x" % zlib.crc32((r.get("quote") or "").encode("utf-8")):          # does the quoted sentence stand in today's statute (pipeline/current_text.py)
         o["t"] = CURRENT[now[0]]; o["tl"] = now[1] + ("/" + now[2] if now[2] and now[0] != "moved" else "")
     if r.get("multi_state"): o["ms"] = 1
+    if r.get("quote_lead"):          # the law's words for the act, when the quote holds only the new matter (B307)
+        o["ql"] = r["quote_lead"]
+    if r.get("quote_lead_place"): o["qp"] = r["quote_lead_place"][0]          # j, n, a: where the lead stands; o: only in the existing statute
     return o
 
 def norm(n): return " ".join((n or "").lower().replace(".", "").split())

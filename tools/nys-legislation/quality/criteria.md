@@ -183,3 +183,4 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   furnishing any return, the commissioner shall redact") is never a record of its own. It is part of the duty to
   report, so it counts only inside a sentence that also orders something. An order to keep something confidential that limits no report (contact tracing
   data, a complainant's identity) stays a duty, and so does an order to use cameras or systems that hide identities [X-22].
+  Tal confirmed on Dec 29 2026 that these orders stay duties of their own in both trackers.

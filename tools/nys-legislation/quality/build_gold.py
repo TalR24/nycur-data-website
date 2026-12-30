@@ -62,7 +62,7 @@ def match_by_quote(law, quote, recs, dropped):
         for oid, r in pool.items():
             if law_of(oid) != law or not r.get("quote"):
                 continue
-            sc = quote_score(quote, r["quote"])
+            sc = max(quote_score(quote, q) for q in (r["quote"], r.get("quote_replaced")) if q)          # Dec 29 2026: the wording an auditor saw, when a judged quote replaced it
             if sc >= 0.5 and sc > bs:
                 best, bs = r, sc
         if best:
