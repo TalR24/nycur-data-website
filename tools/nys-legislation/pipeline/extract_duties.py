@@ -6975,7 +6975,7 @@ def apply_recheck_fixes(law, text, lists, only=None):
         for o in lst:
             cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw"))) or (pool.get(_rc_key(o.get("quote_original"), o.get("actor_raw"))) if only is not None else None) or []
             hit = next((c for c in cands if (not c[1].get("citation") or c[1]["citation"] == o.get("citation"))
-                        and (not c[1].get("holder") or c[1]["holder"] == [o.get("agency"), o.get("agency_unit")])), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence, and (Dec 29) the holder when co-holders share one actor phrase
+                        and (not c[1].get("holder") or c[1]["holder"] in ([o.get("agency"), o.get("agency_unit")], [merged_name(o), o.get("agency_unit")]))), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence, and (Dec 29) the holder when co-holders share one actor phrase
             if hit is None:
                 keep.append(o); continue
             cands.remove(hit)
@@ -7306,6 +7306,43 @@ def deadline_fixes_20261220(o, kind, quote, sp, text, sec_date, law, per_electio
 
 
 APPLY_NAME_MERGE = True
+MERGE_TABLE = {}
+
+
+CITY_CODE = re.compile(r"(?i)\b(?:administrative code|(?:new york city|nyc) (?:administrative code|charter))\b")
+OTHER_PLACE_CODE = re.compile(r"(?i)\b(?:county|yonkers|buffalo|rochester|syracuse|albany)\b")          # Nassau and Westchester have administrative codes too
+OTHER_CITY_COUNCIL = re.compile(r"^(?:City|Common) Council of the City of (?!New York\b)(.+)$")
+
+
+def city_code_holder(o, table):
+    """Dec 30 2026: a law that amends New York City's own Administrative Code or Charter means the City's bodies. "The department" of title 19 was
+    stored as the State transportation department (15 records), the Charter's "agencies" as State agencies (5), and councils of other cities as City bodies."""
+    m = OTHER_CITY_COUNCIL.match(o.get("agency") or "")
+    if m:
+        agency_resolve_nys._set_group(o, "Cities", "local", "local government group", "City of " + m.group(1), "other_city_council")
+        return True
+    raw = o.get("actor_raw") or ""
+    if not CITY_CODE.search(o.get("citation") or "") or OTHER_PLACE_CODE.search(o.get("citation") or "") or re.search(r"(?i)\bstate\b", raw):
+        return False
+    if re.search(r"(?i)\bcity sheriff\b", raw):
+        to = table.get("Office of the City Sheriff of New York City")
+    elif o.get("agency") == "NYSDOT":
+        to = {"agency": "DOT", "agency_full": "New York City Department of Transportation", "agency_matched": True, "agency_group": None, "jurisdiction": "nyc", "agency_org_type": "Mayoral Agency"}
+    elif o.get("agency") == "State agencies" and re.fullmatch(r"(?i)(?:the |any |each |every |all )?agenc(?:y|ies)", raw.strip()):
+        to = {"agency": "New York City", "agency_full": "New York City", "agency_matched": True, "agency_group": "New York City", "jurisdiction": "nyc", "agency_org_type": "local government group"}
+    else:
+        return False
+    if to and any(o.get(k) != v for k, v in to.items()):
+        o.update(to)
+        return True
+    return False
+
+
+def merged_name(o):
+    """The body name a record will carry once merge_agency_names has run: a correction made from the stored record names that one (2017-S7329, Dec 30 2026)."""
+    t = MERGE_TABLE.setdefault("merge", None) or MERGE_TABLE.update(merge=json.load(open(DATA / "agency_name_merge.json"))["merge"]) or MERGE_TABLE["merge"]
+    to = t.get("%s|%s" % (o.get("agency"), o.get("jurisdiction"))) or t.get(o.get("agency"))
+    return to["agency"] if to else o.get("agency")
 
 
 def merge_agency_names(*lists, table=None):
@@ -7320,6 +7357,7 @@ def merge_agency_names(*lists, table=None):
             to = table.get("%s|%s" % (o.get("agency"), o.get("jurisdiction"))) or table.get(o.get("agency"))
             if to and any(o.get(k) != v for k, v in to.items()):
                 o.update(to); n += 1
+            n += city_code_holder(o, table)
     STATS["agency_names_merged"] = STATS.get("agency_names_merged", 0) + n
     return n
 

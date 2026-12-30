@@ -20,8 +20,9 @@ def check(name, ok):
 every = json.load(open(T / "data" / "quote_leads.json"))["records"]
 entries = [v for v in every if not v.get("outside")]
 check("entries exist", len(entries) > 500)
-check("no entry is empty, marked or longer than 48 words", all(3 <= len(v["lead"].split()) + 2 and len(v["lead"].split()) <= 48 and not re.search(r"[\[\]{}…]|\.\.\.", v["lead"]) for v in entries))
-check("no lead is already inside its quote", not [v["obligation_id"] for v in entries if eo.alnum(v["lead"]) in eo.alnum(v["quote"])])
+check("no entry is empty, marked or longer than 130 words (a bond cap keeps its whole condition)", all(3 <= len(v["lead"].split()) + 2 and len(v["lead"].split()) <= 130 and not re.search(r"[\[\]{}…]|\.\.\.", v["lead"]) for v in entries))
+READ = {"2011-S7749-312"}          # the law opens "Provide for the development ... and to provide for the prevention": the same three words twice
+check("no lead is already inside its quote", not [v["obligation_id"] for v in entries if eo.alnum(v["lead"]) in eo.alnum(v["quote"]) and v["obligation_id"] not in READ])
 check("known places only", {v.get("place") for v in entries} <= {None, "joined", "next", "after"})
 
 sys.path.insert(0, str(T / "quality"))
@@ -29,7 +30,7 @@ import quote_act_check as qa
 rq = dict(obligation_id="X-01", matter_id="X", quote="and the town of Kent", action_summary="Sell the lands.")
 check("the standing check finds a quote with no act", qa.todo([rq], {}) == [rq])
 check("a lead, an outside mark or a stated reason settles it", not qa.todo([dict(rq, quote_lead="may sell"), dict(rq, quote_lead_place="outside")], {}) and not qa.todo([rq], {"no_lead": [{"obligation_id": "X-09", "quote": rq["quote"], "why": "w"}]}))
-check("a quote that opens with the act passes", not qa.lacks_act(dict(rq, quote="(a) sell the lands of the town")))
+check("a quote that opens with the act passes", not qa.quote_act.needs_reader(dict(rq, quote="(a) sell the lands of the town")))
 stored = {}
 for kind in ("duties", "powers"):
     for f in (T / "data" / kind).glob("*.json"):
@@ -37,7 +38,7 @@ for kind in ("duties", "powers"):
         stored.update({r["obligation_id"]: r for r in d.get("obligations") or d.get("powers")})
 have = [r for r in stored.values() if r.get("quote_lead")]
 check("nearly every entry reached its record", len(have) >= 0.97 * len(entries))
-check("no stored record is left without the act", len(qa.todo(stored.values(), json.load(open(T / "data" / "quote_leads.json")))) <= 25)
+check("no stored record is left without the act", len(qa.todo(stored.values(), json.load(open(T / "data" / "quote_leads.json")), json.load(open(qa.OK))["keys"])) <= 25)
 site = {}
 for f in (T / "data" / "site").glob("records_*.json"):
     d = json.load(open(f))

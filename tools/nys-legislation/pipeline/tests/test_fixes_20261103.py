@@ -53,10 +53,12 @@ if (HERE / "cache" / "text_marked" / "2011-S4376.txt").exists():
     ed.EFFECTIVE.update(ed.effective_table(laws))
     d, p, _ = ed.build_records(laws)
     r = {o["obligation_id"]: o for o in d + p}
-    check("X5 records built", len(r) >= 15)
-    for n in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10"):          # -11 left the data on Dec 29 2026: only "{{renewal}}" is new there, a renamed term (X-12)
+    check("X5 records built", len(r) >= 14)          # 15 until -08 left the data on Dec 30 2026
+    for n in ("01", "02", "03", "04", "05", "06", "07", "09", "10"):
         o = r.get("2011-S4376-" + n)
         check("X5 S4376-%s duty" % n, o is not None and o["kind"] == "duty")
+    for n in ("08", "11"):          # left the data on Dec 30 and 29 2026: only a renamed term is new there (X-12)
+        check("X5 S4376-%s stays out" % n, "2011-S4376-" + n not in r)
     _x5 = [x for x in r.values() if (x.get("quote") or "").startswith("The commissioner may promulgate")] if hasattr(r, "values") else []
     if _x5:
         check("X5 'may promulgate' stays power", _x5[0].get("kind") == "power")
