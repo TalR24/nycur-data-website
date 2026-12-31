@@ -88,7 +88,7 @@ def main(argv=None):
     print((out.strip().splitlines() or ["joint holders: no output"])[-1])
     if rc != 0:
         return fail("joint holder check", out)
-    for step, script in (("copies check", "quality/copies_check.py"), ("payout check", "quality/payout_check.py")):          # night 20261230: a sentence stored more often than printed, and a payout clause with no record
+    for step, script in (("copies check", "quality/copies_check.py"), ("payout check", "quality/payout_check.py"), ("bare reference check", "quality/bare_reference_check.py")):          # night 20261230: a sentence stored more often than printed, and a payout clause with no record; 20261231: a record that rests on a deletion or a reference
         rc, out = run([script, "check", "--night", a.night])
         print((out.strip().splitlines() or [step + ": no output"])[-1])
         if rc != 0:

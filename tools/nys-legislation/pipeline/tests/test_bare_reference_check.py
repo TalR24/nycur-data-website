@@ -1,0 +1,44 @@
+"""Records that rest only on a deletion or a reference are listed for a reader (night 20261231)."""
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "quality"))
+import bare_reference_check as br
+
+ok = bad = 0
+
+
+def check(name, cond):
+    global ok, bad
+    ok, bad = (ok + 1, bad) if cond else (ok, bad + 1)
+    if not cond:
+        print("FAIL", name)
+
+
+def rec(q, kind="duty", ext=True, i=1):
+    return {"obligation_id": "2099-S1-%02d" % i, "matter_id": "2099-S1", "agency": "DOH", "kind": kind, "extends_existing": ext, "quote": q, "citation": "A § 1"}
+
+
+def rows(r, text, done=()):
+    return [k for k, _ in br.open_records([r], lambda l: text, done)]
+
+
+Q = "The commissioner shall establish such regulations as may be necessary"
+check("a deletion alone", rows(rec(Q), "2. The commissioner[, in consultation with the board,] shall establish such regulations as may be necessary.") == ["deletion"])
+check("a deletion with new words", not rows(rec(Q), "2. The commissioner[, in consultation with the board,] shall establish such {{regulations}} as may be necessary."))
+check("inside new matter", not rows(rec(Q), "{{2. The commissioner[, with the board,] shall establish such regulations as may be necessary.}}"))
+check("reprinted, no deletion", not rows(rec(Q), "2. The commissioner shall establish such regulations as may be necessary."))
+check("a replaced amount is new", not rows(rec("shall issue bonds not to exceed $18,000,000 in all"), "shall issue bonds not to exceed [$15,000,000] $18,000,000 in all"))
+check("one printing with new words is enough", not rows(rec(Q), "The commissioner[, x,] shall establish such regulations as may be necessary. The {{commissioner}} shall establish such regulations as may be necessary."))
+check("a wholly new duty is not looked at", not rows(rec(Q, ext=False), "2. The commissioner[, with the board,] shall establish such regulations as may be necessary."))
+R = "at showcase events located at farmers' markets, as authorized by the office"
+check("a reference stored as a power", rows(rec(R, "power", False), "{{" + R + "}}") == ["reference"])
+check("a sentence with its own verb", not rows(rec("The office may hold events approved by the board", "power", False), "x"))
+check("a settled record stays settled", not rows(rec(R, "power", False), R, {br.key(rec(R, "power", False))}))
+check("no text, no claim", not rows(rec(Q), None))
+two = [dict(rec("The superintendent and the commissioner may inspect records of the operator", "power", i=1), agency="DOH", actor_raw="the commissioner"),
+       dict(rec("The superintendent and the commissioner may inspect records of the operator", "power", i=2), agency="DFS", actor_raw="superintendent")]
+T1 = "The {{superintendent and the}} commissioner may inspect records of the operator."
+check("the holder that was there before is listed, the new one is not", [(k, r["agency"]) for k, r in br.open_records(two, lambda l: T1)] == [("co-holder", "DOH")])
+check("both new, neither listed", not br.open_records(two, lambda l: "{{The superintendent and the commissioner may inspect records of the operator.}}"))
+check("one holder is no co-holder", not br.open_records(two[:1], lambda l: T1))
+print("%d passed, %d failed" % (ok, bad))

@@ -7103,7 +7103,7 @@ def apply_recheck_fixes(law, text, lists, only=None):
         for o in lst:
             cands = pool.get(_rc_key(o.get("quote"), o.get("actor_raw"))) or (pool.get(_rc_key(o.get("quote_original"), o.get("actor_raw"))) if only is not None else None) or []
             hit = next((c for c in cands if (not c[1].get("citation") or c[1]["citation"] == o.get("citation"))
-                        and (not c[1].get("holder") or c[1]["holder"] in ([o.get("agency"), o.get("agency_unit")], [merged_name(o), o.get("agency_unit")]))), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence, and (Dec 29) the holder when co-holders share one actor phrase
+                        and (not c[1].get("holder") or c[1]["holder"] in ([o.get("agency"), o.get("agency_unit")], [merged_name(o), o.get("agency_unit")], [merged_name(o), merged_unit(o)]))), None)          # Dec 27 2026: a fix may name the citation when two sections hold one sentence, and (Dec 29) the holder when co-holders share one actor phrase
             if hit is None:
                 keep.append(o); continue
             cands.remove(hit)
@@ -7147,7 +7147,7 @@ RECHECK_UNMATCHED = []
 def recheck_second_pass(law, text, law_d, law_p):
     """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
     left over are tried once more on the final records."""
-    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|BL12(?:29|30)_", f)]
+    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|BL12(?:29|3\d)_", f)]
     if not left:
         return
     RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
@@ -7488,6 +7488,15 @@ def merged_name(o):
     return to["agency"] if to else o.get("agency")
 
 
+def merged_unit(o, table=None):
+    """The unit name a record will carry once merge_agency_names has run (night 20261231: a re-ask wrote "State Fire Administrator" where 31 records say Office of Fire Prevention and Control)."""
+    if table is None:
+        table = MERGE_TABLE.get("units")
+        if table is None:
+            table = MERGE_TABLE["units"] = json.load(open(DATA / "agency_name_merge.json")).get("units", {})
+    return table.get(merged_name(o), {}).get(o.get("agency_unit"), o.get("agency_unit"))
+
+
 def merge_agency_names(*lists, table=None):
     """Dec 25 2026: one body, one name. 31 spellings ("State Legislature" and "Legislature", a State-tagged "Department of Buildings" that is the City's)
     split bodies in the agency filter; data/agency_name_merge.json maps each to the stored name of the same body."""
@@ -7501,6 +7510,8 @@ def merge_agency_names(*lists, table=None):
             if to and any(o.get(k) != v for k, v in to.items()):
                 o.update(to); n += 1
             n += city_code_holder(o, table)
+            if o.get("agency_unit") and merged_unit(o) != o["agency_unit"]:
+                o["agency_unit"] = merged_unit(o); n += 1
     STATS["agency_names_merged"] = STATS.get("agency_names_merged", 0) + n
     return n
 
@@ -7993,6 +8004,7 @@ def build_records(laws):
         post_pass_audit_1229(law, law_d, law_p)
         post_pass_audit_1230n(law, law_d, law_p)
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
+        cost_and_amortize(law, law_d, law_p)
         recheck_second_pass(law, text, law_d, law_p)
         sunset_kind(law_d, law_p)
         sunset_summaries(law_d + law_p, text)
@@ -9294,6 +9306,21 @@ def post_pass_x22(law, law_d, law_p):
             if eo.privacy_limit_only(o.get("quote")) or (o.get("quote") or "").replace("{{", "").lstrip().startswith(X22_LIST_ITEMS.get(law["key"], ("\0",))):
                 o["matter_id"] = law["key"]; lst.remove(o)
                 drop(o, "privacy_limit_on_a_report", "a limit on what a report may reveal is part of the reporting duty (X-22)")
+
+
+APPLY_COST_AND_AMORTIZE = True          # Dec 31 2026: "costs shall be borne by the village, and may be amortized over five years" is the payer's one duty; 49 laws already stored it once, 12 twice
+COST_AND_AMORTIZE = re.compile(r"\bshall\s+be\s+(?:borne|paid)\s+by\b.*\bmay\s+be\s+amortized\b", re.I | re.S)
+
+
+def cost_and_amortize(law, law_d, law_p):
+    """Drop the power copy of a cost sentence that is also stored as the same body's duty (criterion 9)."""
+    if not APPLY_COST_AND_AMORTIZE:
+        return
+    held = {(eo.alnum(o.get("quote") or ""), o.get("agency"), o.get("agency_unit"), o.get("citation")) for o in law_d}
+    for o in list(law_p):
+        if COST_AND_AMORTIZE.search(o.get("quote") or "") and (eo.alnum(o["quote"]), o.get("agency"), o.get("agency_unit"), o.get("citation")) in held:
+            o["matter_id"] = law["key"]; law_p.remove(o)
+            drop(o, "cost_and_amortize_twin", "one sentence that makes a body pay a cost and lets it spread the payments is one duty")
 
 
 APPLY_NOTICE_CONTENTS = True          # Dec 25 2026: what a camera-enforcement "notice of liability shall contain" is part of the duty to send the notice (Dec 1 ruling 5, widened Dec 14); 51 of 51 read blind
