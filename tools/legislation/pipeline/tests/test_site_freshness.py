@@ -831,7 +831,7 @@ REQUIRED_METHODOLOGY_PHRASES = {
     "X-09": "the city contracting agency",
     "X-10": "How a board runs itself creates no record",
     "X-11": "follow the calendar",
-    "X-20": "is the applicant's own act",
+    "X-20": "is that party's own act",
     "X-21": "lets a City body do something it could not do before",
     "X-22": "is part of the reporting duty",
 }

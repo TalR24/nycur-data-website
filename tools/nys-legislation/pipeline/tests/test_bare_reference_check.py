@@ -47,4 +47,17 @@ check("a body not in the sentence is listed when the summary is about the form",
 check("a body that acts first is not", not rows(frm("The superintendent shall publish the rule in the form required by law", "the superintendent"), "x"))
 check("a filer that is the stored body is not", not rows(frm("The county shall report in such form as the comptroller prescribes", "the county", "Report to the comptroller"), "x"))
 check("a plain duty is not", not rows(frm("The department shall inspect each mill", "the department"), "x"))
+def form(q, who="the department"):
+    return br.form_only({"quote": q, "actor_raw": who, "action_summary": "Receive the filing"})
+
+
+for q in ("An owner shall file with the department a report, in a form and manner prescribed by the department",
+          "An owner shall notify the department in a manner prescribed by the department",
+          "An application submitted to the department in a form prescribed by the department shall include the name of the owner",
+          "An owner shall file with the department a report in such form as the department prescribes",
+          "such report shall be filed with the department in a form and manner acceptable to the department"):
+    check("form, the body named earlier: " + q[:50], form(q))
+for q in ("The department shall submit to the owner a notice in a form prescribed by the department",
+          "Upon notice to the department, the department shall inspect the premises in a manner prescribed by the department"):
+    check("the body acts: " + q[:50], not form(q))
 print("%d passed, %d failed" % (ok, bad))

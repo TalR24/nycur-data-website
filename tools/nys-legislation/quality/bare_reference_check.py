@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standing check (night 20261231; B311, B312): four kinds of stored record that are right only part of the time, so a reader settles each new one.
+"""Standing check (night 20261231; B311, B312): five kinds of stored record that are right only part of the time, so a reader settles each new one.
   deletion:  extends_existing, and every place the law prints the quote holds deleted words and no new ones. Real when the deletion widens the body's own duty or power;
              not a record when it only drops a consulted body, tidies wording, narrows the duty or widens a private person's right (54 of the first 178 were not).
   reference: a power whose quote names an official only in "approved by the", "prescribed by the" and the like, with no may, shall, must, power or authority of its own.
@@ -9,6 +9,8 @@
   form:      a sentence that names its stored body only as the one whose form, manner or format is used ("the registration shall be in such form as the superintendent prescribes").
              Real when a public body files the paper, or the sentence orders the body to do more, or its subject is the form itself; not a record when a private party files it
              (X-23, Tal, Dec 31 2026; 95 of the first 248 were not).
+  coverage:  a line of the Medicaid coverage list (Social Services Law 365-a (2), (3), (5) or (6)) that names no body acting. Not a record when it only adds a service (Tal, Dec 31 2026,
+             B322; 18 were dropped); real when it orders a process or spending. A limit on a covered service is a record until Tal rules on it.
 A wrong one is dropped through data/recheck_record_fixes.json (law, quote, actor_raw, citation, drop, why); a right one goes in with `ok ID [ID ...]`, stored in data/bare_reference_ok.json.
 Usage: bare_reference_check.py list | ok ID ... | check --night N       (check adds one backlog item when records are open, so a later night cannot close without settling them)"""
 import argparse, collections, json, os, re, sys
@@ -24,18 +26,50 @@ OWN_WORDS = re.compile(r"\b(?:may|shall|must|powers?|authority|authorized to)\b"
 
 
 FORM = re.compile(r"\b(?:on|in|upon|using|with)\s+(?:such\s+|the\s+|an?\s+)?(?:standard\s+)?(?:forms?|manner|format)\b.{0,60}?"
-                  r"\b(?:prescrib|provid|approv|promulgat|furnish|specif|requir|determin|designat|direct|deem|develop)", re.I | re.S)
+                  r"\b(?:prescrib|provid|approv|promulgat|furnish|specif|requir|determin|designat|direct|deem|develop|acceptab|satisfact)", re.I | re.S)
+VOUCHER = re.compile(r"\b(?:audit and warrant|vouchers?)\b", re.I)     # a payment on the comptroller's warrant is no private party's paper
 ARTICLE = re.compile(r"^(?:the|such|said|all|each|any)\s+")
+BODY_FORM = re.compile(r"\b(?:prescrib|provid|approv|promulgat|furnish|specif|requir|determin|designat|establish|set\s+forth|creat|develop)\w*(?:,?\s+(?:and|or)\s+\w+)?,?\s+(?:by|in\s+(?:the\s+)?rules)\b|\b(?:acceptable|satisfactory)\s+to\b"
+                       r"|\b(?:may|shall)\s+(?:be\s+)?(?:\w+\s+)?(?:prescrib|specif|requir|determin|designat|direct|establish)"
+                       r"|\bas\s+(?:the|such|said)\s+[\w ,'-]{3,80}?\s(?:prescribes|requires|determines|specifies|directs|designates|approves)\b", re.I)
 ABOUT_FORM = re.compile(r"prescrib|form|content", re.I)
+
+
+def body_only_named(who, q):
+    """Every mention of the body receives something or has its form used, and none is the subject of a verb ("an owner shall file with the department a report, in a form
+    prescribed by the department"). A verb after "prescribed by the department" belongs to the paper, not to the body."""
+    low = q.lower()
+    for k in re.finditer(re.escape(who), low):
+        before, after = low[max(0, k.start() - 60):k.start()], low[k.end():]
+        if re.search(r"\b(?:prescribed|provided|approved|promulgated|furnished|specified|required|determined|designated|established|created|developed)\s+by\s+(?:the|such|said)?\s*$", before) \
+                or re.search(r"\bas\s+(?:the|such|said)?\s*$", before):
+            continue
+        if (not re.search(r"\b(?:with|to|by|of|from|for|and|or|notify|inform|advise|provide|furnish|give|send)\s+(?:the|such|said|any)?\s*$", before)
+                or re.match(r"\s*(?:,[^,]{0,40},)?\s*(?:shall|may|must|will|is authorized)\b", after)):
+            return False
+    return True
 
 
 def form_only(r):
     """The stored body stands only after the words about the form, or nowhere while the summary is about the form."""
     q = " ".join(r["quote"].split())
     m, who = FORM.search(q), ARTICLE.sub("", " ".join((r.get("actor_raw") or "").split()).lower())
-    if not m or who and who in q[:m.start()].lower():
+    if not m or VOUCHER.search(q):
         return False
+    if who and who in q[:m.start()].lower():
+        return bool(BODY_FORM.search(q[m.start():])) and body_only_named(who, q)
     return bool(who and who in q[m.start():].lower() or ABOUT_FORM.search((r.get("action_summary") or "")[:60]))
+
+
+COVERAGE_LIST = re.compile(r"^Social Services Law § 365-a\s?\((?:2|3|5|6)\)")
+BODY_ACTS = re.compile(r"\b(?:commissioners?|department|state|director|office|agency|agencies|district|districts)\b[^.;]{0,80}?\b(?:shall|may|must|will|is authorized|are authorized)\b", re.I)
+
+
+def coverage_only(r):
+    q = " ".join(r["quote"].split())
+    # a body named after "by", "of", "in" or "to" approves or houses the service and is not the one the verb orders
+    acts = any(not re.search(r"\b(?:by|of|in|to|from|with)\s+(?:the|a|an|any|such)?\s*(?:[\w-]+\s+){0,1}$", q[:m.start()], re.I) for m in BODY_ACTS.finditer(q))
+    return r.get("kind") == "duty" and bool(COVERAGE_LIST.search(r.get("citation") or "")) and not acts
 
 
 def key(r):
@@ -101,7 +135,7 @@ def open_records(recs, text_of, ok=()):
     by, same = collections.defaultdict(list), collections.defaultdict(list)
     for r in recs:
         same[r["matter_id"], norm(r["quote"])].append(r)
-        if (r.get("extends_existing") or bare_reference(r) or form_only(r)) and key(r) not in ok:
+        if (r.get("extends_existing") or bare_reference(r) or form_only(r) or coverage_only(r)) and key(r) not in ok:
             by[r["matter_id"]].append(r)
     out = []
     for law in sorted(by):
@@ -112,6 +146,8 @@ def open_records(recs, text_of, ok=()):
                 out.append(("reference", r))
             elif form_only(r):
                 out.append(("form", r))
+            elif coverage_only(r):
+                out.append(("coverage", r))
             elif idx and bare_deletion(r["quote"], idx, text):
                 out.append(("deletion", r))
             elif idx and unchanged_coholder(r, same[law, norm(r["quote"])], idx, text):
@@ -135,7 +171,7 @@ def main(argv=None):
         print("settled %d, %d in all" % (len(a.ids), len(ok)))
         return 0
     rows = open_records(recs, text_of, ok)
-    print("bare references: %d record(s) rest on a deletion, a reference, a co-holder or a form and no reader has settled them" % len(rows))
+    print("bare references: %d record(s) rest on a deletion, a reference, a co-holder, a form or a Medicaid coverage line and no reader has settled them" % len(rows))
     if a.cmd == "list":
         for kind, r in rows:
             print("%s | %s | %s | %s | %s | %s" % (kind, r["obligation_id"], r["kind"], r["agency"], r["citation"], re.sub(r"\s+", " ", r["quote"])))

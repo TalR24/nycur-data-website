@@ -87,6 +87,40 @@ def applicant_form(quote):
     return bool(PRESCRIBED_FORM.search(q) and (APPLICANT_SUBJECT.search(q) or APPLICANT_FILES.search(q)) and not BODY_ACTS.search(q))
 
 
+# X-20 widened (X-23, Tal, Dec 31 2026): the same holds for every paper a private party files, gives, posts or keeps. A sentence that names its body only
+# after the words about the form is listed until a reader settles it (57 of the first 76 were no record): a private party's paper leaves through a `remove` in
+# record_overrides.json; a public filer's, the body's own, or an order to the body stays, with its key in data/private_form_ok.json (quote_act.settled_key).
+FORM_WORDS = re.compile(r"\b(?:on|in|upon|using|with|to)\s+(?:such\s+|the\s+|an?\s+)?(?:\w+\s+)?(?:forms?|manner|format|template)\b", re.I)
+BODY_FORM = re.compile(r"\b(?:prescrib|provid|approv|promulgat|furnish|specif|requir|determin|designat|establish|set\s+forth|creat|develop)\w*(?:,?\s+(?:and|or)\s+\w+)?,?\s+(?:by|in\s+(?:the\s+)?rules)\b|\b(?:acceptable|satisfactory)\s+to\b"
+                       r"|\b(?:may|shall)\s+(?:be\s+)?(?:\w+\s+)?(?:prescrib|specif|requir|determin|designat|direct|establish)"
+                       r"|\bas\s+(?:the|such|said)\s+[\w ,'-]{3,80}?\s(?:prescribes|requires|determines|specifies|directs|designates|approves)\b", re.I)
+ARTICLE = re.compile(r"^(?:the|such|said|all|each|any)\s+")
+
+
+def body_only_named(who, q):
+    """Every mention of the body receives something or has its form used, and none is the subject of a verb ("an owner shall file with the department a report, in a form
+    prescribed by the department"). A verb after "prescribed by the department" belongs to the paper, not to the body."""
+    low = q.lower()
+    for k in re.finditer(re.escape(who), low):
+        before, after = low[max(0, k.start() - 60):k.start()], low[k.end():]
+        if re.search(r"\b(?:prescribed|provided|approved|promulgated|furnished|specified|required|determined|designated|established|created|developed)\s+by\s+(?:the|such|said)?\s*$", before) \
+                or re.search(r"\bas\s+(?:the|such|said)?\s*$", before):
+            continue
+        if (not re.search(r"\b(?:with|to|by|of|from|for|and|or|notify|inform|advise|provide|furnish|give|send)\s+(?:the|such|said|any)?\s*$", before)
+                or re.match(r"\s*(?:,[^,]{0,40},)?\s*(?:shall|may|must|will|is authorized)\b", after)):
+            return False
+    return True
+
+
+def private_form(o):
+    q = re.sub(r"\s+", " ", o.get("quote") or "").strip()
+    m = FORM_WORDS.search(q)
+    if not m or not BODY_FORM.search(q[m.start():]):
+        return False
+    who = ARTICLE.sub("", re.sub(r"\s+", " ", o.get("actor_raw") or "").strip().lower())
+    return not who or who not in q[:m.start()].lower() or body_only_named(who, q)
+
+
 SIX_MONTHLY = re.compile(
     r"every ?(6|six) months|semiannual|semi-annual|twice a year|twice each year"
     # two fixed calendar dates repeating every year ("each July 31 and
@@ -796,6 +830,11 @@ def main() -> None:
     _settled = set(json.loads(_ok_path.read_text())["keys"]) if _ok_path.exists() else set()
     soft["quote_leaves_out_the_act"] = [f"{o['obligation_id']}: {(o.get('quote') or '')[:70]}" for o in quote_act.open_records(obs + powers, _settled)]
 
+    # --- SOFT: any private party's paper on the body's form, no reader yet (X-20 widened) ---
+    _pf = DATA / "private_form_ok.json"
+    _read = set(json.loads(_pf.read_text())["keys"]) if _pf.exists() else set()
+    soft["paper_on_a_body_form_unread"] = [f"{o['obligation_id']}: {(o.get('quote') or '')[:80]}" for o in obs + powers
+                                           if private_form(o) and quote_act.settled_key(o) not in _read]
     # --- SOFT: a board-procedure clause stored as a record (Dec 11 2026) -----
     # Tal's Dec 3 2026 ruling: vacancy clauses and members choosing their own
     # chair are not records. A record whose only "shall" clause is one of those

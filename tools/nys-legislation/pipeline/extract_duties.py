@@ -7147,7 +7147,7 @@ RECHECK_UNMATCHED = []
 def recheck_second_pass(law, text, law_d, law_p):
     """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
     left over are tried once more on the final records."""
-    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL12(?:29|3\d)|X23)_", f)]
+    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL12(?:29|3\d)|X2[36])_", f)]
     if not left:
         return
     RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
@@ -8004,6 +8004,7 @@ def build_records(laws):
         post_pass_audit_1229(law, law_d, law_p)
         post_pass_audit_1230n(law, law_d, law_p)
         post_pass_x24(law, law_d, law_p)
+        post_pass_private_corporation(law, law_d, law_p)
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         cost_and_amortize(law, law_d, law_p)
         recheck_second_pass(law, text, law_d, law_p)
@@ -9297,6 +9298,19 @@ APPLY_X22 = True              # X-22 (Tal, Dec 29 2026): a privacy limit on a re
 
 
 X22_LIST_ITEMS = {"2019-S8496": ("(a) items involving the medical history", "(b) the home addresses, personal telephone numbers", "(c) any social security numbers;")}     # what a record must have redacted: items of a limit that is itself no record
+
+
+# A corporation a State law chartered but private lenders and stockholders own and run is no government body (Tal, Dec 31 2026). Banking Law 210 to 218: its
+# members are banks and insurers, members and stockholders elect the directors, and the business corporation law governs it. State officials name 7 of up to 30 directors.
+PRIVATE_CORPORATIONS = {"New York Business Development Corporation"}
+
+
+def post_pass_private_corporation(law, law_d, law_p):
+    for lst in (law_d, law_p):
+        for o in list(lst):
+            if o.get("agency") in PRIVATE_CORPORATIONS:
+                o["matter_id"] = law["key"]; lst.remove(o)
+                drop(o, "private_corporation", "the holder is a private corporation, not a government body")
 
 
 APPLY_X24 = True              # X-24 (Tal, Dec 31 2026): one member denied a refund of pension contributions orders nothing of the retirement system

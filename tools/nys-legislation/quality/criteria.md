@@ -194,3 +194,9 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   "Shall be granted a refund" stays a duty of the system that pays it (X-24 in the code; State only, so no ledger row).
 - A law that only widens which members may buy pension service credit gives them a right, not a body a power: no record. What it orders of the comptroller
   or a retirement system stays one (X-25 in the fix files; State only, so no ledger row).
+- A law that only adds a service to what Medicaid covers (Social Services Law 365-a, "medical assistance shall include", or a bare line of the coverage list)
+  gives the patient a right and orders no body to act: no record (B322; X-26 in the fix files; State only, so no ledger row). A process, a grant program, a
+  notice, a prior approval rule or a contract in the same section stays a record. A limit on coverage ("limited to twenty visits per year") waits for Tal and stays.
+- The New York Business Development Corporation is a private corporation and holds no record. Banking Law 210 to 218: banks and insurers are its members, members
+  and stockholders elect the directors, and the business corporation law governs it. State officials name 7 of its up to 30 directors. A sentence it shares with the
+  Department of Financial Services or Empire State Development stays a record for them.
