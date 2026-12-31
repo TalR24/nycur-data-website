@@ -218,6 +218,13 @@ def check_page(root, a, fail, long_notes):
     for head, n in rows.items():
         if n > TABLE_CAP:
             fail(aid, "table %s has %d rows, over the paywall cap" % (head, n))
+    # the State law section (Dec 30 2026). Its file belongs to the State tracker's nightly run, so a count may be a few hours newer than this page: only its shape is checked
+    given = json.loads((root / "tools/nys-legislation/data/site/city_agencies.json").read_text(encoding="utf-8"))["agencies"].get(aid)
+    state_rows = rows.pop("What State law says", None)
+    if bool(given) != bool(state_rows) or (state_rows or 0) > 5:
+        fail(aid, "State law section has %r rows, the State data %s this agency" % (state_rows, "names" if given else "does not name"))
+    if given and not any(h.startswith("/tools/nys-legislation/duties/?a=") or h.startswith("/tools/nys-legislation/powers/?a=") for h in page.links):
+        fail(aid, "no link to its State duties or powers")
     if rows != expected_rows(a):
         fail(aid, "table rows %r, expected %r" % (rows, expected_rows(a)))
     if page.hidden:

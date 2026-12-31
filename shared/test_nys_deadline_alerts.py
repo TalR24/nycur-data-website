@@ -64,12 +64,12 @@ def setup(tmp, subs_csv):
     past = (date.today() - timedelta(days=3)).isoformat()
     site = tmp / "nys_site"
     write(site / "agencies.json", [{"name": "DOH", "full_name": "Department of Health"}, {"name": "DEC", "full_name": "Department of Environmental Conservation"}])
-    write(site / "records_2025.json", [
-        {"i": "2025-S1-01", "l": "2025-S1", "k": "d", "a": "DOH", "s": "Report on clinic wait times.", "dd": soon},
-        {"i": "2025-S1-02", "l": "2025-S1", "k": "d", "a": "DEC", "s": "Adopt rules on wetlands.", "dd": soon},
-        {"i": "2025-S1-03", "l": "2025-S1", "k": "d", "a": "DOH", "s": "Too far out.", "dd": later},
-        {"i": "2025-S1-04", "l": "2025-S1", "k": "d", "a": "DOH", "s": "Already past.", "dd": past},
-        {"i": "2025-S1-05", "l": "2025-S1", "k": "p", "a": "DOH", "s": "A power, not a duty.", "dd": soon}])
+    write(site / "deadlines_ahead.json", {"rows": [
+        {"i": "2025-S1-01", "l": "2025-S1", "k": "d", "a": "DOH", "ln": "Chapter 5 of 2025", "dk": "fixed_date", "s": "Report on clinic wait times.", "dd": soon},
+        {"i": "2025-S1-02", "l": "2025-S1", "k": "d", "a": "DEC", "dk": "fixed_date", "s": "Adopt rules on wetlands.", "dd": soon},
+        {"i": "2025-S1-03", "l": "2025-S1", "k": "d", "a": "DOH", "dk": "fixed_date", "s": "Too far out.", "dd": later},
+        {"i": "2025-S1-04", "l": "2025-S1", "k": "d", "a": "DOH", "dk": "fixed_date", "s": "Already past.", "dd": past},
+        {"i": "2025-S1-05", "l": "2025-S1", "a": "DOH", "dk": "fixed_date", "s": "Send a monthly list.", "dd": soon, "n": 1}]})
     mod.NYS_SITE = site
     prem = tmp / "premium"
     pdata = prem / "civic_reference" / "legislation_implementation_tracker" / "data"
@@ -81,6 +81,7 @@ def setup(tmp, subs_csv):
 
 
 results = []
+SOON = (date.today() + timedelta(days=10)).isoformat()
 tmp = Path(tempfile.mkdtemp())
 try:
     # column absent for old rows, present for the NYS subscriber; "nys@" has NYS agencies but nothing NYC-side
@@ -113,17 +114,17 @@ try:
                     ("new: unchanged body for subscriber without the field", body_of(sent["old@example.test"]), old_body),
                     ("new: heading", "New York State deadlines" in both, True),
                     ("new: right duty with agency, law, date and link",
-                     ("- Department of Health: Report on clinic wait times. (2025-S1), due " in both, "\n  Duty page: " + url + "2025-S1-01" in both), (True, True)),
-                    ("new: other agency, far, past and power excluded",
-                     any(x in both for x in ("wetlands", "Too far out", "Already past", "A power", "2025-S1-02")), False),
+                     ("- Department of Health: Report on clinic wait times. (Chapter 5 of 2025), due " in both, "\n  Duty page: " + url + "2025-S1-01" in both), (True, True)),
+                    ("new: other agency, far, past and monthly excluded",
+                     any(x in both for x in ("wetlands", "Too far out", "Already past", "monthly list", "2025-S1-02")), False),
                     ("new: NYS-only subscriber gets an email", "Report on clinic wait times." in body_of(sent["nys@example.test"]), True),
                     ("new: NYS-only subject", sent["nys@example.test"]["Subject"], "NYCuriosity alert: 1 NYS deadline"),
                     ("new: both subject", sent["both@example.test"]["Subject"], "NYCuriosity alert: 1 new law, 1 NYS deadline"),
                     ("new: empty state when no agency match",
-                     "No NYS deadlines for your public bodies this month." in body_of(sent["empty@example.test"]), True),
+                     "No new NYS deadlines for your public bodies this month." in body_of(sent["empty@example.test"]), True),
                     ("new: keywords do not match NYS duties", "kw@example.test" in sent, False),
                     ("new: no email for empty NYS and no NYC news", "other@example.test" in sent, False),
-                    ("new: state records announced ids", json.loads(state.read_text())["announced_nys_upcoming_ids"], ["2025-S1-01", "2025-S1-02"])]
+                    ("new: state records announced ids", json.loads(state.read_text())["announced_nys_upcoming_ids"], ["2025-S1-01@" + SOON, "2025-S1-02@" + SOON])]
         log, sent = run_main(mod, dry=False)
         results += [("rerun: NYS duties not repeated", [b for b in (body_of(m) for m in sent.values()) if "clinic wait" in b], [])]
     finally:
@@ -131,16 +132,13 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
-# Dec 9 2026: an on_effective_date duty with no deadline date falls back to its effective date
+# a duty with no stated date that starts with its law is listed on that day, and the email says so
 tmp3 = Path(tempfile.mkdtemp())
 try:
-    _soon = (date.today() + timedelta(days=10)).isoformat()
-    write(tmp3 / "records_2025.json", [
-        {"i": "2025-S2-01", "l": "2025-S2", "k": "d", "a": "DOH", "s": "Set up a registry.", "dk": "on_effective_date", "ef": _soon},
-        {"i": "2025-S2-02", "l": "2025-S2", "k": "d", "a": "DOH", "s": "No deadline at all.", "ef": _soon}])
-    mod.NYS_SITE = tmp3
-    _up, _ = mod.load_nys_upcoming(date.today(), date.today() + timedelta(days=45))
-    results.append(("on_effective_date duty without dd uses its effective date", [(r["i"], r["dd"]) for r in _up], [("2025-S2-01", _soon)]))
+    mod, state = setup(tmp3, csv_new)
+    write(tmp3 / "nys_site" / "deadlines_ahead.json", {"rows": [{"i": "2025-S2-01", "l": "2025-S2", "a": "DOH", "s": "Set up a registry.", "dk": "on_effective_date", "dd": SOON}]})
+    log, sent = run_main(mod, dry=False)
+    results.append(("a duty that starts with its law is labelled", "(the day the law takes effect)" in body_of(sent["nys@example.test"]), True))
 finally:
     shutil.rmtree(tmp3, ignore_errors=True)
 

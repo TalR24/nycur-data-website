@@ -19,10 +19,11 @@
       { label: 'Council Members', href: '/tools/legislation/council-members/' },
       { label: 'Agencies', href: '/tools/legislation/agencies/' }
     ]},
-    { label: 'NYS Legislation Trackers', href: '/tools/nys-legislation/', max: 7, sub: [
+    { label: 'NYS Legislation Trackers', href: '/tools/nys-legislation/', max: 8, sub: [
       { label: 'Overview', href: '/tools/nys-legislation/' },
       { label: 'Bill Explorer', href: '/tools/nys-legislation/bills/' },
       { label: 'Duties Tracker', href: '/tools/nys-legislation/duties/' },
+      { label: 'Deadlines', href: '/tools/nys-legislation/deadlines/' },
       { label: 'Powers Tracker', href: '/tools/nys-legislation/powers/' },
       { label: 'Public bodies', href: '/tools/nys-legislation/public-bodies/' },
       { label: 'Legislators', href: '/tools/nys-legislation/legislators/' },

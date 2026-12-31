@@ -43,9 +43,9 @@ Inputs (premium checkout, path via PREMIUM_DIR):
                nys_agencies (semicolon-separated NYS agency ids, slug() of the
                           name in nys_legislation_trackers/data/site/agencies.json;
                           optional column, missing or blank = no NYS section.
-                          Adds "New York State deadlines": NYS duties with a
-                          dated deadline in the next 45 days for those agencies
-                          only)
+                          Adds "New York State deadlines": NYS duties whose
+                          next date on the deadline timeline falls in the next 45
+                          days, for those agencies only; monthly duties left out)
                districts (semicolon-separated council district numbers 1-51;
                           optional column, missing = none. Each requested
                           district gets a "District N this month" section:
@@ -56,7 +56,7 @@ Inputs (premium checkout, path via PREMIUM_DIR):
   civic_reference/legislation_implementation_tracker/data/alerts_state.json
       {"announced_matter_ids": [...], "announced_fiscal_ids": [...],
        "deadline_state_seeded": bool, "announced_upcoming_ids": [...],
-       "announced_overdue_ids": [...], "announced_nys_upcoming_ids": [...]}
+       "announced_overdue_ids": [...], "announced_nys_upcoming_ids": [...]}  (the last one holds id@date)
       Seeded with the full backlog at launch so subscribers only hear about
       genuinely new records.
 
@@ -106,6 +106,7 @@ DISTRICT_BRIEF_URL = "https://premium.nycuriosity.com/civic_reference/nyc_counci
 
 DEADLINE_WINDOW_DAYS = 45
 NYS_SITE = SITE_ROOT / "tools/nys-legislation/data/site"
+NYS_TIMELINE_URL = "https://data.nycuriosity.com/tools/nys-legislation/deadlines/"
 NYS_DUTY_URL = "https://data.nycuriosity.com/tools/nys-legislation/duties/?id="
 
 
@@ -238,27 +239,30 @@ def agency_hits(want_ag_slugs: set[str], want_ag_canon: set[str], agency_codes) 
 
 
 def load_nys_upcoming(today: date, cutoff: date) -> tuple[list, dict[str, str]]:
-    """NYS duties (kind 'd') with a dated deadline in [today, cutoff], from the
-    built site data, plus {agency name: full name}. Empty when the data is absent."""
-    if not NYS_SITE.exists():
+    """State duties whose next due date falls in [today, cutoff], from the deadline timeline's own file, plus {agency name: full name}.
+    Each row carries `due` (the next date, which a repeating duty has every time it comes around) and `key` (id@date, so each date is announced once).
+    Monthly duties are left out: they would fill every email (Tal, Dec 31 2026). Empty when the data is absent."""
+    src = NYS_SITE / "deadlines_ahead.json"
+    if not src.exists():
         return [], {}
+    sys.path.insert(0, str(SITE_ROOT / "tools/nys-legislation/pipeline"))
+    from build_deadlines import group          # the same arithmetic the timeline page uses
     full = {}
     ag_path = NYS_SITE / "agencies.json"
     if ag_path.exists():
         full = {a["name"]: a.get("full_name") or a["name"] for a in json.loads(ag_path.read_text())}
     out = []
-    for f in sorted(NYS_SITE.glob("records_*.json")):
-        for r in json.loads(f.read_text()):
-            dd = parse_ymd(r.get("dd"))
-            if dd is None and r.get("dk") == "on_effective_date" and r.get("ef"):
-                # Dec 9 2026: a setup duty due on its section's effective date with no stored deadline date
-                # takes that effective date, so it is never silently left out of the email
-                dd = parse_ymd(r.get("ef"))
-                if dd is not None:
-                    r = {**r, "dd": r["ef"]}
-            if r.get("k") == "d" and dd is not None and today <= dd <= cutoff:
-                out.append(r)
+    for r in json.loads(src.read_text())["rows"]:
+        kind, due = group(r, today.isoformat())
+        if kind in ("once", "repeats") and r.get("n") != 1 and today <= parse_ymd(due) <= cutoff:
+            out.append({**r, "due": due, "key": f"{r['i']}@{due}"})
     return out, full
+
+
+def nys_state(known: set, announced: list, today: date) -> list[str]:
+    """The id@date keys to remember. A date that has passed cannot come up again, so its key is dropped."""
+    keys = known | {r["key"] for r in announced}
+    return sorted(k for k in keys if "@" not in k or k.rsplit("@", 1)[1] >= today.isoformat())
 
 
 def all_sends_failed(sent: int, failed: int) -> bool:
@@ -483,7 +487,7 @@ def main() -> None:
     slug_names = crosswalk_slug_names()
     if any(alert_engine.splitfield(s_, "nys_agencies") for s_ in subscribers):
         nys_window, nys_full = load_nys_upcoming(today, upcoming_cutoff)
-        nys_new = [r for r in nys_window if r["i"] not in nys_known]
+        nys_new = [r for r in nys_window if r["key"] not in nys_known]
         print(f"{len(nys_new)} newly upcoming NYS deadlines.")
     sent = 0
     failed = 0
@@ -569,9 +573,9 @@ def main() -> None:
         want_nys = {slug(a) for a in splitfield("nys_agencies")}
         nys_matches = []
         if want_nys:
-            # agency match only (keywords are NYC-side), and only duties not announced
-            # before: like the NYC deadlines, a duty is listed once, in the first
-            # monthly email after it enters the window, and never re-sent.
+            # agency match only (keywords are NYC-side), and only dates not announced
+            # before: each due date is listed once, in the first monthly email after
+            # it enters the window. A yearly duty comes back with its next date.
             nys_matches = [r for r in nys_new if slug(r.get("a") or "") in want_nys]
 
         district_lines: list[str] = []
@@ -645,13 +649,15 @@ def main() -> None:
             lines.append("New York State deadlines")
             lines.append("")
             if nys_matches:
-                for r in sorted(nys_matches, key=lambda r: (r["dd"], r["i"])):
+                for r in sorted(nys_matches, key=lambda r: (r["due"], r["i"])):
                     ag = nys_full.get(r.get("a"), r.get("a") or "Agency not named in the law")
                     lines += [
-                        f"- {ag}: {r.get('s')} ({r.get('l')}), due {fmt_date(parse_ymd(r['dd']))}",
+                        f"- {ag}: {r.get('s')} ({r.get('ln') or r.get('l')}), due {fmt_date(parse_ymd(r['due']))}"
+                        + (" (the day the law takes effect)" if r.get("dk") == "on_effective_date" else ""),
                         f"  Duty page: {NYS_DUTY_URL}{r['i']}"]
             else:
-                lines.append("No NYS deadlines for your public bodies this month.")
+                lines.append("No new NYS deadlines for your public bodies this month.")
+            lines.append(f"Duties that come around every month are left out. Every date is on the timeline: {NYS_TIMELINE_URL}")
             lines.append("")
         lines += district_lines
         lines += [
@@ -710,7 +716,7 @@ def main() -> None:
             state["announced_overdue_ids"] = sorted(
                 known_overdue | {o["obligation_id"] for o in new_overdue})
         if nys_new:
-            state["announced_nys_upcoming_ids"] = sorted(nys_known | {r["i"] for r in nys_new})
+            state["announced_nys_upcoming_ids"] = nys_state(nys_known, nys_new, today)
         alert_engine.write_state(state_path, state)
         print(f"State updated. {sent} emails sent.")
 

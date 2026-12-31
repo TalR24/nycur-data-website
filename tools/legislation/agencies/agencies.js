@@ -4,7 +4,7 @@
  * pipeline/build_static_agency_pages.py, which run this same code.
  */
 (function () {
-  var DATA = null, membersPromise = null;
+  var DATA = null, STATE = null, membersPromise = null;
   // set on the pre-rendered pages (<html data-profile-id="dcwp">, built by
   // pipeline/build_static_agency_pages.py); the template page has none
   var profileId = document.documentElement.dataset.profileId;
@@ -57,11 +57,20 @@
   var viewMode = 'cards';
   var currentMetric = 'budget';
 
-  fetch('/tools/legislation/data/agencies.json').then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(function (d) {
+  function getJson(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  // only a profile shows the State law section, and a profile still renders without it
+  var stateLaw = profileId || new URLSearchParams(location.search).get('agency')
+    ? getJson('/tools/nys-legislation/data/site/city_agencies.json').catch(function () { return null; }) : null;
+
+  Promise.all([getJson('/tools/legislation/data/agencies.json'), stateLaw]).then(function (res) {
+    var d = res[0];
     DATA = d;
+    STATE = res[1];
     if (DATA.generated_at) {
       var gen = new Date(DATA.generated_at);
       var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -456,6 +465,7 @@
 
     html += section1Duties(t);
     html += section2Powers(t);
+    html += '<div id="stateSection">' + sectionState(a.id) + '</div>';
     html += sectionUnits(a.units || []);
     html += section3Fiscal(t);
     html += section4Budget(a);
@@ -468,7 +478,11 @@
     // the pre-rendered sponsor links, kept if members.json fails to load
     var keptSponsors = profileId && el.querySelector('#sponsorSection');
     keptSponsors = keptSponsors ? keptSponsors.innerHTML : null;
+    // the same for the State law section, whose file belongs to the State tracker
+    var keptState = profileId && !STATE && el.querySelector('#stateSection');
+    keptState = keptState ? keptState.innerHTML : null;
     el.innerHTML = html;
+    if (keptState) document.getElementById('stateSection').innerHTML = keptState;
     initPager(t.laws || []);
     var linked = resolveSponsorLinks(t.top_sponsors || [], keptSponsors);
     if (window.NYCChart) window.NYCChart.injectMarks(el);
@@ -528,6 +542,31 @@
     html += '<p class="section-sub">' + t.powers + ' power' + (t.powers === 1 ? '' : 's') + ' from ' + (t.laws_with_powers || 0)
       + ' law' + (t.laws_with_powers === 1 ? '' : 's') + '.</p>';
     html += '<a class="section-link" href="/tools/legislation/implementation/powers-table/">See these powers in the powers table →</a>';
+    return html;
+  }
+
+  // Duties and powers that New York State laws give this City agency (tools/nys-legislation/pipeline/build_city_agencies.py)
+  function sectionState(id) {
+    var s = STATE && STATE.agencies[id];
+    if (!s) return '';
+    var n = function (c, one, many) { return c.toLocaleString() + ' ' + (c === 1 ? one : many); };
+    var has = [s.duties ? n(s.duties, 'duty', 'duties') : '', s.powers ? n(s.powers, 'power', 'powers') : ''].filter(Boolean).join(' and ');
+    var link = function (k, table, label) {
+      var names = Object.keys(s.names).filter(function (x) { return s.names[x][k]; });
+      return names.length ? '<a class="section-link" href="/tools/nys-legislation/' + table + '/?a=' + encodeURIComponent(names.join('~')) + '">' + label + ' →</a>' : '';
+    };
+    var html = '<div class="section-head">Duties and powers from State law</div>'
+      + '<p class="section-sub">State laws signed since 2009 give it ' + has + ', from ' + n(s.laws, 'law', 'laws') + '. These are separate from the Council counts above.'
+      + (s.recent.length < s.laws ? ' The newest ' + s.recent.length + ' laws are listed.' : '') + '</p>'
+      + '<div class="c-plot--scroll"><table class="data-table"><thead><tr><th>What State law says</th><th>Type</th><th>State law</th><th>Signed</th></tr></thead><tbody>'
+      + s.recent.map(function (r) {
+        var t = r.k === 'd' ? 'duties' : 'powers';
+        return '<tr><td><a href="/tools/nys-legislation/' + t + '/?id=' + encodeURIComponent(r.i) + '">' + esc(r.s) + '</a>' + (r.more ? ' <span class="row-more">and ' + r.more.toLocaleString() + ' more</span>' : '') + '</td><td>' + (r.k === 'd' ? 'Duty' : 'Power') + '</td>'
+          + '<td><a href="/tools/nys-legislation/law/?key=' + encodeURIComponent(r.l) + '">' + esc(r.ln) + '</a></td><td class="nowrap">' + esc(r.sg) + '</td></tr>';
+      }).join('') + '</tbody></table></div>'
+      + '<div class="section-links">' + link('d', 'duties', 'See its State duties') + link('p', 'powers', 'See its State powers')
+      + (s.dated.length ? '<a class="section-link" href="/tools/nys-legislation/deadlines/?a=' + encodeURIComponent(s.dated.join('~')) + (s.repeats ? '&amp;show=repeats' : '') + '">See its State deadlines →</a>' : '') + '</div>';
+    if (STATE.whole_city) html += '<p class="section-sub credit">State law also gives New York City as a whole ' + n(STATE.whole_city.d, 'duty', 'duties') + ' and ' + n(STATE.whole_city.p, 'power', 'powers') + ', which are not counted here.</p>';
     return html;
   }
 

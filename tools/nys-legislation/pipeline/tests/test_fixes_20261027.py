@@ -77,7 +77,7 @@ if _g2:
 else:
     print("skipped: law reasked (2009-A11515 agent-liability quote not in cache)"); passed += 1   # Nov 4 2026
 _tdb = json.load(open(HERE.parent / "data" / "powers" / "2015.json"))["powers"]
-check("G2 S7160-01 is still a record", any(r["obligation_id"] == "2015-S7160-01" for r in _tdb))
+check("G2 S7160-01 is no record since X-25 (Tal, Dec 31 2026: a member's right to buy credit)", not any(r["obligation_id"] == "2015-S7160-01" for r in _tdb))
 _q7 = [w["old"] for w in json.load(open(HERE.parent / "data" / "quote_widen.json"))["records"] if w["obligation_id"] == "2015-S7160-01" and w["old"].startswith("Anything")][0]          # the sentence whose cross-reference moved; the page now quotes the grant itself (B307)
 _t7 = (ed.TEXT_MARKED / "2015-S7160.txt").read_text()
 check("G2 S7160-01 cross-reference renumbering stays a record", (ed.gate_record({"quote": _q7, "quote_verified": True}, _t7, True) or [None])[0] != "reprinted_name_swap")

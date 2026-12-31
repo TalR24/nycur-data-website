@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Standing check (night 20261231; B311, B312): three kinds of stored record that are right only part of the time, so a reader settles each new one.
+"""Standing check (night 20261231; B311, B312): four kinds of stored record that are right only part of the time, so a reader settles each new one.
   deletion:  extends_existing, and every place the law prints the quote holds deleted words and no new ones. Real when the deletion widens the body's own duty or power;
              not a record when it only drops a consulted body, tidies wording, narrows the duty or widens a private person's right (54 of the first 178 were not).
   reference: a power whose quote names an official only in "approved by the", "prescribed by the" and the like, with no may, shall, must, power or authority of its own.
              Real when a lead-in such as "the board shall have power to" governs it; not a record when it is a definition, a condition or a private party's act.
   co-holder: extends_existing, a sentence stored for several bodies whose new words name another of them and not this one. Real when the new words also change this body's own act;
              not a record when it already held the duty (Dec 17 ruling; 11 of the first 32 were not).
+  form:      a sentence that names its stored body only as the one whose form, manner or format is used ("the registration shall be in such form as the superintendent prescribes").
+             Real when a public body files the paper, or the sentence orders the body to do more, or its subject is the form itself; not a record when a private party files it
+             (X-23, Tal, Dec 31 2026; 95 of the first 248 were not).
 A wrong one is dropped through data/recheck_record_fixes.json (law, quote, actor_raw, citation, drop, why); a right one goes in with `ok ID [ID ...]`, stored in data/bare_reference_ok.json.
 Usage: bare_reference_check.py list | ok ID ... | check --night N       (check adds one backlog item when records are open, so a later night cannot close without settling them)"""
 import argparse, collections, json, os, re, sys
@@ -18,6 +21,21 @@ from copies_check import norm, records, text_of
 CLASS = "A record that rests on a deletion or a reference"
 REFERENCE = re.compile(r"\b(?:promulgated|authorized|approved|prescribed|adopted|established) by the\b", re.I)
 OWN_WORDS = re.compile(r"\b(?:may|shall|must|powers?|authority|authorized to)\b", re.I)
+
+
+FORM = re.compile(r"\b(?:on|in|upon|using|with)\s+(?:such\s+|the\s+|an?\s+)?(?:standard\s+)?(?:forms?|manner|format)\b.{0,60}?"
+                  r"\b(?:prescrib|provid|approv|promulgat|furnish|specif|requir|determin|designat|direct|deem|develop)", re.I | re.S)
+ARTICLE = re.compile(r"^(?:the|such|said|all|each|any)\s+")
+ABOUT_FORM = re.compile(r"prescrib|form|content", re.I)
+
+
+def form_only(r):
+    """The stored body stands only after the words about the form, or nowhere while the summary is about the form."""
+    q = " ".join(r["quote"].split())
+    m, who = FORM.search(q), ARTICLE.sub("", " ".join((r.get("actor_raw") or "").split()).lower())
+    if not m or who and who in q[:m.start()].lower():
+        return False
+    return bool(who and who in q[m.start():].lower() or ABOUT_FORM.search((r.get("action_summary") or "")[:60]))
 
 
 def key(r):
@@ -83,7 +101,7 @@ def open_records(recs, text_of, ok=()):
     by, same = collections.defaultdict(list), collections.defaultdict(list)
     for r in recs:
         same[r["matter_id"], norm(r["quote"])].append(r)
-        if (r.get("extends_existing") or bare_reference(r)) and key(r) not in ok:
+        if (r.get("extends_existing") or bare_reference(r) or form_only(r)) and key(r) not in ok:
             by[r["matter_id"]].append(r)
     out = []
     for law in sorted(by):
@@ -92,6 +110,8 @@ def open_records(recs, text_of, ok=()):
         for r in by[law]:
             if bare_reference(r):
                 out.append(("reference", r))
+            elif form_only(r):
+                out.append(("form", r))
             elif idx and bare_deletion(r["quote"], idx, text):
                 out.append(("deletion", r))
             elif idx and unchanged_coholder(r, same[law, norm(r["quote"])], idx, text):
@@ -115,7 +135,7 @@ def main(argv=None):
         print("settled %d, %d in all" % (len(a.ids), len(ok)))
         return 0
     rows = open_records(recs, text_of, ok)
-    print("bare references: %d record(s) rest on a deletion, a reference or a co-holder and no reader has settled them" % len(rows))
+    print("bare references: %d record(s) rest on a deletion, a reference, a co-holder or a form and no reader has settled them" % len(rows))
     if a.cmd == "list":
         for kind, r in rows:
             print("%s | %s | %s | %s | %s | %s" % (kind, r["obligation_id"], r["kind"], r["agency"], r["citation"], re.sub(r"\s+", " ", r["quote"])))

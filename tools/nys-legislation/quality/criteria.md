@@ -184,3 +184,13 @@ Copied verbatim from the 20261019 audit brief and the nys-legislation-trackers s
   report, so it counts only inside a sentence that also orders something. An order to keep something confidential that limits no report (contact tracing
   data, a complainant's identity) stays a duty, and so does an order to use cameras or systems that hide identities [X-22].
   Tal confirmed on Dec 29 2026 that these orders stay duties of their own in both trackers.
+
+## Rulings (Tal, Dec 31 2026; X-23, X-24 and X-25)
+- X-20 covers every paper a private party files, gives or keeps, not applications alone: a registration, report, notice, return, statement or certificate
+  "in such form as the superintendent prescribes" is that party's act and no record for the superintendent. It stays a record when the filer is a public body
+  or official, when the sentence orders the body to do more (prescribe, make available, review, consult), when its subject is the form itself, and when the
+  body issues the paper [X-20] (the code and fix files call this widening X-23).
+- "Jane Doe shall not be granted a refund of any employee contribution", in a law for one member, orders nothing of the retirement system: no record.
+  "Shall be granted a refund" stays a duty of the system that pays it (X-24 in the code; State only, so no ledger row).
+- A law that only widens which members may buy pension service credit gives them a right, not a body a power: no record. What it orders of the comptroller
+  or a retirement system stays one (X-25 in the fix files; State only, so no ledger row).

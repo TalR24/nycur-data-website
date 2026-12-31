@@ -7147,7 +7147,7 @@ RECHECK_UNMATCHED = []
 def recheck_second_pass(law, text, law_d, law_p):
     """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
     left over are tried once more on the final records."""
-    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|BL12(?:29|3\d)_", f)]
+    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL12(?:29|3\d)|X23)_", f)]
     if not left:
         return
     RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
@@ -8003,6 +8003,7 @@ def build_records(laws):
         post_pass_audit_1228(law, law_d, law_p)
         post_pass_audit_1229(law, law_d, law_p)
         post_pass_audit_1230n(law, law_d, law_p)
+        post_pass_x24(law, law_d, law_p)
         post_pass_x22(law, law_d, law_p)          # after judged_restores, which puts one such record back (2023-A9849-26)
         cost_and_amortize(law, law_d, law_p)
         recheck_second_pass(law, text, law_d, law_p)
@@ -9296,6 +9297,20 @@ APPLY_X22 = True              # X-22 (Tal, Dec 29 2026): a privacy limit on a re
 
 
 X22_LIST_ITEMS = {"2019-S8496": ("(a) items involving the medical history", "(b) the home addresses, personal telephone numbers", "(c) any social security numbers;")}     # what a record must have redacted: items of a limit that is itself no record
+
+
+APPLY_X24 = True              # X-24 (Tal, Dec 31 2026): one member denied a refund of pension contributions orders nothing of the retirement system
+X24_NO_REFUND = re.compile(r"^(?:upon the granting of [^,.]{1,80}, )?(?:(?!shall\b)[\w.'’-]+ ){1,8}shall not be granted (?:a|any) refund of (?:any |his or her |such )?(?:employee |member )?contributions?\b(?!.*\b(?:shall|may|must)\b)", re.I | re.S)
+
+
+def post_pass_x24(law, law_d, law_p):
+    if not APPLY_X24:
+        return
+    for lst in (law_d, law_p):
+        for o in list(lst):
+            if not o.get("recheck_fix") and X24_NO_REFUND.search(_ll_clean(o.get("quote") or "")):
+                o["matter_id"] = law["key"]; lst.remove(o)
+                drop(o, "member_denied_refund", "a member who is denied a refund of contributions is no act of the system (X-24)")
 
 
 def post_pass_x22(law, law_d, law_p):

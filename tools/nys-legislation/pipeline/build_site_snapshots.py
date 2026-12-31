@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent.parent            # nys_legislation_track
 REPO = next(p for p in HERE.parents if (p / "CNAME").is_file())                                 # data_website/
 sys.path.insert(0, str(REPO / "seo"))
 from static_snapshot import inject  # noqa: E402
+import build_deadlines  # noqa: E402
 
 SITE = HERE / "data" / "site"
 PAGE_SIZE = 25
@@ -111,6 +112,9 @@ def hub_cards(summary):
     put(path, "hub-nys-powers", num(summary["powers"]))
     put(path, "hub-nys-agencies", num(summary["agencies"]))
     put(path, "hub-nys-legislators", num(summary["legislators"]))
+    d = json.load(open(SITE / "deadlines_ahead.json"))
+    put(path, "hub-nys-deadlines", num(sum(build_deadlines.group(r, d["as_of"])[0] in ("once", "repeats") for r in d["rows"])))
+
 
 def methodology_page(summary, gold):
     path = HERE / "methodology" / "index.html"
