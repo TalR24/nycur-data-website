@@ -9,8 +9,8 @@
   form:      a sentence that names its stored body only as the one whose form, manner or format is used ("the registration shall be in such form as the superintendent prescribes").
              Real when a public body files the paper, or the sentence orders the body to do more, or its subject is the form itself; not a record when a private party files it
              (X-23, Tal, Dec 31 2026; 95 of the first 248 were not).
-  coverage:  a line of the Medicaid coverage list (Social Services Law 365-a (2), (3), (5) or (6)) that names no body acting. Not a record when it only adds a service (Tal, Dec 31 2026,
-             B322; 18 were dropped); real when it orders a process or spending. A limit on a covered service is a record until Tal rules on it.
+  coverage:  a line of the Medicaid coverage list (Social Services Law 365-a (2), (3), (5) or (6)) that names no body acting. Not a record when it only adds or limits a covered service
+             (Tal, Dec 31 2026, B322; 23 were dropped); real when it orders a process or spending.
 A wrong one is dropped through data/recheck_record_fixes.json (law, quote, actor_raw, citation, drop, why); a right one goes in with `ok ID [ID ...]`, stored in data/bare_reference_ok.json.
 Usage: bare_reference_check.py list | ok ID ... | check --night N       (check adds one backlog item when records are open, so a later night cannot close without settling them)"""
 import argparse, collections, json, os, re, sys
