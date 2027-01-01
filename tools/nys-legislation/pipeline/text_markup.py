@@ -210,12 +210,32 @@ def from_plain_old(t):
     return trim_after_effective(fix_hyphens("\n\n".join(out)))
 
 
+LIST_ITEM = re.compile(r"^\s*(?:\{\{)?\s*(?:\([a-z0-9]{1,4}\)|[a-z0-9]{1,2}\.)\s", re.I)
+OWN_CLAUSE = re.compile(r"^\s*(?:(?:§|S|Section)\s*\d+(?:-[a-z])?\.\s*)?This act shall take effect\b", re.I)
+
+
+def clause_tail(paras, last):
+    """Night 20270101 (B320): "This act shall take effect immediately, provided, however, that:" goes on in lettered paragraphs, and the last of them often says
+    "shall expire" and never "take effect". Returns how many paragraphs after `last` belong to that list: it must hang on a colon that ends the act's own clause
+    (or the paragraph at `last`), with only list items between, and it ends at the first paragraph that is no item."""
+    i = last
+    while i >= 0 and not re.search(r":\s*$", paras[i]) and LIST_ITEM.match(paras[i]):
+        i -= 1
+    if i < 0 or not re.search(r":\s*$", paras[i]) or (i != last and not OWN_CLAUSE.match(paras[i])):
+        return 0
+    n = last + 1
+    while n < len(paras) and LIST_ITEM.match(paras[n]) and not re.match(r"^\s*(§|Section)\s*\d", paras[n]):
+        n += 1
+    return n - last - 1
+
+
 def trim_after_effective(body):
-    """Drop anything after the act's final effective-date section that is not another numbered section (appended notes)."""
+    """Drop anything after the act's final effective-date section that is not another numbered section or the lettered list of its clause (appended notes)."""
     paras = body.split("\n\n")
     last = max((i for i, p in enumerate(paras) if re.search(r"\b(?:shall take effect|takes? effect)\b", p)), default=None)
     if last is None:
         return body
+    last += clause_tail(paras, last)
     keep = paras[:last + 1]
     for p in paras[last + 1:]:
         if re.match(r"^\s*(§|Section)\s*\d", p):
@@ -232,6 +252,26 @@ def convert(key, base):
     if os.path.exists(hp):
         return from_html(open(hp).read()), "html"
     return from_plain_old(open(pp).read()), "uppercase"
+
+
+def clause_list_from_plain(marked, plain):
+    """The lettered list a cut clause lost, read from the plain text (the cloud has no HTML for 2017 on; an act clause carries no underline). Returns the marked text
+    with the missing items added, or unchanged when the clause is not found or is whole."""
+    lines = [ln for ln in plain.split("\n") if not PAGE_HDR.match(ln) and not FOOTER_LINE.match(ln)]
+    f = [i for i, ln in enumerate(lines) if re.match(r"^\s*(?:FISCAL|REPEAL)\s+NOTE", ln)]
+    lines = lines[:f[0]] if f else lines
+    lines = [re.sub(r"^ (?=\s{2}\S|\S)", "", ln) for ln in lines] if sum(ln.startswith("   ") for ln in lines) and not any(re.match(r"^ {2}\S", ln) for ln in lines) else lines
+    paras = [re.sub(r"^S\s+(\d)", r"§ \1", p) for p in fix_hyphens("\n\n".join(_paragraphs(lines, lambda ln: re.match(r"^ {2,3}\S", ln) is not None))).split("\n\n")]
+    last = max((i for i, p in enumerate(paras) if re.search(r"\b(?:shall take effect|takes? effect)\b", p)), default=None)
+    if last is None:
+        return marked
+    flat = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    end = flat(marked.rstrip().split("\n\n")[-1])
+    at = [i for i, p in enumerate(paras[:last + 1]) if flat(p) == end]
+    if not at:
+        return marked
+    more = paras[at[-1] + 1:last + 1 + clause_tail(paras, last)]
+    return marked.rstrip() + "".join("\n\n" + p for p in more) if more and all(LIST_ITEM.match(p) for p in more) else marked
 
 
 def main():

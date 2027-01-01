@@ -1419,17 +1419,20 @@ HDR = re.compile(r"(?m)^(?:§|Section)\s*(\d+)\.")
 AMENDED = re.compile(r"\b(?:is|are) (?:hereby )?amended\b|\bamended by (?:adding|inserting|striking)", re.I)
 
 
+@functools.lru_cache(maxsize=4)
+def _section_starts(text):
+    """Night 20270101: a law's section headers, found once. Each record and each sentence of a long law used to search the whole text again."""
+    return [m.start() for m in HDR.finditer(text)]
+
+
 def section_of_span(span, text):
     """(header paragraph, section text) of the act section the span sits in, else (None, None)."""
-    hs = list(HDR.finditer(text))
-    cur = None
-    for k, m in enumerate(hs):
-        if m.start() <= span[0]:
-            cur = k
-    if cur is None:
+    hs = _section_starts(text)
+    cur = bisect.bisect_right(hs, span[0]) - 1
+    if cur < 0:
         return None, None
-    a = hs[cur].start()
-    b = hs[cur + 1].start() if cur + 1 < len(hs) else len(text)
+    a = hs[cur]
+    b = hs[cur + 1] if cur + 1 < len(hs) else len(text)
     sec = text[a:b]
     return sec.split("\n\n", 1)[0], sec
 
@@ -4381,6 +4384,9 @@ def word_overlap(a, b):
     return len(wa & wb) / len(wa) if wa else 0.0
 
 
+COURT_FILING_BAN = re.compile(r"^\W*no (?:court|clerk|judge)s? shall accept\b", re.I)
+
+
 def drop_conditions(lst):
     """A 'no ... unless' / 'subject to' / 'provided that' clause is a condition on another record of the same actor, not a duty
     or power of its own: dropped when it shares a content stem with that record."""
@@ -4394,6 +4400,8 @@ def drop_conditions(lst):
             bump("review_duty_kept"); continue
         if re.match(r"^\W*provided", q, re.I) and ms and GOV_ACTOR.search(q[max(0, ms.start() - 140):ms.start()]):
             continue            # a proviso with its own grant or mandate aimed at the actor is a separate provision
+        if COURT_FILING_BAN.search(q):
+            bump("court_filing_ban_kept"); continue          # night 20270101: an order to the court itself (2021-S50001, 2021-S471)
         if APPLY_W1 and re.match(r"^\W*provided", q, re.I) and ms and W1_BODY_ACTOR.search(q[max(0, ms.start() - 220):ms.start()]):
             bump("w1_proviso_body_grant_kept"); continue          # W1 (Nov 5 2026): 'the governing body ... may waive' is a power of a named body (2017-A10355)
         if b39_main_modal(q):
@@ -7147,7 +7155,7 @@ RECHECK_UNMATCHED = []
 def recheck_second_pass(law, text, law_d, law_p):
     """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
     left over are tried once more on the final records."""
-    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL12(?:29|3\d)|X2[36])_", f)]
+    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL(?:12(?:29|3\d)|0101)|X2[36])_", f)]
     if not left:
         return
     RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
@@ -7497,6 +7505,26 @@ def merged_unit(o, table=None):
     return table.get(merged_name(o), {}).get(o.get("agency_unit"), o.get("agency_unit"))
 
 
+STATE_FIRE_OFFICE = re.compile(r"^(?:the |each |a )?(?:(?:new york )?state )?(?:office of fire prevention and control|fire administrator|regional fire administrator)$", re.I)
+OFPC = "Office of Fire Prevention and Control"
+
+
+def state_fire_office(o):
+    """Night 20270101: the State fire administrator heads the Office of Fire Prevention and Control, part of the homeland security division since 2010 (chapter 56, Part B).
+    One body stood under three names (31 records as an agency of its own, 9 as Unspecified, 7 under the division with no unit), and a re-ask moved records between them."""
+    ag, yr = o.get("agency"), str(o.get("enactment_date") or o.get("chapter_year") or "")[:4]
+    raw = bool(STATE_FIRE_OFFICE.match(re.sub(r"\s+", " ", o.get("actor_raw") or "").strip(" .,;:")))
+    if not yr.isdigit() or int(yr) < 2010 or not (ag == OFPC or raw and ag in (None, "Unspecified", "DOS", "DHSES")) or "DHSES" not in BY_CANON:
+        return False
+    unit = o.get("agency_unit") or OFPC
+    if (ag, o.get("agency_unit")) == ("DHSES", unit):
+        return False
+    a = BY_CANON["DHSES"]
+    o.update(agency="DHSES", agency_full=a.get("full_name"), agency_matched=True, agency_group=None, jurisdiction="state", agency_org_type=a.get("org_type"), agency_unit=unit, agency_source="ofpc_to_dhses_20270101")
+    o.pop("actor_unresolved", None)
+    return True
+
+
 def merge_agency_names(*lists, table=None):
     """Dec 25 2026: one body, one name. 31 spellings ("State Legislature" and "Legislature", a State-tagged "Department of Buildings" that is the City's)
     split bodies in the agency filter; data/agency_name_merge.json maps each to the stored name of the same body."""
@@ -7510,6 +7538,7 @@ def merge_agency_names(*lists, table=None):
             if to and any(o.get(k) != v for k, v in to.items()):
                 o.update(to); n += 1
             n += city_code_holder(o, table)
+            n += state_fire_office(o)
             if o.get("agency_unit") and merged_unit(o) != o["agency_unit"]:
                 o["agency_unit"] = merged_unit(o); n += 1
     STATS["agency_names_merged"] = STATS.get("agency_names_merged", 0) + n
@@ -9546,14 +9575,17 @@ def post_pass_audit_1230n(law, law_d, law_p):
 
 
 APPLY_BL1229 = True                   # Dec 29 2026: standing rules from the random audit and the budget-law check (B299, B301, B302, B304, B306)
-POLICE_CLASS = re.compile(r"^(?:(?:Appropriate|Any|A|An|The|Such) )?(?:Law Enforcement (?:Agency|Authority)(?: Or Agencies)?(?: Having Jurisdiction)?|Police Agency(?: Examining Latent Fingerprints)?|Police Department Or Law Enforcement Agency|Law Enforcement Officer Or Agency|Representative of a Law Enforcement Agency)$", re.I)
+POLICE_CLASS = re.compile(r"^(?:(?:Appropriate|Any|A|An|The|Such) )?(?:Prosecut(?:orial|ing) Agency|Police and Prosecutorial Agency|Law Enforcement (?:Agency|Authority)(?: Or Agencies)?(?: Having Jurisdiction)?|Police Agency(?: Examining Latent Fingerprints)?|Police Department Or Law Enforcement Agency|Law Enforcement Officer Or Agency|Representative of a Law Enforcement Agency)$", re.I)
+LEAD_AGENCY = re.compile(r"^Designated Lead Agency$", re.I)
 LOCAL_POLICE = re.compile(r"^Local Law Enforcement Agency$", re.I)
 VIOLATIONS_BUREAU = re.compile(r"\b(?:Parking|Traffic|Traffic Camera) Violations? (?:Bureau|Agency)\b", re.I)
 SMALL_BUSINESS_DIV = re.compile(r"^Division (?:for|of) Small[- ]Business(?: Services)?$", re.I)
 FIRST_MEETING = re.compile(r"\bshall,? at (?:the|its|their) (?:first|initial|organizational)(?: (?:regular|organizational))? meeting\b|\binformation contained in the plan shall be confirmed\b", re.I)
 SURCHARGE_LAW_DATE = re.compile(r"^\W*a local law enacted pursuant to the authority of this section shall go into effect on the first day of (?:january|the next succeeding january)\b", re.I)
 BOARD_SIZE_ONLY = re.compile(r"^\W*(?:the )?[^.;]{0,90}(?:library|library district) shall be managed,? operated,? and controlled by a board of trustees consisting of [^.;]*(?:members|trustees)\W*$", re.I)          # B302: a composition sentence with no appointer named (Dec 17 2026 ruling)
-CLASS_UNIT = re.compile(r"^(?:Current|Such|Any|Each|Said|The) (?:School District|City|County|Town|Village|Municipality)$", re.I)
+CLASS_UNIT = re.compile(r"^(?:Current|Such|Any|Each|Said|The) (?:School District|City|County|Town|Village|Municipality)$"
+                        r"|^(?:Body |Officer |Superintendent )?(?:No|Designated|Affected|Applicable|Eligible|Their Respective) School District$|^Same (?:Manner|Property) (?:Which|From) School District$"
+                        r"|^(?:Director |Of Trustees )?Of Each Participating (?:Public )?Library$|^Participating Libraries and Library$|^Public Library That Is Located in the School District$", re.I)          # second and third lines: night 20270101, 35 records
 PAGE_HEADER = re.compile(r"(-)?\s+[SA]\. ?\d+(?:--[A-Za-z])?\s+\d+\s+[AS]\. ?\d+(?:--[A-Za-z])?\s+(?=(\S))")
 
 
@@ -9575,6 +9607,8 @@ def bl1229_holder(o):
     if POLICE_CLASS.match(a):          # State and local police alike, so no one body holds it (compare the Dec 24 "a police officer" ruling)
         o.update(agency="Unspecified", agency_full="Unspecified", agency_matched=False, agency_group=None, jurisdiction=None, agency_org_type=None, agency_unit=None, agency_source="police_class_20261229", actor_unresolved=True)
         return "police_class"
+    if LEAD_AGENCY.match(a):          # night 20270101: Family Court Act 735 has each county (New York City too) name its probation or social services department the lead agency for diversion
+        _set_local(o, "Counties", None, "designated_lead_agency_20270101"); return "designated_lead_agency"
     if LOCAL_POLICE.match(a):
         _set_local(o, "Municipalities (all)", None, "local_police_20261229"); return "local_police"
     if VIOLATIONS_BUREAU.search(a) and o.get("jurisdiction") == "state":          # a local tribunal: "in any city ... required to establish a tribunal"

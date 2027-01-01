@@ -265,7 +265,7 @@ LONG_MAX_DRAWS = 3          # a law whose windows are still unanswered after thi
 LONG_NOT_FIXABLE = re.compile(r"truncated|empty|list item|no quotable|only new matter|section heading", re.I)    # skipped for a reason windows do not fix
 
 
-LONG_REASK_ONLY = re.compile(r"^re-ask too long for one pass")     # defer_too_long's reason: the law already has a stored answer
+LONG_REASK_ONLY = re.compile(r"^re-ask too long for one pass|re-ask skipped as too long")     # defer_too_long's reason: the law already has a stored answer
 
 
 def long_candidates(data_dir: Path | None = None, packets_dir: Path | None = None, text_dir: Path | None = None, long_reask: bool = False) -> list[dict]:
@@ -522,6 +522,10 @@ def main() -> None:
             print("prepare failed, drawing from what exists: %s" % str(e)[:120], file=sys.stderr)
     if a.prepare_only:
         return
+    if a.extract:          # night 20270101: an answer the ingest refuses counts as no answer, so its law is drawn again
+        import rejected_answers
+        for f in rejected_answers.requeue(PACKETS):
+            print("malformed answer set aside, law to be read again: " + f.stem, file=sys.stderr)
     if a.reask is None and a.extract:
         a.reask = 250          # Nov 12 2026 (Tal): new-law extraction is done, so re-asks may fill all 25 chunks; the chunk cap still bounds the night
     if a.reask:

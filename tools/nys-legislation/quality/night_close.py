@@ -36,6 +36,11 @@ def main(argv=None):
     if rc:
         return fail("cache", out)
 
+    rc, out = run(["pipeline/rejected_answers.py", "check"])          # night 20270101: 10 laws had no records for two months because one field of their answer was malformed
+    print(out.strip().splitlines()[-1] if out.strip() else "rejected answers: no output")
+    if rc:
+        return fail("rejected answers", out)
+
     if not a.skip_ingest:
         rc, out = run(["quality/build_gold.py"])          # Dec 19 2026: the ingest pins audited not-real records from gold.json, so a ruling in gold_overrides.json must reach it first
         if rc:

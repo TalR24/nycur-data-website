@@ -841,12 +841,20 @@ def clean_unit_r16(o):
     return False
 
 
+def act_section_around(quote, text):
+    """The act section ("§ 4. ...") that prints the quote, else None. Deleted words are left out of the comparison."""
+    flat = lambda x: re.sub(r"[^a-z0-9]", "", re.sub(r"\[[^\[\]]*\]", " ", x or "").lower())
+    q = flat(quote)
+    return next((s for s in re.split(r"\n\n(?=(?:\{\{)?(?:§|Section)\s*\d+[a-z-]*\.)", text or "") if q and q in flat(s)), None)
+
+
 def fix_local_assessor_r20(o, text=""):
     """R20 (Nov 7 2026): a local assessor keeps the group 'Assessors (local)' but the unit names the locality, taken from the actor text,
-    else the law title, else the law text. Two or more distinct localities (or none) leave the unit None."""
+    else the law title, else the act section that prints the quote (night 20270101: a city named elsewhere in the law made every assessor in the State the City's). Two or more distinct localities (or none) leave the unit None."""
     if o.get("agency") != "Assessors (local)" or o.get("agency_unit"):
         return False
-    for src in (o.get("actor_raw"), o.get("law_title"), text):
+    near = act_section_around(o.get("quote"), text)
+    for src in (o.get("actor_raw"), o.get("law_title"), text if near is None else near):
         found = {}
         for mm in LOCALITY_NAMED.finditer(src or ""):
             if mm.group(1).lower() == "town" and mm.group(2).lower().startswith(("and ", "or ")):

@@ -1,0 +1,1947 @@
+{
+ "_scoring": {
+  "auditor": "B",
+  "night": "20270101",
+  "laws": 11,
+  "stored_records": 113,
+  "correct": 74,
+  "wrong_fields": 18,
+  "not_real": 21,
+  "missed": 3,
+  "precision_strict": "74/113 = 65.5% (Wilson 95% 56.3-73.6)",
+  "precision_real": "92/113 = 81.4% (Wilson 95% 73.3-87.5)",
+  "recall": "82/85 = 96.5% (Wilson 95% 90.1-98.8)",
+  "effective_dates": "11/11 correct"
+ },
+ "_classes": [
+  {
+   "name": "generic phrase stored as agency_unit of a local government",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-70",
+    "2017-A9506-71",
+    "2017-A9506-72",
+    "2017-A9506-75",
+    "2017-A9506-77",
+    "2017-A9506-79",
+    "2017-A9506-80"
+   ],
+   "rule": "agency in the local groups and agency_unit matches ^(the )?(designated|applicable)\\b (case ignored)",
+   "db_matches": 18,
+   "db_examples": [
+    "2015-S2006-395",
+    "2017-A9506-70",
+    "2017-A9506-71"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "state or regional fire administrator left Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2013-S5787-03",
+    "2013-S5787-04",
+    "2013-S5787-05",
+    "2013-S5787-08"
+   ],
+   "rule": "actor_raw contains 'fire administrator' and agency == 'Unspecified' (also matches the not_real -01 and -14)",
+   "db_matches": 8,
+   "db_examples": [
+    "2009-A9706-614",
+    "2013-S5787-03",
+    "2013-S5787-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "conforming-term reprint stored as extension (residence to origin)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-A9506-85",
+    "2017-A9506-86",
+    "2017-A9506-87",
+    "2017-A9506-88",
+    "2017-A9506-89",
+    "2017-A9506-90",
+    "2017-A9506-91",
+    "2017-A9506-92",
+    "2017-A9506-93",
+    "2017-A9506-94"
+   ],
+   "rule": "extends_existing true and quote contains 'district of origin' or 'designated school district of attendance' (candidates: -83 is a true record)",
+   "db_matches": 13,
+   "db_examples": [
+    "2017-A9506-83",
+    "2017-A9506-85",
+    "2017-A9506-86"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "New York City social services district stored as Counties",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-96",
+    "2017-A9506-97",
+    "2017-A9506-98"
+   ],
+   "rule": "agency == 'Counties', actor_raw contains 'social services district', and quote or law-wide sibling names a city of one or five million; the regex covers the quote only, so -97 and -98 need the sibling check",
+   "db_matches": 1,
+   "db_examples": [
+    "2017-A9506-96"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'Public schools (all)' against School districts",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-17"
+   ],
+   "rule": "agency == 'Public schools (all)'",
+   "db_matches": 5,
+   "db_examples": [
+    "2011-S3953-12",
+    "2015-A6961-01",
+    "2017-A9506-17"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "duplicate with a quote that is the prefix of a sibling",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2017-A9506-43"
+   ],
+   "rule": "same matter_id, kind, agency and actor_raw, and one normalised quote starts with the other; citation ignored; compared within the whole law, both quotes over 40 characters. Candidates only: identical sentences in parallel sections or Parts also match, so check that both quotes locate to the same span",
+   "db_matches": 1773,
+   "db_examples": [
+    "2009-A10681-46",
+    "2009-A10984-28",
+    "2009-A11100-07"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "approver stored as actor (known class, recurrence)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2013-S5787-20"
+   ],
+   "rule": "quote contains 'with the approval of (the )?<actor_raw>'",
+   "db_matches": 24,
+   "db_examples": [
+    "2009-A10469-05",
+    "2011-S6715-01",
+    "2013-S5787-20"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "rulemaker named only in a citation stored as a rulemaking power",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-S5787-01",
+    "2013-S5787-11",
+    "2013-S5787-14"
+   ],
+   "rule": "deliverable_type rulemaking and quote contains '(established|promulgated) by (the )?<actor_raw>' with no 'shall|may|authorized' before promulgate/establish/prescribe/adopt. Candidates only: passive grants also match",
+   "db_matches": 125,
+   "db_examples": [
+    "2009-A156-83",
+    "2009-A157-87",
+    "2009-A157-88"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "reprinted provision with only a citation, cross-reference or office-title change",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2013-S5787-02",
+    "2013-S5787-07",
+    "2013-S5787-10"
+   ],
+   "rule": "no mechanical rule; law 2013-S5787",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "plan contents stored beside the plan duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-A9506-04",
+    "2017-A9506-07",
+    "2017-A9506-13"
+   ],
+   "rule": "quote starts with 'A statement that', 'An explanation of', 'A clear explanation', 'Procedures requiring' or 'A process' (catches -04 only)",
+   "db_matches": 6,
+   "db_examples": [
+    "2009-A7385-01",
+    "2009-A7385-03",
+    "2017-A9506-04"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sunset extension with a program name as actor_raw",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-30"
+   ],
+   "rule": "quote contains 'deemed repealed' and actor_raw contains initiative|reforms|program|project and no government-body noun",
+   "db_matches": 35,
+   "db_examples": [
+    "2009-A11289-01",
+    "2009-A156-128",
+    "2009-A8045-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sunset extension with no government holder (actor not stated)",
+   "criteria": [
+    "1",
+    "3"
+   ],
+   "instances": [
+    "2009-S5114-01"
+   ],
+   "rule": "quote contains 'deemed repealed' or 'expire' and agency == 'Unspecified' and actor_raw matches ^(not stated|unspecified)",
+   "db_matches": 11,
+   "db_examples": [
+    "2009-A159-65",
+    "2009-A8391-01",
+    "2009-S3860-01"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "content added to an existing regulation with extends_existing false",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2025-A2726-01"
+   ],
+   "rule": "no mechanical rule; law 2025-A2726",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "joint cost-sharing duty stored for one body",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-79"
+   ],
+   "rule": "quote contains 'shall be shared between' (candidates; check that each body has its record)",
+   "db_matches": 1,
+   "db_examples": [
+    "2017-A9506-79"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2025-A8470": {
+  "records": {
+   "2025-A8470-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "It shall consist of not more than thirteen voting members, including a chair and shall have one non-voting member, as described in paragraph (b) of this subdivision.",
+    "note": "Raises the number of members the governor appoints from twelve to thirteen; the sentence itself names no appointer (Dec 17 composition ruling), the section does: 'The members shall be appointed by the governor'. Needs judgment.",
+    "fields_at_audit": {
+     "agency": "Governor",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19 (retroactive_to 2025-03-31)",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-S8869": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A8151": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-18",
+   "computed": "2027-01-18",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A8305": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-02-17",
+   "computed": "2027-02-17",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A10987": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2009-S5114": {
+  "records": {
+   "2009-S5114-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "3"
+    ],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed June 30, 2015.",
+    "note": "'shall expire and be deemed repealed June 30, {{2015}}' extends a presumption for volunteer firefighters; no government actor in the sentence or title, stored actor 'not stated' / Unspecified. Needs judgment against the Oct 19 sunset rule."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-07-30",
+   "computed": "2010-07-30",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A6578": {
+  "records": {
+   "2025-A6578-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the developer of such model or service shall post on the developer's website documentation regarding the data used by the developer to train the generative artificial intelligence model or service",
+    "note": "'Developer' is defined to include a 'state or local government agency'.",
+    "fields_at_audit": {
+     "agency": "State and local bodies",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A10359": {
+  "records": {
+   "2025-A10359-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All past service costs associated with implementing the provisions of this act shall be borne by the county of Orange and may be amortized over a period of ten years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "County of Orange"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2025-A2726": {
+  "records": {
+   "2025-A2726-01": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "to whom services may be provided, which shall include, but is not limited to children and youth in foster care, and their families, which for the purposes of this section shall include both the birth family and the foster family",
+    "note": "Content added to regulations the section already directs ('the regulations of the department which shall, at a minimum, specify: ... {{(b) to whom services may be provided}}'); X-16: content added is extends_existing true."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-19",
+   "computed": "2027-06-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2023-S1690": {
+  "records": {
+   "2023-S1690-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of financial services, the empire state development corporation and the New York business development corporation shall jointly establish underwriting standards to assist minority and women-owned business enterprises and small businesses in highly distressed areas",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S1690-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of financial services, the empire state development corporation and the New York business development corporation shall jointly establish underwriting standards to assist minority and women-owned business enterprises and small businesses in highly distressed areas",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-S1690-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the New York business development corporation and the empire state development corporation shall enter into an agreement pursuant to which the New York business development corporation shall authorize, maintain and administer the program established in such subparagraph",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-04-06",
+   "computed": "2024-04-06",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-A9062": {
+  "records": {
+   "2013-A9062-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To enter into contracts of no more than five years and subject to the sunset date of this subparagraph, with out-of-state school districts for special education and/or career and technical education services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A9062-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "webinars or online courses relating to implementation of the common core standards and/or for providing professional development to educators.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A9062-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed July 1, 2019.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A9062-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall submit an interim report to the board of regents, the governor and the legislature by no later than April 15, 2018",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-A9062-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a final report by no later than December 15, 2018, with recommendations on whether and under what conditions such contracts should continue to be authorized beyond the expiration date provided herein.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2014-06-19",
+   "computed": "2014-06-19",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2013-S5787": {
+  "records": {
+   "2013-S5787-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall satisfy the basic requirements for education, health and physical fitness established by the state Fire administrator pursuant to Section one hundred fifty-eight of the executive law.",
+    "note": "The sentence binds the person ('no person shall be eligible ...' / 'every person who is appointed ... shall forfeit'); '{{state Fire administrator pursuant to Section one hundred fifty-eight}}' is a reference to rules made under section 158, not a grant here."
+   },
+   "2013-S5787-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "at least equivalent to the training in the inspection of electrical components, equipment and systems used in buildings and structures required for code enforcement personnel under the rules and regulations promulgated by the secretary of state pursuant to Section three hundred seventy-six-a of the executive law.",
+    "note": "Reprinted Westchester licensing standard; only the cited rulemaker changed: '[governor pursuant to article six-C] {{secretary of state pursuant to Section three hundred seventy-six-a}}' (X-12)."
+   },
+   "2013-S5787-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DHSES",
+     "agency_unit": "Office of Fire Prevention and Control"
+    },
+    "quote": "The state fire administrator is hereby directed to issue a report to the governor, speaker of the assembly, temporary president of the senate, chairman of the assembly transportation committee and the chairman of the senate transportation committee by February fifteenth of each year on the operations of the program",
+    "note": "The state fire administrator heads the office of fire prevention and control ('The office of fire prevention and control, by and through the state fire administrator') in DHSES; stored Unspecified, while -20 and -10 resolve it."
+   },
+   "2013-S5787-04": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DHSES",
+     "agency_unit": "Office of Fire Prevention and Control"
+    },
+    "quote": "To enforce the provisions of this section, the commissioner of taxation and finance and the state Fire administrator may take administrative action imposing the civil penalties and suspensions authorized by subdivision five of this section.",
+    "note": "The state fire administrator heads the office of fire prevention and control ('The office of fire prevention and control, by and through the state fire administrator') in DHSES; stored Unspecified, while -20 and -10 resolve it."
+   },
+   "2013-S5787-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DHSES",
+     "agency_unit": "Office of Fire Prevention and Control"
+    },
+    "quote": "To enforce the provisions of this section, the commissioner of taxation and finance and the state Fire administrator, or their duly authorized representatives, are hereby authorized to examine the books, papers, invoices and other records of any person in possession, control or occupancy",
+    "note": "The state fire administrator heads the office of fire prevention and control ('The office of fire prevention and control, by and through the state fire administrator') in DHSES; stored Unspecified, while -20 and -10 resolve it."
+   },
+   "2013-S5787-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, and the commissioner of taxation and finance are hereby authorized to promulgate such regulations as are deemed necessary to implement the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner shall appear and give testimony before the annual legislative hearing on public protection held jointly by the assembly committee on ways and means and the senate finance committee",
+    "note": "'The [director] {{commissioner}} shall appear and give testimony': successor-office rename of a reprinted duty (X-16). Needs judgment against Dec 1 ruling 2."
+   },
+   "2013-S5787-08": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "DHSES"
+    },
+    "quote": "each regional fire administrator shall take and subscribe before an officer authorized by law to administer oaths the constitutional oath of office, which shall be administered and certified by the officer taking the same without compensation and shall be filed in the office of the secretary of state",
+    "note": "Regional fire administrators are appointed by the state fire administrator; stored Unspecified with unit Office of Fire Prevention and Control. Real under X-16: the filing office changed to '{{the secretary of state}}'."
+   },
+   "2013-S5787-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state fire administrator, may make regulations and issue orders which he or she may deem necessary to implement the state fire mobilization and mutual aid plan",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-10": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "is authorized to approve grants of funds from monies allocated and appropriated therefor for expenditures of municipal corporations for hazardous materials incidents planning and equipment, pursuant to applicable rules and regulations promulgated by the commissioner of the division of homeland security and emergency services",
+    "note": "The grant power is reprinted unchanged; only the maker of the cited rules is new (X-07)."
+   },
+   "2013-S5787-11": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "pursuant to applicable rules and regulations promulgated by the commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, and approved by the director of the budget.",
+    "note": "'pursuant to applicable rules and regulations promulgated by' is a condition of the reprinted grant power; the commissioner's rule power for section 209-e is record -09."
+   },
+   "2013-S5787-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the sheriff of any county may, when the public interest requires it, declare a state of special emergency in any part or parts of his county where the public peace is threatened or where life or property may be endangered, after first advising the governor, by telegram , facsimile or other electronic means",
+    "note": "Only the means of advising the governor is widened ('facsimile or other electronic means'); accepted as a widened power.",
+    "fields_at_audit": {
+     "agency": "Sheriffs",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of the division of homeland security and emergency services, in consultation with the state Fire administrator, may promulgate Rules and regulations necessary to carry out the purpose and provisions of this Section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2013-S5787-14": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "or within the time prescribed by regulations promulgated by the state Fire administrator pursuant to Section one hundred fifty-eight of the executive law, satisfactorily completes, a fire basic training program",
+    "note": "The sentence binds the person ('no person shall be eligible ...' / 'every person who is appointed ... shall forfeit'); '{{state Fire administrator pursuant to Section one hundred fifty-eight}}' is a reference to rules made under section 158, not a grant here."
+   },
+   "2013-S5787-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state Office of emergency management within the division of homeland security and emergency services may accept any assistance, including but not limited to gifts or grants of real or personal property, but not including money, from any public or private source",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such assistance may be used to support state and local disaster operations or distributed to disaster response organizations supporting local disaster response operations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent practicable, the Office of emergency management shall distribute such assistance in consultation with local governments, not-for-profit organizations, and other disaster response organizations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The state Office of emergency management shall maintain a database of all assistance accepted during the state disaster emergency and shall make such information available to the public on its website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The director of the Office of emergency management, in consultation with the commissioner of the division of homeland security and emergency services, may promulgate Rules and regulations necessary to implement this Section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DHSES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Office of Emergency Management"
+    }
+   },
+   "2013-S5787-20": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the state commission, with the approval of the state fire administrator, may change the educational, health and physical fitness requirements for provisional and permanent appointment as a fire fighter",
+    "note": "'the state commission, with the approval of the ... {{state Fire administrator,}} may change': the approval only gates the commission's power (X-16)."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2013-07-11",
+   "computed": "2013-07-11",
+   "verdict": "correct",
+   "note": ""
+  }
+ },
+ "2017-A9506": {
+  "records": {
+   "2017-A9506-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall develop a plan to ensure that a pupil whose parent or guardian has unpaid school meal fees is not shamed or treated differently than a pupil whose parent or guardian does not have unpaid school meal fees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The plan shall be submitted to the commissioner by July first, two thousand eighteen, or sixty days from the effective date of this section after enactment in conformance with regulations of the commissioner.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "After submission of such plan, the school or school district shall adopt and post the plan on its website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A statement that the school or school district shall provide the student with the student's meal of choice for that school day of the available reimbursable meal choices for such school day, if the student requests one",
+    "note": "Content of the plan: 'The plan shall include, but not be limited to, the following elements' (X-02 as widened Dec 14); the record is the plan duty -01."
+   },
+   "2017-A9506-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the school or school district shall: i. make every attempt to determine if a student is directly certified to be eligible for free meals; ii. make at least two attempts, not including the application or instructions included in a school enrollment packet, to reach the student's parent or guardian and have the parent or guardian fill out a meal application",
+    "note": "Content of the plan: 'The plan shall include, but not be limited to, the following elements' (X-02 as widened Dec 14); the record is the plan duty -01."
+   },
+   "2017-A9506-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that, no school or school district shall: i. publicly identify or stigmatize a student who cannot pay for a meal or who owes a meal debt by any means including, but not limited to, requiring that a student wear a wristband or hand stamp;",
+    "note": "Direct prohibition on the school ('no school or school district shall' / 'may not charge any interest or fees') in a proviso inside the plan list; kept as its own provision, needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "ii. require a student who cannot pay for a meal or who owes a meal debt to do chores or other work to pay for meals;",
+    "note": "Direct prohibition on the school ('no school or school district shall' / 'may not charge any interest or fees') in a proviso inside the plan list; kept as its own provision, needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "iii. require that a student throw away a meal after it has been served because of the student's inability to pay for the meal or because money is owed for earlier meals;",
+    "note": "Direct prohibition on the school ('no school or school district shall' / 'may not charge any interest or fees') in a proviso inside the plan list; kept as its own provision, needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "iv. take any action directed at a pupil to collect unpaid school meal fees. A school or school district may attempt to collect unpaid school meal fees from a parent or guardian, but shall not use a debt collector",
+    "note": "Direct prohibition on the school ('no school or school district shall' / 'may not charge any interest or fees') in a proviso inside the plan list; kept as its own provision, needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "v. discuss any outstanding meal debt in the presence of other students;",
+    "note": "Direct prohibition on the school ('no school or school district shall' / 'may not charge any interest or fees') in a proviso inside the plan list; kept as its own provision, needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "at the beginning of each school year, a school or school district shall provide a free, printed meal application in every school enrollment packet",
+    "note": "Content of the plan: 'The plan shall include, but not be limited to, the following elements' (X-02 as widened Dec 14); the record is the plan duty -01."
+   },
+   "2017-A9506-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the school or school district shall complete and file an application for the student pursuant to title seven, section 245.6(d) of the code of federal regulations",
+    "note": "Self-standing sentence with its own actor and modal inside the plan list; needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "School liaisons required for homeless, foster, and migrant students shall coordinate with the nutrition department to make sure such students receive free school meals, in accordance with federal law.",
+    "note": "Self-standing sentence with its own actor and modal inside the plan list; needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be required to offer all students a school breakfast after the instructional day has begun.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "School districts"
+    },
+    "quote": "Each public school may determine the breakfast service delivery model that best suits its students.",
+    "note": "'Each public school may determine the breakfast service delivery model'; the same schools in the same section resolve to School districts in -16, -18 and -20."
+   },
+   "2017-A9506-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In determining a service delivery model, schools shall consult with teachers, parents, students and members of the community.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Schools subject to this requirement shall provide notice to students' parents and guardians that the school will be offering breakfast to all students after the instructional day has begun.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any school identified pursuant to this section may apply to the commissioner of education for a waiver from establishing a school breakfast program after the instructional day has begun.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such waiver may be granted by the commissioner of education upon the school demonstrating:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall annually review the basis for waivers granted to schools.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The State Education Department shall: i. on or before May 1, 2018, and on or before May 1 of each year thereafter preceding each school year, publish on its website a list of the public schools that meet the requirements for operating such programs, and provide notification to such schools;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "develop and distribute guidelines for the implementation of such programs, which shall be in the compliance with all applicable federal and state laws governing the School Breakfast Program;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provide technical assistance relating to the implementation of such program and submission of claims for reimbursement under the School Breakfast Program;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "iv. annually publish by December 2019, and each December thereafter, on its website information relating to each school subject to this requirement, as well as any other schools operating such program which are not subject to this requirement, in the prior school year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The State Education Department, in cooperation with the Department of Agriculture and Markets, shall develop an application for school food authorities to seek an additional State subsidy pursuant to this section in a timeline and format prescribed by the commissioner of education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The State Education Department shall annually publish information on its website commencing on September 1, 2019 and each September 1 thereafter, relating to each school food authority that applied for and received this additional State subsidy",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a board of cooperative educational services is authorized to enter into a memorandum of understanding with the trustees or board of education of a non-component school district, including city school districts of cities with one hundred twenty-five thousand inhabitants or more, to participate in a recovery high school program operated by the board of cooperative educational services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-30": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties (social services districts)",
+     "actor_raw": "a social services district"
+    },
+    "quote": "This act shall take effect April 1, 2012 and shall expire on March 31, 2023 when upon such date the provisions of this act shall be deemed repealed",
+    "note": "The same amended clause names the holder: 'a social services district that has custody of a juvenile delinquent pursuant to an approved juvenile justice services close to home initiative'; actor_raw 'the close to home initiative' is no body."
+   },
+   "2017-A9506-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect April 1, 2012 and shall expire on March 31, 2023 when upon such date the provisions of this act shall be deemed repealed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect January 1, 2014 and shall expire and be deemed repealed on December 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect July 1, 2012 and shall expire June 30, 2021 when upon such date the provisions of this act shall be deemed repealed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All elementary and secondary public schools in the state serving students in any grade from grade six through grade twelve shall provide feminine hygiene products in the restrooms of such school building or buildings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall convene a working group including teachers and school administrators, industry experts, institutions of higher education and employers to review existing recognized computer science frameworks and develop draft model New York state computer science standards for kindergarten through grade 12.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before December 1, 2019, the working group shall deliver a report to the commissioner of education and the Board of Regents detailing the findings of the working group and recommend draft model kindergarten through grade 12 computer science standards",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Working Group on Computer Science Education Standards"
+    }
+   },
+   "2017-A9506-43": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "On or before December 1, 2019, the working group shall deliver a report to the commissioner of education and the Board of Regents detailing the findings of the working group",
+    "note": "Duplicate of -37: both quote 'On or before December 1, 2019, the working group shall deliver a report'."
+   },
+   "2017-A9506-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if an applicant demonstrates to the corporation that there has been a change in such applicant's adjusted gross income in the year(s) subsequent to the qualifying year which would qualify such applicant for an award, the corporation shall review and make a determination",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-45": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of trustees shall promulgate regulations to permit firefighters and fire officers employed by the New York city fire department, who are enrolled in programs leading to baccalaureate or higher degrees at a senior college of the city university to attend one course without tuition",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "CUNY",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Board of Trustees"
+    }
+   },
+   "2017-A9506-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if an applicant demonstrates to the corporation that there has been a change in such applicant's adjusted gross income in the year or years subsequent to the qualifying year which would qualify such applicant for an award, the corporation shall review and make a determination",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the corporation is hereby authorized to enter into contracts with eligible applicants to provide financial assistance for the actual costs of a residential emergency services to offer home repairs to the elderly program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No more than fifty percent of the total amount awarded pursuant to this article in any fiscal year shall be allocated to any residential emergency services to offer home repairs to the elderly program located within any single municipality.",
+    "note": "A limit that binds the allocating corporation ('No more than fifty percent ... shall be allocated'), treated like a bond cap (Nov 12), not a cap exemption.",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all repairs must be completed within sixty business days of the start of the repairs provided, however, that the commissioner shall grant the eligible applicant additional time for good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HCR",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon request, the corporation may extend the term of the contract for up to two additional one year periods for good cause shown by the eligible applicant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall authorize the eligible applicant to spend seven and one-half percent of the contract amount for approved planning and administrative costs associated with administering the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the corporation is hereby authorized to enter into contracts with eligible applicants to provide financial assistance for the actual costs of an access to home for heroes program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No more than fifty percent of the total amount awarded pursuant to this article in any fiscal year shall be allocated to access to home programs located within any single municipality.",
+    "note": "A limit that binds the allocating corporation ('No more than fifty percent ... shall be allocated'), treated like a bond cap (Nov 12), not a cap exemption.",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-57": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon request, the corporation may extend the term of the contract for up to two additional one year periods for good cause shown by the eligible applicant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-58": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall authorize the eligible applicant to spend seven and one-half percent of the contract amount for approved administrative costs associated with administering the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall require that, in order to receive funds pursuant to this article, the eligible applicant shall submit a plan which shall include, but not be limited to, program feasibility, impact on the community",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-60": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "SUNY",
+     "actor_raw": "chancellor of the state university of New York"
+    },
+    "quote": "Monies of the SUNY Stony Brook Eastern Long Island Hospital Affiliation escrow fund shall be expended only for the purposes of Stony Brook at Eastern Long Island Hospital.",
+    "note": "'established in the joint custody of the comptroller and the chancellor of the state university of New York'; the sentence names no actor and the money is spent 'for the purposes of Stony Brook', a SUNY hospital. Needs judgment."
+   },
+   "2017-A9506-61": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The president shall grant student loan forgiveness awards for the purpose of increasing the number of teachers serving in the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-62": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such awards shall be made annually to applicants in the following priority:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-63": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall grant awards pursuant to the amount appropriated for such purpose and based on availability of funds in an amount up to five thousand dollars to individuals who are employed full-time as teachers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-64": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation is authorized to promulgate rules and regulations and may promulgate emergency regulations necessary for the implementation of the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-65": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the corporation shall provide in regulation the method of distributing the remaining number of such awards, which may include a lottery or other form of random selection.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-66": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within amounts appropriated therefor and based on availability of funds, beginning with the two thousand eighteen--two thousand nineteen academic year and thereafter, awards shall be granted to applicants at New York state private degree granting institutions of higher education that the corporation has determined are eligible to receive such awards.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-67": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the rate of interest charged for repayment of the student loan and the criteria for distributing the awards, which may include a lottery or other form of random selection for awards distributed pursuant to subdivision two-a of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-68": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district, in consultation with the appropriate local educational agency or agencies, shall designate either the school district of origin or the school district of residence within which the child in foster care shall be entitled to attend",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-69": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district may designate that the child in foster care attend any school that children and youth who live in the attendance area in which the foster care placement is located are eligible to attend",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-70": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "the designated school district of attendance shall immediately: (1) enroll the child or youth in foster care even if the child or youth is unable to produce records normally a requirement for enrollment",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-71": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "(2) treat the child or youth in foster care as a resident for all purposes",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-72": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "(3) make a written request to the school district where the child's records are located for a copy of such records.",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-73": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within five days of receipt of a request for records in accordance with subparagraph three of paragraph d of this subdivision, the school district shall forward, in a manner consistent with state and federal law, a complete copy of the records",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-74": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the school district designated pursuant to this subdivision shall be deemed to be the school district of residence of such child for purposes of fiscal and programmatic responsibility under article fifty-six of this chapter and shall be responsible for transportation of the child in foster care.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-75": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "the designated school district of attendance may seek reimbursement from the school district of origin in accordance with the provisions of subdivision four of section thirty-two hundred two of this article.",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-76": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each local educational agency, as such term is defined in subsection twenty-six of section ninety-one hundred one of the Elementary and Secondary Education Act of 1965, as amended by the Every Student Succeeds Act of 2015, shall designate a local educational agency point of contact for children and youth in foster care.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-77": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "The designated school district of attendance shall provide transportation to and from the child's foster care placement location and the school of origin.",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-78": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such school district shall provide transportation to such child on the same basis as a resident student.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-79": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "Excess allowable transportation costs beyond those reimbursed in paragraphs a and b of this subdivision resulting from the attendance of a child or youth in foster care shall be shared between the social services district responsible for the foster care costs of the child or youth and the designated school district of attendance equally.",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-80": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "the designated school district of attendance in New York state shall collaborate with the social services district to arrange for transportation.",
+    "note": "agency_unit 'Designated School District' is a generic phrase, not a named locality; the text says 'the designated school district of attendance'."
+   },
+   "2017-A9506-81": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each child or youth in foster care to be assisted under this section shall be provided services comparable to services offered to other students in the school selected under this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-82": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, in consultation with the office of children and family services, may promulgate regulations to carry out the purposes of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-83": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the cost of instruction of children in foster care shall be borne by the school district of origin",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-85": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "designated school district of attendance for a child or youth in foster care that receives program support from a child care institution affiliated with a special act school district, other than the board of the pupil's school district of origin as defined in paragraph a of this subdivision",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-86": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner shall pay such claim in accordance with the applicable provisions of section thirty-six hundred nine-b of this chapter and shall be reimbursed by the school district identified as the pupil's school district of origin as defined in paragraph a of this subdivision.",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-87": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner shall deduct the amount of such claim from moneys otherwise due the school district of origin.",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-88": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the public agency or its designee shall give written notice of such placement to the board of education of the school district believed to be the school district of origin",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-89": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A board of education of a school district which receives notification pursuant to subparagraph (i) of this paragraph may submit to the public agency, within ten days of its receipt of such notice, additional evidence to establish that it is not the pupil's district of origin as defined in paragraph a of this subdivision.",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-90": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "If, upon its review, the public agency determines that the school district notified pursuant to subparagraph (i) of this paragraph was not the pupil's district of origin, the public agency shall send notification to the correct school district, in the form prescribed by subparagraph (i) of this paragraph.",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-91": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board of education of the school district finally determined by the public agency to be the pupil's school district of origin may appeal such determination to the commissioner within thirty days of its receipt of final notification pursuant to this paragraph.",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-92": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "was not the pupil's school district of origin as defined in paragraph a of this subdivision and that the correct school district was not joined as a party to the appeal, the commissioner shall direct the public agency to notify the correct school district",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-93": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the commissioner shall issue an interim order assigning such financial responsibility to the school district or, alternatively, upon a determination that the public agency failed to make reasonable efforts to identify the school district of origin of such child, to the public agency.",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-94": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "such school district has not made payment to the designated school district of attendance, the school district entitled to such payment may make application to the commissioner to receive a sum in the amount of such tuition from the apportionment of public money payable to the school district required to pay such tuition",
+    "note": "Reprinted provision whose only new matter is the conforming term '[residence] {{origin}}' or 'designated school district of attendance' (X-12); the substantive change is record -83."
+   },
+   "2017-A9506-96": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City Human Resources Administration / Department of Social Services (New York City)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "in any social services district with a city having a population of five million or more, the social services district shall conduct a demonstration project as set forth in this section, and shall evaluate and report on such project annually",
+    "note": "'any social services district with a city having a population of [one] {{five}} million or more', under the heading 'Savings plan {{for the city of New York}}': New York City only, not Counties."
+   },
+   "2017-A9506-97": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City Human Resources Administration / Department of Social Services (New York City)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "A comprehensive report shall be provided to the governor, the temporary president of the senate and the speaker of the assembly by December thirty-first, two thousand twenty-one.",
+    "note": "'any social services district with a city having a population of [one] {{five}} million or more', under the heading 'Savings plan {{for the city of New York}}': New York City only, not Counties."
+   },
+   "2017-A9506-98": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City Human Resources Administration / Department of Social Services (New York City)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "this act shall expire and be deemed repealed March 31, 2022",
+    "note": "'any social services district with a city having a population of [one] {{five}} million or more', under the heading 'Savings plan {{for the city of New York}}': New York City only, not Counties."
+   },
+   "2017-A9506-99": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "but the school or school district may not charge any interest or fees in connection with any meals charged",
+    "note": "Direct prohibition on the school ('no school or school district shall' / 'may not charge any interest or fees') in a proviso inside the plan list; kept as its own provision, needs judgment against X-02.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b16",
+    "quote": "School food authorities shall be required to annually apply for this subsidy.",
+    "kind": "duty",
+    "agency": "School districts",
+    "dropped_by": null,
+    "note": "New section 5(b) of chapter 537 of 1976; the applicant is itself a public body (X-20 exception)."
+   },
+   {
+    "blind": "b23",
+    "quote": "The office of children and family services of the state of New York.",
+    "kind": "power",
+    "agency": "DASNY",
+    "dropped_by": "designation_no_actor",
+    "note": "Part K adds OCFS to the Public Authorities Law 1676(2)(b) list of bodies DASNY may serve; extends_existing true. The Dec 17 ruling says designation_no_actor must not drop items whose lead-in is reprinted."
+   },
+   {
+    "blind": "b55",
+    "quote": "Excess allowable transportation costs beyond those reimbursed in paragraphs a and b of this subdivision resulting from the attendance of a child or youth in foster care shall be shared between the social services district responsible for the foster care costs of the child or youth and the designated school district of attendance equally.",
+    "kind": "duty",
+    "agency": "Counties",
+    "dropped_by": null,
+    "note": "Joint duty stored only for the school district (-79); the social services district's half is missing."
+   }
+  ],
+  "effective_date": {
+   "stored": "2018-04-12",
+   "computed": "2018-04-12",
+   "verdict": "correct",
+   "note": "Part Q 2018-07-01 and section 4(a) of Part B 2018-09-01 are stored as section dates; correct. Part G retroactive date March 31, 2018: \"deemed to have been in full force and effect on and after March 31, 2018\"."
+  }
+ }
+}

@@ -354,8 +354,8 @@ def _retro(clause, signed):
                 holds = signed >= cd     # B96: "if this act shall have become a law on or after D" holds from D itself
             if not holds:
                 continue
-        sect = re.search(r"(sections?\s+[a-z0-9 -]+?)\s+of this act\s+(?:shall be|is|are)\s*$", before.strip(), re.I) or \
-            re.search(r"(sections?\s+[a-z0-9 -]+?)\s+of this act[^;]{0,40}$", before, re.I)
+        sect = re.search(r"(sections?\s+(?:(?!\bsections?\b)[a-z0-9, -])+?)\s+of this act\s+(?:shall be|is|are)\s*$", before.strip(), re.I) or \
+            re.search(r"(sections?\s+(?:(?!\bsections?\b)[a-z0-9, -])+?)\s+of this act[^;]{0,40}$", before, re.I)
         out.append((sect.group(1).strip() if sect else None, d))
     for m in RETRO_SUCH_DATE.finditer(clause):          # Dec 29 2026: '... after June 1, 2013, it shall be deemed to have been in effect on and after such date' (2013-S5559)
         d = date(int(m.group(4)), MONTHS[m.group(2).lower()], int(m.group(3)))
@@ -364,8 +364,19 @@ def _retro(clause, signed):
     return out
 
 
+# night 20270101 (B320): "nothing contained in this act shall be construed so as to extend the provisions of this act beyond October 1, 2016, when upon such date this act shall expire" (16 acts)
+BEYOND_DATE = re.compile(r"\bextend\s+the\s+provisions\s+of\s+this\s+act\s+beyond\s+(" + MONTH_RE + r")\s+(\d{1,2}),?\s+(\d{4}),?\s+(?:when\s+)?(?:up)?on\s+such\s+date\s+this\s+act\s+shall\s+expire", re.I)
+# "provided further that, if the lease authorized by this act has not been yet executed, this act shall expire ... ten years after": no fixed end date (2017-S9103)
+IF_EXPIRES = re.compile(r"\bthat,?\s+if\b[^;]*?\bthis\s+act\s+shall\s+expire\b[^;]*?:", re.I)
+
+
 def _expiry(clause, effective, signed):
     low = clause.lower()
+    b = BEYOND_DATE.search(low)
+    if b:
+        return date(int(b.group(3)), MONTHS[b.group(1)], int(b.group(2)))
+    if IF_EXPIRES.search(low):
+        return None
     m = re.search(r"expire(?:s)?(?: and be deemed repealed)?[^;.]{0,40}?(" + NUM_WORDS + r"|\d+)\s+(years?|months?|days?)\s+after (?:such date|the effective date|this act shall have taken effect)", low)
     if m and m.group(1).strip() and effective:
         n = words_to_int(m.group(1)) if not m.group(1).isdigit() else int(m.group(1))

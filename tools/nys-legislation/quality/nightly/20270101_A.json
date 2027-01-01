@@ -1,0 +1,3764 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20270101",
+  "laws": 11,
+  "stored_records": 232,
+  "correct": 187,
+  "wrong_fields": 24,
+  "not_real": 21,
+  "missed": 15,
+  "precision_strict": "187/232 = 80.6% (Wilson 95% 75.0-85.2)",
+  "precision_real": "211/232 = 90.9% (Wilson 95% 86.6-94.0)",
+  "recall": "194/222 = 87.4% (Wilson 95% 82.4-91.1)",
+  "effective_dates": "11/11 correct",
+  "note": "Calibration laws 2015-S3829 and 2025-S73 are in the file but not in these counts. Recall base: 209 blind items (8 borderline items left unmatched are not counted as misses; 5 joint items in 2017-S980 counted per holder) plus 13 stored correct records the blind pass missed, which by the brief's formula stay out of the numerator. The plain ratio stored real / (stored real + missed) is 211/226 = 93.4% (Wilson 95% 89.3-95.9)."
+ },
+ "_classes": [
+  {
+   "name": "Made-up agency from a generic description",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-S980-02",
+    "2017-S980-06",
+    "2017-S980-09",
+    "2017-S980-11",
+    "2017-S980-16"
+   ],
+   "rule": "agency fullmatch (Prosecutorial Agency|Public Agency|Police Agency|Law Enforcement Agency|Local Agency|Local Educational Agency|Agency)",
+   "db_matches": 18,
+   "db_examples": [
+    "2013-S2606-422",
+    "2017-A8401-14",
+    "2017-A8401-17"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Generic description stored as agency_unit",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-70",
+    "2017-A9506-71",
+    "2017-A9506-72",
+    "2017-A9506-75",
+    "2017-A9506-77",
+    "2017-A9506-79",
+    "2017-A9506-80",
+    "2017-A9506-85"
+   ],
+   "rule": "agency_unit starts with Designated|Such|Said|Appropriate|Applicable|Respective|Each|Any|Eligible|Participating",
+   "db_matches": 21,
+   "db_examples": [
+    "2015-S2006-395",
+    "2017-A9506-70",
+    "2017-A9506-71"
+   ],
+   "needs_judgment": false,
+   "note": "Record 85 also carries the junk unit but is scored not_real."
+  },
+  {
+   "name": "\"The appointing authority\" resolved to State agencies",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2019-S7509-29",
+    "2019-S7509-30"
+   ],
+   "rule": "actor_raw contains 'appointing authority' and agency == 'State agencies' (each hit needs the section read: RPTL 1530 is county)",
+   "db_matches": 19,
+   "db_examples": [
+    "2009-A11144-04",
+    "2009-A40011-02",
+    "2009-S7777-06"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "New York City by population, stored as Counties",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2017-A9506-96",
+    "2017-A9506-97",
+    "2017-A9506-98"
+   ],
+   "rule": "agency == 'Counties' and quote matches 'city (with|having) a population of (one|five) million' (finds 96; 97 and 98 share its section, so extend to same citation)",
+   "db_matches": 5,
+   "db_examples": [
+    "2017-A9506-96",
+    "2019-A10567-03",
+    "2009-A159-109"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Local unit \"City of New York\" with no city in the text",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2019-S7509-31",
+    "2019-S7509-32"
+   ],
+   "rule": "agency == 'Assessors (local)' and agency_unit == 'City of New York' and 'New York' not in quote",
+   "db_matches": 11,
+   "db_examples": [
+    "2011-S2811-148",
+    "2011-S2811-149",
+    "2011-S2811-154"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Joint State and local actor stored for the local side only",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-S50001-82"
+   ],
+   "rule": "actor_raw matches '^(any|each|every|all) state agenc' and jurisdiction == 'local'",
+   "db_matches": 3,
+   "db_examples": [
+    "2019-S7508-111",
+    "2021-S2509-203",
+    "2021-S50001-82"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Party asking a body stored as a power of that body",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2019-S7509-39"
+   ],
+   "rule": "kind == 'power' and quote matches 'may (request|petition|apply to) (that )?the (commission|commissioner|department|board)' and actor_raw is that body",
+   "db_matches": 12,
+   "db_examples": [
+    "2009-A11515-03",
+    "2013-S6359-13",
+    "2013-S6359-51"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Actor is the section or act itself, holder Unspecified",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2019-S7509-41"
+   ],
+   "rule": "actor_raw matches '^(this|such) (section|act|paragraph|subdivision)' and agency == 'Unspecified'",
+   "db_matches": 1,
+   "db_examples": [
+    "2019-S7509-41"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Same provision stored twice",
+   "criteria": [
+    "9"
+   ],
+   "instances": [
+    "2019-S7509-45",
+    "2017-A9506-43",
+    "2021-S50001-40",
+    "2021-S50001-83"
+   ],
+   "rule": "same law, kind, deliverable_type and agency (or one side Unspecified); the shorter normalised quote (8+ words) is contained in the other and occurs exactly once in the law text with deletions removed. Upper bound: several holders of one joint duty under one agency also match. Misses 40, 45 and 83 (repeated text in parallel parts, or quotes that overlap only partly)",
+   "db_matches": 477,
+   "db_examples": [
+    "2009-A10984-28",
+    "2009-A11352-04",
+    "2009-A11352-05"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Website publication duty stored with no deadline and as-needed",
+   "criteria": [
+    "5",
+    "6"
+   ],
+   "instances": [
+    "2021-S50001-75",
+    "2021-S50001-80"
+   ],
+   "rule": "kind == 'duty', quote matches 'shall publish .* on (its|the .*) website', deadline_kind == 'none', recurrence == 'as-needed'",
+   "db_matches": 10,
+   "db_examples": [
+    "2021-S1046-59",
+    "2021-S50001-40",
+    "2021-S50001-75"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "\"Shall continue to a determination on the merits\" stored as a court duty",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S50001-62",
+    "2021-S50001-73",
+    "2021-S50001-79"
+   ],
+   "rule": "quote contains 'shall continue to a determination on the merits'",
+   "db_matches": 3,
+   "db_examples": [
+    "2021-S50001-62",
+    "2021-S50001-73",
+    "2021-S50001-79"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Ban on courts accepting filings dropped as a condition (miss)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-S50001-10",
+    "2021-S50001-26",
+    "2021-S50001-41",
+    "2021-S50001-63"
+   ],
+   "rule": "dropped records: quote matches '^No (court|clerk|judge) shall' and rule == 'condition_of_other_record'",
+   "db_matches": 6,
+   "db_examples": [
+    "2021-S471-05",
+    "2021-S471-24",
+    "2021-S50001-10"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "Section dates lost on same-as-chapter laws",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2017-S980"
+   ],
+   "rule": "effective_dates: rule == 'same_as_chapter', reference.effective_source == 'amended_in_this_law', section_dates empty (law keys; each needs the amended clause read)",
+   "db_matches": 18,
+   "db_examples": [
+    "2013-A8397",
+    "2013-S6346",
+    "2015-S6421"
+   ],
+   "needs_judgment": false,
+   "note": "The law-level date is right; the instance is a law key, and records 02 to 09 show the wrong section date."
+  },
+  {
+   "name": "Reprinted provision, only a conforming term is new",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-A9506-85",
+    "2017-A9506-86",
+    "2017-A9506-87",
+    "2017-A9506-88",
+    "2017-A9506-89",
+    "2017-A9506-90",
+    "2017-A9506-91",
+    "2017-A9506-92",
+    "2017-A9506-93",
+    "2017-A9506-94"
+   ],
+   "rule": "none: needs the marked text read against the deleted words",
+   "db_matches": null,
+   "db_examples": [],
+   "needs_judgment": true,
+   "laws": [
+    "2017-A9506"
+   ]
+  },
+  {
+   "name": "Plan content items stored as duties",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2017-A9506-04",
+    "2017-A9506-07",
+    "2017-A9506-13"
+   ],
+   "rule": "duty quote starts with 'A statement that|An explanation of|Procedures requiring|A description of' (partial: finds 04 only)",
+   "db_matches": 5,
+   "db_examples": [
+    "2009-A7385-01",
+    "2009-S8313-05",
+    "2017-A9506-04"
+   ],
+   "needs_judgment": false
+  }
+ ],
+ "2017-A9506": {
+  "records": {
+   "2017-A9506-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall develop a plan to ensure that a pupil whose parent or guardian has unpaid school meal fees is not shamed or treated differently than a pupil whose parent or guardian does not have unpaid school meal fees.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The plan shall be submitted to the commissioner by July first, two thousand eighteen, or sixty days from the effective date of this section after enactment in conformance with regulations of the commissioner.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "After submission of such plan, the school or school district shall adopt and post the plan on its website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A statement that the school or school district shall provide the student with the student's meal of choice for that school day of the available reimbursable meal choices for such school day, if the student requests one",
+    "note": "Content of the plan (X-02, Dec 14 widening): \"The plan shall include ... the following elements: a. A statement that ... d. A communication procedure ... g. Procedures to enroll ... shall include that\". One record (01) covers the plan."
+   },
+   "2017-A9506-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the school or school district shall: i. make every attempt to determine if a student is directly certified to be eligible for free meals; ii. make at least two attempts, not including the application or instructions included in a school enrollment packet, to reach the student's parent or guardian and have the parent or guardian fill out a meal application",
+    "note": "Content of the plan (X-02, Dec 14 widening): \"The plan shall include ... the following elements: a. A statement that ... d. A communication procedure ... g. Procedures to enroll ... shall include that\". One record (01) covers the plan."
+   },
+   "2017-A9506-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that, no school or school district shall: i. publicly identify or stigmatize a student who cannot pay for a meal or who owes a meal debt by any means including, but not limited to, requiring that a student wear a wristband or hand stamp;",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "ii. require a student who cannot pay for a meal or who owes a meal debt to do chores or other work to pay for meals;",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "iii. require that a student throw away a meal after it has been served because of the student's inability to pay for the meal or because money is owed for earlier meals;",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "iv. take any action directed at a pupil to collect unpaid school meal fees. A school or school district may attempt to collect unpaid school meal fees from a parent or guardian, but shall not use a debt collector",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "v. discuss any outstanding meal debt in the presence of other students;",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-13": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "at the beginning of each school year, a school or school district shall provide a free, printed meal application in every school enrollment packet",
+    "note": "Content of the plan (X-02, Dec 14 widening): \"The plan shall include ... the following elements: a. A statement that ... d. A communication procedure ... g. Procedures to enroll ... shall include that\". One record (01) covers the plan."
+   },
+   "2017-A9506-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the school or school district shall complete and file an application for the student pursuant to title seven, section 245.6(d) of the code of federal regulations",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "School liaisons required for homeless, foster, and migrant students shall coordinate with the nutrition department to make sure such students receive free school meals, in accordance with federal law.",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall be required to offer all students a school breakfast after the instructional day has begun.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In determining a service delivery model, schools shall consult with teachers, parents, students and members of the community.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Schools subject to this requirement shall provide notice to students' parents and guardians that the school will be offering breakfast to all students after the instructional day has begun.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall annually review the basis for waivers granted to schools.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The State Education Department shall: i. on or before May 1, 2018, and on or before May 1 of each year thereafter preceding each school year, publish on its website a list of the public schools that meet the requirements for operating such programs, and provide notification to such schools;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "develop and distribute guidelines for the implementation of such programs, which shall be in the compliance with all applicable federal and state laws governing the School Breakfast Program;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provide technical assistance relating to the implementation of such program and submission of claims for reimbursement under the School Breakfast Program;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "iv. annually publish by December 2019, and each December thereafter, on its website information relating to each school subject to this requirement, as well as any other schools operating such program which are not subject to this requirement, in the prior school year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The State Education Department, in cooperation with the Department of Agriculture and Markets, shall develop an application for school food authorities to seek an additional State subsidy pursuant to this section in a timeline and format prescribed by the commissioner of education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The State Education Department shall annually publish information on its website commencing on September 1, 2019 and each September 1 thereafter, relating to each school food authority that applied for and received this additional State subsidy",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All elementary and secondary public schools in the state serving students in any grade from grade six through grade twelve shall provide feminine hygiene products in the restrooms of such school building or buildings.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of education shall convene a working group including teachers and school administrators, industry experts, institutions of higher education and employers to review existing recognized computer science frameworks and develop draft model New York state computer science standards for kindergarten through grade 12.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "On or before December 1, 2019, the working group shall deliver a report to the commissioner of education and the Board of Regents detailing the findings of the working group and recommend draft model kindergarten through grade 12 computer science standards",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": "Working Group on Computer Science Education Standards"
+    }
+   },
+   "2017-A9506-43": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "On or before December 1, 2019, the working group shall deliver a report to the commissioner of education and the Board of Regents detailing the findings of the working group",
+    "note": "Duplicate of record 37: the same sentence \"On or before December 1, 2019, the working group shall deliver a report\"."
+   },
+   "2017-A9506-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if an applicant demonstrates to the corporation that there has been a change in such applicant's adjusted gross income in the year(s) subsequent to the qualifying year which would qualify such applicant for an award, the corporation shall review and make a determination",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-45": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the board of trustees shall promulgate regulations to permit firefighters and fire officers employed by the New York city fire department, who are enrolled in programs leading to baccalaureate or higher degrees at a senior college of the city university to attend one course without tuition",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "CUNY",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Board of Trustees"
+    }
+   },
+   "2017-A9506-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if an applicant demonstrates to the corporation that there has been a change in such applicant's adjusted gross income in the year or years subsequent to the qualifying year which would qualify such applicant for an award, the corporation shall review and make a determination",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No more than fifty percent of the total amount awarded pursuant to this article in any fiscal year shall be allocated to any residential emergency services to offer home repairs to the elderly program located within any single municipality.",
+    "note": "Allocation cap on the corporation, kept as a duty like a bond cap.",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "all repairs must be completed within sixty business days of the start of the repairs provided, however, that the commissioner shall grant the eligible applicant additional time for good cause",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HCR",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall authorize the eligible applicant to spend seven and one-half percent of the contract amount for approved planning and administrative costs associated with administering the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No more than fifty percent of the total amount awarded pursuant to this article in any fiscal year shall be allocated to access to home programs located within any single municipality.",
+    "note": "Allocation cap on the corporation, kept as a duty like a bond cap.",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-58": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall authorize the eligible applicant to spend seven and one-half percent of the contract amount for approved administrative costs associated with administering the program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall require that, in order to receive funds pursuant to this article, the eligible applicant shall submit a plan which shall include, but not be limited to, program feasibility, impact on the community",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-60": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Monies of the SUNY Stony Brook Eastern Long Island Hospital Affiliation escrow fund shall be expended only for the purposes of Stony Brook at Eastern Long Island Hospital.",
+    "note": "Joint custody of the comptroller and the SUNY chancellor; the comptroller is one of the two holders.",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-61": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The president shall grant student loan forgiveness awards for the purpose of increasing the number of teachers serving in the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-62": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such awards shall be made annually to applicants in the following priority:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-63": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation shall grant awards pursuant to the amount appropriated for such purpose and based on availability of funds in an amount up to five thousand dollars to individuals who are employed full-time as teachers",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-65": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the corporation shall provide in regulation the method of distributing the remaining number of such awards, which may include a lottery or other form of random selection.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-66": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within amounts appropriated therefor and based on availability of funds, beginning with the two thousand eighteen--two thousand nineteen academic year and thereafter, awards shall be granted to applicants at New York state private degree granting institutions of higher education that the corporation has determined are eligible to receive such awards.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-68": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district, in consultation with the appropriate local educational agency or agencies, shall designate either the school district of origin or the school district of residence within which the child in foster care shall be entitled to attend",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-70": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "the designated school district of attendance shall immediately: (1) enroll the child or youth in foster care even if the child or youth is unable to produce records normally a requirement for enrollment",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-71": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "(2) treat the child or youth in foster care as a resident for all purposes",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-72": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "(3) make a written request to the school district where the child's records are located for a copy of such records.",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-73": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within five days of receipt of a request for records in accordance with subparagraph three of paragraph d of this subdivision, the school district shall forward, in a manner consistent with state and federal law, a complete copy of the records",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-74": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the school district designated pursuant to this subdivision shall be deemed to be the school district of residence of such child for purposes of fiscal and programmatic responsibility under article fifty-six of this chapter and shall be responsible for transportation of the child in foster care.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-76": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "each local educational agency, as such term is defined in subsection twenty-six of section ninety-one hundred one of the Elementary and Secondary Education Act of 1965, as amended by the Every Student Succeeds Act of 2015, shall designate a local educational agency point of contact for children and youth in foster care.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-77": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "The designated school district of attendance shall provide transportation to and from the child's foster care placement location and the school of origin.",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-78": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such school district shall provide transportation to such child on the same basis as a resident student.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-79": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "Excess allowable transportation costs beyond those reimbursed in paragraphs a and b of this subdivision resulting from the attendance of a child or youth in foster care shall be shared between the social services district responsible for the foster care costs of the child or youth and the designated school district of attendance equally.",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-80": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "the designated school district of attendance in New York state shall collaborate with the social services district to arrange for transportation.",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-81": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each child or youth in foster care to be assisted under this section shall be provided services comparable to services offered to other students in the school selected under this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-83": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the cost of instruction of children in foster care shall be borne by the school district of origin",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-85": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "2"
+    ],
+    "fields": {},
+    "quote": "designated school district of attendance for a child or youth in foster care that receives program support from a child care institution affiliated with a special act school district, other than the board of the pupil's school district of origin as defined in paragraph a of this subdivision",
+    "note": "Reprinted duty: only the conforming term \"designated school district of attendance\" / \"origin\" is new (X-12), and the quote stops before the operative words \"such board shall submit a claim\"."
+   },
+   "2017-A9506-86": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner shall pay such claim in accordance with the applicable provisions of section thirty-six hundred nine-b of this chapter and shall be reimbursed by the school district identified as the pupil's school district of origin as defined in paragraph a of this subdivision.",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-87": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The commissioner shall deduct the amount of such claim from moneys otherwise due the school district of origin.",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-88": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the public agency or its designee shall give written notice of such placement to the board of education of the school district believed to be the school district of origin",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-90": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "If, upon its review, the public agency determines that the school district notified pursuant to subparagraph (i) of this paragraph was not the pupil's district of origin, the public agency shall send notification to the correct school district, in the form prescribed by subparagraph (i) of this paragraph.",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-92": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "was not the pupil's school district of origin as defined in paragraph a of this subdivision and that the correct school district was not joined as a party to the appeal, the commissioner shall direct the public agency to notify the correct school district",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-93": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the commissioner shall issue an interim order assigning such financial responsibility to the school district or, alternatively, upon a determination that the public agency failed to make reasonable efforts to identify the school district of origin of such child, to the public agency.",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-96": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (social services district: HRA/DSS)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "in any social services district with a city having a population of five million or more, the social services district shall conduct a demonstration project as set forth in this section, and shall evaluate and report on such project annually",
+    "note": "\"Savings plan {{for the city of New York}} ... in any social services district with a city having a population of {{five}} million or more\": only New York City qualifies, not Counties."
+   },
+   "2017-A9506-97": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (social services district: HRA/DSS)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "A comprehensive report shall be provided to the governor, the temporary president of the senate and the speaker of the assembly by December thirty-first, two thousand twenty-one.",
+    "note": "\"Savings plan {{for the city of New York}} ... in any social services district with a city having a population of {{five}} million or more\": only New York City qualifies, not Counties."
+   },
+   "2017-A9506-98": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "New York City (social services district: HRA/DSS)",
+     "jurisdiction": "nyc"
+    },
+    "quote": "this act shall expire and be deemed repealed March 31, 2022",
+    "note": "\"Savings plan {{for the city of New York}} ... in any social services district with a city having a population of {{five}} million or more\": only New York City qualifies, not Counties."
+   },
+   "2017-A9506-99": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "but the school or school district may not charge any interest or fees in connection with any meals charged",
+    "note": "Inside the plan list, but the clause is a direct order or ban on the school with its own modal; kept.",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each public school may determine the breakfast service delivery model that best suits its students.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public schools (all)",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any school identified pursuant to this section may apply to the commissioner of education for a waiver from establishing a school breakfast program after the instructional day has begun.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such waiver may be granted by the commissioner of education upon the school demonstrating:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a board of cooperative educational services is authorized to enter into a memorandum of understanding with the trustees or board of education of a non-component school district, including city school districts of cities with one hundred twenty-five thousand inhabitants or more, to participate in a recovery high school program operated by the board of cooperative educational services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect April 1, 2012 and shall expire on March 31, 2023 when upon such date the provisions of this act shall be deemed repealed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect April 1, 2012 and shall expire on March 31, 2023 when upon such date the provisions of this act shall be deemed repealed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect January 1, 2014 and shall expire and be deemed repealed on December 31, 2021.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect July 1, 2012 and shall expire June 30, 2021 when upon such date the provisions of this act shall be deemed repealed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "BOCES",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the corporation is hereby authorized to enter into contracts with eligible applicants to provide financial assistance for the actual costs of a residential emergency services to offer home repairs to the elderly program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon request, the corporation may extend the term of the contract for up to two additional one year periods for good cause shown by the eligible applicant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the corporation is hereby authorized to enter into contracts with eligible applicants to provide financial assistance for the actual costs of an access to home for heroes program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-57": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon request, the corporation may extend the term of the contract for up to two additional one year periods for good cause shown by the eligible applicant.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Housing Trust Fund Corporation",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-64": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The corporation is authorized to promulgate rules and regulations and may promulgate emergency regulations necessary for the implementation of the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-67": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the rate of interest charged for repayment of the student loan and the criteria for distributing the awards, which may include a lottery or other form of random selection for awards distributed pursuant to subdivision two-a of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "HESC",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-69": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services district may designate that the child in foster care attend any school that children and youth who live in the attendance area in which the foster care placement is located are eligible to attend",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-75": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "the designated school district of attendance may seek reimbursement from the school district of origin in accordance with the provisions of subdivision four of section thirty-two hundred two of this article.",
+    "note": "\"the designated school district of attendance\" is a generic description, not a named locality; agency_unit \"Designated School District\" is junk."
+   },
+   "2017-A9506-82": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, in consultation with the office of children and family services, may promulgate regulations to carry out the purposes of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-A9506-89": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "A board of education of a school district which receives notification pursuant to subparagraph (i) of this paragraph may submit to the public agency, within ten days of its receipt of such notice, additional evidence to establish that it is not the pupil's district of origin as defined in paragraph a of this subdivision.",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-91": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board of education of the school district finally determined by the public agency to be the pupil's school district of origin may appeal such determination to the commissioner within thirty days of its receipt of final notification pursuant to this paragraph.",
+    "note": "Reprinted provision whose only new matter is the conforming term \"[residence] {{origin}}\" (X-12)."
+   },
+   "2017-A9506-94": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "such school district has not made payment to the designated school district of attendance, the school district entitled to such payment may make application to the commissioner to receive a sum in the amount of such tuition from the apportionment of public money payable to the school district required to pay such tuition",
+    "note": "Reprinted provision whose only new matter is the conforming term \"{{designated}} school district ... {{of attendance}}\" (X-12)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b23",
+    "quote": "The office of children and family services of the state of New York.",
+    "kind": "power",
+    "agency": "DASNY",
+    "dropped_by": "designation_no_actor",
+    "note": "Part K adds OCFS to the bodies DASNY may build for (PAL 1676(2)(b)): extension of an existing power to a new class."
+   },
+   {
+    "blind": "b59",
+    "quote": "Excess allowable transportation costs beyond those reimbursed in paragraphs a and b of this subdivision ... shall be shared between the social services district responsible for the foster care costs of the child or youth and the designated school district of attendance equally",
+    "kind": "duty",
+    "agency": "Counties (social services districts)",
+    "dropped_by": null,
+    "note": "Joint duty stored for the school district only."
+   }
+  ],
+  "effective_date": {
+   "stored": "2018-04-12",
+   "computed": "2018-04-12",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2025-A8470": {
+  "records": {
+   "2025-A8470-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "It shall consist of not more than thirteen voting members, including a chair and shall have one non-voting member, as described in paragraph (b) of this subdivision.",
+    "note": "Composition count only (\"not more than [twelve] {{thirteen voting}} members\"); the quoted sentence names no appointer (Dec 17: drop when no appointer is named) and every \"shall be appointed by the governor\" sentence is reprinted outside the braces."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Signing date, retroactive_to 2025-03-31, both right (Dec 7 2026)."
+  }
+ },
+ "2025-S228": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2017-A10150": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2018-11-05",
+   "computed": "2018-11-05",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2019-S7509": {
+  "records": {
+   "2019-S7509-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the department determines that the taxpayer is eligible to receive the credit provided under this subsection but has not claimed such credit on his or her return, the department shall compute the taxpayer's liability and allow the credit, and, if applicable, issue any refund for the allowable credit amount provided under this subsection.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the department determines that the taxpayer is eligible to receive the credit provided under this subsection but has not claimed such credit on his or her return, the department shall compute and issue any refund for the allowable credit amount provided under this subsection.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department shall recompute the taxpayer's tax liability pursuant to section six hundred eleven of this article using the New York standard deduction provided in section six hundred fourteen of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department will notify the taxpayer of any adjustment to the election",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state commissioner of taxation and finance shall compute and issue any refund for the allowable credit amount provided under this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if a retail dealer is also licensed as an agent pursuant to section four hundred seventy-two and it possesses unlawfully stamped packages of cigarettes or sells unstamped or unlawfully stamped packages of cigarettes at retail, (i) its registration shall be revoked for a period of one year",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(ii) for a second such possession or sale within a period of five years by a retail dealer or any affiliated person of such retail dealer, the registration of such retail dealer and the registration of any retail dealer that is an affiliated person of such retail dealer shall be revoked for a period of three years",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(iii) for a third such possession or sale within a period of five years by a retail dealer or any affiliated person of such retail dealer, the registration of such retail dealer and the registration of any retail dealer that is an affiliated person of such retail dealer shall be revoked",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "revocation of the retail dealer's registration pursuant to this subdivision shall be applicable to each retail place of business in this state through which such retail dealer and any affiliated person of such retail dealer sells cigarettes.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided further that where the commissioner revokes or suspends a certificate of authority based on the grounds set forth in clause (vii) of this subparagraph, such suspension or revocation shall continue for as long as the revocation of the retail dealer registration pursuant to section four hundred eighty-a of this chapter remains in effect",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The aggregate amount of tax credits allowed pursuant to the authority of this paragraph shall be five million dollars each year during the period two thousand fifteen through two thousand twenty-five of the annual allocation made available to the program pursuant to paragraph four of subdivision (e) of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor's Office for Motion Picture and Television Development",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The aggregate amount of tax credits allowed pursuant to the authority of this paragraph shall be five million dollars each year during the period two thousand fifteen through two thousand twenty-five of the annual allocation made available to the empire state film post production credit pursuant to paragraph four of subdivision (e) of section twenty-four of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor's Office for Motion Picture and Television Development",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The aggregate amount of tax credits allowed in subdivision (a) of this section shall be increased by an additional four hundred twenty million dollars in each year starting in two thousand ten through two thousand twenty-five",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor's Office for Motion Picture and Television Development",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "twenty-five million dollars of the annual allocation shall be available for the empire state film post production credit pursuant to section thirty-one of this article in each year starting in two thousand fifteen through two thousand twenty-five",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor's Office for Motion Picture and Television Development",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "five million dollars of the annual allocation shall be made available for the television writers' and directors' fees and salaries credit pursuant to section twenty-four-b of this article in each year starting in two thousand twenty through two thousand twenty-five",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Governor's Office for Motion Picture and Television Development",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-30": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties",
+     "jurisdiction": "local"
+    },
+    "quote": "Where an acting director of real property tax services is designated or appointed pursuant to this section, the appointing authority shall notify the commissioner within fifteen days of making such designation or appointment.",
+    "note": "\"the appointing authority may by resolution designate or appoint an acting director of real property tax services\": the director under RPTL 1530 is a county officer appointed by the county legislative body, not a State agency."
+   },
+   "2019-S7509-31": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "Railroad real property shall be assessed according to value and ownership as of the dates specified by subdivision four of section four hundred eighty-nine-e of this title for the computation of the ceiling of such property.",
+    "note": "\"Railroad real property shall be assessed according to ...\" names no locality; unit \"City of New York\" is not in the text."
+   },
+   "2019-S7509-32": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": null
+    },
+    "quote": "Railroad real property shall be assessed according to its value and ownership as of the dates specified by subdivision four of section four hundred eighty-nine-ee of this title for the computation of the ceiling of such property.",
+    "note": "\"Railroad real property shall be assessed according to ...\" names no locality; unit \"City of New York\" is not in the text."
+   },
+   "2019-S7509-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In determining assessment ceilings, the commissioner shall apply the final state equalization rate used for the local assessing jurisdiction on the assessment roll for the year immediately preceding the year in which the assessment ceiling is being established",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall operate or contract for the operation of such laboratory.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Gaming Commission",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The gaming commission shall also make the report public on their website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Gaming Commission",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire April 1, 2025 when upon such date the provisions of this act shall be deemed repealed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This act shall take effect immediately and shall expire and be deemed repealed on and after April 1, 2025.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided further, that this act shall remain in full force and effect until March 31, 2024, at which time section 593 of the real property tax law as added by section one of this act shall be repealed.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "Office of Real Property Tax Services"
+    }
+   },
+   "2019-S7509-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the commissioner may refuse to register any person as a retail dealer where any tax under this chapter, or a tax or fee administered by the commissioner under any other law, has been finally determined to be due from such person",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "has had a retail dealer registration issued pursuant to section four hundred eighty-a of this chapter revoked pursuant to subparagraph (iii) of paragraph (a) of subdivision four of such section four hundred eighty-a, the commissioner may revoke or suspend such certificate of authority and all duplicates thereof.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "has had a retail dealer registration issued pursuant to section four hundred eighty-a of this chapter suspended or revoked pursuant to subparagraph (iii) of paragraph (a) of subdivision four of such section four hundred eighty-a, the commissioner may revoke or suspend such certificate of authority and all duplicates thereof.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to any person affiliated with such person as such term is defined in subdivision twenty-one of section four hundred seventy of this chapter, has been revoked pursuant to subparagraph (iii) of paragraph (a) of subdivision four of such section four hundred eighty-a, where such revocation remains in effect, the commissioner may refuse to issue a certificate of authority.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "commissioner may permit the purchase of alcoholic beverages without tax by a person registered as a distributor under section four hundred twenty-one of this article",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "One hundred percent of the unawarded amounts remaining at the end of two thousand twenty-nine may be allocated in subsequent years, notwithstanding the fifty percent limitation on any amounts of tax credits not awarded in taxable years two thousand eleven through two thousand twenty-nine.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "which may be further defined in regulations of the commissioner of economic development",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ESD",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-29": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Counties",
+     "jurisdiction": "local"
+    },
+    "quote": "the appointing authority may by resolution designate or appoint an acting director of real property tax services",
+    "note": "\"the appointing authority may by resolution designate or appoint an acting director of real property tax services\": the director under RPTL 1530 is a county officer appointed by the county legislative body, not a State agency."
+   },
+   "2019-S7509-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner may, in his or her discretion, extend the enrollment period of the STAR income verification program for property owners whose property received the enhanced exemption on the final assessment roll completed in two thousand eighteen",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where appropriate, the commissioner is further authorized to remit directly to such a property owner a payment in an amount equal to the difference between the school tax bill that the property owner actually received and the school tax bill that the property owner would have received had he or she enrolled in a timely manner.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provided, however, the commission may also approve additional locations for a sports pool within the casino, in areas that have been approved by the commission for the conduct of other gaming, to be operated in a manner and methodology as regulation shall prescribe.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Gaming Commission",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-39": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Off-track betting corporations",
+     "actor_raw": "any party to an agreement"
+    },
+    "quote": "may request the commission to mediate between the parties new terms and conditions in a replacement agreement between the parties as will permit continuation of an in-home experiment until June thirtieth, two thousand twenty-one",
+    "note": "\"Any party to an agreement receiving such notice ... may request the commission to mediate\": the party holds the power; the commission is only asked."
+   },
+   "2019-S7509-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The provisions of this section shall govern the simulcasting of races conducted at thoroughbred tracks located in another state or country on any day during which a franchised corporation is conducting a race meeting in Saratoga county at Saratoga thoroughbred racetrack until June thirtieth, two thousand twenty-one",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Off-track betting corporations",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-41": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Off-track betting corporations"
+    },
+    "quote": "The provisions of this section shall govern the simulcasting of races conducted at harness tracks located in another state or country during the period July first, nineteen hundred ninety-four through June thirtieth, two thousand twenty-one.",
+    "note": "\"The provisions of this section shall govern the simulcasting of races conducted at harness tracks\": actor_raw \"this section\" is no actor; the same authority in \u00a7\u00a7 1014 and 1016 (records 40 and 42) is held by off-track betting corporations. \u00a7 1015 itself names no holder in the packet text."
+   },
+   "2019-S7509-42": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The provisions of this section shall govern the simulcasting of races conducted at thoroughbred tracks located in another state or country on any day during which a franchised corporation is not conducting a race meeting in Saratoga county at Saratoga thoroughbred racetrack until June thirtieth, two thousand twenty-one.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Off-track betting corporations",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for the period July twenty-fifth, two thousand one through September eighth, two thousand twenty, when a franchised corporation is conducting a race meeting within the state at Saratoga Race Course, every off-track betting corporation branch office and every simulcasting facility licensed in accordance with section one thousand seven",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Off-track betting corporations",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2019-S7509-45": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "provided, however that any charges imposed by section 593 of the real property tax law as added by section one of this act shall first be due for values for assessment rolls with tentative completion dates after July 1, 1992, and provided further, that this act shall remain in full force and effect until March 31, 2024, at which time",
+    "note": "Duplicate of record 03: same sentence, \"this act shall remain in full force and effect until March 31, [2021] {{2024}}\"."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b15",
+    "quote": "One-half of any amount of tax credits not awarded for a particular taxable year may be used by the commissioner to award tax credits in another taxable year",
+    "kind": "power",
+    "agency": "ESD",
+    "dropped_by": "reprint_date_only",
+    "note": "The deletion of \"[in years two thousand eleven through two thousand twenty-four]\" widens the power."
+   },
+   {
+    "blind": "b16",
+    "quote": "The total amount of tax credits issued by the commissioner for any taxable year may not exceed the limitations set forth in this section",
+    "kind": "duty",
+    "agency": "ESD",
+    "dropped_by": "designation_no_actor",
+    "note": "New yearly caps of $200 million for 2025 to 2029 and a deletion (\"[listed on certificates of tax credit]\") change the limit on the commissioner."
+   },
+   {
+    "blind": "b34",
+    "quote": "Any agreement authorizing an in-home simulcasting experiment commencing prior to May fifteenth, nineteen hundred ninety-five, may, and all its terms, be extended until June thirtieth, two thousand twenty-one",
+    "kind": "power",
+    "agency": "Off-track betting corporations",
+    "dropped_by": null,
+    "note": "Date extension of the agreement power."
+   }
+  ],
+  "effective_date": {
+   "stored": "2020-04-03",
+   "computed": "2020-04-03",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2025-A9144": {
+  "records": {
+   "2025-A9144-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any violation of this subdivision may be deemed contempt of court and shall be subject to fines or other sanction as the court may direct.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-03-19",
+   "computed": "2027-03-19",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2025-A79": {
+  "records": {
+   "2025-A79-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "or any successor standards. Such body armor shall be replaced every five years.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "FDNY",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-19",
+   "computed": "2026-12-19",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2025-A7301": {
+  "records": {
+   "2025-A7301-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of state, in consultation with the office for the prevention of domestic violence and the division of human rights, shall create a poster containing information on recognizing signs of sexual and domestic violence and available resources in the state",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A7301-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The poster shall be made available in the top ten non-English languages spoken in the state, as determined by the most recent American community survey data.",
+    "note": "Borderline with X-02; kept because making the poster available in ten languages is an act, not poster content.",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A7301-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of state, in consultation with the office for the prevention of domestic violence, shall provide such posters to appearance enhancement businesses at no cost.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A7301-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department shall issue minimum content and design standards for businesses that elect to create and display their own posters, subject to approval by the department.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-06-17",
+   "computed": "2027-06-17",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2017-S980": {
+  "records": {
+   "2017-S980-02": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unspecified (local and State prosecutorial agencies; district attorneys are county officers)",
+     "jurisdiction": null
+    },
+    "quote": "Each such police agency and prosecutorial agency shall submit any sexual offense evidence kits in its custody or control to an appropriate forensic laboratory within ten days of receipt.",
+    "note": "\"police agency and prosecutorial agency\": \"Prosecutorial Agency\" is a made-up State agency; the sibling police-agency records resolve to Unspecified."
+   },
+   "2017-S980-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each forensic laboratory receiving sexual offense evidence kits after the effective date of this section shall assess case specific information for Combined DNA Index System (CODIS) eligibility and, if eligible, analyze the kits and attempt to develop CODIS eligible profiles of any potential perpetrators from the evidence submitted.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The forensic lab shall report the results to the submitting agency and appropriate prosecutorial entity within ninety days after receipt of a kit.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each police agency and prosecutorial agency that has one or more sexual offense evidence kit in its custody or control shall, within ninety days after the effective date of this paragraph, inventory such kits and report the total number of such kits to the division",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-06": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency": "Unspecified (local and State prosecutorial agencies)",
+     "jurisdiction": null,
+     "deadline_date": "2017-02-26"
+    },
+    "quote": "Each police agency and prosecutorial agency that has one or more sexual offense evidence kit in its custody or control shall, within ninety days after the effective date of this paragraph, inventory such kits and report the total number of such kits to the division",
+    "note": "\"within ninety days after the effective date of this paragraph\": amended \u00a7 2 says \"paragraph (c) ... shall take effect immediately\", so the clock runs from chapter 500 of 2016 (2016-11-28) to 2017-02-26, as sibling record 05 has it, not 2018-02-26. Agency is also made up."
+   },
+   "2017-S980-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division shall provide such inventories to the senate and assembly leaders by March first, two thousand seventeen.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Every police and prosecutorial agency shall update this report each month thereafter until paragraph (a) of this subdivision has become effective.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unspecified (local and State prosecutorial agencies; district attorneys are county officers)",
+     "jurisdiction": null
+    },
+    "quote": "Every police and prosecutorial agency shall update this report each month thereafter until paragraph (a) of this subdivision has become effective.",
+    "note": "\"police agency and prosecutorial agency\": \"Prosecutorial Agency\" is a made-up State agency; the sibling police-agency records resolve to Unspecified."
+   },
+   "2017-S980-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each police agency and prosecutorial agency that, prior to the effective date of paragraph (a) of this subdivision, has one or more sexual offense evidence kits in its custody or control shall, within thirty days after the effective date of this section, submit all untested kits in its possession or control to an appropriate forensic laboratory.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unspecified (local and State prosecutorial agencies; district attorneys are county officers)",
+     "jurisdiction": null
+    },
+    "quote": "Each police agency and prosecutorial agency that, prior to the effective date of paragraph (a) of this subdivision, has one or more sexual offense evidence kits in its custody or control shall, within thirty days after the effective date of this section, submit all untested kits in its possession or control to an appropriate forensic laboratory.",
+    "note": "\"police agency and prosecutorial agency\": \"Prosecutorial Agency\" is a made-up State agency; the sibling police-agency records resolve to Unspecified."
+   },
+   "2017-S980-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each forensic laboratory, within one hundred twenty days after receiving each sexual offense evidence kit pursuant to paragraph (d) of this subdivision shall assess case specific information for CODIS eligibility and, if eligible, analyze the kits and attempt to develop CODIS eligible profiles for any potential perpetrators",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall, within ninety days of such assessment, report the results to the submitting agency and the appropriate prosecutorial entity.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "(iii) the number of kits not processed for testing, including, the reason such kits were ineligible for processing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Unspecified (local and State prosecutorial agencies; district attorneys are county officers)",
+     "jurisdiction": null
+    },
+    "quote": "Each police agency and prosecutorial agency shall report to the division on a quarterly basis, in writing, on (i) the number of all the sexual offense evidence kits it received",
+    "note": "\"police agency and prosecutorial agency\": \"Prosecutorial Agency\" is a made-up State agency; the sibling police-agency records resolve to Unspecified."
+   },
+   "2017-S980-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division shall provide to the senate and assembly leaders such quarterly reports received from the forensic labs and police and prosecutorial agencies pursuant to paragraphs (a) and (b) of this subdivision by January first, two thousand eighteen and annually thereafter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "fixed_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2017-S980-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The division shall undertake actions designed to ensure that all police agencies and prosecutorial agencies in the state and all forensic laboratories are educated and aware of the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DCJS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [
+   {
+    "blind": "b1",
+    "quote": "shall submit any sexual offense evidence kits in its custody or control to an appropriate forensic laboratory within ten days of receipt",
+    "kind": "duty",
+    "agency": "Police agencies",
+    "dropped_by": "recheck_not_real",
+    "note": "b1, police half: the law names two holders, only the prosecutorial one is stored."
+   },
+   {
+    "blind": "b11",
+    "quote": "shall report to the division on a quarterly basis, in writing",
+    "kind": "duty",
+    "agency": "Police agencies",
+    "dropped_by": "recheck_not_real",
+    "note": "b11, police half: only the prosecutorial holder is stored."
+   }
+  ],
+  "effective_date": {
+   "stored": "2017-11-28",
+   "computed": "2017-11-28",
+   "verdict": "correct",
+   "note": "Law-level date right: amended \u00a7 2 of chapter 500 of 2016 (signed 2016-11-28) takes effect one year after. But section_dates is empty: paragraphs (a) and (b) of subd. 1 take effect on the 90th day (2017-02-26) and (c) immediately, so records 02 to 09 carry 2017-11-28 wrongly."
+  }
+ },
+ "2025-A3223": {
+  "records": {
+   "2025-A3223-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office shall allow any person who meets the definition of veteran as defined in section one of the veterans' services law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPRHP",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A3223-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office shall promulgate such rules and regulations as may be necessary to carry out the provisions of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OPRHP",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-03-19",
+   "computed": "2027-03-19",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2021-S50001": {
+  "records": {
+   "2021-S50001-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any municipal corporation that chooses not to participate in the statewide program shall notify any applicant for federal emergency rental assistance funds that is eligible for such assistance but is denied due to lack of funds that such applicant may be eligible to apply to the statewide program",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the municipal corporation shall provide information on its website informing residents that they may be eligible to apply to the statewide program and shall provide information on its website on how to apply for the statewide program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall enable application assistance to be offered via telephone to landlords and tenants and make accommodations for those who are hearing or visually impaired",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OTDA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "in any pending eviction proceeding, whether filed prior to, on, or after the effective date of this act, against a household who has applied or subsequently applies for benefits under this program or any local program administering federal emergency rental assistance program funds to cover all or part of the arrears claimed by the petitioner, all proceedings shall be stayed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the court has awarded a judgment against a respondent prior to the effective date of this section on the basis of objectionable or nuisance behavior, the court shall hold a hearing to determine whether the tenant is continuing to intentionally cause significant damage to the property",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the household's application is still pending, the court shall stay or continue to stay any further proceedings pending a determination of eligibility pursuant to section eight of this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the landlord has accepted payment of rental arrears and agreed not to evict the tenant pursuant to paragraph (d) of subdivision two of section nine of this act, the court shall dismiss the proceeding with prejudice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any eviction proceeding filed while applications are being accepted for assistance pursuant to this article or pursuant to a local program administering federal emergency rental assistance program funds in the jurisdiction of the court, the court shall promptly make available to the respondent information regarding how the respondent may apply for such assistance",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney, judge or clerk of the court, as the case may be, shall determine whether a copy of the hardship declaration in English and the language in which the commercial lease or tenancy agreement was written or negotiated, if other than English",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the earliest possible opportunity, the court shall seek confirmation on the record or in writing from the respondent or defendant that the respondent or defendant has received the hardship declaration",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the court determines a respondent or defendant has not received a hardship declaration, then the court shall stay the proceeding for a reasonable period of time, which shall be no less than ten business days or any longer period provided by law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the tenant provides a hardship declaration to the petitioner or plaintiff, the court, or an agent of the petitioner or plaintiff or the court, the eviction proceeding shall be stayed until at least January 15, 2022.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall stay the execution of the warrant or judgment at least until the court has held a status conference with the parties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the tenant provides a hardship declaration to the petitioner or plaintiff, the court, or an agent of the petitioner or plaintiff or the court, prior to the execution of the warrant or judgment, the execution shall be stayed until at least January 15, 2022.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court shall issue a warrant or execution directed to the sheriff of the county or to any constable or marshal of the city in which the property, or a portion thereof, is situated",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No officer to whom the warrant or execution is directed shall execute a warrant for eviction issued that does not comply with the requirements of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Sheriffs",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if any tenant delivers the hardship declaration to the officer to whom the warrant or execution is directed, the officer shall not execute the warrant or execution and shall return the hardship form to the court",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Sheriffs",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall hold a hearing to determine whether the tenant is continuing to intentionally cause significant damage to the property.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall hold a hearing to determine whether the tenant is continuing to persist in engaging in unreasonable behavior that substantially infringes on the use and enjoyment of other tenants or occupants or causes a substantial safety hazard to others.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of court administration shall translate the hardship declaration, as defined in section one of this act, into Spanish and, to the extent practicable, the six most common languages in the city of New York, after Spanish",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office of court administration shall post and maintain on its website translations into such additional languages as the chief administrative judge shall deem appropriate to ensure that tenants have an opportunity to understand and submit hardship declarations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall grant a hearing to determine whether to find the respondent's or defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a stay under this part shall be granted or continued unless the court finds the respondent's or defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the earliest possible opportunity, the court shall seek confirmation on the record or in writing that the mortgagor has received a copy of the hardship declaration",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the court determines a mortgagor has not received a hardship declaration, then the court shall stay the proceeding for a reasonable period of time, which shall be no less than ten business days or any longer period provided by law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, the proceeding shall be stayed until at least January 15, 2022.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall stay the execution of the judgment at least until the court has held a status conference with the parties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, prior to the execution of the judgment, the execution shall be stayed until at least January 15, 2022.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-32": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of court administration shall post and maintain a copy of the hardship declaration on the website of such office beginning within fifteen days of the effective date of this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a stay under this part shall be granted or continued unless the court finds the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall grant a hearing to determine whether to find the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-35": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the enforcing officer or other person or entity conducting such tax lien sale or tax foreclosure shall notify the owner of the affected property of such owner's rights under this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The New York State Department of Tax and Finance shall publish a copy of the hardship declaration on its website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DTF",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-37": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a stay under this part shall be granted or continued unless the court finds the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-38": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and the court shall grant a hearing to determine whether to find the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-39": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the department of financial services shall publish a copy of the hardship declaration on its website",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-40": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "and the department of financial services shall publish a copy of the hardship declaration on its website",
+    "note": "Duplicate of record 39: same sentence of Part B Subpart D \u00a7 1(2)."
+   },
+   "2021-S50001-42": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the attorney, judge or clerk of the court, as the case may be, shall determine whether a copy of the hardship declaration in English and the tenant's primary language, if other than English, and a copy of any affidavit filed pursuant to subdivision one of this section is annexed to the served notice of petition",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-43": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the earliest possible opportunity, the court shall seek confirmation on the record or in writing from the respondent that the respondent has received the hardship declaration",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-44": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "then the court shall stay the proceeding for a reasonable period of time, which shall be no less than ten business days or any longer period provided by law, and provide the respondent with a copy of the hardship declaration",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-45": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The court shall also advise the petitioner and respondent substantially as follows:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-46": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such lists shall be prepared and regularly updated, to the extent practicable, for such purpose and published on the website of the office of court administration.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the eviction proceeding shall be stayed until at least January 15, 2022",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court shall issue a judgment in any proceeding authorizing a warrant of eviction against a respondent who has defaulted, or authorize the enforcement of an eviction pursuant to a default judgment, prior to January 15, 2022, without first holding a hearing",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the default judgment shall be vacated, regardless of any court proceedings that occurred subsequent to entry of the default judgment and the matter restored to the court calendar upon the respondent's written or oral request to the court",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-50": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall stay the execution of the warrant at least until the court has held a status conference with the parties",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No court shall issue a warrant directed to the sheriff of the county or to any constable or marshal of the city in which the property, or a portion thereof, is situated",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No officer to whom the warrant is directed shall execute a warrant for eviction issued that does not comply with the requirements of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Sheriffs",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the officer shall not execute the warrant and shall return the hardship form to the court indicating the appropriate index/case number the form is associated with.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Sheriffs",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall hold a hearing to determine whether the tenant is continuing to intentionally cause significant damage to the property.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-56": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall hold a hearing to determine whether the tenant is continuing to persist in engaging in unreasonable behavior that substantially infringes on the use and enjoyment of other tenants or occupants or causes a substantial safety hazard to others.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-57": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of court administration shall translate the hardship declaration, as defined in section one of this act, into Spanish and the six most common languages in the city of New York, after Spanish",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-58": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent practicable, the office of court administration shall post and maintain on its website translations into such additional languages as the chief administrative judge shall deem appropriate",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a stay under this act shall be granted or continued unless the court finds the respondent's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-60": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall grant a hearing to determine whether to find the respondent's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-61": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the court finds the hardship claim valid, the court shall grant a stay or continue a stay pursuant to this act, provided that the court shall direct, if the respondent appears to be eligible and has not yet applied, that the parties apply",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-62": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "if the court finds the respondent's hardship claim invalid, the proceedings shall continue to a determination on the merits.",
+    "note": "\"the proceedings shall continue to a determination on the merits\" is the consequence of refusing a stay; it orders no separate act and has no actor."
+   },
+   "2021-S50001-64": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At the earliest possible opportunity, the court shall seek confirmation on the record or in writing that the mortgagor has received a copy of the hardship declaration",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-65": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the court determines a mortgagor has not received a hardship declaration, then the court shall stay the proceeding for a reasonable period of time, which shall be no less than ten business days",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-66": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the proceeding shall be stayed until at least January 15, 2022",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-67": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall stay the execution of the judgment at least until the court has held a status conference with the parties.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-69": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The office of court administration shall translate the hardship declaration, as defined in section one of this act, into Spanish and the six most common languages in the city of New York, after Spanish",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-70": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a stay under this part shall be granted or continued unless the court finds the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-71": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall grant a hearing to determine whether to find the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-72": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the court finds the defendant's hardship claim valid, the court shall grant a stay or continue a stay pursuant to this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-73": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "if the court finds the defendant's hardship claim invalid, the action shall continue to a determination on the merits.",
+    "note": "\"the proceedings shall continue to a determination on the merits\" is the consequence of refusing a stay; it orders no separate act and has no actor."
+   },
+   "2021-S50001-74": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the enforcing officer or other person or entity conducting such tax lien sale or tax foreclosure shall notify the owner of the affected property of such owner's rights under this act",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-75": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "6"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date",
+     "deadline_date": "2021-09-02",
+     "recurrence": "one-time"
+    },
+    "quote": "The New York State Department of Tax and Finance shall publish a copy of the hardship declaration on its website.",
+    "note": "\"shall publish a copy of the hardship declaration on its website\" is a one-time setup duty with no stated deadline; identical text in Part B is stored that way (records 36 and 39)."
+   },
+   "2021-S50001-76": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a stay under this part shall be granted or continued unless the court finds the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-77": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall grant a hearing to determine whether to find the defendant's hardship claim invalid.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-78": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the court finds the defendant's hardship claim valid, the court shall grant a stay or continue a stay pursuant to this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-79": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "if the court finds the defendant's hardship claim invalid, the proceedings shall continue to a determination on the merits.",
+    "note": "\"the proceedings shall continue to a determination on the merits\" is the consequence of refusing a stay; it orders no separate act and has no actor."
+   },
+   "2021-S50001-80": {
+    "verdict": "wrong",
+    "criteria": [
+     "5",
+     "6"
+    ],
+    "fields": {
+     "deadline_kind": "on_effective_date",
+     "deadline_date": "2021-09-02",
+     "recurrence": "one-time"
+    },
+    "quote": "and the department of financial services shall publish a copy of the hardship declaration on its website",
+    "note": "\"shall publish a copy of the hardship declaration on its website\" is a one-time setup duty with no stated deadline; identical text in Part B is stored that way (records 36 and 39)."
+   },
+   "2021-S50001-81": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the tenant's or lawful occupant's eligibility for and receipt of cash assistance, supplemental nutrition assistance program, supplemental security income, the New York State disability program, the home energy assistance program, unemployment insurance or benefits under state or federal law, or the emergency rental assistance program.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-83": {
+    "verdict": "not_real",
+    "criteria": [
+     "9"
+    ],
+    "fields": {},
+    "quote": "if the respondent provides a hardship declaration to the petitioner, the court, or an agent of the petitioner or the court, the eviction proceeding shall be stayed until at least January 15, 2022.",
+    "note": "Duplicate of record 47: same sentence of Part C Subpart A \u00a7 4."
+   },
+   "2021-S50001-84": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the respondent provides a hardship declaration to the petitioner, the court, or an agent of the petitioner or the court, prior to the execution of the warrant, the execution shall be stayed until at least January 15, 2022.",
+    "note": "Recurrence \"ongoing\" where sibling stay records say \"as-needed\"; not scored.",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-85": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the mortgagor provides a hardship declaration to the foreclosing party, the court, or an agent of the foreclosing party or the court, prior to the execution of the judgment, the execution shall be stayed until at least January 15, 2022.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-89": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "After any hearing, if the court finds the defendant's hardship claim valid, the court shall grant a stay or continue a stay pursuant to this act.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "by the New York state office of court administration so a court may determine whether a litigant in a proceeding has applied for or been granted assistance from the emergency rental assistance program for the purposes of ensuring the availability for the eviction protections provided by this part",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-S50001-82": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies",
+     "jurisdiction": "state"
+    },
+    "quote": "shall be authorized to meet and take such action authorized by law without permitting in public in-person access to meetings and authorize such meetings to be held remotely by conference call or similar service, provided that the public has the ability to view or listen to such proceeding",
+    "note": "\"any state agency, department, corporation, office, authority, board, or commission, as well as any local public body\": actor_raw is the State bodies but the agency is Municipalities (all)."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b10",
+    "quote": "No court shall accept for filing any petition or other filing to commence an eviction proceeding unless the petitioner or plaintiff ... files an affidavit of service",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "condition_of_other_record",
+    "note": "Part B Subpart A \u00a7 4(1)."
+   },
+   {
+    "blind": "b26",
+    "quote": "After any hearing, if the court finds the respondent's or the defendant's hardship claim valid, the court shall grant a stay or continue a stay pursuant to this act.",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": null,
+    "note": "Part B Subpart A \u00a7 10(2)."
+   },
+   {
+    "blind": "b27",
+    "quote": "No court shall accept for filing any action to foreclose a mortgage unless the foreclosing party or an agent of the foreclosing party files an affidavit",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "condition_of_other_record",
+    "note": "Part B Subpart B \u00a7 4."
+   },
+   {
+    "blind": "b36",
+    "quote": "After any hearing, if the court finds the defendant's hardship claim valid, the court shall grant or continue a stay pursuant to this act.",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": null,
+    "note": "Part B Subpart B \u00a7 9(2)."
+   },
+   {
+    "blind": "b45",
+    "quote": "No court shall accept for filing any petition or other filing to commence an eviction proceeding unless the petitioner or an agent of the petitioner files an affidavit of service",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "condition_of_other_record",
+    "note": "Part C Subpart A \u00a7 3(1)."
+   },
+   {
+    "blind": "b65",
+    "quote": "No court shall accept for filing any action to foreclose a mortgage unless the foreclosing party or an agent of the foreclosing party files an affidavit",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": "condition_of_other_record",
+    "note": "Part C Subpart B \u00a7 4."
+   },
+   {
+    "blind": "b82",
+    "quote": "\"COVID-19 covered period\" means March 7, 2020 until January 15, 2022",
+    "kind": "duty",
+    "agency": "Unified Court System",
+    "dropped_by": null,
+    "note": "Extends the period in which the courts may not evict under chapter 127 of 2020 (Tenant Safe Harbor Act). Weakest miss: the amended sentence is a definition."
+   },
+   {
+    "blind": "b85",
+    "quote": "as well as any local public body, or public corporation as defined in section 66 of the general construction law, or political subdivisions ... shall be authorized to meet and take such action authorized by law without permitting in public in-person access",
+    "kind": "power",
+    "agency": "Municipalities (all)",
+    "dropped_by": null,
+    "note": "Joint power; the one stored record has the State bodies as actor."
+   }
+  ],
+  "effective_date": {
+   "stored": "2021-09-02",
+   "computed": "2021-09-02",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2015-S3829": {
+  "records": {
+   "2015-S3829-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "adopt and amend local laws, ordinances or resolutions imposing such taxes at a rate that is: (A) one-eighth of one percent additional to the three percent rate authorized above in this paragraph for such county for the period beginning June first, two thousand six and ending November thirtieth, two thousand seventeen;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Ontario"
+    }
+   },
+   "2015-S3829-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "at a rate that is three-eighths of one percent additional to the three percent rate authorized above in this paragraph, and that is also additional to the one-eighth of one percent rate authorized in this clause for such county, for the period beginning September first, two thousand nine and ending November thirtieth, two thousand seventeen;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": "County of Ontario"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-09-25",
+   "computed": "2015-09-25",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ },
+ "2025-S73": {
+  "records": {
+   "2025-S73-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall maintain on the department's website a list of manufacturers operating in accordance with approved plans, and the brands covered by such manufacturer's plans.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S73-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "within one hundred eighty days of the effective date of the chapter of the laws of two thousand twenty-five that added this subdivision, promulgate rules and regulations to ensure the safe storage of rechargeable batteries that minimizes the risk of fires.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DEC",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S73-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All civil penalties collected for any violation of this title that have been imposed by the environmental control board of such city shall be paid into the general fund of such city.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S73-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "have concurrent authority to enforce, by an agency or agencies designated for such purpose by the mayor of such city, the provisions of section 27-1805 and subdivision one of section 27-1807 of this title.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-S73-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such environmental control board shall have the power to impose the civil penalties set forth in subdivisions one, two and three of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "ECB",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2025-12-19",
+   "computed": "2025-12-19",
+   "verdict": "correct",
+   "note": "Act clause applied to the signing date."
+  }
+ }
+}
