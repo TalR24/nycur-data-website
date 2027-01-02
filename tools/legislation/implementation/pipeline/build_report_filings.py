@@ -166,6 +166,8 @@ def freq_days(freq: str | None) -> float | None:
 # start of the duty's quote and the DORIS report name, so a re-extraction that
 # renumbers records cannot bring them back.
 REJECTED_MATCHES = {
+    # Jan 2 2027: the task force's advice to the commissioner, not the commissioner's annual report
+    ("2939936", "such task force shall from time to time on its own initiative", "report on implementation of section 3321 of the building code (regarding site safety training)"),
     ("6555128", "no later than january 15, 2027, and in consultation with", "plan for the truth and reconciliation process"),
     ("3136796", "every two years, the department shall review the technical", "report on open data compliance"),
     ("2867876", "the commissioner shall present to the mayor and the speaker", "division of economic and financial opportunity annual report for entities contracted to provide economic development benefits"),
@@ -301,7 +303,9 @@ def _polarity(raw: str | None, anchor: str) -> bool:
 # under the law that created it, so it can match its duty; a report with no
 # traced creating law is left out of the law comparison, and the amending law
 # is never counted as a coverage gap.
-AMENDING_ONLY_LAWS = {"Local Law 152 of 2023"}
+# Local Law 10 of 2020 (Jan 2 2027) is listed first on the site safety training
+# report, which Local Law 196 of 2017 created (Admin. Code 28-103.29).
+AMENDING_ONLY_LAWS = {"Local Law 152 of 2023", "Local Law 10 of 2020"}
 # X-17 (Tal, Dec 23 2026): the report is a required term of a contract and the clause names no agency, so the law carries no record here
 CONTRACT_TERM_LAWS = {"Local Law 104 of 2025"}
 REPORT_LAW_ALIASES = {
@@ -310,6 +314,7 @@ REPORT_LAW_ALIASES = {
     # The CURE report cites the same Charter section 20-d(e)(2) and Admin.
     # Code section 14-185 as the MARCH report: one duty, two DORIS names.
     ("Local Law 152 of 2023", "coordinating a united resolution with establishments (cure) report"): "Local Law 220 of 2019",
+    ("Local Law 10 of 2020", "report on implementation of section 3321 of the building code (regarding site safety training)"): "Local Law 196 of 2017",
 }
 
 
@@ -352,6 +357,8 @@ def law_crosscheck(mandates: list, ours: dict, today: date) -> dict:
     return {
         "mandates_traced": sum(doris.values()),
         "laws_in_both": len(shared),
+        # the freshness test re-reads these against the current duties on every push, so removing a law's last duty fails then, not on the 1st
+        "laws_checked": [k for k in shared if k not in CONTRACT_TERM_LAWS],
         "coverage_gaps": [k for k in shared if not got.get(k) and k not in CONTRACT_TERM_LAWS],
         "relabelled_laws": sum(1 for k in shared if got.get(k)
                                and not any(o.get("deliverable_type") == "report" for o in got[k])),

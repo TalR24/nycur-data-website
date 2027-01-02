@@ -331,6 +331,12 @@ def summary():
     return json.loads((IMPL / "data/summary.json").read_text(encoding="utf-8"))
 
 
+def doris_laws_without_duty(crosscheck, obligations):
+    """Laws DORIS named at the last refresh that hold no duty now. Empty until report_filings.json carries laws_checked."""
+    held = {o["law_number_display"] for o in obligations}
+    return [k for k in crosscheck.get("laws_checked", []) if k not in held]
+
+
 def check_bindings():
     """Independent of the builders: bind every data-sum span on the methodology to its own summary key."""
     s = summary()
@@ -369,6 +375,9 @@ def check_bindings():
     # gap, Local Law 152 of 2023, is an amending-only law read under the creating laws); any gap makes that sentence wrong
     if lc and lc.get("coverage_gaps") != []:
         fail(IMPL / "methodology/index.html", 1, "DORIS coverage gaps are now %r; the methodology sentence says there are none" % lc.get("coverage_gaps"))
+    gone = doris_laws_without_duty(lc, json.loads((IMPL / "data/obligations.json").read_text(encoding="utf-8"))["obligations"])
+    if gone:
+        fail(IMPL / "data/obligations.json", 1, "no duty is left on %r, which DORIS names for a required report; the next monthly refresh would stop on it" % gone)
     path = IMPL / "methodology/index.html"
     text = path.read_text(encoding="utf-8")
     for m in re.finditer(r'<span data-sum="(\w+)"><!-- static:([\w-]+):start -->\n?(.*?)\n?<!-- static:\2:end --></span>', text, re.S):
