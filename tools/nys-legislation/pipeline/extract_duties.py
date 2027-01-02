@@ -4711,6 +4711,34 @@ def repeated_sentence(a, b, text):
     return len(found) > 1
 
 
+APPLY_SECOND_ACT = True          # Jan 2 2027 (audit 20270102 B: 2019-S6559-22, 2019-S8370-08)
+_CADENCE = [(re.compile(r"\b(?:quarterly|each quarter|every quarter)\b", re.I), re.compile(r"\b(?:annual|annually|each year|every year|yearly)\b", re.I)),
+            (re.compile(r"\b(?:interim|preliminary|initial)\b", re.I), re.compile(r"\bfinal\b", re.I))]
+_ACT_SAME = {"fund": "provi", "post": "publi", "make": "publi", "submi": "repor", "issue": "repor", "deliv": "repor", "prepa": "repor", "set": "estab", "creat": "estab", "file": "submi", "give": "provi", "send": "provi", "inclu": "", "ensur": "", "requi": "", "may": "", "conti": "", "do": "", "not": ""}
+
+
+def _act_of(o):
+    t = re.sub(r"^(?:if|when|where|upon|on|within|before|after|by|for)\b[^,]{2,80},\s*", "", (o.get("action_summary") or "").lower())          # "If time permits, provide a new ballot"
+    w = re.match(r"\W*(?:must |shall |may )?([a-z]+)", t)
+    return w.group(1)[:5] if w else ""
+
+
+def second_act(a, b):
+    """True when two records with one sentence state two different acts of it: each opens its summary on a verb the sentence holds and the other summary does not,
+    or one states the quarterly (interim) report and the other the annual (final) one."""
+    sa, sb = a.get("action_summary") or "", b.get("action_summary") or ""
+    q = re.sub(r"\{\{|\}\}", "", min((a.get("quote") or "", b.get("quote") or ""), key=len))
+    for x, y in _CADENCE:
+        if x.search(q) and y.search(q) and ((x.search(sa) and not y.search(sa) and y.search(sb) and not x.search(sb)) or (y.search(sa) and not x.search(sa) and x.search(sb) and not y.search(sb))):
+            return True
+    va, vb = _act_of(a), _act_of(b)
+    ca, cb = _ACT_SAME.get(va, va), _ACT_SAME.get(vb, vb)
+    if min(len(ca), len(cb)) < 3 or ca == cb:
+        return False
+    has = lambda v, t: bool(re.search(r"\b" + re.escape(v), t, re.I))
+    return bool(re.search(r"\band\b", q)) and has(va, q) and has(vb, q) and not has(va, sb) and not has(vb, sa)
+
+
 def dedupe_law(lst, text=None):
     """Rule 4: same actor, quotes overlapping 70%+: keep the one with a stated deadline, else the longer quote. A deadline
     clause split off as its own duty ('The campaign shall begin no later than 90 days ...') merges into the main duty."""
@@ -4739,6 +4767,8 @@ def dedupe_law(lst, text=None):
                     bump("sibling_provisions_kept"); continue
                 if APPLY_B176 and b176_distinct_appointers(a, b):          # B176 (Nov 24 ruling): one appointment record per appointing actor
                     a["dup_fix"] = b["dup_fix"] = "B176"; bump("b176_appointers_kept"); continue
+                if APPLY_SECOND_ACT and second_act(a, b):          # night 20270102: "shall provide quarterly reports to the monitors, and annual reports to the commissioner" is two duties in one sentence
+                    a["dup_fix"] = b["dup_fix"] = "second_act"; bump("second_act_kept"); continue
                 has_a, has_b = a.get("deadline_kind") not in (None, "none"), b.get("deadline_kind") not in (None, "none")
                 keep, lose = (a, b) if (has_a and not has_b) or (has_a == has_b and len(a["quote"]) >= len(b["quote"])) else (b, a)
                 if APPLY_B23 and has_a != has_b and len(a["quote"]) != len(b["quote"]):          # B23: the record with the longer quote wins; the shorter one's deadline moves over when the longer has none
@@ -7155,7 +7185,7 @@ RECHECK_UNMATCHED = []
 def recheck_second_pass(law, text, law_d, law_p):
     """Dec 29 2026: a correction made from the stored record can miss the record in the first pass, which runs before later steps restore it or trim its quote. The ones
     left over are tried once more on the final records."""
-    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL(?:12(?:29|3\d)|0101)|X2[36])_", f)]
+    left = [f for f in RECHECK_UNMATCHED if re.match(re.escape(law["key"]) + r"\|(?:BL(?:12(?:29|3\d)|0[1-9]\d\d)|X2[36])_", f)]
     if not left:
         return
     RECHECK_UNMATCHED[:] = [f for f in RECHECK_UNMATCHED if f not in left]
@@ -7260,7 +7290,7 @@ def collapse_window_seams(lst, text, law_key=None):
             else:
                 qa, qb = oa.get("quote") or "", ob.get("quote") or ""
                 same = overlap(qa, qb) >= 0.8 and same_provision(qa, qb)
-            if same:
+            if same and not (APPLY_SECOND_ACT and second_act(oa, ob)):
                 par[find(i)] = find(j)
     groups = {}
     for i in range(len(info)):
@@ -7989,13 +8019,13 @@ def build_records(laws):
         n1231_6_special_district(law_d + law_p)
         if APPLY_B236:          # B236 (Dec 14 2026): twins that a county fold made identical (2025-S8394: DPW and DOT copies of one provision)
             for lst in (law_d, law_p):
-                seen_k, kept_l = set(), []
+                seen_k, kept_l = {}, []
                 for o in lst:
                     k = (re.sub(r"\W+", " ", (o.get("quote") or "").lower()).strip(), o.get("agency"), b236_holder(o), o.get("agency_unit"), o.get("kind_rule") or o.get("kind"), re.sub(r"\W+", " ", (o.get("citation") or "").lower()).strip())
-                    if k in seen_k:          # the citation keeps identical sentences in different Parts or sections apart (budget bills)          # Dec 15 2026: any record identical in quote, holder, unit and kind is a duplicate (criterion 9), whatever path resolved it
+                    if k in seen_k and not (APPLY_SECOND_ACT and all(second_act(o, x) for x in seen_k[k])):          # the citation keeps identical sentences in different Parts or sections apart (budget bills)          # Dec 15 2026: any record identical in quote, holder, unit and kind is a duplicate (criterion 9), whatever path resolved it
                         drop(o, "duplicate_after_county_fold" if o.get("agency_source") == "county_body_b233" else "duplicate_same_holder", "same provision and holder as another record of this law (criterion 9)")
                         continue
-                    seen_k.add(k); kept_l.append(o)
+                    seen_k.setdefault(k, []).append(o); kept_l.append(o)
                 lst[:] = kept_l
         for lst in (law_d, law_p):       # never merge across jurisdictions or named localities
             keep = []
@@ -9256,6 +9286,16 @@ def event_clock_only(o):
     return bool(N25_EVENT_CLOCK.search(t)) if t else bool(N25_POST_REPORT.search(" ".join((o.get("quote") or "").split())))
 
 
+N0102_BEFORE = re.compile(r"\b(?:days?|months?)\s+(?:before|prior\s+to)\s+(?:the\s+|such\s+|said\s+|any\s+)?(?:date\s+set|public\s+hearing|hearing|registration\s+deadline|applicable\s+deadline|submission|commencement|tolling\s+program)"
+                         r"|^\W*prior\s+to\s+(?:adopting|submitting)\b|\bbefore\s+adopting\s+such\b|\bwithin\s+[\w\s()-]{2,30}days\s+(?:from|of|after)\s+the\s+date\s+of\s+approval\b", re.I)
+
+
+def event_before(o):
+    """on_effective_date on a duty the sentence ties to another event that has no date ("at least three business days before such public hearing", "prior to adopting the plans")."""
+    q = " ".join((o.get("quote") or "").split())
+    return o.get("deadline_kind") == "on_effective_date" and bool(N0102_BEFORE.search(q)) and "effective date" not in q.lower()
+
+
 def phl207_topic(o, text):
     """A topic added to Public Health Law 207(1), whose lead the amending law does not print: "The department may conduct education and outreach programs ...": the item takes that 'may' (Nov 12 2026 ruling)."""
     q = " ".join((o.get("quote") or "").split())
@@ -10051,7 +10091,7 @@ def post_pass_n1225(law_d, law_p, text):
     for o in list(law_d):
         if o.get("recheck_fix"):
             continue
-        if event_clock_only(o):
+        if event_clock_only(o) or event_before(o) or o.get("deadline_kind") == "days_after_other":          # night 20270102: criterion 5, a clock that runs from an event has no deadline of its own
             o["deadline_kind"], o["deadline_date"] = "none", None; bump("n1225_event_clock_none")
         if phl207_topic(o, text):
             o["kind"] = o["kind_rule"] = "power"; o["kind_adjusted"] = "phl207_lead"; o["deadline_kind"], o["deadline_date"] = "none", None

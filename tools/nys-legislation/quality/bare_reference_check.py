@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standing check (night 20261231; B311, B312): five kinds of stored record that are right only part of the time, so a reader settles each new one.
+"""Standing check (night 20261231; B311, B312): six kinds of stored record that are right only part of the time, so a reader settles each new one.
   deletion:  extends_existing, and every place the law prints the quote holds deleted words and no new ones. Real when the deletion widens the body's own duty or power;
              not a record when it only drops a consulted body, tidies wording, narrows the duty or widens a private person's right (54 of the first 178 were not).
   reference: a power whose quote names an official only in "approved by the", "prescribed by the" and the like, with no may, shall, must, power or authority of its own.
@@ -11,6 +11,8 @@
              (X-23, Tal, Dec 31 2026; 95 of the first 248 were not).
   coverage:  a line of the Medicaid coverage list (Social Services Law 365-a (2), (3), (5) or (6)) that names no body acting. Not a record when it only adds or limits a covered service
              (Tal, Dec 31 2026, B322; 23 were dropped); real when it orders a process or spending.
+  filing:    "such other information as the superintendent may require", the last item of a list of what a paper holds, with no other order in the quote. Not a record when a private party
+             files the paper (X-23; 7 of the first 7 on Jan 2 2027); real when a public body files it.
 A wrong one is dropped through data/recheck_record_fixes.json (law, quote, actor_raw, citation, drop, why); a right one goes in with `ok ID [ID ...]`, stored in data/bare_reference_ok.json.
 Usage: bare_reference_check.py list | ok ID ... | check --night N       (check adds one backlog item when records are open, so a later night cannot close without settling them)"""
 import argparse, collections, json, os, re, sys
@@ -59,6 +61,14 @@ def form_only(r):
     if who and who in q[:m.start()].lower():
         return bool(BODY_FORM.search(q[m.start():])) and body_only_named(who, q)
     return bool(who and who in q[m.start():].lower() or ABOUT_FORM.search((r.get("action_summary") or "")[:60]))
+
+
+FILING = re.compile(r"\bsuch\s+other\s+(?:information|data|documents?|documentation|materials?)\s+(?:as|that)\s+(?:the|such|said)\s+[\w ,'-]{3,60}?\s(?:may|shall)\s+(?:\w+\s+)?(?:require|request|prescribe)", re.I)
+
+
+def filing_item(r):
+    q = " ".join(r["quote"].split())
+    return r.get("kind") == "power" and bool(FILING.search(q)) and len(re.findall(r"\b(?:may|shall|must|authorized)\b", q, re.I)) == 1
 
 
 COVERAGE_LIST = re.compile(r"^Social Services Law § 365-a\s?\((?:2|3|5|6)\)")
@@ -135,7 +145,7 @@ def open_records(recs, text_of, ok=()):
     by, same = collections.defaultdict(list), collections.defaultdict(list)
     for r in recs:
         same[r["matter_id"], norm(r["quote"])].append(r)
-        if (r.get("extends_existing") or bare_reference(r) or form_only(r) or coverage_only(r)) and key(r) not in ok:
+        if (r.get("extends_existing") or bare_reference(r) or form_only(r) or coverage_only(r) or filing_item(r)) and key(r) not in ok:
             by[r["matter_id"]].append(r)
     out = []
     for law in sorted(by):
@@ -146,6 +156,8 @@ def open_records(recs, text_of, ok=()):
                 out.append(("reference", r))
             elif form_only(r):
                 out.append(("form", r))
+            elif filing_item(r):
+                out.append(("filing", r))
             elif coverage_only(r):
                 out.append(("coverage", r))
             elif idx and bare_deletion(r["quote"], idx, text):

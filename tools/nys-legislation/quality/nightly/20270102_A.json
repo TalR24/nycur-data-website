@@ -1,0 +1,3697 @@
+{
+ "_scoring": {
+  "auditor": "A",
+  "night": "20270102",
+  "laws": 11,
+  "stored_records": 244,
+  "correct": 178,
+  "wrong_fields": 29,
+  "not_real": 37,
+  "missed": 10,
+  "precision_strict": "178/244 = 73.0% (Wilson 95% 67.1-78.1)",
+  "precision_real": "207/244 = 84.8% (Wilson 95% 79.8-88.8)",
+  "recall": "193/215 = 89.8% (Wilson 95% 85.0-93.1)",
+  "effective_dates": "10/11 correct"
+ },
+ "_classes": [
+  {
+   "name": "listed contents stored as separate records (X-02)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2019-S6559-07",
+    "2021-A7805-41",
+    "2021-A7805-42",
+    "2021-A7805-43",
+    "2021-A7805-44",
+    "2021-A7805-45",
+    "2021-A7805-50",
+    "2021-A7805-56",
+    "2021-A7805-57",
+    "2021-A7805-58",
+    "2021-A7805-61",
+    "2021-A7805-62",
+    "2021-A7805-63",
+    "2021-A7805-64",
+    "2021-A7805-66",
+    "2021-A7805-67",
+    "2021-A7805-68",
+    "2021-A7805-69",
+    "2021-A7805-70",
+    "2021-A7805-71",
+    "2021-A7805-96",
+    "2021-A7805-97",
+    "2021-A7805-103"
+   ],
+   "rule": "quote matches ^(Such|The|And)? ...(process|requirements|request for proposals|request for qualifications|consent|engagement|financial plan|protections|notice|policy|regulations) shall (also )?(include|specify|set forth|ensure|require|provide), or starts with a bare gerund list item ((preserving|ensuring|providing|permitting|determining|requiring|establishing|allowing|maintaining)). Candidates, each needs a read. The rule does not catch 5 of the instances (57, 58, 63, 69, 71: items with no lead-in and no gerund)",
+   "db_matches": 161,
+   "db_examples": [
+    "2009-A11310-50",
+    "2009-A157-173",
+    "2009-A40012-37"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "capacity items under 'shall have the following powers and duties' stored as duties",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2021-A7805-13",
+    "2021-A7805-15",
+    "2021-A7805-16",
+    "2021-A7805-17",
+    "2021-A7805-23",
+    "2021-A7805-25"
+   ],
+   "rule": "in duties: kind_model == 'power', kind_rule == 'duty', quote starts '(N.) to <verb>' and holds no shall/must. Candidates, each needs a read",
+   "db_matches": 46,
+   "db_examples": [
+    "2009-A156-208",
+    "2009-A157-120",
+    "2009-A157-122"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "a government body's right stored as a duty",
+   "criteria": [
+    "4"
+   ],
+   "instances": [
+    "2021-A7805-106",
+    "2021-A7805-140",
+    "2021-A7805-141"
+   ],
+   "rule": "in duties: quote matches 'the right of the (city|state|county|town|village)' or '(trust|authority|board|department|commissioner|comptroller|city|state) shall be entitled to (monitor|audit|inspect|examine|attend|recover)'",
+   "db_matches": 3,
+   "db_examples": [
+    "2021-A7805-106",
+    "2021-A7805-140",
+    "2021-A7805-141"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "joint NYCHA and trust duty: agency contradicts actor_raw, second body missing",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2021-A7805-35",
+    "2021-A7805-72",
+    "2021-A7805-80"
+   ],
+   "rule": "actor_raw in (the trust, NYCHA) and agency is the other body (law-specific form of the joint-actor class)",
+   "db_matches": 5,
+   "db_examples": [
+    "2021-A7805-63",
+    "2021-A7805-69"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "board of education unit garbled",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2019-S6559-05",
+    "2019-S6559-09",
+    "2019-S6559-13",
+    "2019-S6559-15",
+    "2019-S6559-19"
+   ],
+   "rule": "agency == 'School districts' and agency_unit matches ^Education\\b",
+   "db_matches": 10,
+   "db_examples": [
+    "2011-A9057-314",
+    "2019-S7506-70",
+    "2019-S7506-72"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "deadline set on an event-triggered duty",
+   "criteria": [
+    "5"
+   ],
+   "instances": [
+    "2019-S6559-09",
+    "2019-S6559-10",
+    "2019-S6559-11",
+    "2019-S6559-13",
+    "2021-A7805-37",
+    "2021-A7805-38",
+    "2021-A7805-39",
+    "2021-A7805-72"
+   ],
+   "rule": "deadline_kind == 'days_after_other', or deadline_kind == 'on_effective_date' and quote matches '(prior to|before (such|the|issuance|any)|days (before|after|prior to) (such|the)|responses to such comments|comment period)'. Candidates, each needs a read. The rule does not catch 2021-A7805-72",
+   "db_matches": 115,
+   "db_examples": [
+    "2009-A11171-06",
+    "2009-A156-288",
+    "2009-A158-08"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "sentence that only figures an amount stored as a duty (X-19)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2015-S5721-02",
+    "2015-S5721-03",
+    "2015-S5721-04"
+   ],
+   "rule": "in duties: quote starts 'the amount (determined|specified|set forth)' or matches 'shall be an amount (not in excess|equal to)'",
+   "db_matches": 4,
+   "db_examples": [
+    "2021-S5560-03"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contract terms with no government party named (X-17)",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-A7805-85",
+    "2021-A7805-86",
+    "2021-A7805-109",
+    "2021-A7805-118"
+   ],
+   "rule": "in duties: quote matches '^(any|each|all|such)? ... (contract|agreement|amendment|lease)s? shall (include|contain|provide|:)' or '^(and )?shall include (a clause|project labor agreement)', and no 'entered into by the', 'between the'. Candidates, each needs a read",
+   "db_matches": 10,
+   "db_examples": [
+    "2009-A8867-22",
+    "2021-A3006-216",
+    "2023-A8808-291"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "'the state' as payer resolved to one department",
+   "criteria": [
+    "3"
+   ],
+   "instances": [
+    "2019-S6559-03"
+   ],
+   "rule": "actor_raw == 'the state' and agency != 'State agencies'. Candidates, each needs a read",
+   "db_matches": 31,
+   "db_examples": [
+    "2011-A9056-268",
+    "2011-A9056-273",
+    "2011-A9056-266"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "contingent effective clause after 'immediately; provided' given the signing date",
+   "criteria": [
+    "8"
+   ],
+   "instances": [
+    "2023-A3580"
+   ],
+   "rule": "effective_dates: effective_date not null and raw_clause matches 'this act shall not take effect (unless|until)' (counts laws, not records)",
+   "db_matches": 2,
+   "db_examples": [
+    "2017-S4833"
+   ],
+   "needs_judgment": false
+  },
+  {
+   "name": "new class or exception added to an existing body's power not flagged extends_existing",
+   "criteria": [
+    "7"
+   ],
+   "instances": [
+    "2021-A7805-133",
+    "2021-A7805-134"
+   ],
+   "rule": "none: laws 2021-A7805",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  },
+  {
+   "name": "sentence missed between two stored sentences in a long act",
+   "criteria": [
+    "1"
+   ],
+   "instances": [
+    "2021-A7805 b18",
+    "2021-A7805 b27",
+    "2021-A7805 b33-34",
+    "2021-A7805 b41",
+    "2021-A7805 b61",
+    "2021-A7805 b88",
+    "2021-A7805 b104",
+    "2021-A7805 b108",
+    "2021-A7805 b109",
+    "2021-A7805 b130"
+   ],
+   "rule": "none: laws 2021-A7805",
+   "db_matches": 0,
+   "db_examples": [],
+   "needs_judgment": true
+  }
+ ],
+ "2019-S6559": {
+  "records": {
+   "2019-S6559-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner, with the approval of the board of regents, shall appoint two monitors to provide oversight, guidance and technical assistance related to the educational policies, practices, programs and decisions of the school district",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S6559-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller shall appoint one monitor to provide oversight, guidance and technical assistance on fiscal policies, practices, programs and decisions of the school district",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S6559-03": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "State agencies",
+     "agency_unit": "State of New York"
+    },
+    "quote": "The cost of the monitors shall be borne by the state and not be a charge against the school district.",
+    "note": "\"shall be borne by the state\": \"the state\" resolves to State agencies, unit State of New York (X-09); SED is not named."
+   },
+   "2019-S6559-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The school district shall fully cooperate with the monitors including but not limited to providing such monitors with access to any necessary documents and records of the district",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District"
+    }
+   },
+   "2019-S6559-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Hempstead Union Free School District"
+    },
+    "quote": "The board, in consultation with the monitors, shall adopt a conflict of interest policy that complies with all existing applicable laws and regulations",
+    "note": "Board of education of the Hempstead union free school district: agency_unit is garbled (\"Education Hempstead ...\")."
+   },
+   "2019-S6559-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The academic improvement plan and the financial plan shall be developed by the district in accordance with the shared decision making committee",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District"
+    }
+   },
+   "2019-S6559-07": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The financial plan shall ensure with respect to the major operating funds for each school year that annual aggregate operating expenses shall not exceed annual aggregate operating revenues.",
+    "note": "\"The financial plan shall ensure ... operating expenses shall not exceed ... revenues\" is the content of the plan already recorded in 06 (X-02)."
+   },
+   "2019-S6559-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "No later than November first, two thousand nineteen, the district shall submit to the monitors both the academic improvement plan and financial plan for their review and approval.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District"
+    }
+   },
+   "2019-S6559-09": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency_unit": "Hempstead Union Free School District",
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "Prior to adopting the plans and submitting the plans to the monitors for review and approval, the board of education shall conduct a public hearing on the plans and consider the input of the community.",
+    "note": "Unit garbled; \"Prior to adopting the plans ...\" ties the hearing to an undated event, so deadline none."
+   },
+   "2019-S6559-10": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The proposed plans shall be made public on the district's website at least three business days before such public hearing.",
+    "note": "\"at least three business days before such public hearing\": clock runs from an undated event, so deadline none with that text, not the effective date."
+   },
+   "2019-S6559-11": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none"
+    },
+    "quote": "No later than fifteen days after submission, the monitors shall approve or veto the plans.",
+    "note": "\"No later than fifteen days after submission\": triggered by an event the law does not date; kind none."
+   },
+   "2019-S6559-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event the monitors disapprove either plan, the monitors shall provide the board of education written notice of its reasons for disapproval.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency_unit": "Hempstead Union Free School District",
+     "deadline_kind": "none"
+    },
+    "quote": "Within fifteen days from the receipt of such notice, the board of education shall amend the proposed plans consistent with the monitors' recommendations and resubmit it to the monitors.",
+    "note": "Unit garbled; \"Within fifteen days from the receipt of such notice\" is event triggered; kind none."
+   },
+   "2019-S6559-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the monitors do not approve of such amended plan, the monitors shall impose a plan of their own formulation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Hempstead Union Free School District"
+    },
+    "quote": "The board of education shall annually submit the school district's proposed budget for the next succeeding school year to the monitors no later than 45 days before the date scheduled for the school district's budget vote.",
+    "note": "Board of education of the Hempstead union free school district: agency_unit is garbled (\"Education Hempstead ...\")."
+   },
+   "2019-S6559-16": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall review the proposed budget to ensure that it is balanced within the context of revenue and expenditure estimates and mandated programs.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall also review the proposed budget to ensure that it, to the greatest extent possible, is consistent with the district academic improvement plan and financial plan",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall present their findings to the board of education no later than 30 days prior to the date scheduled for the school district's budget vote.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-19": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency_unit": "Hempstead Union Free School District"
+    },
+    "quote": "The board of education, with the approval of the monitors, shall make amendments to the proposed budget consistent with any recommendations made by the monitors.",
+    "note": "Board of education of the Hempstead union free school district: agency_unit is garbled (\"Education Hempstead ...\")."
+   },
+   "2019-S6559-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The school district shall make available on the district's website: the initial proposed budget, the monitors' findings, and the final proposed budget prior to the date of the school district's budget vote.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District"
+    }
+   },
+   "2019-S6559-21": {
+    "verdict": "wrong",
+    "criteria": [
+     "6"
+    ],
+    "fields": {
+     "recurrence": "multiple schedules"
+    },
+    "quote": "The district shall provide quarterly reports to the panel of monitors, and annual reports to the commissioner, board of regents and comptroller on the fiscal and operational status of the school district.",
+    "note": "\"quarterly reports to the panel of monitors, and annual reports to the commissioner\": one record holds two schedules."
+   },
+   "2019-S6559-23": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the monitors shall provide an annual report to the commissioner, board of regents, and comptroller on all contracts that the district entered into throughout the year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller shall annually conduct a general fiscal audit of the school district",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S6559-25": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the school district shall post the comptroller's audit and the board's response on the district's website.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "School districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District"
+    }
+   },
+   "2019-S6559-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall arbitrate any conflicts between the superintendent and the board of education and among the members of the board of education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall have the authority to approve or disapprove the appointment of a current or future superintendent by the board of education.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall have the authority to approve or deny all travel outside the district paid for by the district.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   },
+   "2019-S6559-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The monitors shall have authority to approve or deny all contracts and expenditures of the district, except for collective bargaining agreements",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": "Hempstead Union Free School District Panel of Monitors"
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-01-22",
+   "computed": "2020-01-22",
+   "verdict": "correct",
+   "note": "Immediately, signed 2020-01-22; repealed June 30, 2024. Not counted as a miss because it was not on my saved blind list: \u00a7 3(a) \"The monitors shall be entitled to attend all meetings of the board, including executive sessions\" reads as a power of the monitors."
+  }
+ },
+ "2009-A8568": {
+  "records": {
+   "2009-A8568-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner of motor vehicles, in consultation with the superintendent of the state police, shall study the effects of the use of portable electronic devices and similar equipment in conjunction with the operation of a motor vehicle, and the effects of other forms of driver inattention and distraction, on highway and traffic safety",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A8568-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall submit a report of his or her findings to the governor, the temporary president of the senate, the speaker of the assembly, and the chairs of the transportation committees of the senate and the assembly, not later than 4 years",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A8568-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "learner's permit or a driver's license shall be suspended for a period of sixty days",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A8568-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "learner's permit or a driver's license shall be revoked for a period of sixty days upon the conviction or finding of the permit or license holder of a violation or violations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A8568-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a written certification by the applicant's parent or guardian that such applicant has operated a motor vehicle for no less than fifty hours, at least fifteen hours of which shall be after sunset",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DMV",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2009-A8568-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "a summons For operating a motor vehicle in violation of this section shall only be issued when there is reasonable cause to believe that the person operating such motor vehicle has committed a violation of the laws of this state",
+    "note": "Passive sentence; the officer who issues the summons is not named, so Unspecified stands.",
+    "fields_at_audit": {
+     "agency": "Unspecified",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2009-A8568-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "no municipal corporation, as defined in section 2 of the general municipal law, shall, after June 10, 2009, enact any local law, ordinance or code relating to the operation of a motor vehicle while using a portable electronic device unless the terms of such law, ordinance or code are identical to section 1225-d of the vehicle and traffic law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Municipalities (all)",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2009-08-26",
+   "computed": "2009-08-26",
+   "verdict": "correct",
+   "note": "Immediately; 180th day = 2010-02-22 for sections 1, 2, 3, 5, 6, 8, 9, 10; sections 4 and 12 on 2009-11-01."
+  }
+ },
+ "2019-S8182": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": null,
+   "computed": null,
+   "verdict": "correct",
+   "note": "Contingent on vaccine approval plus 90 days and a joint certification; no date follows from the text, so the blank is right. Expiry 2022-07-01 is right."
+  }
+ },
+ "2023-A3580": {
+  "records": {
+   "2023-A3580-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The social services official on an annual basis shall: (i) require adoptive parents to certify that they are fulfilling their obligations pursuant to any adoption subsidy agreement entered into in accordance with this section, including their obligation to provide support for the child;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "remind the adoptive parents of the following obligations, which shall also be included in any agreement entered into with an adoptive parent concerning payments made for the care and maintenance of the child pursuant to this section:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services official receives from any person information that provides reasonable cause to suspect that the adoptive parents are no longer providing any support to the child, the social services official shall review whether the adoptive parents are legally responsible for the support of the child",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The adoptive parents shall be given an opportunity to respond to the notice.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Upon receiving confirmation that the parents continue to meet their legal obligations to provide support to the child, the department will take no further action to reduce, suspend, or terminate the subsidy.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the parents fail to confirm that they continue to meet their legal obligations to provide support to the child, the social services official shall review all available information in order to confirm the parents' continued eligibility to receive the subsidy.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "based on a review of the available information, the social services official determines that the adoptive parents are no longer legally responsible for the support of the child or that the child is no longer receiving any support from the adoptive parents, the social services official shall terminate the assistance provided to the adoptive parents pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If assistance is reduced, suspended or terminated pursuant to this paragraph and the child is returned from foster care to the care of the adoptive parents, the social services official shall resume assistance effective from the date when the child was returned to the adoptive parent's care.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services official shall enter into a written agreement to make adoption assistance payments to the custodian or guardian; provided, however, that no person shall receive an adoption subsidy payment for any child for whom they previously had parental rights",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the social services official shall make payments to the child: (i) through direct payments to the child, if the social services official determines the child demonstrates the ability to manage such direct payments; or (ii) to a representative payee certified by the social services official",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the office of children and family services shall submit to the United States Department of Health and Human Services, Administration for Children, Youth and Families, an amendment to the state title IV-E state plan regarding the provisions of this act;",
+    "note": "Paragraph (a) of the act clause orders the filing now, before the rest of the act can take effect.",
+    "fields_at_audit": {
+     "agency": "OCFS",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2023-A3580-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the child is in foster care and the social services official determines that the child is no longer receiving any support from the adoptive parents, the social services official may reduce, suspend, or terminate the assistance provided to the adoptive parents pursuant to this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Social services districts",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-12-21",
+   "computed": null,
+   "verdict": "wrong",
+   "note": "\"this act shall not take effect unless and until ninety days following the date that\" HHS approves the title IV-E amendment. The signing date is not the effective date; the approval date is not in the text."
+  },
+  "withdrawn_blind_items": [
+   "'Such payments shall be made retroactive from the termination of assistance': terms of the agreement in record 10, no payer named"
+  ]
+ },
+ "2009-A2365": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2010-08-30",
+   "computed": "2010-08-30",
+   "verdict": "correct",
+   "note": "Immediately, signed 2010-08-30."
+  }
+ },
+ "2023-S7362": {
+  "records": {
+   "2023-S7362-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Provided however, the appropriate officer, board or agency of a city with a population of one million inhabitants or more, or any district, board or agency with jurisdiction exclusively within such city, may authorize or require bids and offers for any contract to be submitted in an electronic format.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   },
+   "2023-S7362-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may conduct a public opening, reading and identification by means of livestreaming on a publicly accessible website listed in the advertisement at a time and date specified in such advertisement, and post a record of such bids or offers and any other required information on a website",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2024-03-01",
+   "computed": "2024-03-01",
+   "verdict": "correct",
+   "note": "March 1, 2024, unless the companion 2023 chapter had not taken effect by then. I did not verify that chapter's date."
+  }
+ },
+ "2021-S3917": {
+  "records": {},
+  "missed": [],
+  "effective_date": {
+   "stored": "2021-04-06",
+   "computed": "2021-04-06",
+   "verdict": "correct",
+   "note": "Immediately, signed 2021-04-06."
+  }
+ },
+ "2019-S8289": {
+  "records": {
+   "2019-S8289-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall review each residential health care facility for compliance with its plan and the applicable regulations in accordance with paragraphs (a) and (b) of subdivision one of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8289-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall ensure each such residential health care facility complies with its plan of correction and the applicable regulations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8289-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall promulgate any rules and regulations necessary to implement the provisions of this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOH",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2019-S8289-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "no later than ninety days after the effective date of this subdivision and annually thereafter, or more frequently as may be directed by the commissioner",
+    "note": "\"or more frequently as may be directed by the commissioner\" is a term of the facility's own duty to prepare a plan (private filer; X-20/X-23 reasoning), not a separate power."
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2020-06-17",
+   "computed": "2020-06-17",
+   "verdict": "correct",
+   "note": "Immediately, signed 2020-06-17."
+  }
+ },
+ "2021-A7805": {
+  "records": {
+   "2021-A7805-01": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The members shall be the NYCHA CEO, the NYCHA CFO, the deputy mayor for housing and economic development of the city of New York, or another deputy mayor designated by the mayor if there is no deputy mayor with that designation",
+    "note": "\"The members shall be the NYCHA CEO, the NYCHA CFO ...\": composition list, no ex officio record (X-15); holder Unspecified as well."
+   },
+   "2021-A7805-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "three members appointed by the NYCHA CEO, including two housing facility resident members and one member at large, provided that one such housing facility resident member shall be selected from two candidates nominated by the recognized citywide council of presidents",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and three members appointed by the mayor, including two housing facility resident members, provided that one such housing facility resident member shall be selected from two candidates nominated by the recognized citywide council of presidents",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The NYCHA CEO shall be the chair of the trust. The board of trustees of the trust shall appoint the president of the trust.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such document setting forth the reasons shall be made available to the general public which shall include, but not be limited to, publishing such reasons on the websites of the trust and NYCHA.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-08": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The board shall provide for the holding of regular meetings, and such special meetings, at the call of the chair of the trust, as may be necessary.",
+    "note": "\"shall provide for the holding of regular meetings ... as may be necessary\": board procedure with no minimum (X-10)."
+   },
+   "2021-A7805-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board shall appoint a president of the trust and determine the compensation of the president.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The president, who shall not be a member of the board, shall be the chief executive officer of the trust and shall be responsible for the discharge of the executive and administrative functions and powers of the trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-101": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "If the trust enters into such negotiations, the trust shall allow all proposers to revise their proposals upon conclusion of negotiations, and the trust shall evaluate the proposers' revised proposals using the criteria included in the request for proposals.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-102": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any contract awarded pursuant to this section shall be awarded to a responsive and responsible proposer, which, in consideration of these and other specified criteria deemed pertinent, offers the best value as determined by the trust.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-103": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The request for proposals shall include a statement that proposers shall designate in writing those portions of the proposal that contain trade secrets or other proprietary information that are to remain confidential",
+    "note": "\"The request for proposals shall set forth / shall also specify / shall include\": contents of the request recorded in 95 (X-02)."
+   },
+   "2021-A7805-104": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All proposals submitted shall be scored according to the criteria listed in the request for proposals and such final scores shall be published on the trust's website after the date upon which such contract may be implemented.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-106": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "a cost-plus not to exceed guaranteed maximum price form of contract in which the trust shall be entitled to monitor and audit all costs.",
+    "note": "\"the trust shall be entitled to monitor and audit all costs\": a right of the trust, stored as a duty."
+   },
+   "2021-A7805-107": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the contract between the trust and the contractor shall include terms specifying the price for the design phase of the work, the scope of the work, and any applicable cost factors relating to construction phase work that were included in the contractor's proposal.",
+    "note": "The clause names the trust as a party to the contract (X-17 exception).",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-109": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Each guaranteed maximum price amendment shall: (i) describe the scope of the portion of the construction phase work subject to the amendment, the cost of performing such work, and the maximum costs of any contingencies related to such work, (ii) include a detailed line item cost breakdown",
+    "note": "\"Each guaranteed maximum price amendment shall: (i) describe ...\": required terms of a contract amendment, no government party named (X-17, X-02)."
+   },
+   "2021-A7805-110": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall maintain a written record of each guaranteed maximum price amendment, which shall include a summary of the negotiation process and a description of the relevant developments in the design of the project, independent cost estimates prepared by or on behalf of the trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-113": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each alternative project delivery contract entered into by the trust pursuant to this article shall comply with the objectives and goals relating to the performance of design and construction services by minority and women owned business enterprises pursuant to section 6-129 of the administrative code of the city of New York",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-115": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The use of alternative project delivery contracts pursuant to this section shall not result in the (1) displacement of any currently employed worker of NYCHA or loss of position",
+    "note": "\"shall not result in the (1) displacement of any currently employed worker of NYCHA\": savings clause for existing employees (Dec 12 ruling)."
+   },
+   "2021-A7805-117": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "public employees of the trust shall review and determine whether the work performed by contractors is acceptable and has been performed in accordance with the applicable alternative project delivery contracts, and if such public employees so determine, such public employees shall accept contractors' substantial or final completion of the public works as applicable.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-118": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall include a clause requiring the selected alternative project delivery contractor to obligate every tier of contractor working on the public work to comply with the project labor agreement referenced in section six hundred thirty-four of this article, and shall include project labor agreement compliance monitoring and enforcement provisions consistent with any such project labor agreement.",
+    "note": "\"Any contract ... shall include a clause\": the contract is the subject and the clause names no government party (X-17). 86 is also the second half of the sentence in 85."
+   },
+   "2021-A7805-120": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "provided that the aggregate principal amount of such bonds, notes or other obligations shall not exceed ten billion dollars plus a principal amount of such bonds, notes or other obligations issued (a) to fund any related debt service reserve fund, (b) to provide capitalized interest",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-122": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "and no such bonds, notes or other obligations shall be issued for the purpose of refinancing any bonds, notes or other obligations of NYCHA",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-125": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall make a determination as to the arrangements necessary for the issuance and sale of such bonds, notes or other obligations, including the underwriting of such bonds, notes or other obligations through the public or private sale of such bonds, notes or other obligations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-126": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such determination shall be set forth in a resolution of the trust, which shall authorize issuance of such bonds, notes or other obligations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-13": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "to make and, as necessary, to amend and repeal by-laws for the trust and the management and regulation of its affairs not inconsistent with the provisions of this article;",
+    "note": "Item of \u00a7 629 \"shall have the following powers and duties\"; a grant of capacity (\"to acquire or transfer ...\", \"to apply for or accept ...\"), same as sibling items 1, 2, 8 to 12 and 14 stored as powers."
+   },
+   "2021-A7805-131": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such bonds, notes or other obligations shall contain on the face thereof a statement to such effect.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-137": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall not pledge the fee ownership of the housing facilities as part of a financing arrangement.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to appoint the president of the trust and fix the president's compensation, pursuant to section six hundred twenty-eight of this article, and to execute direct oversight of the president and other management in the effective and ethical management of the trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-140": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "(a) the right of the city of New York to remedy, or cause to be remedied, such default; and",
+    "note": "\"the right of the city / state of New York to remedy\"; the law adds \"nothing in this subdivision shall be construed to impose any obligation\" on either."
+   },
+   "2021-A7805-141": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "(b) the right of the state of New York to remedy, or cause to be remedied, such default;",
+    "note": "\"the right of the city / state of New York to remedy\"; the law adds \"nothing in this subdivision shall be construed to impose any obligation\" on either."
+   },
+   "2021-A7805-143": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "At least quarterly, the trust shall provide financial reports to the director of management and budget of the city of New York containing such information as the director of management and budget of the city of New York may request.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-144": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the members of the board shall receive, accept, invest, administer, expend and disburse for its corporate purposes all money of the trust from whatever sources derived including (a) the proceeds of bonds, notes and other obligations, and (b) any other payments, gifts, or appropriations to the trust from any other source.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-145": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The money of the trust shall be deposited in accounts held in the trust's name in the bank or banks in the state designated by the trust.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-146": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any moneys on deposit in the accounts of the trust not required for immediate expenditure shall be invested in obligations in which a municipality may be authorized to invest in accordance with section eleven of the general municipal law, provided, however, that such funds shall not be invested in instruments commonly known as repurchase agreements.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-15": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "to engage or assist in the development, design, construction, reconstruction, improvement, modernization, rehabilitation, repairing, and operation of housing facilities pursuant to section two hundred twenty of the labor law;",
+    "note": "Item of \u00a7 629 \"shall have the following powers and duties\"; a grant of capacity (\"to acquire or transfer ...\", \"to apply for or accept ...\"), same as sibling items 1, 2, 8 to 12 and 14 stored as powers."
+   },
+   "2021-A7805-151": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The rate of interest to be paid by the trust upon any judgment for which it is liable, other than a judgment on bonds, notes or other obligations, shall not exceed the rate of interest on judgments and accrued claims against municipal authorities as provided in the general municipal law.",
+    "note": "\"The rate of interest ... shall not exceed\": cap on a rate (criterion 1), no action ordered."
+   },
+   "2021-A7805-152": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The trust, for the purpose of administering the civil service law, shall be subject to the provisions of the civil service law and the rules of the city department of citywide administrative services or any successor acting as the municipal commission of the city.",
+    "note": "\"shall be subject to the provisions of the civil service law\": applicability clause, no concrete duty."
+   },
+   "2021-A7805-154": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall continue to use any new or existing civil service lists promulgated by the department of citywide administrative services until such time as successor titles are established.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-155": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust, acting by and through its president, shall be deemed to be the public employer and as such shall negotiate with and enter into written agreements with employee organizations representing the staff of the trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-157": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The president of the trust shall consult with the appropriate public employee organization on the establishment of, and bargain all terms and conditions of, any new titles established for the trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-158": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall provide for the defense of an employee in any civil action or proceeding in any state or federal court, arising out of any alleged act or omission which the trust finds occurred while the employee was acting within the scope of his or her public employment",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-159": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall indemnify and hold harmless its employees in the amount of any civil judgment obtained against such employees in any state or federal court",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-16": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "to acquire or transfer real and personal property and improvements thereon, or any interest therein, by any method, necessary or convenient for the exercise of its functions, powers and duties;",
+    "note": "Item of \u00a7 629 \"shall have the following powers and duties\"; a grant of capacity (\"to acquire or transfer ...\", \"to apply for or accept ...\"), same as sibling items 1, 2, 8 to 12 and 14 stored as powers."
+   },
+   "2021-A7805-161": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the court shall permit the trust to withdraw its representation ten days after giving written notice to the employee of its intention to discontinue such representation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-162": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The general counsel of the trust shall notify the employee in writing of such determination that the employee is entitled to be represented by private counsel.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-164": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Reasonable attorneys' fees and litigation expenses shall be paid by the trust to such private counsel from time to time during the pendency of a civil action or proceeding.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-165": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any dispute with respect to representation of multiple employees by a single counsel or the reasonableness of attorneys' fees or the amount of litigation expenses shall be resolved by the court upon motion or by way of a special proceeding.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Unified Court System",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-166": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have an internal audit function and shall annually prepare and submit reports as required by this section",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-167": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall submit to the mayor of the city, the recognized citywide council of presidents, or an equivalent successor body, and the NYCHA board a report on its operations during such fiscal year.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-168": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "An annual audit of the trust shall be conducted by an independent certified public accountant, and the trust's independently audited financial statements shall be included in this report.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-169": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall transmit the portion of such report relating to alternative project delivery contracts to the governor, the temporary president of the senate and the speaker of the assembly.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-17": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "to encumber residential property and buildings held by the trust and limit use to residents who are low-income families as defined in subdivision eleven of section six hundred twenty-seven of this article",
+    "note": "Item of \u00a7 629 \"shall have the following powers and duties\"; a grant of capacity (\"to acquire or transfer ...\", \"to apply for or accept ...\"), same as sibling items 1, 2, 8 to 12 and 14 stored as powers."
+   },
+   "2021-A7805-170": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_date": "2023-11-30 at the earliest"
+    },
+    "quote": "On the last business day in November of each calendar year, the trust shall submit a report describing its strategic planning framework for the upcoming calendar year to the mayor of the city and to the NYCHA board.",
+    "note": "\u00a7 646 lead: \"no report shall be required during the earlier of the first year after the trust commences its operations or one year and nine months after the effective date\", so no report can fall due on 2022-11-30."
+   },
+   "2021-A7805-171": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall present a draft of this report at a meeting of the board scheduled to occur no less than forty-five calendar days prior to the last business day in November.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-172": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall make such draft available for public review no less than fifteen calendar days before such meeting.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-173": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall offer the public an opportunity to provide oral comment on the report at such meeting and to submit written comments to the trust until a specified date prior to the date on which the report is finalized.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-174": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall consider all comments received during such period prior to finalizing the report required by this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-177": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The New York city public housing preservation trust shall make monthly payments, in twelve equal installments, with respect to obligations which it incurs to pay sums to the retirement system.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-178": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where the trust identifies a quantitative factor pursuant to this paragraph, the trust shall specify that businesses certified as minority or women owned business enterprises pursuant to article fifteen-A of the executive law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-23": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "to form or participate as members or partners of private entities, which may include but are not limited to, not-for-profit corporations, housing development fund corporations, limited liability corporations, and limited partnerships",
+    "note": "Item of \u00a7 629 \"shall have the following powers and duties\"; a grant of capacity (\"to acquire or transfer ...\", \"to apply for or accept ...\"), same as sibling items 1, 2, 8 to 12 and 14 stored as powers."
+   },
+   "2021-A7805-25": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "power"
+    },
+    "quote": "to apply for or accept from any source any gifts, grants, donations, or conveyances of land, money, other real or personal property, or other items of value, or loans of funds or property or financial or other aid or credit assistance in any form",
+    "note": "Item of \u00a7 629 \"shall have the following powers and duties\"; a grant of capacity (\"to acquire or transfer ...\", \"to apply for or accept ...\"), same as sibling items 1, 2, 8 to 12 and 14 stored as powers."
+   },
+   "2021-A7805-26": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall post a notice containing the proposed rule or regulation on the website of the trust and in a prominent location in the affected housing facility.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-27": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall consider all comments received in such period prior to adopting such rule or regulation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-29": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall provide written justification for such determination and make such justification publicly available including via its website and in a prominent location in the affected housing facility.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-30": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All notice shall be undertaken in compliance with language access requirements in federal and state law, as applicable;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-31": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any such immediate adoption shall only remain in effect for sixty days, and during such time the trust shall comply with the requirements of this subdivision in order for the adoption of the rule or regulation to become permanent.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-34": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The aggregate number of residential units transferred to the trust pursuant to this section shall not exceed twenty-five thousand.",
+    "note": "Cap on what NYCHA may transfer, read as a prohibition on NYCHA (compare the bond-cap ruling).",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-35": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYCHA"
+    },
+    "quote": "On an annual basis, NYCHA and the trust shall review such limit and, if they determine that such limit should be increased, NYCHA and the trust shall make recommendations to the legislature regarding any such increase.",
+    "note": "\"NYCHA and the trust shall review such limit\": actor_raw NYCHA but agency is the trust; each body needs its own record."
+   },
+   "2021-A7805-36": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within sixty days of the effective date of this article, NYCHA shall issue a set of proposed requirements related to the voting process.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-37": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "There shall be a comment period for the voting process, and the comment period shall include at least one meeting open to the public.",
+    "note": "The comment period, the consideration of comments (\"before issuance of the final requirements\") and their publication follow the proposed requirements, due only within 60 days of the effective date; event triggered, so none."
+   },
+   "2021-A7805-38": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "NYCHA shall consider the comments before issuance of the final requirements for the voting process.",
+    "note": "The comment period, the consideration of comments (\"before issuance of the final requirements\") and their publication follow the proposed requirements, due only within 60 days of the effective date; event triggered, so none."
+   },
+   "2021-A7805-39": {
+    "verdict": "wrong",
+    "criteria": [
+     "5"
+    ],
+    "fields": {
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The comments, and the responses to such comments, shall be published publicly, including, but not limited to, on NYCHA's website.",
+    "note": "The comment period, the consideration of comments (\"before issuance of the final requirements\") and their publication follow the proposed requirements, due only within 60 days of the effective date; event triggered, so none."
+   },
+   "2021-A7805-40": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Within one hundred twenty days of the effective date of this article, the final requirements for the voting process, which may be amended as needed pursuant to the process described in this section, shall be posted.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "days_after_effective",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-41": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such voting process requirements shall include: the minimum requirements for voter outreach that shall occur prior to any vote, which shall, at a minimum, conform to the requirements set forth in subdivision five of this section, voting eligibility, the form, substance, and timing of the voting process",
+    "note": "Contents of the voting process requirements already recorded in 36 and 40 (X-02): \"Such voting process requirements shall include\", \"The voting process shall ...\"."
+   },
+   "2021-A7805-42": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The voting process shall ensure that all tenants of record above the age of eighteen are eligible to vote.",
+    "note": "Contents of the voting process requirements already recorded in 36 and 40 (X-02): \"Such voting process requirements shall include\", \"The voting process shall ...\"."
+   },
+   "2021-A7805-43": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The voting process shall include options to vote in person, by mail, and online.",
+    "note": "Contents of the voting process requirements already recorded in 36 and 40 (X-02): \"Such voting process requirements shall include\", \"The voting process shall ...\"."
+   },
+   "2021-A7805-44": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The voting process shall also require a minimum percentage of tenants of record at such housing facility to participate in the voting process for such voting process to be valid.",
+    "note": "Contents of the voting process requirements already recorded in 36 and 40 (X-02): \"Such voting process requirements shall include\", \"The voting process shall ...\"."
+   },
+   "2021-A7805-45": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The voting process shall also include, but shall not be limited to, the ability of residents at a particular housing facility to reject the options proposed for such housing facility submitted as part of the voting process.",
+    "note": "Contents of the voting process requirements already recorded in 36 and 40 (X-02): \"Such voting process requirements shall include\", \"The voting process shall ...\"."
+   },
+   "2021-A7805-46": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "NYCHA shall comply with a vote to accept or reject any such options.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-47": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall not transfer, convey, assign, mortgage, pledge or otherwise encumber any interest in, or permit or suffer any transfer, conveyance, assignment, mortgage, pledge or other encumbrance of any interest in such housing facility, or any part thereof, prior to the posting of the final requirements for the voting process",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-48": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "NYCHA shall not transfer, convey, assign, mortgage, or pledge to the trust, or permit or suffer any transfer, conveyance, assignment, mortgage, or pledge to the trust any interest in such housing facility, or any part thereof, prior to the posting of the final requirements for the voting process",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-49": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall not transfer, convey, assign, mortgage, pledge or otherwise encumber any interest in, or permit or suffer any transfer, conveyance, assignment, mortgage, pledge or other encumbrance of any interest in any housing facilities, or any part thereof without prior written consent of NYCHA.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-50": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such written consent shall include, but not be limited to, all protections described in section six hundred thirty-one of this article and in subdivision fourteen of section six hundred thirty-seven of this article and shall include reference to section six hundred thirty-three of this article.",
+    "note": "\"Such written consent shall include ...\": contents of the consent in record 49 (X-02)."
+   },
+   "2021-A7805-51": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall ensure that any housing facilities transferred to the trust pursuant to this section and any portions thereof are leased in accordance with United States department of housing and urban development eligibility and income-targeting requirements, to the extent applicable to the units therein.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-52": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Rents for such units shall not exceed applicable program requirements for the provision of housing for low-income families as established pursuant to federal law and regulations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-53": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Where NYCHA rules, regulations or agreements exceed the resident protection standards set forth in state or federal law or regulations, any housing facilities transferred to the trust pursuant to this section and any portions thereof shall be leased in accordance with the requirements set forth in the NYCHA rules, regulations, or agreements, as applicable.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-54": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent consistent with federal law and regulations, any transfer of a housing facility to the trust pursuant to this article shall ensure the maintenance of all rights conferred on a resident at the time of such transfer.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-55": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "As part of the voting process and prior to the transfer of any housing facility, or any part thereof, to the trust, NYCHA shall engage in a course of resident engagement.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-56": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "Such resident engagement shall include: (a) Notice of proposed options on the website of NYCHA and in a prominent location of the affected housing facility in compliance with language access requirements in federal and state law, as applicable;",
+    "note": "Listed contents of the resident engagement in record 55: \"Such resident engagement shall include: (a) ... (c) ... (d)\" (X-02)."
+   },
+   "2021-A7805-57": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the time and place of at least one public meeting held in accordance with applicable accessibility requirements at which NYCHA shall provide residents of such facility information about the proposed options and an opportunity to provide oral comment on the proposed transfer;",
+    "note": "Listed contents of the resident engagement in record 55: \"Such resident engagement shall include: (a) ... (c) ... (d)\" (X-02)."
+   },
+   "2021-A7805-58": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "notification by mail, phone, and email, where such contact information is available, at least thirty days prior to a vote, to all residents of such housing facility, which shall include information detailing the proposed options; and",
+    "note": "Listed contents of the resident engagement in record 55: \"Such resident engagement shall include: (a) ... (c) ... (d)\" (X-02)."
+   },
+   "2021-A7805-59": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "an opportunity for residents to submit written comments and the final date for submission of such comments. NYCHA shall consider and respond to all comments received in such period prior to completing a transfer pursuant to this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-60": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The protections afforded to a resident of a housing facility shall be consistent with those afforded to a public housing resident, to the extent permitted in accordance with federal law, and subject to and with the approval of the United States department of housing and urban development.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-61": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "preserving the affordable character of such housing facility in accordance with section eight of the United States housing act of nineteen hundred thirty-seven, as amended, or any successor provision and with part five of title twenty-four of the code of federal regulations or any successor regulation;",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-62": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "ensuring that any resident required to relocate temporarily for purposes of rehabilitation or redevelopment of such housing facility is guaranteed the ability to return to such housing facility following the completion of such rehabilitation or redevelopment",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-63": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "and that the relocation expenses of such temporary relocation be paid for by the trust or NYCHA as required by applicable federal law;",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-64": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "providing a resident of such housing facility the opportunity to establish and operate a council to represent residents in such housing facility to address concerns relating to such facility",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-65": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "any resident council that, at the time of the transfer of a housing facility to the trust, is certified by NYCHA as the resident council shall be recognized by the trust as the resident council of such housing facility;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-66": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "providing a resident of a housing facility an opportunity for an informal hearing to grieve any dispute that such resident may have with respect to an action of the trust with regard to such resident's lease",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-67": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "providing a resident of a housing facility automatic renewal of such resident's leases, except for good cause as specified in the lease between such resident and the trust",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-68": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "determining succession to a lease between a resident and the trust in accordance with the succession policy described in the management manual, and any amendments to such manual, of NYCHA;",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-70": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "determining succession to a voucher pursuant to section eight of the United States housing act of nineteen hundred thirty-seven, as amended, or any successor provision, in accordance with the housing voucher program administrative plan, and any amendments to such plan, of NYCHA; and",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-71": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "no rescreening for eligibility or right-sizing of residents of a housing facility as a result of a transfer of the leasehold interest from NYCHA to the trust.",
+    "note": "List item with no modal under \"These protections shall include, but are not limited to:\"; contents of the protections duty in record 60 (X-02)."
+   },
+   "2021-A7805-72": {
+    "verdict": "wrong",
+    "criteria": [
+     "3",
+     "5"
+    ],
+    "fields": {
+     "agency": "Public Housing Preservation Trust",
+     "deadline_kind": "none",
+     "deadline_date": null
+    },
+    "quote": "The resident protections described in subdivision one of this section shall be enumerated in the ground lease or other appropriate agreement between NYCHA and the trust and shall be further enumerated in writing between the trust and each resident of a housing facility.",
+    "note": "Protections \"enumerated in the ground lease ... and ... in writing between the trust and each resident\": actor_raw the trust but agency NYCHA; triggered by each lease, not the effective date."
+   },
+   "2021-A7805-74": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust, to the greatest extent feasible, and consistent with federal, state and local laws and regulations, shall ensure that employment and other economic opportunities be directed to residents of the housing facilities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-75": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall act in accordance with the full requirements of part nine hundred sixty-four of title twenty-four of the code of federal regulations or any successor regulation.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-76": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall, among other requirements, support resident participation in the operations of the housing facilities and negotiate, with any resident management corporations, or equivalent that satisfies the requirements of such part, for operation of a housing facility.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-77": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall consider applications of resident organizations, community organizations or other local organizations for grant funding, as available, to provide training, technical assistance, and education to residents to support active resident participation in the planning and implementation of the conversion process.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-78": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall ensure residents participate in the process to procure the vendors that will perform capital renovation, modernization, and construction work, excluding emergency procurements.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-79": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall create committees consisting of members as appropriate, which shall include, but not be limited to, trust employees and residents of the housing facility where construction, reconstruction, rehabilitation, alteration, renovation, maintenance and repair work is being performed",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-80": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "Public Housing Preservation Trust"
+    },
+    "quote": "The trust and NYCHA shall, in accordance with applicable law, establish a procedure and eligibility requirements by which a person who is not a tenant of record as of thirty days before the execution of the transfer of a leasehold interest in the housing facility to the trust may become a tenant of record",
+    "note": "\"The trust and NYCHA shall ... establish a procedure\": actor_raw the trust but agency NYCHA."
+   },
+   "2021-A7805-81": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall, in the design, development, construction, reconstruction, improvement, modernization, rehabilitation, repair, and operation of or otherwise providing for housing facilities, comply and cause all contractors of the trust to comply with applicable sanitary and building laws and regulations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-82": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall adopt rules or regulations establishing sustainable design guidelines for the development, construction, reconstruction, improvement, modernization, rehabilitation, repair, and operation of, or otherwise providing for, housing facilities",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-83": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall establish and maintain procurement policies that shall set forth the methods and procedures by which the trust shall procure contracts for goods and services",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-85": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "shall include a clause requiring the selected alternative project delivery contractor or the contractor selected on the basis of its sealed bid to obligate every tier of contractor working on the public work to comply with the project labor agreement referenced in section six hundred thirty-four of this article and this section",
+    "note": "\"Any contract ... shall include a clause\": the contract is the subject and the clause names no government party (X-17). 86 is also the second half of the sentence in 85."
+   },
+   "2021-A7805-86": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "and shall include project labor agreement compliance monitoring and enforcement provisions consistent with any such project labor agreement.",
+    "note": "\"Any contract ... shall include a clause\": the contract is the subject and the clause names no government party (X-17). 86 is also the second half of the sentence in 85."
+   },
+   "2021-A7805-87": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Unless a federal requirement conflicts with any procurement procedure set forth in this article, the trust shall be required to comply with such procedure.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-90": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Such list shall consist of a specified number of responding entities, as determined by the trust, and shall be generated based upon the trust's review of responses to a publicly advertised request for qualifications.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-91": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust's request for qualifications shall include a general description of the public work, the maximum number of responding entities to be included on such list, the selection criteria to be used and the relative weight of each criteria in generating such list.",
+    "note": "The law never orders the request for qualifications elsewhere, so this is its one record.",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-92": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall evaluate and rate all responding entities to the request for qualifications.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-93": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Based upon such ratings, the trust shall list the responding entities that shall receive a request for proposals in accordance with subparagraph two of this paragraph.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-94": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "To the extent consistent with applicable federal law, the trust shall consider, when awarding any contract pursuant to this section, the participation of (i) responding entities that are certified as minority or women owned business enterprises pursuant to article fifteen-A of the executive law",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-95": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall issue a request for proposals to the responding entities listed pursuant to subparagraph one of this paragraph.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-96": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The request for proposals shall set forth the public work's scope of work, and other requirements, as determined by the trust",
+    "note": "\"The request for proposals shall set forth / shall also specify / shall include\": contents of the request recorded in 95 (X-02)."
+   },
+   "2021-A7805-97": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "The request for proposals shall also specify the criteria to be used to evaluate the responses and the relative weight of each of such criteria.",
+    "note": "\"The request for proposals shall set forth / shall also specify / shall include\": contents of the request recorded in 95 (X-02)."
+   },
+   "2021-A7805-05": {
+    "verdict": "wrong",
+    "criteria": [
+     "3"
+    ],
+    "fields": {
+     "agency": "NYCHA; New York City (one record each)"
+    },
+    "quote": "A member may be removed by the NYCHA CEO or mayor, whichever appointed such member, upon the filing in the office of the trust and serving upon the member the reasons therefor.",
+    "note": "\"may be removed by the NYCHA CEO or mayor, whichever appointed such member\": two named holders, stored Unspecified."
+   },
+   "2021-A7805-100": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "if the trust determines for a particular contract or for a particular type of contract that it is in the trust's best interest to negotiate or enter into discussions with fewer proposers, it may make such a determination in writing.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-105": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust, in awarding an alternative project delivery contract to a contractor offering the best value may use the following types of contracts:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-108": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A fair and reasonable guaranteed maximum price for the construction phase of the work, or portions of the construction phase of the work, may be agreed to as one or more amendments to such contract",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have the following powers and duties: 1. to sue and be sued;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-111": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust may direct the contractor to assign all or a portion of the duties and rights under such alternative project delivery contract to another responsive and responsible proposer",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-119": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have the power and is hereby authorized from time to time to issue bonds, notes or other obligations in conformity with applicable provisions of the uniform commercial code, in such principal amounts as it may determine to be necessary to pay the cost of any project",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "2. to have a seal and alter the same at pleasure;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-121": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have the power from time to time to refund any bonds, notes or other obligations of the trust by the issuance of new bonds, notes or other obligations",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-123": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall be authorized to obtain insurance, letters of credit and other credit or liquidity facilities related to its bonds, notes or other obligations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-124": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The board may delegate to the chair or the president of the trust the power to set the final terms of bonds, notes or other obligations.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-128": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Any resolution or resolutions authorizing bonds, notes or other obligations or any issue of bonds, notes or other obligations may contain provisions which may be a part of the contract with the holders of the bonds, notes or other obligations thereby authorized as to:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-129": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust shall have power in connection with the issuance of bonds, notes or other obligations to enter into such agreements for the benefit of the holders of bonds, notes or other obligations as the trust may deem necessary, convenient or desirable concerning the use or disposition of its revenues or other moneys",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-130": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have power to enter into amendments of any such agreements within the powers granted to the trust by this article and to perform such agreements.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-132": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust, subject to such agreements with bondholders as then may exist, shall have power to purchase bonds, notes or other obligations of the trust out of any moneys available therefor, which shall thereupon be cancelled.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-133": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "the purposes of the New York city housing development corporation and its powers granted in article twelve of the private housing finance law also shall include, subject to the provisions of any contract with holders of its bonds, notes or other obligations, the making of loans to the trust",
+    "note": "HDC's existing powers \"also shall include ... the making of loans to the trust\": new class of borrower."
+   },
+   "2021-A7805-134": {
+    "verdict": "wrong",
+    "criteria": [
+     "7"
+    ],
+    "fields": {
+     "extends_existing": true
+    },
+    "quote": "may be sold without any consultation or approval otherwise required by subdivision two of section six hundred fifty-five of the private housing finance law",
+    "note": "\"may be sold without any consultation or approval otherwise required\": exception freeing HDC (X-21)."
+   },
+   "2021-A7805-147": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have the power, notwithstanding the provisions of this section, to contract with the holders of any of its bonds, notes and other obligations as to the custody, collection, securing, investment and payment of any money of the trust",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-148": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "it shall have the right to demand an examination of the claimant relative to the occurrence and extent of the injuries or damages for which claim is made",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-149": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust may require any person presenting for settlement an account or claim for any cause whatsoever against the trust to be sworn before a member of the board",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-150": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust shall have power to settle or adjust any claims in favor of or against the trust.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-153": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The president of the trust shall be empowered to act for the trust in all matters relating to compliance with this subdivision.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-156": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the president of the trust may consult with and seek assistance from the city office of labor relations and NYCHA.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-160": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "representation and indemnification by the trust, as set forth in this section, may be withheld (a) until such disciplinary proceeding has been resolved, and (b) unless the resolution of the disciplinary proceeding exonerated the employee as to such act or omission.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-163": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the trust may require, as a condition to payment of the fees and expenses of such representation, that appropriate groups of such employees be represented by the same counsel.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-175": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The department of investigation of the city shall be authorized to conduct investigations relating to the trust pursuant to chapter thirty-four of the New York city charter.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "DOI",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-176": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The comptroller of the city, or his or her legally authorized representative, is hereby authorized and empowered from time to time to examine the books and accounts of the trust including its receipts, disbursements, contracts, reserve funds, sinking funds, investments, and any other matters relating to its financial standing.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Comptroller of the City of New York",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to make and execute contracts and all other instruments necessary or convenient for the exercise of its functions, powers and duties, including procurement contracts consistent with applicable provisions of this article.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to enter into agreements with the NYCHA or other entities for the provision of management, maintenance and other services;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "to procure or cause to be placed or procured insurance on behalf of itself and others against any loss in connection with its activities, properties and other assets, in such amounts and from such insurers as it deems desirable;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-21": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "11. to enter into agreements with public agencies and public entities for the receipt of services;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-22": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "12. to borrow and loan funds and issue bonds, notes or other obligations consistent with this article;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-24": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "14. to earn fees and other proceeds from the activities and powers given and granted by this section;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-28": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "In the event the trust determines that immediate adoption of any rule or regulation is necessary for the preservation of health, safety or general welfare and that compliance with the foregoing requirements of this subdivision would be contrary to the public interest, such proposed item may be adopted on an emergency basis.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-33": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "may transfer to the trust, with or without consideration and without any further authorization, a leasehold interest in its housing facilities and any ancillary personal property of such facilities.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "NYCHA",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-69": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "to remain in a housing facility and pay rent in an amount to be determined by the trust and NYCHA and as set forth in the lease of such resident;",
+    "note": "Cut from item (g) \"permitting a resident ... to remain in a housing facility and pay rent\": contents of record 60 (X-02); the quoted words grant a resident right, not a NYCHA power."
+   },
+   "2021-A7805-84": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust may use the same measures to enhance minority and women owned business enterprise participation as are available to the city pursuant to applicable law, including section 6-129 of the administrative code of the city of New York;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-88": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "for any public work undertaken pursuant to a project labor agreement the trust may use alternative project delivery contracts, provided that the authority to advertise a request for qualification in accordance with this section shall expire five years after the effective date of this section.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-89": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "A contractor selected by the trust to enter into an alternative project delivery contract may be selected through a two-step method, as follows:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-98": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The trust may engage in negotiations or other discussions with all qualified vendors that have expressed interest",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Public Housing Preservation Trust",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2021-A7805-99": {
+    "verdict": "wrong",
+    "criteria": [
+     "4"
+    ],
+    "fields": {
+     "kind": "duty"
+    },
+    "quote": "provided that the trust maintains a written record of the conduct of negotiations or discussions and the basis for every determination to continue or suspend negotiations",
+    "note": "\"provided that the trust maintains a written record\": a requirement on the trust, stored as a power."
+   }
+  },
+  "missed": [
+   {
+    "blind": "b18",
+    "quote": "the trust may enter into contracts, consistent with applicable provisions of this article, with NYCHA or on behalf of and for the benefit of NYCHA",
+    "kind": "power",
+    "agency": "Public Housing Preservation Trust",
+    "dropped_by": null,
+    "note": "Second sentence of \u00a7 629(8), its own grant notwithstanding article eight."
+   },
+   {
+    "blind": "b27",
+    "quote": "The trust may adopt a rule or regulation after receiving written comments on the proposed rule or regulation for a period of at least thirty days.",
+    "kind": "power",
+    "agency": "Public Housing Preservation Trust",
+    "dropped_by": null,
+    "note": "\u00a7 629(16)."
+   },
+   {
+    "blind": "b33-34",
+    "quote": "On an annual basis, NYCHA and the trust shall review such limit and, if they determine that such limit should be increased, NYCHA and the trust shall make recommendations to the legislature",
+    "kind": "duty",
+    "agency": "Public Housing Preservation Trust",
+    "dropped_by": null,
+    "note": "Joint duty stored once (record 35, actor_raw NYCHA); the trust needs its own record."
+   },
+   {
+    "blind": "b41",
+    "quote": "If all options are rejected at a particular housing facility, none of the proposed options shall be implemented at such housing facility until another vote is undertaken at such housing facility.",
+    "kind": "duty",
+    "agency": "NYCHA",
+    "dropped_by": null,
+    "note": "\u00a7 630(2), a prohibition."
+   },
+   {
+    "blind": "b61",
+    "quote": "The trust and NYCHA shall, in accordance with applicable law, establish a procedure and eligibility requirements",
+    "kind": "duty",
+    "agency": "NYCHA",
+    "dropped_by": null,
+    "note": "Joint duty stored once (record 80, actor_raw the trust); NYCHA needs its own record."
+   },
+   {
+    "blind": "b88",
+    "quote": "the proceeds of up to six hundred million dollars of the bonds, notes or other obligations of the trust or any entity referred to in subdivision thirteen of section six hundred twenty-nine of this article may be applied to the payment of outstanding debt incurred by NYCHA",
+    "kind": "power",
+    "agency": "Public Housing Preservation Trust",
+    "dropped_by": null,
+    "note": "\u00a7 637(2) proviso, its own grant."
+   },
+   {
+    "blind": "b104",
+    "quote": "the money of the trust shall be paid to the trust and shall not be commingled with any other money.",
+    "kind": "duty",
+    "agency": "Public Housing Preservation Trust",
+    "dropped_by": null,
+    "note": "\u00a7 638(2), sentence before record 145."
+   },
+   {
+    "blind": "b108",
+    "quote": "The bonds, notes or other obligations of the trust are hereby made securities in which all public officers and bodies of the state and all public corporations, municipalities and municipal subdivisions",
+    "kind": "power",
+    "agency": "State agencies; Municipalities (all)",
+    "dropped_by": null,
+    "note": "\u00a7 639: they \"may properly and legally invest funds\"."
+   },
+   {
+    "blind": "b109",
+    "quote": "securities which may be deposited with and may be received by all public officers and bodies of the state and all municipalities and public corporations for any purpose",
+    "kind": "power",
+    "agency": "State agencies; Municipalities (all)",
+    "dropped_by": null,
+    "note": "\u00a7 639, second sentence."
+   },
+   {
+    "blind": "b130",
+    "quote": "Such report shall be made publicly available.",
+    "kind": "duty",
+    "agency": "Public Housing Preservation Trust",
+    "dropped_by": null,
+    "note": "\u00a7 646(1); short quote because that is the whole sentence."
+   }
+  ],
+  "effective_date": {
+   "stored": "2022-08-15",
+   "computed": "2022-08-15",
+   "verdict": "correct",
+   "note": "Sixtieth day after 2022-06-16."
+  },
+  "withdrawn_blind_items": [
+   "b54 'Nothing in this section shall preclude the trust or NYCHA from providing additional resident protections': savings wording, grants nothing (stored pipeline rule savings_clause agrees)",
+   "b62 'Any requests received after such date will be reviewed': passive, names no body",
+   "b66 and b82 'shall include a clause': contract terms with no government party named (X-17)",
+   "b87 'without the prior written approval of the director of management and budget': condition of the bond power already stored (X-16)",
+   "b32 'to do any and all things necessary or convenient': no concrete act; withdrawn AFTER reading the dropped list, where rule catch_all_clause had dropped it. Counting it as a miss gives 11 missed"
+  ]
+ },
+ "2015-S5721": {
+  "records": {
+   "2015-S5721-02": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount determined by paragraph (a) of this subdivision shall be an amount not in excess of the difference between the maximum rent or legal regulated rent and the amount specified in such order, as adjusted by any other provision of this section.",
+    "note": "Sentence only sets how the abatement amount is figured and names no body computing it (X-19): \"the amount determined by ... shall be an amount not in excess of the difference\" / \"the amount specified in such order\"."
+   },
+   "2015-S5721-03": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount determined by subparagraph one of this paragraph shall be an amount not in excess of the difference between the maximum rent and the amount specified in such order, as adjusted by any other provision of this section.",
+    "note": "Sentence only sets how the abatement amount is figured and names no body computing it (X-19): \"the amount determined by ... shall be an amount not in excess of the difference\" / \"the amount specified in such order\"."
+   },
+   "2015-S5721-04": {
+    "verdict": "not_real",
+    "criteria": [
+     "1"
+    ],
+    "fields": {},
+    "quote": "the amount specified in such order, as adjusted by any other provision of this chapter, regardless of whether increases in the maximum rent subsequent to such persons' eligibility date have resulted in the maximum rent exceeding one-third of the combined income of all members of the household for the taxable period.",
+    "note": "Sentence only sets how the abatement amount is figured and names no body computing it (X-19): \"the amount determined by ... shall be an amount not in excess of the difference\" / \"the amount specified in such order\"."
+   },
+   "2015-S5721-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The tax exemption amount shall be recalculated as if such head of household's previous rent increase exemption order, as adjusted by any other provision of this section, did not expire.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5721-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "such abatement of taxes shall be in an amount not in excess of the difference between the maximum rent or legal regulated rent and the amount specified in such order, as adjusted by any other provision of this section.",
+    "note": "Section 5 changes the amount allowed under the existing authority to abate; only the city of one million or more is affected.",
+    "fields_at_audit": {
+     "agency": "New York City",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": true,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-12-11",
+   "computed": "2015-12-11",
+   "verdict": "correct",
+   "note": "Immediately, retroactive to 2015-07-01 because signed after July 1, 2015."
+  }
+ },
+ "2015-S5607": {
+  "records": {
+   "2015-S5607-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Be designated as the portal agency and shall be responsible for the administrative and functional responsibilities of participation in sara.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-03": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "consider applications from degree-granting institutions on the same basis and either:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-04": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Approve any institutions that meet the standards of sara, and agree to the process and commitments of sara without differentiating by sector;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-05": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Disapprove any institution that does not meet the standards of sara, or does not agree to the process and commitments of sara; Or",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-07": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "prescribe state processes for consumer protection and complaints in regulations of the commissioner, as required by sara;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-08": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "operate under the processes, procedures and guidelines required by sara, including the interregional guidelines for the evaluation of distance Education developed by the council of regional accrediting commissioners, if required by sara;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-09": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Serve as the default forum for any complaint filed against an institution approved by the state to participate in the state authorization reciprocity agreement and the department shall be responsible for coordinating any such efforts",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-11": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "All other state agencies and governing boards of such institutions shall assist as necessary in such investigations and report as needed to the department;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State agencies",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-12": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "impose as a penalty refunds or other corrective action to resolve complaints involving residents of other states;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-13": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "maintain written documentation of: (A) All formal complaints received; (B) Complaint notifications provided to institutions and accrediting agencies; (C) Actions taken that are commensurate with the severity of violations; And (D) Complaint resolutions.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-14": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "report complaints and concerns to the institutions about which the compliant is lodged, the home state portal agency responsible for the institution, and, if appropriate, any accrediting bodies;",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-15": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "impose an annual fee on any institution participating in any interstate agreement, in an amount prescribed by the commissioner in regulations which shall be consistent with any fees required by the interstate agreement and any fees required for the state to administer sara.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-16": {
+    "verdict": "not_real",
+    "criteria": [
+     "1",
+     "9"
+    ],
+    "fields": {},
+    "quote": "in an amount prescribed by the commissioner in regulations which shall be consistent with any fees required by the interstate agreement and any fees required for the state to administer sara.",
+    "note": "\"in an amount prescribed by the commissioner in regulations\" is a clause inside the quote of record 15 (annual fee), not a second duty."
+   },
+   "2015-S5607-17": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Report any information required by the national council for sara.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-18": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state comptroller is hereby authorized and directed to receive for deposit to the credit of the interstate reciprocity for post-secondary distance Education account, any appropriation and/or fees established in the regulations of the commissioner of Education for services and expenses incurred by the Education department in conducting evaluations of post-secondary distance Education",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-19": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "the state comptroller is hereby authorized and directed to receive for deposit to the credit of the interstate reciprocity for post-secondary distance Education account, any appropriation and/or fees established in the regulations of the commissioner of Education for services and expenses incurred by the Education department in conducting evaluations, processing complaints or other administrative functions",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "State Comptroller",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commissioner shall have the authority on behalf of new york to enter into sara and/or any regional compacts on behalf of this state with one or more other states to provide for the reciprocity of postsecondary distance Education and to carry out all activities necessary to carry out such function.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-06": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "May approve an institution applying for initial participation in sara to participate on a provisional status in any of the following circumstances:",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-10": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "shall have the authority to investigate and resolve complaints that originate outside of the state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2015-S5607-20": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "This fee May also include an application and processing charge for those institutions seeking to establish a physical presence in new york state.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "SED",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2015-08-13",
+   "computed": "2015-08-13",
+   "verdict": "correct",
+   "note": "Immediately, signed 2015-08-13."
+  }
+ },
+ "2025-A10329": {
+  "records": {
+   "2025-A10329-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "require each mobile sports wagering operator to provide to every authorized sports bettor a monthly account activity statement, delivered electronically through a push notification and made continuously accessible through the bettor's account",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Gaming Commission",
+     "kind": "duty",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   },
+   "2025-A10329-02": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "The commission shall promulgate regulations establishing standardized formatting, clarity requirements, and any additional disclosures necessary to ensure such statements are readily understandable to authorized sports bettors.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Gaming Commission",
+     "kind": "duty",
+     "deadline_kind": "on_effective_date",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2027-01-01",
+   "computed": "2027-01-01",
+   "verdict": "correct",
+   "note": "First of January next succeeding 2026-12-19."
+  }
+ },
+ "2025-A5893": {
+  "records": {
+   "2025-A5893-01": {
+    "verdict": "correct",
+    "criteria": [],
+    "fields": {},
+    "quote": "Each county shall be authorized to adopt a local law, ordinance or resolution to provide for a local department of social services to fulfill the training requirement established by this subdivision through a distance learning method, excluding the annual in service training requirement.",
+    "note": "",
+    "fields_at_audit": {
+     "agency": "Counties",
+     "kind": "power",
+     "deadline_kind": "none",
+     "extends_existing": false,
+     "agency_unit": null
+    }
+   }
+  },
+  "missed": [],
+  "effective_date": {
+   "stored": "2026-12-14",
+   "computed": "2026-12-14",
+   "verdict": "correct",
+   "note": "Immediately, signed 2026-12-14."
+  }
+ }
+}

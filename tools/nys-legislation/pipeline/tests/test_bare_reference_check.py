@@ -60,4 +60,8 @@ for q in ("An owner shall file with the department a report, in a form and manne
 for q in ("The department shall submit to the owner a notice in a form prescribed by the department",
           "Upon notice to the department, the department shall inspect the premises in a manner prescribed by the department"):
     check("the body acts: " + q[:50], not form(q))
+fil = lambda q, k="power": br.filing_item({"quote": q, "kind": k})          # night 20270102: 2011-S7314-07 and six more
+check("an information item of a private filing", fil("reserve funds; And (G) Such other information as the superintendent May require."))
+check("the body asks for it itself: not listed", not fil("The superintendent may require such other information as the superintendent may require"))
+check("a duty is not listed", not fil("such other information as the superintendent may require", "duty"))
 print("%d passed, %d failed" % (ok, bad))

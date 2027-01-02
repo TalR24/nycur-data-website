@@ -664,6 +664,16 @@ def fix_officer_phrase(o, text, lookup, by_canon):
 SCHOOL_BOARD_ACTOR = re.compile(r"^(?:the |such |said |each )?(?:board of education|school board)(?:\s+of\s+(?:the\s+)?(?:city school district|city)(?:\s+of\s+(?:the\s+)?(?:city of\s+)?([A-Za-z][A-Za-z .'-]*))?)?$", re.I)
 
 
+def fix_school_board_unit(o):
+    """Night 20270102: 'the board of education of the Syracuse city school district' left 'Education Syracuse City School District' as the unit. The board is the district."""
+    u = o.get("agency_unit") or ""
+    n = re.sub(r"^(?:Board of )?(?:Education|Trustees)\s+(?:of\s+(?:the\s+)?)?(?=.*\bSchool District$)", "", u)
+    if n == u:
+        return False
+    o["agency_unit"] = None if re.match(r"(?i)(?:an?\s+)?(?:impacted|such|any|each|eligible|participating)?\s*school district$", n) else n
+    return True
+
+
 def fix_city_school_board(o):
     """R5: the board of education / school board of a named city is School districts with unit '<City> City School District',
     never the city (the Oct 19 U8 rule covers 'city school district of <city>' wording only). New York City is NYCPS (M33)."""
@@ -1263,4 +1273,6 @@ def fix_20261027(o, text, lookup, by_canon, match):
         rule = "r5_city_school_board"
     if fix_unit_casing(o) and not rule:
         rule = "r3_unit_casing"
+    if fix_school_board_unit(o) and not rule:
+        rule = "r6_school_board_unit"
     return rule
