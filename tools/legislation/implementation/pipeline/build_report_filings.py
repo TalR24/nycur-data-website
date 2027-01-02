@@ -166,6 +166,8 @@ def freq_days(freq: str | None) -> float | None:
 # start of the duty's quote and the DORIS report name, so a re-extraction that
 # renumbers records cannot bring them back.
 REJECTED_MATCHES = {
+    # Jan 2 2027: the task force's advice to the commissioner, not the commissioner's annual report
+    ("2939936", "such task force shall from time to time on its own initiative", "report on implementation of section 3321 of the building code (regarding site safety training)"),
     ("6555128", "no later than january 15, 2027, and in consultation with", "plan for the truth and reconciliation process"),
     ("3136796", "every two years, the department shall review the technical", "report on open data compliance"),
     ("2867876", "the commissioner shall present to the mayor and the speaker", "division of economic and financial opportunity annual report for entities contracted to provide economic development benefits"),

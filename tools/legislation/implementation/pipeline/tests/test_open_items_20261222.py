@@ -66,3 +66,12 @@ def test_law_whose_last_duty_was_removed_is_named():
     assert fresh.doris_laws_without_duty(lc, duties) == []
     assert fresh.doris_laws_without_duty(lc, duties[:1]) == [b]
     assert fresh.doris_laws_without_duty({}, []) == []
+
+
+def test_site_safety_report_goes_to_the_commissioners_duty_only():
+    import json
+    name = "Report on Implementation of Section 3321 of the Building Code (Regarding Site Safety Training)"
+    rows = json.loads((Path(brf.__file__).resolve().parents[1] / "data" / "obligations.json").read_text())["obligations"]
+    duty = {o["obligation_id"]: o for o in rows if str(o["matter_id"]) == "2939936"}
+    assert brf._keyed(duty["2939936-07"], name, brf.REJECTED_MATCHES)
+    assert not brf._keyed(duty["2939936-10"], name, brf.REJECTED_MATCHES)
